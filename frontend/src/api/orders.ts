@@ -113,6 +113,18 @@ export const ordersApi = {
   },
 
   /**
+   * Код из сообщения клиента («Код: K7M2H») — привязать заказ к нажатию
+   * «Написать» на сайте, чтобы реклама получила этот заказ.
+   */
+  linkSiteCode: async (orderId: string, value: string): Promise<OrderPhoto> => {
+    const { data } = await api.patch<OrderPhoto>(
+      `/order-photo/${orderId}/site-code`,
+      { value },
+    );
+    return data;
+  },
+
+  /**
    * Текст первого сообщения клиенту — тот же, что отправляет воркер
    * в телеграм. Нужен там, где написать автоматически нельзя.
    */

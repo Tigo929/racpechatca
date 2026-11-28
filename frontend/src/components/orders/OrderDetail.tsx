@@ -37,6 +37,7 @@ import {
   approvalCoverage,
   dispatchBlockers,
 } from '../../utils/approval-coverage';
+import { SiteCodeField } from './SiteCodeField';
 
 /**
  * Технические строки заявки с сайта — их фиксируем в примечании (данные не
@@ -1346,6 +1347,13 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
             value={SOURCE_ORDER_LABELS[order.sourceOrder] ?? order.sourceOrder}
             onEdit={isAdmin ? startEdit : undefined}
           />
+          {/* Заказ из переписки: код из сообщения клиента связывает его
+              с рекламным переходом на сайте (SiteCodeField). */}
+          {isAdmin && !marketplace && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <SiteCodeField order={order} />
+            </div>
+          )}
           {/* Доставку заказа с площадки ведёт сама площадка: ни способа,
               ни стоимости у нас нет, и показывать «Самовывоз · 0 ₽» —
               значит утверждать неправду. */}

@@ -174,6 +174,9 @@ export interface OrderPhoto {
    * Хранится как «@name». Пусто — клиент в Telegram не писал.
    */
   clientTelegram?: string | null;
+  /** Метки рекламы, если заказ пришёл с сайта (заявкой или по коду из мессенджера). */
+  yclid?: string | null;
+  utmSource?: string | null;
   clientTelegramAt?: string | null;
   /** Когда статус менялся в последний раз — по нему видно зависшие заказы. */
   statusChangedAt?: string | null;

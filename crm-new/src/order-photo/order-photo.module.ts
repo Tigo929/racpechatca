@@ -12,6 +12,11 @@ import { CanvasItemService } from './canvas-item.service';
 import { StickerModule } from './sticker.module';
 import { OrderPhotoController } from './order-photo.controller';
 import { LeadController } from './lead.controller';
+import {
+  MessengerIntentOrderController,
+  MessengerIntentSiteController,
+} from './messenger-intent.controller';
+import { MessengerIntentService } from './messenger-intent.service';
 import { OrderFinancialIntegrityService } from './order-financial-integrity.service';
 import { OrderArchiveService } from './order-archive.service';
 import { OrderArchivePurgeService } from './order-archive-purge.service';
@@ -53,6 +58,8 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
   ],
   controllers: [
     LeadController,
+    MessengerIntentSiteController,
+    MessengerIntentOrderController,
     // Раньше OrderPhotoController: его ':idOrder' не должен перехватить bulk/ozon-labels.
     OzonSiteController,
     OzonShipmentController,
@@ -61,6 +68,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
   ],
   providers: [
     OrderPhotoService,
+    MessengerIntentService,
     ClientGreetingService,
     ClientDraftService,
     ClientMessageService,

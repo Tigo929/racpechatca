@@ -2854,3 +2854,33 @@ model OzonPickupPoint {
 
   @@index([lat, lng])
 }
+
+/// Нажатие «Написать в Telegram/MAX» на сайте: короткий код и то, откуда
+/// пришёл человек. Код попадает в первое сообщение клиента; менеджер
+/// вписывает его в заказ, и заказ получает атрибуцию (site-code.ts).
+/// Личных данных здесь нет — только метки визита.
+model MessengerIntent {
+  id        String   @id() @default(uuid())
+  createdAt DateTime @default(now())
+
+  code              String    @unique
+  /// telegram | max
+  channel           String
+  /// photo | canvas | tshirt | … — с какой страницы нажали
+  product           String    @default("")
+  yandexClientId    String?
+  yclid             String?
+  utmSource         String?
+  utmMedium         String?
+  utmCampaign       String?
+  utmContent        String?
+  utmTerm           String?
+  conversionPageUrl String?
+  firstTouchUrl     String?
+  /// Заказ, к которому менеджер привязал код.
+  orderId           String?
+  linkedAt          DateTime?
+
+  @@index([createdAt])
+  @@index([orderId])
+}
