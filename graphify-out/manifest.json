@@ -330,8 +330,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/review-reminder-rules.ts": {
-    "mtime": 1795974590.3152783,
-    "ast_hash": "e3570327869eeaf67021ba45d62e5b07",
+    "mtime": 1795975778.2416182,
+    "ast_hash": "e0052b691899a3187bb51f9280546d87",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/review-reminder.service.ts": {
@@ -5400,13 +5400,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-review.service.spec.ts": {
-    "mtime": 1795974595.3071754,
-    "ast_hash": "a732732b762b895132bd54af17da6597",
+    "mtime": 1795975784.2189188,
+    "ast_hash": "1036684348ec24f6c3ddc8b1c713720d",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-review.service.ts": {
-    "mtime": 1795975589.085271,
-    "ast_hash": "4b4496f2d624dacd8d560188a034213e",
+    "mtime": 1795975778.241099,
+    "ast_hash": "b7aaab582b95e53fd94fc1d76cbbd878",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-telegram.spec.ts": {

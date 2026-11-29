@@ -214,3 +214,24 @@ describe('давние заказы автоматика не трогает', (
     expect(await service.pending(5)).toHaveLength(0);
   });
 });
+
+describe('владелец сам поставил давний заказ в очередь', () => {
+  it('срок не проверяется — просьба уходит, со ссылкой на Яндекс Карты', async () => {
+    const old = {
+      ...delivered,
+      id: 'q1',
+      isMarketplacePrint: false,
+      marketplaceDeliveredAt: null,
+      sourceOrder: 'WEBSITE',
+      deliveryMethod: 'PICKUP',
+      productCategory: 'PHOTO',
+      sentAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000),
+      reviewReminderNotifiedAt: new Date(Date.now() - 19 * 24 * 60 * 60 * 1000),
+      reviewRequestStatus: 'queued',
+    };
+    const { service } = build([old]);
+    const items = await service.pending(1);
+    expect(items.map((i) => i.id)).toEqual(['q1']);
+    expect(items[0]!.text).toContain('yandex.ru/maps');
+  });
+});

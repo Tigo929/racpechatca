@@ -53,6 +53,13 @@ export function reviewTelegramContact(order: {
   return null;
 }
 
+/**
+ * Отметка «написать клиенту про отзыв по решению владельца» — ставится
+ * вручную (разовая рассылка по давним заказам, 29.11.2026). Такой заказ
+ * очередь отдаёт воркеру без проверки срока.
+ */
+export const REVIEW_MANUAL_QUEUED = 'queued';
+
 export interface PendingReviewRequest {
   id: string;
   numberOrder: string;
@@ -93,7 +100,6 @@ export class ClientReviewService {
         productCategory: { in: REVIEW_REMINDER_CATEGORIES },
         clientReviewLeft: false,
         reviewRequestSentAt: null,
-        reviewReminderNotifiedAt: null,
         /*
          * Telegram клиента — либо отдельным полем, либо самой ссылкой для
          * связи, когда переписка идёт в Telegram. Раньше смотрели только
@@ -118,11 +124,18 @@ export class ClientReviewService {
          * обычное напоминание владельцу.
          */
         OR: [
-          { reviewRequestStatus: null },
+          { reviewRequestStatus: null, reviewReminderNotifiedAt: null },
           {
             reviewRequestStatus: 'flood',
+            reviewReminderNotifiedAt: null,
             updatedAt: { lte: new Date(Date.now() - FLOOD_RETRY_MS) },
           },
+          /*
+           * Владелец сам велел написать (REVIEW_MANUAL_QUEUED): срок и
+           * «уже передано человеку» не проверяем — решение принято. Повторно
+           * тому же человеку всё равно не пишем (skipAlreadyAsked ниже).
+           */
+          { reviewRequestStatus: REVIEW_MANUAL_QUEUED },
         ],
       },
       orderBy: { marketplaceDeliveredAt: 'asc' },
@@ -138,6 +151,7 @@ export class ClientReviewService {
         numberOrder: true,
         productCategory: true,
         status: true,
+        reviewRequestStatus: true,
         deliveryMethod: true,
         sourceOrder: true,
         sentAt: true,
@@ -172,7 +186,9 @@ export class ClientReviewService {
        * его вторым, слегка другим SQL — это две разные правды о том, когда
        * мы пишем клиенту.
        */
+      const manual = order.reviewRequestStatus === REVIEW_MANUAL_QUEUED;
       if (
+        !manual &&
         !isReviewReminderEligible({
           productCategory: order.productCategory,
           status: order.status,
@@ -191,6 +207,7 @@ export class ClientReviewService {
 
       // Давно пора — значит, автоматика проспала: такое отдаём человеку.
       if (
+        !manual &&
         !isFreshForAutoReview({
           ...order,
           deliveryMethod: order.deliveryMethod as EnumDeliveryMethod,

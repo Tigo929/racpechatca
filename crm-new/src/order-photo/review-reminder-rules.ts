@@ -99,6 +99,8 @@ export function waitsForAutoReview(
   if (!telegram) return false;
   // Попытка уже была: удачная закрывает вопрос, неудачная — повод позвать
   // человека, а не ждать дальше.
+  // Поставлено в очередь владельцем — ждём воркер, второй раз не зовём.
+  if (order.reviewRequestStatus === 'queued') return true;
   if (order.reviewRequestStatus) return false;
   const due = reviewDueAt(order);
   if (!due) return false;
