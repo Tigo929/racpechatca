@@ -24,6 +24,7 @@ import { GulianModule } from 'src/gulian/gulian.module';
 import { TelegramModule } from 'src/telegram/telegram.module';
 import { ReviewReminderService } from './review-reminder.service';
 import { ReviewAudienceService } from './review-audience.service';
+import { ClientHistoryService } from './client-history.service';
 import { LeadAlertService } from './lead-alert.service';
 import { GreetingWatchdogService } from './greeting-watchdog.service';
 import { ShipmentReminderService } from './shipment-reminder.service';
@@ -84,6 +85,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     OrderArchivePurgeService,
     ReviewReminderService,
     ReviewAudienceService,
+    ClientHistoryService,
     // Очередь уведомлений о заявках: Telegram падает вместе с посредником,
     // и заявка не должна оставаться незамеченной из-за чужой машины.
     LeadAlertService,

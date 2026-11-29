@@ -133,6 +133,7 @@ import { StatusStepper } from "./StatusStepper";
 import { PaidAtBlock } from "./PaidAtBlock";
 import { ItemsTable } from "./ItemsTable";
 import { OzonDeliveryBlock } from "./OzonDeliveryBlock";
+import { ClientHistoryBanner } from "./ClientHistoryBanner";
 import { StatusBadge, statusStripe } from '../ui/StatusBadge';
 import { InfoRow } from "../ui/InfoRow";
 import { OrderEditForm } from "./OrderEditForm";
@@ -1327,6 +1328,13 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
             clientTelegram={order.clientTelegram}
             reviewRequestStatus={order.reviewRequestStatus}
           />
+          {/* Постоянный клиент и его отзыв — узнаётся по нику, телефону,
+              MAX, Авито или почте из любого прошлого заказа. */}
+          {isAdmin && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <ClientHistoryBanner orderId={order.id} />
+            </div>
+          )}
           {/* Приветственное сообщение. Бот шлёт его сам в Telegram; здесь
               менеджер копирует ровно тот же текст и отправляет руками — так
               клиент на MAX получает то же, что клиент на Telegram. */}

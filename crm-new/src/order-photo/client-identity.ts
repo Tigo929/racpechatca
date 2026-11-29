@@ -45,6 +45,10 @@ export interface ClientIdentitySource {
   communicationPlatform?: string | null;
   urlCommunication?: string | null;
   clientTelegram?: string | null;
+  /** Примечание заявки: «Телефон: …», «Telegram: …», «Email: …». */
+  note?: string | null;
+  /** Телефон получателя посылки (Ozon Доставка). */
+  recipientPhone?: string | null;
 }
 
 export function clientIdentity(order: ClientIdentitySource): string | null {
@@ -77,6 +81,122 @@ export function clientIdentity(order: ClientIdentitySource): string | null {
   return null;
 }
 
+/** «Телефон: …» → значение. Первая такая строка примечания. */
+function noteValue(note: string | null | undefined, label: string): string | null {
+  const re = new RegExp(`^\\s*${label}\\s*:\\s*(.+?)\\s*$`, 'im');
+  return re.exec(note ?? '')?.[1]?.trim() || null;
+}
+
+/** Пользователь MAX по ссылке web.max.ru/311297094 — это не телефон. */
+function maxUserId(url: string): string | null {
+  const m = /max\.ru\/(?:u\/)?(\d{5,})\/?$/i.exec(url.trim());
+  return m && !/^(?:\+?7|8)\d{10}$/.test(m[1]) ? m[1] : null;
+}
+
+/**
+ * Все приметы человека в заказе (29.11.2026, просьба владельца).
+ *
+ * Одного ключа мало: человек писал в Telegram, а в следующий раз оставил
+ * заявку с сайта с телефоном; или номер у него в ссылке MAX, а в другой
+ * раз — в примечании. Здесь собирается всё, что есть: ник, телефон (из
+ * примечания, получателя посылки, ссылки MAX), пользователь MAX, диалог
+ * Авито, почта. Совпала хоть одна примета — это тот же человек.
+ */
+export function clientKeys(order: ClientIdentitySource): string[] {
+  const keys = new Set<string>();
+  const legacy = clientIdentity(order);
+  if (legacy) keys.add(legacy);
+
+  const url = (order.urlCommunication ?? '').trim();
+  const nicks = [
+    approvalRecipient(order.clientTelegram ?? null),
+    order.communicationPlatform === 'TELEGRAM' ? approvalRecipient(url) : null,
+    approvalRecipient(noteValue(order.note, 'Telegram')),
+  ];
+  for (const n of nicks) if (n) keys.add(`tg:${n.toLowerCase()}`);
+
+  const phones = [
+    noteValue(order.note, 'Телефон'),
+    order.recipientPhone ?? null,
+    noteValue(order.note, 'MAX'),
+  ];
+  if (order.communicationPlatform === 'MAX' && url && !maxUserId(url)) {
+    phones.push(url);
+  }
+  for (const p of phones) {
+    const k = p ? phoneKey(p) : null;
+    if (k) {
+      keys.add(`phone:${k}`);
+      // Тот же номер, записанный как MAX, — тот же человек.
+      keys.add(`max:${k}`);
+    }
+  }
+
+  if (order.communicationPlatform === 'MAX' && url) {
+    const id = maxUserId(url);
+    if (id) keys.add(`maxid:${id}`);
+  }
+
+  const email = noteValue(order.note, 'Email')?.toLowerCase();
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    keys.add(`email:${email}`);
+  }
+  return [...keys];
+}
+
+/**
+ * Все приметы людей, у которых хоть один заказ отвечает условию.
+ *
+ * Заказы сводятся в людей по общим приметам, и цепочкой тоже: заказ A
+ * (ник + телефон) и заказ B (только телефон) — один человек; заказ C с
+ * тем же ником — он же. Возвращаются приметы всех заказов такого человека,
+ * так что новый заказ узнаётся по любой из них.
+ */
+export function personKeysWhere<T extends ClientIdentitySource>(
+  orders: readonly T[],
+  seed: (order: T) => boolean,
+): Set<string> {
+  const parent = new Map<string, string>();
+  const find = (k: string): string => {
+    let r = k;
+    while (parent.get(r) !== r) r = parent.get(r)!;
+    let c = k;
+    while (c !== r) {
+      const next = parent.get(c)!;
+      parent.set(c, r);
+      c = next;
+    }
+    return r;
+  };
+  const add = (k: string) => {
+    if (!parent.has(k)) parent.set(k, k);
+  };
+  const perOrder = orders.map((o) => clientKeys(o));
+  for (const keys of perOrder) {
+    keys.forEach(add);
+    for (let i = 1; i < keys.length; i++) {
+      const a = find(keys[0]);
+      const b = find(keys[i]);
+      if (a !== b) parent.set(a, b);
+    }
+  }
+  const seededRoots = new Set<string>();
+  orders.forEach((o, i) => {
+    if (seed(o) && perOrder[i].length) seededRoots.add(find(perOrder[i][0]));
+  });
+  const out = new Set<string>();
+  for (const k of parent.keys()) if (seededRoots.has(find(k))) out.add(k);
+  return out;
+}
+
+/** Тот же человек, что у одного из заказов, давших эти приметы. */
+export function samePerson(
+  order: ClientIdentitySource,
+  keys: ReadonlySet<string>,
+): boolean {
+  return clientKeys(order).some((k) => keys.has(k));
+}
+
 /**
  * Писали ли мы этому человеку про отзыв раньше.
  *
@@ -91,13 +211,10 @@ export function alreadyAskedIdentities(
     reviewRequestSentAt?: Date | null;
   })[],
 ): Set<string> {
-  const keys = new Set<string>();
-  for (const order of pastOrders) {
-    if (!order.clientReviewLeft && !order.reviewRequestSentAt) continue;
-    const key = clientIdentity(order);
-    if (key) keys.add(key);
-  }
-  return keys;
+  return personKeysWhere(
+    pastOrders,
+    (o) => Boolean(o.clientReviewLeft || o.reviewRequestSentAt),
+  );
 }
 
 /**
@@ -112,8 +229,18 @@ export function skipAlreadyAsked<T extends ClientIdentitySource>(
   candidates: T[],
   asked: Set<string>,
 ): T[] {
-  return candidates.filter((order) => {
-    const key = clientIdentity(order);
-    return !key || !asked.has(key);
-  });
+  return candidates.filter((order) => !samePerson(order, asked));
+}
+
+/**
+ * Все заказы того же человека, что у заказа targetId (сам он не входит).
+ * Сводит по той же цепочке примет, что и правило отзывов.
+ */
+export function samePersonOrders<T extends ClientIdentitySource & { id: string }>(
+  orders: readonly T[],
+  targetId: string,
+): T[] {
+  const keys = personKeysWhere(orders, (o) => o.id === targetId);
+  if (keys.size === 0) return [];
+  return orders.filter((o) => o.id !== targetId && samePerson(o, keys));
 }

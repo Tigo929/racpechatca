@@ -27,17 +27,18 @@ export class ReviewAudienceService {
   constructor(private readonly prisma: PrismaService) {}
 
   async askedIdentities(): Promise<Set<string>> {
+    /*
+     * Берём все заказы, а не только «спрошенные»: человек сводится в одного
+     * по цепочке примет (ник в одном заказе, телефон — в другом), и звено
+     * этой цепочки может быть заказом без всякой отметки об отзыве.
+     */
     const rows = await this.prisma.orderPhoto.findMany({
-      where: {
-        OR: [
-          { clientReviewLeft: true },
-          { reviewRequestSentAt: { not: null } },
-        ],
-      },
       select: {
         communicationPlatform: true,
         urlCommunication: true,
         clientTelegram: true,
+        note: true,
+        recipientPhone: true,
         clientReviewLeft: true,
         reviewRequestSentAt: true,
       },

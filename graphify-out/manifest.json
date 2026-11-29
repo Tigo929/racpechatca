@@ -310,13 +310,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.controller.ts": {
-    "mtime": 1795642025.6297061,
-    "ast_hash": "c49068e06ca53fa8095a4e0e00fd452e",
+    "mtime": 1795975625.09159,
+    "ast_hash": "08e701c359693a253af13a46ee245aaa",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1795910091.198339,
-    "ast_hash": "76e80dfa1d872095387678edfd4b584b",
+    "mtime": 1795975625.092597,
+    "ast_hash": "0855334be33061ab2e27ac7b73b9d488",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -335,8 +335,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/review-reminder.service.ts": {
-    "mtime": 1795716481.5054588,
-    "ast_hash": "5c1cb89603a09363b0403ed54e6a530d",
+    "mtime": 1795975589.153782,
+    "ast_hash": "90b95b1c0102aabe6d70dca6a7ae2935",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/review-reminder.spec.ts": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1795957903.9875035,
-    "ast_hash": "df93a58533ed926d24d54969c4d65350",
+    "mtime": 1795975675.1619904,
+    "ast_hash": "5fcee8a2b3feb150adb4cd703578b4c0",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -5405,8 +5405,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-review.service.ts": {
-    "mtime": 1795974590.3152783,
-    "ast_hash": "73354e50c4d0d71110e8e776485a1eaf",
+    "mtime": 1795975589.085271,
+    "ast_hash": "4b4496f2d624dacd8d560188a034213e",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-telegram.spec.ts": {
@@ -5555,13 +5555,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-identity.spec.ts": {
-    "mtime": 1794496683.273392,
-    "ast_hash": "505bcfae6e9fa94cbdbd1cafb9f52bf9",
+    "mtime": 1795975625.1509776,
+    "ast_hash": "2d4215827b9e4e7d16f70af8340555ab",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-identity.ts": {
-    "mtime": 1794496835.404258,
-    "ast_hash": "dc87973b24dee7cbccf2b5c7ef291e9d",
+    "mtime": 1795975604.7175722,
+    "ast_hash": "66c0baed7886d02586346ceab80e32a5",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/partner-telegram-format.spec.ts": {
@@ -5570,8 +5570,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/review-audience.service.ts": {
-    "mtime": 1794496835.4052618,
-    "ast_hash": "8dbae64d73c917acff2229a4d94b3d2e",
+    "mtime": 1795975584.8233366,
+    "ast_hash": "8110f05593f60e72f5f8c5c9b0029863",
     "semantic_hash": ""
   },
   "crm-new/src/partner/item-payout.ts": {
@@ -5957,6 +5957,21 @@
   "frontend/src/components/orders/SiteCodeField.tsx": {
     "mtime": 1795910178.3922534,
     "ast_hash": "1a53cc2d07e9474e8710042ff7e0732a",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/client-history.service.ts": {
+    "mtime": 1795975604.7400212,
+    "ast_hash": "1c0c9a4c48496434af14451b93c8f9f6",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/ClientHistoryBanner.test.tsx": {
+    "mtime": 1795975675.2010214,
+    "ast_hash": "140e1e028fe18933bdbfb6b573b45542",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/ClientHistoryBanner.tsx": {
+    "mtime": 1795975663.224533,
+    "ast_hash": "f56dc0dfbb826ed8b8d30ed3bcbc5d7c",
     "semantic_hash": ""
   }
 }

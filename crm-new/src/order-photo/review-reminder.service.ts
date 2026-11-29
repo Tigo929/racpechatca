@@ -373,6 +373,8 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
           communicationPlatform: true,
           urlCommunication: true,
           clientTelegram: true,
+          note: true,
+          recipientPhone: true,
           reviewRequestStatus: true,
           status: true,
           deliveryMethod: true,

@@ -146,6 +146,8 @@ export class ClientReviewService {
         isMarketplacePrint: true,
         marketplaceDeliveredAt: true,
         clientTelegram: true,
+        note: true,
+        recipientPhone: true,
         communicationPlatform: true,
         urlCommunication: true,
         pickedUpAt: true,

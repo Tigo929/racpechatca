@@ -31,6 +31,7 @@ import type { ClientMessageKind } from 'src/client-message/client-message';
 import { StickerService } from './sticker.service';
 import { DailyPlanService } from './daily-plan.service';
 import { ReviewReminderService } from './review-reminder.service';
+import { ClientHistoryService } from './client-history.service';
 import { ShipmentLeadService } from './shipment-lead.service';
 import { DtoSetShipmentLead } from './dto/set-shipment-lead.dto';
 import { BulkShipService } from './bulk-ship.service';
@@ -95,6 +96,7 @@ export class OrderPhotoController {
     private readonly archive: OrderArchiveService,
     private readonly bulkShip: BulkShipService,
     private readonly ozonShipments: OzonShipmentService,
+    private readonly clientHistory: ClientHistoryService,
   ) {}
 
   /**
@@ -493,6 +495,16 @@ export class OrderPhotoController {
     @CurrentUser() me: RequestUser,
   ) {
     return this.canvasItemService.getCanvasItem(idItem, me.id, me.role);
+  }
+
+  /**
+   * Заказывал ли этот клиент раньше и был ли уже отзыв — плашка в
+   * карточке заказа. Видны чужие заказы, поэтому только админ и менеджер.
+   */
+  @Get(':idOrder/client-history')
+  @Roles(EnumRole.ADMIN, EnumRole.ORDER_MANAGER)
+  getClientHistory(@Param('idOrder') idOrder: string) {
+    return this.clientHistory.forOrder(idOrder);
   }
 
   @Get(':idOrder')
