@@ -130,9 +130,55 @@ describe('просьба об отзыве уходит клиенту сама'
     const { service, findMany } = build([]);
     await service.pending(5);
     expect(findMany.mock.calls[0]![0].where).toMatchObject({
-      clientTelegram: { not: null },
+      AND: [
+        {
+          OR: [
+            { clientTelegram: { not: null } },
+            { communicationPlatform: 'TELEGRAM', urlCommunication: { not: '' } },
+          ],
+        },
+      ],
       clientReviewLeft: false,
       reviewRequestSentAt: null,
     });
+  });
+});
+
+describe('Telegram клиента только в ссылке для связи (заказ 20261123-173)', () => {
+  const pickedUp = {
+    ...delivered,
+    id: 'o173',
+    numberOrder: '20261123-173',
+    productCategory: 'PHOTO',
+    deliveryMethod: 'OZON_PVZ',
+    sourceOrder: 'WEBSITE',
+    isMarketplacePrint: false,
+    marketplaceDeliveredAt: null,
+    clientTelegram: null,
+    communicationPlatform: 'TELEGRAM',
+    urlCommunication: 'https://t.me/lerzx_x',
+    pickedUpAt: new Date(Date.now() - 60 * 60 * 1000),
+    ozonShipment: { status: 'DELIVERED' },
+  };
+
+  it('забрал посылку Ozon — просьба уходит сама, со ссылкой на Яндекс Карты', async () => {
+    const { service } = build([pickedUp]);
+    const items = await service.pending(5);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.username).toBe('lerzx_x');
+    expect(items[0]!.text).toContain('yandex.ru/maps');
+  });
+
+  it('с Авито — ссылка на отзыв на Авито', async () => {
+    const { service } = build([{ ...pickedUp, sourceOrder: 'AVITO' }]);
+    const items = await service.pending(5);
+    expect(items[0]!.text).toContain('avito.ru');
+  });
+
+  it('переписка в MAX — сама не уходит (в MAX из фона не написать)', async () => {
+    const { service } = build([
+      { ...pickedUp, communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/311297094' },
+    ]);
+    expect(await service.pending(5)).toHaveLength(0);
   });
 });

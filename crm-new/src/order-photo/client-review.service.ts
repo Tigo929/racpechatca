@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
+  EnumCommunication,
   EnumDeliveryMethod,
   EnumProductCategory,
 } from 'src/generated/prisma/enums';
@@ -34,6 +35,22 @@ import { ReviewAudienceService } from './review-audience.service';
  * модерируется, а рассылка из фона — путь к блокировке продавца. Нет
  * Telegram — просьбу по-прежнему отправляет человек.
  */
+
+/**
+ * Куда писать клиенту в Telegram: отдельное поле, а если его нет и
+ * переписка идёт в Telegram — сама ссылка для связи (https://t.me/ник).
+ */
+export function reviewTelegramContact(order: {
+  clientTelegram: string | null;
+  communicationPlatform?: string | null;
+  urlCommunication?: string | null;
+}): string | null {
+  if (order.clientTelegram?.trim()) return order.clientTelegram;
+  if (order.communicationPlatform === EnumCommunication.TELEGRAM) {
+    return order.urlCommunication?.trim() || null;
+  }
+  return null;
+}
 
 export interface PendingReviewRequest {
   id: string;
@@ -76,7 +93,23 @@ export class ClientReviewService {
         clientReviewLeft: false,
         reviewRequestSentAt: null,
         reviewReminderNotifiedAt: null,
-        clientTelegram: { not: null },
+        /*
+         * Telegram клиента — либо отдельным полем, либо самой ссылкой для
+         * связи, когда переписка идёт в Telegram. Раньше смотрели только
+         * поле: клиент, чей ник стоял лишь в ссылке (заказ 20261123-173),
+         * просьбу сам не получал — она доставалась владельцу руками.
+         */
+        AND: [
+          {
+            OR: [
+              { clientTelegram: { not: null } },
+              {
+                communicationPlatform: EnumCommunication.TELEGRAM,
+                urlCommunication: { not: '' },
+              },
+            ],
+          },
+        ],
         /*
          * Ещё не пробовали — или Telegram попросил подождать. Остальные
          * отказы (нет такого ника, закрыт личными настройками, заблокировал)
@@ -106,6 +139,7 @@ export class ClientReviewService {
         isMarketplacePrint: true,
         marketplaceDeliveredAt: true,
         clientTelegram: true,
+        communicationPlatform: true,
         urlCommunication: true,
         pickedUpAt: true,
         ozonShipment: { select: { status: true } },
@@ -146,7 +180,7 @@ export class ClientReviewService {
         continue;
       }
 
-      const username = telegramUsernameFromUrl(order.clientTelegram);
+      const username = telegramUsernameFromUrl(reviewTelegramContact(order));
       if (!username) {
         // Записано что-то, из чего ника не выходит. Пробовать нечего:
         // помечаем и отдаём заказ человеку.
@@ -199,6 +233,8 @@ export class ClientReviewService {
       select: {
         numberOrder: true,
         clientTelegram: true,
+        communicationPlatform: true,
+        urlCommunication: true,
         productCategory: true,
       },
     });
@@ -211,11 +247,11 @@ export class ClientReviewService {
     }
 
     this.logger.log(
-      `Заказ ${order.numberOrder}: просьба об отзыве отправлена клиенту ${order.clientTelegram ?? ''}`,
+      `Заказ ${order.numberOrder}: просьба об отзыве отправлена клиенту ${reviewTelegramContact(order) ?? ''}`,
     );
     await this.notifyOwner(
       order.numberOrder,
-      order.clientTelegram,
+      reviewTelegramContact(order),
       order.productCategory,
     );
   }
