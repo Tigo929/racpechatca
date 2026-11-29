@@ -21,7 +21,7 @@ const delivered = {
   clientReviewLeft: false,
   reviewReminderNotifiedAt: null,
   isMarketplacePrint: true,
-  marketplaceDeliveredAt: new Date('2026-11-04T10:00:00Z'),
+  marketplaceDeliveredAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
   clientTelegram: '@client_name',
   urlCommunication: '1234-0001-1',
 };
@@ -179,6 +179,38 @@ describe('Telegram клиента только в ссылке для связи
     const { service } = build([
       { ...pickedUp, communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/311297094' },
     ]);
+    expect(await service.pending(5)).toHaveLength(0);
+  });
+});
+
+describe('ранний заказ не закрывает очередь', () => {
+  it('воркер просит один — получает первый, кому уже пора, а не пустоту', async () => {
+    const tooEarly = {
+      ...delivered,
+      id: 'early',
+      numberOrder: '20261129-001',
+      isMarketplacePrint: false,
+      marketplaceDeliveredAt: null,
+      deliveryMethod: 'OZON_PVZ',
+      sourceOrder: 'WEBSITE',
+      pickedUpAt: null,
+      sentAt: new Date(),
+      ozonShipment: { status: 'IN_TRANSIT' },
+    };
+    const { service, findMany } = build([tooEarly, delivered]);
+    const items = await service.pending(1);
+    expect(items.map((i) => i.id)).toEqual(['o1']);
+    expect(findMany.mock.calls[0]![0].take).toBeGreaterThan(1);
+  });
+});
+
+describe('давние заказы автоматика не трогает', () => {
+  it('получил три недели назад — сама не пишет, это решает владелец', async () => {
+    const old = {
+      ...delivered,
+      marketplaceDeliveredAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000),
+    };
+    const { service } = build([old]);
     expect(await service.pending(5)).toHaveLength(0);
   });
 });

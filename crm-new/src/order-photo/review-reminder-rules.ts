@@ -82,6 +82,8 @@ export function reviewDueAt(order: {
 export function waitsForAutoReview(
   order: {
     clientTelegram?: string | null;
+    communicationPlatform?: string | null;
+    urlCommunication?: string | null;
     reviewRequestStatus?: string | null;
     isMarketplacePrint?: boolean | null;
     marketplaceDeliveredAt?: Date | null;
@@ -89,13 +91,49 @@ export function waitsForAutoReview(
   },
   now = new Date(),
 ): boolean {
-  if (!order.clientTelegram) return false;
+  // Telegram — полем или самой ссылкой для связи: так же, как берёт
+  // очередь автоотправки (reviewTelegramContact).
+  const telegram =
+    order.clientTelegram?.trim() ||
+    (order.communicationPlatform === 'TELEGRAM' && order.urlCommunication?.trim());
+  if (!telegram) return false;
   // Попытка уже была: удачная закрывает вопрос, неудачная — повод позвать
   // человека, а не ждать дальше.
   if (order.reviewRequestStatus) return false;
   const due = reviewDueAt(order);
   if (!due) return false;
   return due.getTime() > now.getTime() - REVIEW_AUTOSEND_GRACE_MS;
+}
+
+/**
+ * Сколько после «пора просить» автоматика ещё может написать сама.
+ *
+ * Дальше — только владелец: «как вам фото?» через три недели после
+ * получения выглядит как рассылка, а не как забота (29.11.2026 очередь
+ * стояла с 12.11, и без этой границы после починки разом ушло бы
+ * десятку давних клиентов).
+ */
+export const REVIEW_AUTOSEND_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
+
+/** Пора просить, и с этого момента прошло не больше REVIEW_AUTOSEND_FRESH_MS. */
+export function isFreshForAutoReview(
+  order: {
+    isMarketplacePrint?: boolean | null;
+    marketplaceDeliveredAt?: Date | null;
+    sentAt: Date | null;
+    pickedUpAt?: Date | null;
+    ozonShipment?: { status: string } | null;
+    deliveryMethod: EnumDeliveryMethod;
+  },
+  now = new Date(),
+): boolean {
+  const event = reviewDueAt(order);
+  if (!event) return false;
+  const waits =
+    order.isMarketplacePrint || isTrackedDelivery(order)
+      ? 0
+      : reviewReminderDelayMs(order.deliveryMethod);
+  return event.getTime() + waits >= now.getTime() - REVIEW_AUTOSEND_FRESH_MS;
 }
 
 export function reviewReminderDelayMs(

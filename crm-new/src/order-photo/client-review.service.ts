@@ -11,6 +11,7 @@ import {
   type GreetingStatus,
 } from './client-greeting';
 import {
+  isFreshForAutoReview,
   isReviewReminderEligible,
   REVIEW_REMINDER_CATEGORIES,
 } from './review-reminder-rules';
@@ -125,7 +126,13 @@ export class ClientReviewService {
         ],
       },
       orderBy: { marketplaceDeliveredAt: 'asc' },
-      take: Math.max(1, Math.min(limit, 20)),
+      /*
+       * Кандидатов берём с запасом, а отдаём не больше limit. Срок
+       * проверяется ниже, в коде: если взять ровно limit строк, первая же
+       * «ещё рано» закрывала собой очередь, и воркер (он спрашивает по
+       * одной) получал пустой ответ — автоматика молчала с 12.11.
+       */
+      take: 200,
       select: {
         id: true,
         numberOrder: true,
@@ -180,6 +187,16 @@ export class ClientReviewService {
         continue;
       }
 
+      // Давно пора — значит, автоматика проспала: такое отдаём человеку.
+      if (
+        !isFreshForAutoReview({
+          ...order,
+          deliveryMethod: order.deliveryMethod as EnumDeliveryMethod,
+        })
+      ) {
+        continue;
+      }
+
       const username = telegramUsernameFromUrl(reviewTelegramContact(order));
       if (!username) {
         // Записано что-то, из чего ника не выходит. Пробовать нечего:
@@ -188,6 +205,7 @@ export class ClientReviewService {
         continue;
       }
 
+      if (items.length >= Math.max(1, Math.min(limit, 20))) break;
       items.push({
         id: order.id,
         numberOrder: order.numberOrder,
