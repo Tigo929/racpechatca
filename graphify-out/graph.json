@@ -758,6 +758,32 @@
       "norm_label": "clienttelegramerror"
     },
     {
+      "label": "OzonCatalogTemplateService",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-catalog-template.service.ts",
+      "source_location": "L59",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ozoncatalogtemplateservice",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "ozoncatalogtemplateservice"
+    },
+    {
+      "label": "OzonImportService",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L38",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "ozonimportservice"
+    },
+    {
       "label": "OzonCredentials",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-api.client.ts",
@@ -769,6 +795,19 @@
       "community": 102,
       "community_name": "OzonCredentials",
       "norm_label": "ozoncredentials"
+    },
+    {
+      "label": "OzonCatalogService",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "ozoncatalogservice"
     },
     {
       "label": "OzonProductCatalogService",
@@ -1928,17 +1967,17 @@
       "norm_label": "fatal"
     },
     {
-      "label": "PartnerApiController",
+      "label": "DtoPartnerStatus",
       "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L36",
+      "source_file": "crm-new/src/partner/dto/partner-status.dto.ts",
+      "source_location": "L3",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller",
+      "id": "crm_new_src_partner_dto_partner_status_dto_dtopartnerstatus",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "partnerapicontroller"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "dtopartnerstatus"
     },
     {
       "label": "PartnerStatusPollService",
@@ -1950,8 +1989,34 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "partnerstatuspollservice"
+    },
+    {
+      "label": "PartnerTokenGuard",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-token.guard.ts",
+      "source_location": "L17",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partnertokenguard"
+    },
+    {
+      "label": "TechSpecStorageService",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "techspecstorageservice"
     },
     {
       "label": "TrendPoint",
@@ -5737,6 +5802,19 @@
       "norm_label": "snapshotoutcome"
     },
     {
+      "label": "SnapshotsClient",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.ts",
+      "source_location": "L49",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_snapshotsclient",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "snapshotsclient"
+    },
+    {
       "label": "CoverageApproval",
       "file_type": "code",
       "source_file": "crm-new/src/approval/approval-coverage.ts",
@@ -7635,6 +7713,32 @@
       "norm_label": "updateaccountinput"
     },
     {
+      "label": "OzonConnectionInfo",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
+      "source_location": "L37",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonconnectioninfo",
+      "community": 28,
+      "community_name": "MarketplaceAccountService",
+      "norm_label": "ozonconnectioninfo"
+    },
+    {
+      "label": "OzonProductListResponse",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
+      "source_location": "L15",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonproductlistresponse",
+      "community": 28,
+      "community_name": "MarketplaceAccountService",
+      "norm_label": "ozonproductlistresponse"
+    },
+    {
       "label": "OzonService",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
@@ -7646,6 +7750,19 @@
       "community": 28,
       "community_name": "MarketplaceAccountService",
       "norm_label": "ozonservice"
+    },
+    {
+      "label": "OzonWarehouseListResponse",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
+      "source_location": "L28",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonwarehouselistresponse",
+      "community": 28,
+      "community_name": "MarketplaceAccountService",
+      "norm_label": "ozonwarehouselistresponse"
     },
     {
       "label": "SecretKeyMissingError",
@@ -8064,43 +8181,17 @@
       "norm_label": "insightsmodule"
     },
     {
-      "label": "ApprovalOzonChatService",
+      "label": "PartnerApiController",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L39",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L36",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "approvalozonchatservice"
-    },
-    {
-      "label": "OzonChatStartResponse",
-      "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L23",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_ozonchatstartresponse",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "ozonchatstartresponse"
-    },
-    {
-      "label": "customerChat",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/customer-chat-url.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_customer_chat_url_customerchat",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "customerchat"
+      "community_name": "PartnerApiController",
+      "norm_label": "partnerapicontroller"
     },
     {
       "label": "BulkShipCandidate",
@@ -9546,19 +9637,6 @@
       "norm_label": "dtoavitochatquery"
     },
     {
-      "label": "ClientInvoiceService",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
-      "source_location": "L41",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "clientinvoiceservice"
-    },
-    {
       "label": "UpdateCall",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/client-invoice.service.spec.ts",
@@ -9568,21 +9646,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_client_invoice_service_spec_updatecall",
       "community": 376,
-      "community_name": "ClientInvoiceService",
+      "community_name": "client-invoice.service.spec.ts",
       "norm_label": "updatecall"
-    },
-    {
-      "label": "ClientReviewService",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-review.service.ts",
-      "source_location": "L55",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_clientreviewservice",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "clientreviewservice"
     },
     {
       "label": "QueryResult",
@@ -9648,6 +9713,19 @@
       "community": 380,
       "community_name": "image-cards.module.ts",
       "norm_label": "imagecardsmodule"
+    },
+    {
+      "label": "ClientReviewService",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-review.service.ts",
+      "source_location": "L55",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_clientreviewservice",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": "clientreviewservice"
     },
     {
       "label": "DtoPhotosFolder",
@@ -9923,6 +10001,19 @@
       "norm_label": "marketplacemodule"
     },
     {
+      "label": "OzonImportPollService",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L18",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": "ozonimportpollservice"
+    },
+    {
       "label": "OzonShippedClosePollService",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-shipped-close-poll.service.ts",
@@ -9934,6 +10025,19 @@
       "community": 391,
       "community_name": "marketplace.module.ts",
       "norm_label": "ozonshippedclosepollservice"
+    },
+    {
+      "label": "OzonShippedCloseService",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L51",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": "ozonshippedcloseservice"
     },
     {
       "label": "MetrikaOrdersModule",
@@ -10010,21 +10114,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_orderwithproductionitems",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "orderwithproductionitems"
-    },
-    {
-      "label": "DtoPartnerStatus",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/dto/partner-status.dto.ts",
-      "source_location": "L3",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_dto_partner_status_dto_dtopartnerstatus",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "dtopartnerstatus"
     },
     {
       "label": "PartnerAdminController",
@@ -10036,7 +10127,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partneradmincontroller"
     },
     {
@@ -10049,21 +10140,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partneroutboundservice"
-    },
-    {
-      "label": "PartnerTokenGuard",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-token.guard.ts",
-      "source_location": "L17",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partnertokenguard"
     },
     {
       "label": "TechSpecPathSource",
@@ -10075,21 +10153,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_paths_techspecpathsource",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "techspecpathsource"
-    },
-    {
-      "label": "TechSpecStorageService",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "techspecstorageservice"
     },
     {
       "label": "OzonCrmOrderService",
@@ -11247,19 +11312,6 @@
       "community": 426,
       "community_name": "OzonSiteController",
       "norm_label": "ozonsitecontroller"
-    },
-    {
-      "label": "DtoSaveDraft",
-      "file_type": "code",
-      "source_file": "crm-new/src/scenarios/dto/save-draft.dto.ts",
-      "source_location": "L3",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto_dtosavedraft",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "dtosavedraft"
     },
     {
       "label": "DtoLocalAgentTaskAction",
@@ -12809,56 +12861,17 @@
       "norm_label": "bulkstockhistoryrow"
     },
     {
-      "label": "OzonImportPollService",
+      "label": "DtoSaveDraft",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
-      "source_location": "L18",
+      "source_file": "crm-new/src/scenarios/dto/save-draft.dto.ts",
+      "source_location": "L3",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto_dtosavedraft",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "ozonimportpollservice"
-    },
-    {
-      "label": "OzonImportService",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L38",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "ozonimportservice"
-    },
-    {
-      "label": "WarehouseChoice",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
-      "source_location": "L23",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_warehousechoice",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "warehousechoice"
-    },
-    {
-      "label": "WarehouseState",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
-      "source_location": "L15",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_warehousestate",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "warehousestate"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "dtosavedraft"
     },
     {
       "label": "AnalyticsDashboardModule",
@@ -12950,19 +12963,6 @@
       "community": 456,
       "community_name": "order-photo.module.ts",
       "norm_label": "canvasmodule"
-    },
-    {
-      "label": "GulianModule",
-      "file_type": "code",
-      "source_file": "crm-new/src/gulian/gulian.module.ts",
-      "source_location": "L10",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_gulian_gulian_module_gulianmodule",
-      "community": 456,
-      "community_name": "order-photo.module.ts",
-      "norm_label": "gulianmodule"
     },
     {
       "label": "MetrikaAnalyticsModule",
@@ -13173,6 +13173,32 @@
       "norm_label": "healthcontroller"
     },
     {
+      "label": "ApprovalOzonChatService",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L39",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "approvalozonchatservice"
+    },
+    {
+      "label": "OzonChatStartResponse",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L23",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_ozonchatstartresponse",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "ozonchatstartresponse"
+    },
+    {
       "label": "OzonApiExceptionFilter",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-api-exception.filter.ts",
@@ -13238,43 +13264,17 @@
       "norm_label": "ozonerrorbody"
     },
     {
-      "label": "OzonConnectionInfo",
+      "label": "customerChat",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
-      "source_location": "L37",
+      "source_file": "crm-new/src/order-photo/customer-chat-url.ts",
+      "source_location": "L44",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonconnectioninfo",
+      "id": "crm_new_src_order_photo_customer_chat_url_customerchat",
       "community": 47,
       "community_name": "OzonApiClient",
-      "norm_label": "ozonconnectioninfo"
-    },
-    {
-      "label": "OzonProductListResponse",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
-      "source_location": "L15",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonproductlistresponse",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "ozonproductlistresponse"
-    },
-    {
-      "label": "OzonWarehouseListResponse",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
-      "source_location": "L28",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_service_ozonwarehouselistresponse",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "ozonwarehouselistresponse"
+      "norm_label": "customerchat"
     },
     {
       "label": "directReportsConfig",
@@ -13431,32 +13431,6 @@
       "community": 48,
       "community_name": "metrika-dates.ts",
       "norm_label": "synclock"
-    },
-    {
-      "label": "YandexMetrikaClient",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/metrika-api.client.ts",
-      "source_location": "L118",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_api_client_yandexmetrikaclient",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": "yandexmetrikaclient"
-    },
-    {
-      "label": "MetrikaModule",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/metrika.module.ts",
-      "source_location": "L21",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_module_metrikamodule",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": "metrikamodule"
     },
     {
       "label": "AiAnswer",
@@ -13719,6 +13693,19 @@
       "norm_label": "loginresponse"
     },
     {
+      "label": "ClientInvoiceService",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
+      "source_location": "L41",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": "clientinvoiceservice"
+    },
+    {
       "label": "LeadController",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/lead.controller.ts",
@@ -13964,19 +13951,6 @@
       "community": 54,
       "community_name": "ozon-orders.service.ts",
       "norm_label": "shippedcandidate"
-    },
-    {
-      "label": "OzonShippedCloseService",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L51",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": "ozonshippedcloseservice"
     },
     {
       "label": "DatasetState",
@@ -14356,19 +14330,6 @@
       "norm_label": "dtobulkstockwarehouse"
     },
     {
-      "label": "OzonCatalogTemplateService",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-catalog-template.service.ts",
-      "source_location": "L59",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ozoncatalogtemplateservice",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": "ozoncatalogtemplateservice"
-    },
-    {
       "label": "UpdateOzonCatalogTemplateInput",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-catalog-template.service.ts",
@@ -14499,19 +14460,6 @@
       "norm_label": "ozonattributevaluessearchresponse"
     },
     {
-      "label": "OzonCatalogService",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": "ozoncatalogservice"
-    },
-    {
       "label": "OzonImportInfoItem",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
@@ -14549,6 +14497,32 @@
       "community": 61,
       "community_name": "ozon-attributes.ts",
       "norm_label": "ozonimportresponse"
+    },
+    {
+      "label": "WarehouseChoice",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
+      "source_location": "L23",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_warehousechoice",
+      "community": 61,
+      "community_name": "ozon-attributes.ts",
+      "norm_label": "warehousechoice"
+    },
+    {
+      "label": "WarehouseState",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
+      "source_location": "L15",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_warehousestate",
+      "community": 61,
+      "community_name": "ozon-attributes.ts",
+      "norm_label": "warehousestate"
     },
     {
       "label": "ColorGroupInput",
@@ -15329,6 +15303,19 @@
       "community": 7,
       "community_name": "order-archive.service.ts",
       "norm_label": "snapshotsource"
+    },
+    {
+      "label": "GulianModule",
+      "file_type": "code",
+      "source_file": "crm-new/src/gulian/gulian.module.ts",
+      "source_location": "L10",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_gulian_gulian_module_gulianmodule",
+      "community": 71,
+      "community_name": "gulian-outbox.service.ts",
+      "norm_label": "gulianmodule"
     },
     {
       "label": "GulianOutboxProcessorService",
@@ -18204,19 +18191,6 @@
       "norm_label": "salaryrow"
     },
     {
-      "label": "SnapshotsClient",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.ts",
-      "source_location": "L49",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_snapshotsclient",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "snapshotsclient"
-    },
-    {
       "label": "FetchLike",
       "file_type": "code",
       "source_file": "crm-new/src/metrika/metrika-api.client.ts",
@@ -18256,6 +18230,19 @@
       "norm_label": "recorded"
     },
     {
+      "label": "YandexMetrikaClient",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/metrika-api.client.ts",
+      "source_location": "L118",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_api_client_yandexmetrikaclient",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": "yandexmetrikaclient"
+    },
+    {
       "label": "MetrikaConfig",
       "file_type": "code",
       "source_file": "crm-new/src/metrika/metrika.config.ts",
@@ -18267,6 +18254,19 @@
       "community": 98,
       "community_name": "metrika-api.client.ts",
       "norm_label": "metrikaconfig"
+    },
+    {
+      "label": "MetrikaModule",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/metrika.module.ts",
+      "source_location": "L21",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_module_metrikamodule",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": "metrikamodule"
     },
     {
       "label": "MetrikaCounter",
@@ -20125,16 +20125,148 @@
       "norm_label": ".markgreeting()"
     },
     {
-      "label": ".post()",
+      "label": ".constructor()",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-api.client.ts",
-      "source_location": "L78",
+      "source_file": "crm-new/src/marketplace/ozon-catalog.controller.ts",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_api_client_ozonapiclient_post",
+      "id": "crm_new_src_marketplace_ozon_catalog_controller_ozoncatalogcontroller_constructor",
       "community": 102,
       "community_name": "OzonCredentials",
-      "norm_label": ".post()"
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-catalog-template.service.ts",
+      "source_location": "L60",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ozoncatalogtemplateservice_constructor",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".activatePublished()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L451",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_activatepublished",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".activatepublished()"
+    },
+    {
+      "label": ".applyPendingStocks()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L227",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_applypendingstocks",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".applypendingstocks()"
+    },
+    {
+      "label": ".applyStocksForAccount()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L257",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_applystocksforaccount",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".applystocksforaccount()"
+    },
+    {
+      "label": ".closeSettledPrints()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L472",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_closesettledprints",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".closesettledprints()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L41",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_constructor",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".markStockApplied()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L339",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_markstockapplied",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".markstockapplied()"
+    },
+    {
+      "label": ".pollBatch()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L346",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_pollbatch",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".pollbatch()"
+    },
+    {
+      "label": ".pollOnce()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
+      "source_location": "L196",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_pollonce",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".pollonce()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
+      "source_location": "L45",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice_constructor",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".importInfo()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
+      "source_location": "L97",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice_importinfo",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": ".importinfo()"
     },
     {
       "label": ".allOfferIds()",
@@ -23905,66 +24037,6 @@
       "norm_label": "send_one()"
     },
     {
-      "label": ".getOrder()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L52",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getorder",
-      "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": ".getorder()"
-    },
-    {
-      "label": ".getSticker()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L161",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getsticker",
-      "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": ".getsticker()"
-    },
-    {
-      "label": ".getTechSpecPhoto()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L120",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphoto",
-      "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": ".gettechspecphoto()"
-    },
-    {
-      "label": ".getTechSpecPhotoByIndex()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L129",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphotobyindex",
-      "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": ".gettechspecphotobyindex()"
-    },
-    {
-      "label": ".streamTechSpecPhoto()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L141",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_streamtechspecphoto",
-      "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": ".streamtechspecphoto()"
-    },
-    {
       "label": ".updateStatus()",
       "file_type": "code",
       "source_file": "crm-new/src/partner/partner-api.controller.ts",
@@ -23973,7 +24045,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_updatestatus",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".updatestatus()"
     },
     {
@@ -23985,7 +24057,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_frompartnerstatus",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "frompartnerstatus()"
     },
     {
@@ -23997,7 +24069,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_mappartnerstage",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "mappartnerstage()"
     },
     {
@@ -24009,7 +24081,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice_constructor",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".constructor()"
     },
     {
@@ -24021,7 +24093,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice_fetchstage",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".fetchstage()"
     },
     {
@@ -24033,7 +24105,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice_onmoduledestroy",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".onmoduledestroy()"
     },
     {
@@ -24045,7 +24117,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice_onmoduleinit",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".onmoduleinit()"
     },
     {
@@ -24057,7 +24129,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_partnerstatuspollservice_poll",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": ".poll()"
     },
     {
@@ -24069,7 +24141,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_shouldadvanceto",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "shouldadvanceto()"
     },
     {
@@ -24081,8 +24153,116 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_topartnerstatus",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "topartnerstatus()"
+    },
+    {
+      "label": ".canActivate()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-token.guard.ts",
+      "source_location": "L24",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_canactivate",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".canactivate()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-token.guard.ts",
+      "source_location": "L20",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_constructor",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".safeEqual()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-token.guard.ts",
+      "source_location": "L42",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_safeequal",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".safeequal()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L47",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_constructor",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".remove()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L162",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_remove",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".remove()"
+    },
+    {
+      "label": ".save()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L53",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_save",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".save()"
+    },
+    {
+      "label": ".saveMany()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L62",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_savemany",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".savemany()"
+    },
+    {
+      "label": ".saveOne()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L100",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_saveone",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".saveone()"
+    },
+    {
+      "label": ".validate()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L87",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_validate",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": ".validate()"
     },
     {
       "label": "arg()",
@@ -31216,7 +31396,7 @@
       "label": "Inner()",
       "file_type": "code",
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L91",
+      "source_location": "L100",
       "_callable": true,
       "_origin": "ast",
       "id": "frontend_src_components_orders_ozondeliveryblock_inner",
@@ -31511,6 +31691,30 @@
       "community": 198,
       "community_name": "metrika-period-snapshot.service.ts",
       "norm_label": ".refreshrange()"
+    },
+    {
+      "label": "fakeClient()",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L99",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_fakeclient",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "fakeclient()"
+    },
+    {
+      "label": "fakePrisma()",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L18",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_fakeprisma",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "fakeprisma()"
     },
     {
       "label": "approvalCoverage()",
@@ -33467,6 +33671,18 @@
       "community": 235,
       "community_name": "ozon-warehouse.service.ts",
       "norm_label": "towarehousestates()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-warehouse.service.ts",
+      "source_location": "L52",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_warehouse_service_ozonwarehouseservice_constructor",
+      "community": 235,
+      "community_name": "ozon-warehouse.service.ts",
+      "norm_label": ".constructor()"
     },
     {
       "label": ".editableIds()",
@@ -36625,100 +36841,64 @@
       "norm_label": ".registeraftersync()"
     },
     {
-      "label": ".constructor()",
+      "label": ".getOrder()",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-delivery.service.ts",
-      "source_location": "L33",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L52",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_delivery_service_approvaldeliveryservice_constructor",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getorder",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".constructor()"
+      "community_name": "PartnerApiController",
+      "norm_label": ".getorder()"
     },
     {
-      "label": ".constructor()",
+      "label": ".getSticker()",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L42",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L161",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_constructor",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getsticker",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".constructor()"
+      "community_name": "PartnerApiController",
+      "norm_label": ".getsticker()"
     },
     {
-      "label": ".credentials()",
+      "label": ".getTechSpecPhoto()",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L54",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L120",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_credentials",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphoto",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".credentials()"
+      "community_name": "PartnerApiController",
+      "norm_label": ".gettechspecphoto()"
     },
     {
-      "label": ".resolveChatId()",
+      "label": ".getTechSpecPhotoByIndex()",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L82",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L129",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_resolvechatid",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphotobyindex",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".resolvechatid()"
+      "community_name": "PartnerApiController",
+      "norm_label": ".gettechspecphotobyindex()"
     },
     {
-      "label": ".send()",
+      "label": ".streamTechSpecPhoto()",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L128",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L141",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_send",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_streamtechspecphoto",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".send()"
-    },
-    {
-      "label": ".translate()",
-      "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L174",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_translate",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": ".translate()"
-    },
-    {
-      "label": "ozonChatId()",
-      "file_type": "code",
-      "source_file": "crm-new/src/approval/ozon-chat.ts",
-      "source_location": "L29",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_approval_ozon_chat_ozonchatid",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "ozonchatid()"
-    },
-    {
-      "label": "ozonSheetFileName()",
-      "file_type": "code",
-      "source_file": "crm-new/src/approval/ozon-chat.ts",
-      "source_location": "L58",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_approval_ozon_chat_ozonsheetfilename",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "ozonsheetfilename()"
+      "community_name": "PartnerApiController",
+      "norm_label": ".streamtechspecphoto()"
     },
     {
       "label": "bulkShipBlocker()",
@@ -39697,30 +39877,6 @@
       "norm_label": "mockfetch()"
     },
     {
-      "label": ".mark()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
-      "source_location": "L110",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice_mark",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": ".mark()"
-    },
-    {
-      "label": ".notifyOwner()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
-      "source_location": "L164",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice_notifyowner",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": ".notifyowner()"
-    },
-    {
       "label": "argOf()",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/client-invoice.service.spec.ts",
@@ -39729,7 +39885,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_client_invoice_service_spec_argof",
       "community": 376,
-      "community_name": "ClientInvoiceService",
+      "community_name": "client-invoice.service.spec.ts",
       "norm_label": "argof()"
     },
     {
@@ -39741,56 +39897,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_client_invoice_service_spec_build",
       "community": 376,
-      "community_name": "ClientInvoiceService",
+      "community_name": "client-invoice.service.spec.ts",
       "norm_label": "build()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-review.service.ts",
-      "source_location": "L58",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_clientreviewservice_constructor",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": "build()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
-      "source_location": "L29",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_spec_build",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "build()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/lead.controller.ts",
-      "source_location": "L58",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_lead_controller_leadcontroller_constructor",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".markInvoice()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/lead.controller.ts",
-      "source_location": "L257",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_lead_controller_leadcontroller_markinvoice",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": ".markinvoice()"
     },
     {
       "label": "getPool()",
@@ -39923,6 +40031,30 @@
       "community": 380,
       "community_name": "image-cards.module.ts",
       "norm_label": "uniquebasename()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-review.service.ts",
+      "source_location": "L58",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_clientreviewservice_constructor",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": "build()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
+      "source_location": "L29",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_spec_build",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": "build()"
     },
     {
       "label": "buildMarketplacePartnerMessage()",
@@ -40647,6 +40779,54 @@
     {
       "label": ".constructor()",
       "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L24",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_constructor",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".onModuleDestroy()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L39",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_onmoduledestroy",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".onmoduledestroy()"
+    },
+    {
+      "label": ".onModuleInit()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L26",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_onmoduleinit",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".onmoduleinit()"
+    },
+    {
+      "label": ".tick()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_tick",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".tick()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-shipped-close-poll.service.ts",
       "source_location": "L26",
       "_callable": true,
@@ -40693,6 +40873,66 @@
       "norm_label": ".tick()"
     },
     {
+      "label": ".close()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L262",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_close",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".close()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L67",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_constructor",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".markDelivered()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L247",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_markdelivered",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".markdelivered()"
+    },
+    {
+      "label": ".pollOnce()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L75",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_pollonce",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".pollonce()"
+    },
+    {
+      "label": ".postingsFor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
+      "source_location": "L217",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_postingsfor",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": ".postingsfor()"
+    },
+    {
       "label": "toBool()",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/dto/client-contact.dto.ts",
@@ -40713,7 +40953,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_hasproductionitems",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "hasproductionitems()"
     },
     {
@@ -40725,7 +40965,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_constructor",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".constructor()"
     },
     {
@@ -40737,7 +40977,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_sendtopartner",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".sendtopartner()"
     },
     {
@@ -40749,7 +40989,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_streamtechspecphoto",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".streamtechspecphoto()"
     },
     {
@@ -40761,7 +41001,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_uploadtechspecphoto",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".uploadtechspecphoto()"
     },
     {
@@ -40773,7 +41013,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_viewtechspecphoto",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".viewtechspecphoto()"
     },
     {
@@ -40785,7 +41025,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_viewtechspecphotobyindex",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".viewtechspecphotobyindex()"
     },
     {
@@ -40797,7 +41037,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_constructor",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".constructor()"
     },
     {
@@ -40809,7 +41049,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_markfailed",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".markfailed()"
     },
     {
@@ -40821,44 +41061,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_sendorder",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".sendorder()"
-    },
-    {
-      "label": ".canActivate()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-token.guard.ts",
-      "source_location": "L24",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_canactivate",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".canactivate()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-token.guard.ts",
-      "source_location": "L20",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_constructor",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".safeEqual()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-token.guard.ts",
-      "source_location": "L42",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard_partnertokenguard_safeequal",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".safeequal()"
     },
     {
       "label": "getTechSpecPathAt()",
@@ -40869,7 +41073,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_paths_gettechspecpathat",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "gettechspecpathat()"
     },
     {
@@ -40881,7 +41085,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_paths_gettechspecpaths",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "gettechspecpaths()"
     },
     {
@@ -40893,20 +41097,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_paths_hastechspecfiles",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "hastechspecfiles()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L47",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_constructor",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".constructor()"
     },
     {
       "label": ".read()",
@@ -40917,68 +41109,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_read",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": ".read()"
-    },
-    {
-      "label": ".remove()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L162",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_remove",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".remove()"
-    },
-    {
-      "label": ".save()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L53",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_save",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".save()"
-    },
-    {
-      "label": ".saveMany()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L62",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_savemany",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".savemany()"
-    },
-    {
-      "label": ".saveOne()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L100",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_saveone",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".saveone()"
-    },
-    {
-      "label": ".validate()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L87",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_validate",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": ".validate()"
     },
     {
       "label": ".constructor()",
@@ -46105,162 +46237,6 @@
       "norm_label": "stockhistoryblock()"
     },
     {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
-      "source_location": "L24",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_constructor",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".onModuleDestroy()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
-      "source_location": "L39",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_onmoduledestroy",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".onmoduledestroy()"
-    },
-    {
-      "label": ".onModuleInit()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
-      "source_location": "L26",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_onmoduleinit",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".onmoduleinit()"
-    },
-    {
-      "label": ".tick()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ozonimportpollservice_tick",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".tick()"
-    },
-    {
-      "label": ".activatePublished()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L451",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_activatepublished",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".activatepublished()"
-    },
-    {
-      "label": ".applyPendingStocks()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L227",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_applypendingstocks",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".applypendingstocks()"
-    },
-    {
-      "label": ".applyStocksForAccount()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L257",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_applystocksforaccount",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".applystocksforaccount()"
-    },
-    {
-      "label": ".closeSettledPrints()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L472",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_closesettledprints",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".closesettledprints()"
-    },
-    {
-      "label": ".markStockApplied()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L339",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_markstockapplied",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".markstockapplied()"
-    },
-    {
-      "label": ".pollBatch()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L346",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_pollbatch",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".pollbatch()"
-    },
-    {
-      "label": ".pollOnce()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L196",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_pollonce",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": ".pollonce()"
-    },
-    {
-      "label": "resolveDefaultWarehouses()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
-      "source_location": "L45",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_resolvedefaultwarehouses",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "resolvedefaultwarehouses()"
-    },
-    {
-      "label": "warehouse()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.spec.ts",
-      "source_location": "L11",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_spec_warehouse",
-      "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "warehouse()"
-    },
-    {
       "label": "allowedOrigins()",
       "file_type": "code",
       "source_file": "crm-new/src/main.ts",
@@ -46585,6 +46561,102 @@
       "norm_label": "service()"
     },
     {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-delivery.service.ts",
+      "source_location": "L33",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_delivery_service_approvaldeliveryservice_constructor",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L42",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_constructor",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".credentials()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L54",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_credentials",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".credentials()"
+    },
+    {
+      "label": ".resolveChatId()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L82",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_resolvechatid",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".resolvechatid()"
+    },
+    {
+      "label": ".send()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L128",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_send",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".send()"
+    },
+    {
+      "label": ".translate()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L174",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_approvalozonchatservice_translate",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".translate()"
+    },
+    {
+      "label": "ozonChatId()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/ozon-chat.ts",
+      "source_location": "L29",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_ozon_chat_ozonchatid",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "ozonchatid()"
+    },
+    {
+      "label": "ozonSheetFileName()",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/ozon-chat.ts",
+      "source_location": "L58",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_approval_ozon_chat_ozonsheetfilename",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "ozonsheetfilename()"
+    },
+    {
       "label": ".catch()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-api-exception.filter.ts",
@@ -46631,6 +46703,18 @@
       "community": 47,
       "community_name": "OzonApiClient",
       "norm_label": ".get()"
+    },
+    {
+      "label": ".post()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-api.client.ts",
+      "source_location": "L78",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_api_client_ozonapiclient_post",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": ".post()"
     },
     {
       "label": ".postBinary()",
@@ -46681,42 +46765,6 @@
       "norm_label": "makeservice()"
     },
     {
-      "label": "posting()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
-      "source_location": "L14",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_posting",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "posting()"
-    },
-    {
-      "label": "serviceReturning()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
-      "source_location": "L30",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_servicereturning",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "servicereturning()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders.service.ts",
-      "source_location": "L156",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_service_ozonordersservice_constructor",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": ".constructor()"
-    },
-    {
       "label": ".packageLabel()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-orders.service.ts",
@@ -46729,30 +46777,6 @@
       "norm_label": ".packagelabel()"
     },
     {
-      "label": "posting()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
-      "source_location": "L19",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_posting",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "posting()"
-    },
-    {
-      "label": "serviceWith()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
-      "source_location": "L33",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_servicewith",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "servicewith()"
-    },
-    {
       "label": ".constructor()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-product-catalog.service.ts",
@@ -46760,18 +46784,6 @@
       "_callable": true,
       "_origin": "ast",
       "id": "crm_new_src_marketplace_ozon_ozon_product_catalog_service_ozonproductcatalogservice_constructor",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-warehouse.service.ts",
-      "source_location": "L52",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_warehouse_service_ozonwarehouseservice_constructor",
       "community": 47,
       "community_name": "OzonApiClient",
       "norm_label": ".constructor()"
@@ -47003,18 +47015,6 @@
       "community": 48,
       "community_name": "metrika-dates.ts",
       "norm_label": ".tryacquire()"
-    },
-    {
-      "label": ".counterId()",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/metrika-api.client.ts",
-      "source_location": "L134",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_api_client_yandexmetrikaclient_counterid",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": ".counterid()"
     },
     {
       "label": "clientPaidAtPatch()",
@@ -47631,6 +47631,30 @@
     {
       "label": ".mark()",
       "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
+      "source_location": "L110",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice_mark",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": ".mark()"
+    },
+    {
+      "label": ".notifyOwner()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-invoice.service.ts",
+      "source_location": "L164",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_invoice_service_clientinvoiceservice_notifyowner",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": ".notifyowner()"
+    },
+    {
+      "label": ".mark()",
+      "file_type": "code",
       "source_file": "crm-new/src/order-photo/client-review.service.ts",
       "source_location": "L182",
       "_callable": true,
@@ -47639,6 +47663,18 @@
       "community": 50,
       "community_name": "LeadController",
       "norm_label": ".mark()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/lead.controller.ts",
+      "source_location": "L58",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_lead_controller_leadcontroller_constructor",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": ".constructor()"
     },
     {
       "label": ".createLead()",
@@ -47651,6 +47687,18 @@
       "community": 50,
       "community_name": "LeadController",
       "norm_label": ".createlead()"
+    },
+    {
+      "label": ".markInvoice()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/lead.controller.ts",
+      "source_location": "L257",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_lead_controller_leadcontroller_markinvoice",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": ".markinvoice()"
     },
     {
       "label": ".markReviewRequest()",
@@ -48241,6 +48289,42 @@
       "norm_label": "statuslabel()"
     },
     {
+      "label": "posting()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_location": "L14",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_posting",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "posting()"
+    },
+    {
+      "label": "serviceReturning()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_location": "L30",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_servicereturning",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "servicereturning()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders.service.ts",
+      "source_location": "L156",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_service_ozonordersservice_constructor",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": ".constructor()"
+    },
+    {
       "label": ".fetchAllPages()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-orders.service.ts",
@@ -48325,6 +48409,30 @@
       "norm_label": ".toview()"
     },
     {
+      "label": "posting()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
+      "source_location": "L19",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_posting",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "posting()"
+    },
+    {
+      "label": "serviceWith()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
+      "source_location": "L33",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_servicewith",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "servicewith()"
+    },
+    {
       "label": "isMarketplaceDelivered()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-shipped-close.ts",
@@ -48347,66 +48455,6 @@
       "community": 54,
       "community_name": "ozon-orders.service.ts",
       "norm_label": "shouldcloseasshipped()"
-    },
-    {
-      "label": ".close()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L262",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_close",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": ".close()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L67",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_constructor",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".markDelivered()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L247",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_markdelivered",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": ".markdelivered()"
-    },
-    {
-      "label": ".pollOnce()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L75",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_pollonce",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": ".pollonce()"
-    },
-    {
-      "label": ".postingsFor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-shipped-close.service.ts",
-      "source_location": "L217",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ozonshippedcloseservice_postingsfor",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": ".postingsfor()"
     },
     {
       "label": ".constructor()",
@@ -48829,42 +48877,6 @@
       "norm_label": "withdate()"
     },
     {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-catalog.controller.ts",
-      "source_location": "L42",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_catalog_controller_ozoncatalogcontroller_constructor",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-catalog-template.service.ts",
-      "source_location": "L60",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ozoncatalogtemplateservice_constructor",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
-      "source_location": "L41",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ozonimportservice_constructor",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": ".constructor()"
-    },
-    {
       "label": ".submit()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
@@ -49045,30 +49057,6 @@
       "norm_label": "vattoapivalue()"
     },
     {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
-      "source_location": "L45",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice_constructor",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".importInfo()",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
-      "source_location": "L97",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ozoncatalogservice_importinfo",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": ".importinfo()"
-    },
-    {
       "label": ".importProducts()",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-catalog.service.ts",
@@ -49079,6 +49067,30 @@
       "community": 61,
       "community_name": "ozon-attributes.ts",
       "norm_label": ".importproducts()"
+    },
+    {
+      "label": "resolveDefaultWarehouses()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
+      "source_location": "L45",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_resolvedefaultwarehouses",
+      "community": 61,
+      "community_name": "ozon-attributes.ts",
+      "norm_label": "resolvedefaultwarehouses()"
+    },
+    {
+      "label": "warehouse()",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.spec.ts",
+      "source_location": "L11",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_spec_warehouse",
+      "community": 61,
+      "community_name": "ozon-attributes.ts",
+      "norm_label": "warehouse()"
     },
     {
       "label": ".addColorGroup()",
@@ -54877,30 +54889,6 @@
       "norm_label": "main()"
     },
     {
-      "label": "fakeClient()",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L99",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_fakeclient",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "fakeclient()"
-    },
-    {
-      "label": "fakePrisma()",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L18",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_fakeprisma",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "fakeprisma()"
-    },
-    {
       "label": "humanize()",
       "file_type": "code",
       "source_file": "crm-new/src/metrika/metrika-api.client.ts",
@@ -54971,6 +54959,18 @@
       "community": 98,
       "community_name": "metrika-api.client.ts",
       "norm_label": ".constructor()"
+    },
+    {
+      "label": ".counterId()",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/metrika-api.client.ts",
+      "source_location": "L134",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_api_client_yandexmetrikaclient_counterid",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": ".counterid()"
     },
     {
       "label": ".get()",
@@ -56726,6 +56726,39 @@
       "community": 101,
       "community_name": "client-greeting.service.ts",
       "norm_label": "client-telegram.spec.ts"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ts_injectable",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_service_ts_injectable",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ts_injectable",
+      "community": 102,
+      "community_name": "OzonCredentials",
+      "norm_label": "injectable"
     },
     {
       "label": "Injectable",
@@ -63284,59 +63317,59 @@
       "norm_label": "result"
     },
     {
-      "label": "Controller",
+      "label": "partner-status.dto.ts",
       "file_type": "code",
-      "source_file": "",
-      "source_location": "",
+      "source_file": "crm-new/src/partner/dto/partner-status.dto.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_controller",
+      "id": "crm_new_src_partner_dto_partner_status_dto",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "controller"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner-status.dto.ts"
     },
     {
-      "label": "Get",
+      "label": "IsString",
       "file_type": "code",
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_get",
+      "id": "crm_new_src_partner_dto_partner_status_dto_ts_isstring",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "get"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "isstring"
     },
     {
-      "label": "Param",
+      "label": "partner-api.controller.ts",
       "file_type": "code",
-      "source_file": "",
-      "source_location": "",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_param",
+      "id": "crm_new_src_partner_partner_api_controller",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "param"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner-api.controller.ts"
     },
     {
-      "label": "Res",
+      "label": "partner.module.ts",
       "file_type": "code",
-      "source_file": "",
-      "source_location": "",
+      "source_file": "crm-new/src/partner/partner.module.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_res",
+      "id": "crm_new_src_partner_partner_module",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "res"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner.module.ts"
     },
     {
-      "label": "UseGuards",
+      "label": "partner-ozon.controller.ts",
       "file_type": "code",
-      "source_file": "",
-      "source_location": "",
+      "source_file": "crm-new/src/partner/partner-ozon.controller.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_useguards",
+      "id": "crm_new_src_partner_partner_ozon_controller",
       "community": 133,
-      "community_name": "partner-status.ts",
-      "norm_label": "useguards"
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner-ozon.controller.ts"
     },
     {
       "label": "partner-status.ts",
@@ -63346,7 +63379,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "partner-status.ts"
     },
     {
@@ -63357,7 +63390,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_flow_rank",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "flow_rank"
     },
     {
@@ -63368,8 +63401,19 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_from_partner",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "from_partner"
+    },
+    {
+      "label": "PARTNER_SETTABLE_STATUSES",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-status.ts",
+      "source_location": "L46",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_status_partner_settable_statuses",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner_settable_statuses"
     },
     {
       "label": "PARTNER_STAGE_MAP",
@@ -63379,7 +63423,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_partner_stage_map",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "partner_stage_map"
     },
     {
@@ -63390,7 +63434,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "partner-status-poll.service.ts"
     },
     {
@@ -63401,7 +63445,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_poll_service_ts_injectable",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "injectable"
     },
     {
@@ -63412,7 +63456,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_spec",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "partner-status.spec.ts"
     },
     {
@@ -63423,7 +63467,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_to_partner",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "to_partner"
     },
     {
@@ -63434,8 +63478,96 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_status_tshirt_statuses",
       "community": 133,
-      "community_name": "partner-status.ts",
+      "community_name": "partner-api.controller.ts",
       "norm_label": "tshirt_statuses"
+    },
+    {
+      "label": "partner-token.guard.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-token.guard.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "partner-token.guard.ts"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_token_guard_ts_injectable",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "tech-spec-storage.service.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "tech-spec-storage.service.ts"
+    },
+    {
+      "label": "ALLOWED",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L12",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_allowed",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "allowed"
+    },
+    {
+      "label": "EXT_CONTENT_TYPE",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_ext_content_type",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "ext_content_type"
+    },
+    {
+      "label": "TECH_SPEC_MAX_BYTES",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_tech_spec_max_bytes",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "tech_spec_max_bytes"
+    },
+    {
+      "label": "TECH_SPEC_MAX_FILES",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L30",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_tech_spec_max_files",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "tech_spec_max_files"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_ts_injectable",
+      "community": 133,
+      "community_name": "partner-api.controller.ts",
+      "norm_label": "injectable"
     },
     {
       "label": "13_RELIABILITY_SECURITY.md",
@@ -75566,6 +75698,50 @@
       "community": 198,
       "community_name": "metrika-period-snapshot.service.ts",
       "norm_label": "metrika-period-snapshot.service.ts"
+    },
+    {
+      "label": "metrika-period-snapshot.service.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "metrika-period-snapshot.service.spec.ts"
+    },
+    {
+      "label": "BEHAVIOR_GOALS",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L80",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_behavior_goals",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "behavior_goals"
+    },
+    {
+      "label": "GOAL_USERS_ROW",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L97",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_goal_users_row",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "goal_users_row"
+    },
+    {
+      "label": "NOW",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
+      "source_location": "L135",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_now",
+      "community": 198,
+      "community_name": "metrika-period-snapshot.service.ts",
+      "norm_label": "now"
     },
     {
       "label": "approval/approval-coverage.ts",
@@ -88174,6 +88350,17 @@
       "norm_label": "marketplace-credentials.spec.ts"
     },
     {
+      "label": "ozon.service.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_service",
+      "community": 28,
+      "community_name": "MarketplaceAccountService",
+      "norm_label": "ozon.service.ts"
+    },
+    {
       "label": "Injectable",
       "file_type": "code",
       "source_file": "",
@@ -90913,70 +91100,59 @@
       "norm_label": "\u044d\u0442\u0430\u043f 08 \u2014 \u043a\u0430\u043d\u043e\u043d\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043c\u0435\u0442\u0440\u0438\u043a\u0438, \u0432\u043e\u0440\u043e\u043d\u043a\u0438, \u0434\u0435\u043d\u044c\u0433\u0438 \u0438 \u0441\u0440\u0430\u0432\u043d\u0435\u043d\u0438\u0435 \u043f\u0435\u0440\u0438\u043e\u0434\u043e\u0432"
     },
     {
-      "label": "approval-ozon-chat.service.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service",
-      "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "approval-ozon-chat.service.ts"
-    },
-    {
-      "label": "Injectable",
+      "label": "Controller",
       "file_type": "code",
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_approval_approval_ozon_chat_service_ts_injectable",
+      "id": "crm_new_src_partner_partner_api_controller_ts_controller",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "injectable"
+      "community_name": "PartnerApiController",
+      "norm_label": "controller"
     },
     {
-      "label": "ozon-chat.ts",
+      "label": "Get",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/ozon-chat.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_approval_ozon_chat",
+      "id": "crm_new_src_partner_partner_api_controller_ts_get",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "ozon-chat.ts"
+      "community_name": "PartnerApiController",
+      "norm_label": "get"
     },
     {
-      "label": "ozon-chat.spec.ts",
+      "label": "Param",
       "file_type": "code",
-      "source_file": "crm-new/src/approval/ozon-chat.spec.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_approval_ozon_chat_spec",
+      "id": "crm_new_src_partner_partner_api_controller_ts_param",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "ozon-chat.spec.ts"
+      "community_name": "PartnerApiController",
+      "norm_label": "param"
     },
     {
-      "label": "customer-chat-url.ts",
+      "label": "Res",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/customer-chat-url.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_customer_chat_url",
+      "id": "crm_new_src_partner_partner_api_controller_ts_res",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "customer-chat-url.ts"
+      "community_name": "PartnerApiController",
+      "norm_label": "res"
     },
     {
-      "label": "customer-chat-url.spec.ts",
+      "label": "UseGuards",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/customer-chat-url.spec.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_customer_chat_url_spec",
+      "id": "crm_new_src_partner_partner_api_controller_ts_useguards",
       "community": 31,
-      "community_name": "approval-ozon-chat.service.ts",
-      "norm_label": "customer-chat-url.spec.ts"
+      "community_name": "PartnerApiController",
+      "norm_label": "useguards"
     },
     {
       "label": "order-photo/bulk-ship.ts",
@@ -97927,7 +98103,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_client_invoice_service_spec",
       "community": 376,
-      "community_name": "ClientInvoiceService",
+      "community_name": "client-invoice.service.spec.ts",
       "norm_label": "client-invoice.service.spec.ts"
     },
     {
@@ -97938,52 +98114,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_client_invoice_service_spec_confirmed",
       "community": 376,
-      "community_name": "ClientInvoiceService",
+      "community_name": "client-invoice.service.spec.ts",
       "norm_label": "confirmed"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_invoice_service_ts_injectable",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "injectable"
-    },
-    {
-      "label": "client-review.service.spec.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_spec",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "client-review.service.spec.ts"
-    },
-    {
-      "label": "delivered",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
-      "source_location": "L13",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_spec_delivered",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "delivered"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_review_service_ts_injectable",
-      "community": 376,
-      "community_name": "ClientInvoiceService",
-      "norm_label": "injectable"
     },
     {
       "label": "crm-mcp/README.md",
@@ -98490,6 +98622,39 @@
       "community": 382,
       "community_name": "run-windows.ps1",
       "norm_label": "run-windows.ps1"
+    },
+    {
+      "label": "client-review.service.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_spec",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": "client-review.service.spec.ts"
+    },
+    {
+      "label": "delivered",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/client-review.service.spec.ts",
+      "source_location": "L13",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_spec_delivered",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": "delivered"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_review_service_ts_injectable",
+      "community": 383,
+      "community_name": "lead.controller.ts",
+      "norm_label": "injectable"
     },
     {
       "label": "photos-folder.dto.ts",
@@ -99273,6 +99438,28 @@
       "norm_label": "module"
     },
     {
+      "label": "ozon-import-poll.service.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": "ozon-import-poll.service.ts"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_import_poll_service_ts_injectable",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": "injectable"
+    },
+    {
       "label": "ozon-shipped-close-poll.service.ts",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-shipped-close-poll.service.ts",
@@ -99290,6 +99477,17 @@
       "source_location": "",
       "_origin": "ast",
       "id": "crm_new_src_marketplace_ozon_shipped_close_poll_service_ts_injectable",
+      "community": 391,
+      "community_name": "marketplace.module.ts",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ts_injectable",
       "community": 391,
       "community_name": "marketplace.module.ts",
       "norm_label": "injectable"
@@ -99489,7 +99687,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "tshirt-production-items.ts"
     },
     {
@@ -99500,7 +99698,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_no_production_items_message",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "no_production_items_message"
     },
     {
@@ -99511,30 +99709,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_spec",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "tshirt-production-items.spec.ts"
-    },
-    {
-      "label": "partner-status.dto.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/dto/partner-status.dto.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_dto_partner_status_dto",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner-status.dto.ts"
-    },
-    {
-      "label": "IsString",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_dto_partner_status_dto_ts_isstring",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "isstring"
     },
     {
       "label": "Controller",
@@ -99544,7 +99720,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_controller",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "controller"
     },
     {
@@ -99555,7 +99731,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_get",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "get"
     },
     {
@@ -99566,7 +99742,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_param",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "param"
     },
     {
@@ -99577,7 +99753,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_post",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "post"
     },
     {
@@ -99588,7 +99764,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_res",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "res"
     },
     {
@@ -99599,7 +99775,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_uploadedfiles",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "uploadedfiles"
     },
     {
@@ -99610,7 +99786,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_useguards",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "useguards"
     },
     {
@@ -99621,30 +99797,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_useinterceptors",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "useinterceptors"
-    },
-    {
-      "label": "partner-api.controller.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner-api.controller.ts"
-    },
-    {
-      "label": "partner.module.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner.module.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_module",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner.module.ts"
     },
     {
       "label": "partner-outbound-items.spec.ts",
@@ -99654,7 +99808,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_items_spec",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partner-outbound-items.spec.ts"
     },
     {
@@ -99665,7 +99819,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partner-outbound.service.ts"
     },
     {
@@ -99676,51 +99830,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_ts_injectable",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "injectable"
-    },
-    {
-      "label": "partner-ozon.controller.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-ozon.controller.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_ozon_controller",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner-ozon.controller.ts"
-    },
-    {
-      "label": "PARTNER_SETTABLE_STATUSES",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-status.ts",
-      "source_location": "L46",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_status_partner_settable_statuses",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner_settable_statuses"
-    },
-    {
-      "label": "partner-token.guard.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-token.guard.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "partner-token.guard.ts"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_token_guard_ts_injectable",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "injectable"
     },
     {
@@ -99731,74 +99841,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_paths",
       "community": 393,
-      "community_name": "partner-api.controller.ts",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "tech-spec-paths.ts"
-    },
-    {
-      "label": "tech-spec-storage.service.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "tech-spec-storage.service.ts"
-    },
-    {
-      "label": "ALLOWED",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L12",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_allowed",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "allowed"
-    },
-    {
-      "label": "EXT_CONTENT_TYPE",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L19",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_ext_content_type",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "ext_content_type"
-    },
-    {
-      "label": "TECH_SPEC_MAX_BYTES",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L29",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_tech_spec_max_bytes",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "tech_spec_max_bytes"
-    },
-    {
-      "label": "TECH_SPEC_MAX_FILES",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L30",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_tech_spec_max_files",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "tech_spec_max_files"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_ts_injectable",
-      "community": 393,
-      "community_name": "partner-api.controller.ts",
-      "norm_label": "injectable"
     },
     {
       "label": "Injectable",
@@ -104058,61 +104102,6 @@
       "norm_label": "useguards"
     },
     {
-      "label": "save-draft.dto.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/scenarios/dto/save-draft.dto.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "save-draft.dto.ts"
-    },
-    {
-      "label": "IsObject",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isobject",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "isobject"
-    },
-    {
-      "label": "IsOptional",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isoptional",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "isoptional"
-    },
-    {
-      "label": "IsString",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isstring",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "isstring"
-    },
-    {
-      "label": "MaxLength",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_maxlength",
-      "community": 427,
-      "community_name": "LocalAgentTaskService",
-      "norm_label": "maxlength"
-    },
-    {
       "label": "local-agent-task.dto.ts",
       "file_type": "code",
       "source_file": "crm-new/src/tasks/dto/local-agent-task.dto.ts",
@@ -107325,59 +107314,59 @@
       "norm_label": "status_label"
     },
     {
-      "label": "ozon-import-poll.service.ts",
+      "label": "save-draft.dto.ts",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon-import-poll.service.ts",
+      "source_file": "crm-new/src/scenarios/dto/save-draft.dto.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "ozon-import-poll.service.ts"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "save-draft.dto.ts"
     },
     {
-      "label": "Injectable",
+      "label": "IsObject",
       "file_type": "code",
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_poll_service_ts_injectable",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isobject",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "injectable"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "isobject"
     },
     {
-      "label": "Injectable",
+      "label": "IsOptional",
       "file_type": "code",
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_import_service_ts_injectable",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isoptional",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "injectable"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "isoptional"
     },
     {
-      "label": "ozon-default-warehouses.ts",
+      "label": "IsString",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_isstring",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "ozon-default-warehouses.ts"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "isstring"
     },
     {
-      "label": "ozon-default-warehouses.spec.ts",
+      "label": "MaxLength",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.spec.ts",
-      "source_location": "L1",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_spec",
+      "id": "crm_new_src_scenarios_dto_save_draft_dto_ts_maxlength",
       "community": 455,
-      "community_name": "OzonImportService",
-      "norm_label": "ozon-default-warehouses.spec.ts"
+      "community_name": "DtoSaveDraft",
+      "norm_label": "maxlength"
     },
     {
       "label": "Module",
@@ -107496,17 +107485,6 @@
       "source_location": "",
       "_origin": "ast",
       "id": "crm_new_src_canvas_canvas_module_ts_module",
-      "community": 456,
-      "community_name": "order-photo.module.ts",
-      "norm_label": "module"
-    },
-    {
-      "label": "Module",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_gulian_gulian_module_ts_module",
       "community": 456,
       "community_name": "order-photo.module.ts",
       "norm_label": "module"
@@ -108018,6 +107996,50 @@
       "norm_label": "catch"
     },
     {
+      "label": "approval-ozon-chat.service.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/approval-ozon-chat.service.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "approval-ozon-chat.service.ts"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_approval_approval_ozon_chat_service_ts_injectable",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "ozon-chat.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/ozon-chat.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_approval_ozon_chat",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "ozon-chat.ts"
+    },
+    {
+      "label": "ozon-chat.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/approval/ozon-chat.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_approval_ozon_chat_spec",
+      "community": 47,
+      "community_name": "OzonApiClient",
+      "norm_label": "ozon-chat.spec.ts"
+    },
+    {
       "label": "ozon-api-exception.filter.ts",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-api-exception.filter.ts",
@@ -108106,70 +108128,26 @@
       "norm_label": "response"
     },
     {
-      "label": "ozon-orders-catalog-filter.spec.ts",
+      "label": "customer-chat-url.ts",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_file": "crm-new/src/order-photo/customer-chat-url.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec",
+      "id": "crm_new_src_order_photo_customer_chat_url",
       "community": 47,
       "community_name": "OzonApiClient",
-      "norm_label": "ozon-orders-catalog-filter.spec.ts"
+      "norm_label": "customer-chat-url.ts"
     },
     {
-      "label": "CREDS",
+      "label": "customer-chat-url.spec.ts",
       "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
-      "source_location": "L38",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_creds",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "creds"
-    },
-    {
-      "label": "PAPA",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
-      "source_location": "L39",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_papa",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "papa"
-    },
-    {
-      "label": "ozon-orders-v4.spec.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
+      "source_file": "crm-new/src/order-photo/customer-chat-url.spec.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec",
+      "id": "crm_new_src_order_photo_customer_chat_url_spec",
       "community": 47,
       "community_name": "OzonApiClient",
-      "norm_label": "ozon-orders-v4.spec.ts"
-    },
-    {
-      "label": "CREDS",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
-      "source_location": "L17",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_creds",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "creds"
-    },
-    {
-      "label": "ozon.service.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/marketplace/ozon/ozon.service.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_service",
-      "community": 47,
-      "community_name": "OzonApiClient",
-      "norm_label": "ozon.service.ts"
+      "norm_label": "customer-chat-url.spec.ts"
     },
     {
       "label": "direct-search-query-sync.ts",
@@ -108335,39 +108313,6 @@
       "community": 48,
       "community_name": "metrika-dates.ts",
       "norm_label": "metrika_sync_lock_key"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_api_client_ts_injectable",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": "injectable"
-    },
-    {
-      "label": "metrika.module.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/metrika.module.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_module",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": "metrika.module.ts"
-    },
-    {
-      "label": "Module",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_metrika_module_ts_module",
-      "community": 48,
-      "community_name": "metrika-dates.ts",
-      "norm_label": "module"
     },
     {
       "label": "paid-at.ts",
@@ -109140,6 +109085,17 @@
       "norm_label": "ts"
     },
     {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_invoice_service_ts_injectable",
+      "community": 50,
+      "community_name": "LeadController",
+      "norm_label": "injectable"
+    },
+    {
       "label": "Controller",
       "file_type": "code",
       "source_file": "",
@@ -109811,6 +109767,39 @@
       "norm_label": "status_labels"
     },
     {
+      "label": "ozon-orders-catalog-filter.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "ozon-orders-catalog-filter.spec.ts"
+    },
+    {
+      "label": "CREDS",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_location": "L38",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_creds",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "creds"
+    },
+    {
+      "label": "PAPA",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-catalog-filter.spec.ts",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_catalog_filter_spec_papa",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "papa"
+    },
+    {
       "label": "ozon-orders.service.ts",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon/ozon-orders.service.ts",
@@ -109831,6 +109820,28 @@
       "community": 54,
       "community_name": "ozon-orders.service.ts",
       "norm_label": "injectable"
+    },
+    {
+      "label": "ozon-orders-v4.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "ozon-orders-v4.spec.ts"
+    },
+    {
+      "label": "CREDS",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-orders-v4.spec.ts",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_orders_v4_spec_creds",
+      "community": 54,
+      "community_name": "ozon-orders.service.ts",
+      "norm_label": "creds"
     },
     {
       "label": "ozon-shipped-close.ts",
@@ -109886,17 +109897,6 @@
       "community": 54,
       "community_name": "ozon-orders.service.ts",
       "norm_label": "ozon-shipped-close.service.ts"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_shipped_close_service_ts_injectable",
-      "community": 54,
-      "community_name": "ozon-orders.service.ts",
-      "norm_label": "injectable"
     },
     {
       "label": "scripts",
@@ -110812,17 +110812,6 @@
       "norm_label": "default_size_dimensions"
     },
     {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_catalog_template_service_ts_injectable",
-      "community": 61,
-      "community_name": "ozon-attributes.ts",
-      "norm_label": "injectable"
-    },
-    {
       "label": "ozon-import.service.ts",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/ozon-import.service.ts",
@@ -110988,15 +110977,26 @@
       "norm_label": "ozon-catalog.service.ts"
     },
     {
-      "label": "Injectable",
+      "label": "ozon-default-warehouses.ts",
       "file_type": "code",
-      "source_file": "",
-      "source_location": "",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "crm_new_src_marketplace_ozon_ozon_catalog_service_ts_injectable",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses",
       "community": 61,
       "community_name": "ozon-attributes.ts",
-      "norm_label": "injectable"
+      "norm_label": "ozon-default-warehouses.ts"
+    },
+    {
+      "label": "ozon-default-warehouses.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/marketplace/ozon/ozon-default-warehouses.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_marketplace_ozon_ozon_default_warehouses_spec",
+      "community": 61,
+      "community_name": "ozon-attributes.ts",
+      "norm_label": "ozon-default-warehouses.spec.ts"
     },
     {
       "label": "ozon-print.service.ts",
@@ -113571,6 +113571,17 @@
       "community": 71,
       "community_name": "gulian-outbox.service.ts",
       "norm_label": "gulian.module.ts"
+    },
+    {
+      "label": "Module",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_gulian_gulian_module_ts_module",
+      "community": 71,
+      "community_name": "gulian-outbox.service.ts",
+      "norm_label": "module"
     },
     {
       "label": "gulian-outbox-processor.service.ts",
@@ -121010,50 +121021,6 @@
       "norm_label": "metrika-smoke.ts"
     },
     {
-      "label": "metrika-period-snapshot.service.spec.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "metrika-period-snapshot.service.spec.ts"
-    },
-    {
-      "label": "BEHAVIOR_GOALS",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L80",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_behavior_goals",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "behavior_goals"
-    },
-    {
-      "label": "GOAL_USERS_ROW",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L97",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_goal_users_row",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "goal_users_row"
-    },
-    {
-      "label": "NOW",
-      "file_type": "code",
-      "source_file": "crm-new/src/metrika/analytics/metrika-period-snapshot.service.spec.ts",
-      "source_location": "L135",
-      "_origin": "ast",
-      "id": "crm_new_src_metrika_analytics_metrika_period_snapshot_service_spec_now",
-      "community": 98,
-      "community_name": "metrika-api.client.ts",
-      "norm_label": "now"
-    },
-    {
       "label": "metrika-api.client.ts",
       "file_type": "code",
       "source_file": "crm-new/src/metrika/metrika-api.client.ts",
@@ -121131,6 +121098,17 @@
       "norm_label": "config"
     },
     {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_api_client_ts_injectable",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": "injectable"
+    },
+    {
       "label": "metrika.config.ts",
       "file_type": "code",
       "source_file": "crm-new/src/metrika/metrika.config.ts",
@@ -121151,6 +121129,28 @@
       "community": 98,
       "community_name": "metrika-api.client.ts",
       "norm_label": "metrika.config.spec.ts"
+    },
+    {
+      "label": "metrika.module.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/metrika/metrika.module.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_module",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": "metrika.module.ts"
+    },
+    {
+      "label": "Module",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_metrika_metrika_module_ts_module",
+      "community": 98,
+      "community_name": "metrika-api.client.ts",
+      "norm_label": "module"
     },
     {
       "label": "metrika.types.ts",
@@ -149008,7 +149008,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "frontend/src/components/orders/OrderDetail.tsx",
-      "source_location": "L1454",
+      "source_location": "L1464",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_orderdetail_orderdetail",
@@ -149283,7 +149283,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L123",
+      "source_location": "L132",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock_inner",
@@ -149295,7 +149295,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L141",
+      "source_location": "L150",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock_inner",
@@ -149307,7 +149307,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L189",
+      "source_location": "L198",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock_inner",
@@ -149320,7 +149320,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L86",
+      "source_location": "L95",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock_ozondeliveryblock",
@@ -337547,6 +337547,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
+      "source_location": "L100",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "frontend_src_components_orders_ozondeliveryblock",
+      "target": "frontend_src_components_orders_ozondeliveryblock_inner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
       "source_location": "L40",
       "weight": 1.0,
       "_origin": "ast",
@@ -337585,17 +337596,6 @@
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock",
       "target": "frontend_src_components_orders_ozondeliveryblock_ozondeliveryblock",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L91",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "frontend_src_components_orders_ozondeliveryblock",
-      "target": "frontend_src_components_orders_ozondeliveryblock_inner",
       "confidence_score": 1.0
     },
     {
@@ -371423,7 +371423,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "frontend/src/components/orders/OzonDeliveryBlock.tsx",
-      "source_location": "L175",
+      "source_location": "L184",
       "weight": 1.0,
       "_origin": "ast",
       "source": "frontend_src_components_orders_ozondeliveryblock_inner",
@@ -371431,5 +371431,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "1fea15a985b1ade17f492e188bdd15091e1b5602"
+  "built_at_commit": "c8a03f8e2ea373c34614ef5fe7240e69581bbbe7"
 }

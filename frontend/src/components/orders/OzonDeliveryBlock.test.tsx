@@ -74,4 +74,26 @@ describe('блок «Доставка Ozon»', () => {
     expect(ozonDeliveryApi.findPoints).toHaveBeenCalledWith('г. Москва, Сиреневый бульвар 4/1');
     await vi.waitFor(() => expect(set).toHaveBeenCalledWith('o1', { pickupPoint: '77' }));
   });
+
+  it('внесли доплату — кнопка включается без перезагрузки страницы', async () => {
+    const unpaid = { ...lead, blocker: 'Клиент ещё не доплатил 500 ₽.' };
+    const view = vi.spyOn(ozonDeliveryApi, 'view').mockResolvedValue(unpaid);
+    const client = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o1" revision="PRINTED|0" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('button', { name: /Создать отправление/ })).toBeDisabled();
+
+    view.mockResolvedValue({ ...lead, blocker: null });
+    rerender(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o1" revision="PRINTED|500" />
+      </QueryClientProvider>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled(),
+    );
+  });
 });

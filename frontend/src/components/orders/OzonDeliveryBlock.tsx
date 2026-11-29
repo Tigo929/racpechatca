@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
@@ -65,13 +65,22 @@ function day(v: string | null) {
   return v ? new Date(v).toLocaleDateString('ru-RU') : null;
 }
 
-export function OzonDeliveryBlock({ orderId }: { orderId: string }) {
+export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revision?: string }) {
   const qc = useQueryClient();
   const key = ['ozon-delivery', orderId];
   const { data, isLoading, error } = useQuery({
     queryKey: key,
     queryFn: () => ozonDeliveryApi.view(orderId),
   });
+
+  // Оплата и статус живут в самом заказе, а «можно ли отправлять» считает
+  // сервер. Поменялся заказ — тихо перечитываем блок, без перезагрузки страницы.
+  const seen = useRef(revision);
+  useEffect(() => {
+    if (seen.current === revision) return;
+    seen.current = revision;
+    void qc.invalidateQueries({ queryKey: ['ozon-delivery', orderId] });
+  }, [revision, orderId, qc]);
 
   const put = (v: DeliveryView) => {
     qc.setQueryData(key, v);

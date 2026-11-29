@@ -1368,7 +1368,17 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
           {isAdmin && !marketplace && order.deliveryMethod === "OZON_PVZ" && (
             // Во всю ширину сетки: в узкой колонке поля и цифры обрезались.
             <div className="sm:col-span-2 lg:col-span-3">
-              <OzonDeliveryBlock orderId={order.id} />
+              <OzonDeliveryBlock
+                orderId={order.id}
+                // Внесли доплату, сменили статус или сумму — блок сам
+                // перепроверит, можно ли создавать отправление.
+                revision={[
+                  order.status,
+                  order.prepaidAmount ?? "",
+                  order.clientPaidAt ?? "",
+                  order.totalOrder ?? "",
+                ].join("|")}
+              />
             </div>
           )}
           {isAdmin && (
