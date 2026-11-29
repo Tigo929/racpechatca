@@ -163,34 +163,78 @@ describe('человек узнаётся по любой примете (29.11.
 
   it('цепочкой: ник → телефон → пользователь MAX', () => {
     const asked = alreadyAskedIdentities([
-      { communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/petr', reviewRequestSentAt: new Date() },
-      { communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/petr', recipientPhone: '+79161234567' },
-      { communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/555123', note: 'Телефон: 89161234567' },
+      {
+        communicationPlatform: 'TELEGRAM',
+        urlCommunication: 'https://t.me/petr',
+        reviewRequestSentAt: new Date(),
+      },
+      {
+        communicationPlatform: 'TELEGRAM',
+        urlCommunication: 'https://t.me/petr',
+        recipientPhone: '+79161234567',
+      },
+      {
+        communicationPlatform: 'MAX',
+        urlCommunication: 'https://web.max.ru/555123',
+        note: 'Телефон: 89161234567',
+      },
     ]);
-    const next = { communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/555123' };
+    const next = {
+      communicationPlatform: 'MAX',
+      urlCommunication: 'https://web.max.ru/555123',
+    };
     expect(skipAlreadyAsked([next], asked)).toHaveLength(0);
   });
 
   it('ссылка web.max.ru/<id> — это не телефон', () => {
-    const keys = clientKeys({ communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/3112970945' });
+    const keys = clientKeys({
+      communicationPlatform: 'MAX',
+      urlCommunication: 'https://web.max.ru/3112970945',
+    });
     expect(keys).toContain('maxid:3112970945');
     expect(keys.some((k) => k.startsWith('phone:'))).toBe(false);
   });
 
   it('разные люди не склеиваются', () => {
     const asked = alreadyAskedIdentities([
-      { communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/ivan', clientReviewLeft: true },
+      {
+        communicationPlatform: 'TELEGRAM',
+        urlCommunication: 'https://t.me/ivan',
+        clientReviewLeft: true,
+      },
     ]);
     expect(
-      skipAlreadyAsked([{ communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/maria' }], asked),
+      skipAlreadyAsked(
+        [
+          {
+            communicationPlatform: 'TELEGRAM',
+            urlCommunication: 'https://t.me/maria',
+          },
+        ],
+        asked,
+      ),
     ).toHaveLength(1);
   });
 
   it('прошлые заказы того же клиента находятся, свой — нет', () => {
     const orders = [
-      { id: 'now', communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/1', recipientPhone: '+79990001122' },
-      { id: 'old', communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/someone', note: 'Телефон: 89990001122' },
-      { id: 'other', communicationPlatform: 'TELEGRAM', urlCommunication: 'https://t.me/stranger' },
+      {
+        id: 'now',
+        communicationPlatform: 'MAX',
+        urlCommunication: 'https://web.max.ru/1',
+        recipientPhone: '+79990001122',
+      },
+      {
+        id: 'old',
+        communicationPlatform: 'TELEGRAM',
+        urlCommunication: 'https://t.me/someone',
+        note: 'Телефон: 89990001122',
+      },
+      {
+        id: 'other',
+        communicationPlatform: 'TELEGRAM',
+        urlCommunication: 'https://t.me/stranger',
+      },
     ];
     expect(samePersonOrders(orders, 'now').map((o) => o.id)).toEqual(['old']);
   });

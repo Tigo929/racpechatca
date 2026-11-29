@@ -95,7 +95,8 @@ export function waitsForAutoReview(
   // очередь автоотправки (reviewTelegramContact).
   const telegram =
     order.clientTelegram?.trim() ||
-    (order.communicationPlatform === 'TELEGRAM' && order.urlCommunication?.trim());
+    (order.communicationPlatform === 'TELEGRAM' &&
+      order.urlCommunication?.trim());
   if (!telegram) return false;
   // Попытка уже была: удачная закрывает вопрос, неудачная — повод позвать
   // человека, а не ждать дальше.

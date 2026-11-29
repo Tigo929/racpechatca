@@ -36,7 +36,9 @@ function build(rows: Record<string, unknown>[], asked: string[] = []) {
   const sendToOwner = jest.fn().mockResolvedValue(true);
   // Кому про отзыв уже писали — отдельный сервис: очередь только
   // просеивает своих кандидатов его набором.
-  const audience = { askedIdentities: jest.fn().mockResolvedValue(new Set(asked)) };
+  const audience = {
+    askedIdentities: jest.fn().mockResolvedValue(new Set(asked)),
+  };
   const service = new ClientReviewService(
     { orderPhoto: { findMany, update } } as never,
     { sendToOwner } as never,
@@ -134,7 +136,10 @@ describe('просьба об отзыве уходит клиенту сама'
         {
           OR: [
             { clientTelegram: { not: null } },
-            { communicationPlatform: 'TELEGRAM', urlCommunication: { not: '' } },
+            {
+              communicationPlatform: 'TELEGRAM',
+              urlCommunication: { not: '' },
+            },
           ],
         },
       ],
@@ -177,7 +182,11 @@ describe('Telegram клиента только в ссылке для связи
 
   it('переписка в MAX — сама не уходит (в MAX из фона не написать)', async () => {
     const { service } = build([
-      { ...pickedUp, communicationPlatform: 'MAX', urlCommunication: 'https://web.max.ru/311297094' },
+      {
+        ...pickedUp,
+        communicationPlatform: 'MAX',
+        urlCommunication: 'https://web.max.ru/311297094',
+      },
     ]);
     expect(await service.pending(5)).toHaveLength(0);
   });

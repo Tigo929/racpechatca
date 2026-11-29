@@ -68,7 +68,8 @@ export class ClientHistoryService {
     const asked = same
       .filter((o) => o.reviewRequestSentAt)
       .sort(
-        (a, b) => b.reviewRequestSentAt!.getTime() - a.reviewRequestSentAt!.getTime(),
+        (a, b) =>
+          b.reviewRequestSentAt!.getTime() - a.reviewRequestSentAt!.getTime(),
       )[0];
     return {
       orders: same.map((o) => ({

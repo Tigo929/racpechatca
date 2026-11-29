@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
-import { ClientHistoryBanner, clientHistoryApi } from './ClientHistoryBanner';
+import { ClientHistoryBanner } from './ClientHistoryBanner';
+import { clientHistoryApi } from '../../api/clientHistory';
 
 function show(data: Awaited<ReturnType<typeof clientHistoryApi.get>>) {
   vi.spyOn(clientHistoryApi, 'get').mockResolvedValue(data);

@@ -82,7 +82,10 @@ export function clientIdentity(order: ClientIdentitySource): string | null {
 }
 
 /** «Телефон: …» → значение. Первая такая строка примечания. */
-function noteValue(note: string | null | undefined, label: string): string | null {
+function noteValue(
+  note: string | null | undefined,
+  label: string,
+): string | null {
   const re = new RegExp(`^\\s*${label}\\s*:\\s*(.+?)\\s*$`, 'im');
   return re.exec(note ?? '')?.[1]?.trim() || null;
 }
@@ -211,9 +214,8 @@ export function alreadyAskedIdentities(
     reviewRequestSentAt?: Date | null;
   })[],
 ): Set<string> {
-  return personKeysWhere(
-    pastOrders,
-    (o) => Boolean(o.clientReviewLeft || o.reviewRequestSentAt),
+  return personKeysWhere(pastOrders, (o) =>
+    Boolean(o.clientReviewLeft || o.reviewRequestSentAt),
   );
 }
 
@@ -236,10 +238,9 @@ export function skipAlreadyAsked<T extends ClientIdentitySource>(
  * Все заказы того же человека, что у заказа targetId (сам он не входит).
  * Сводит по той же цепочке примет, что и правило отзывов.
  */
-export function samePersonOrders<T extends ClientIdentitySource & { id: string }>(
-  orders: readonly T[],
-  targetId: string,
-): T[] {
+export function samePersonOrders<
+  T extends ClientIdentitySource & { id: string },
+>(orders: readonly T[], targetId: string): T[] {
   const keys = personKeysWhere(orders, (o) => o.id === targetId);
   if (keys.size === 0) return [];
   return orders.filter((o) => o.id !== targetId && samePerson(o, keys));
