@@ -89,9 +89,7 @@ describe('копия правил во фронтенде', () => {
         .replace(/\s+/g, ' ')
         .trim();
 
-    const backend = cut(
-      readFileSync(join(__dirname, 'business.ts'), 'utf8'),
-    );
+    const backend = cut(readFileSync(join(__dirname, 'business.ts'), 'utf8'));
     const frontend = cut(
       readFileSync(
         join(__dirname, '../../../frontend/src/config/business.ts'),

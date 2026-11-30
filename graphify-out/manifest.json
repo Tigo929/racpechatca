@@ -5455,18 +5455,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.service.ts": {
-    "mtime": 1793952850.820927,
-    "ast_hash": "88954cb89d5ca7d8cb3a7733c4462563",
+    "mtime": 1796061991.5837157,
+    "ast_hash": "93b47d2c6183773ab9ac28ef4f8337bf",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.spec.ts": {
-    "mtime": 1793952850.820927,
-    "ast_hash": "987e21253ceff2987c88ca435a2f6e75",
+    "mtime": 1796061989.0416584,
+    "ast_hash": "c8fc3e2b1ef3851e707f9f1154775430",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1793951862.7671614,
-    "ast_hash": "3975359edf88f58d1702461fc181ca19",
+    "mtime": 1796061991.6523907,
+    "ast_hash": "3ebed6a96d19b27122a37c4eae1f8bd8",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {
@@ -5640,8 +5640,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/pickup-address.spec.ts": {
-    "mtime": 1794843160.915974,
-    "ast_hash": "76e782174878223387d23a68e46261cf",
+    "mtime": 1796061991.6635487,
+    "ast_hash": "7d1c47d38d09ac7cab146a0cb4c77034",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-polling.spec.ts": {

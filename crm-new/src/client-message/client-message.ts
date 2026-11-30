@@ -43,6 +43,13 @@ export interface ClientMessageOrder {
   productCategory?: string | null;
   status?: string | null;
   deliveryMethod: string;
+  /** Пункт Ozon уже выбран (на карте сайта или менеджером). */
+  pickupPointId?: string | null;
+  pickupPointNumber?: string | null;
+  /** Телефон получателя посылки. */
+  recipientPhone?: string | null;
+  /** Примечание заявки: с сайта там «Телефон: …». */
+  note?: string | null;
   deliveryCost?: number | null;
   discountAmount?: number | null;
   designDevelopmentCost?: number | null;
@@ -284,26 +291,71 @@ function requisiteLines(order: ClientMessageOrder): string[] {
   ];
 }
 
+/** Пункт выдачи уже известен — спрашивать его у клиента не нужно. */
+function pvzKnown(order: ClientMessageOrder): boolean {
+  return Boolean(
+    order.pickupPointId?.trim() || order.pickupPointNumber?.trim(),
+  );
+}
+
+/** Телефон получателя уже есть: в карточке или в заявке с сайта. */
+function phoneKnown(order: ClientMessageOrder): boolean {
+  if (order.recipientPhone?.trim()) return true;
+  return /^\s*Телефон\s*:\s*\S/im.test(order.note ?? '');
+}
+
 /**
- * Напоминание про ПВЗ.
+ * Пункт выдачи: спросить или сказать, где следить за посылкой
+ * (правила владельца от 30.11.2026).
  *
- * Без пункта выдачи и телефона заявку на доставку не оформить, и в длинном
- * сообщении эта строка терялась. Слово «Важно» и пустая строка выделяют её
- * одинаково во всех каналах — в отличие от разметки, которая в Авито и MAX
- * показалась бы звёздочками.
+ * • Подтверждение: спрашиваем пункт и телефон, только если их ещё нет.
+ *   Клиент с сайта выбрал пункт на карте и оставил телефон — повторно
+ *   не спрашиваем. Ручная заявка — спрашиваем в первый раз.
+ * • Счёт на остаток: пункт уже известен с подтверждения, повторять его
+ *   клиент не должен. Вместо просьбы — где следить за посылкой Ozon.
+ *   Если пункта всё-таки нет (не прислали в первый раз), просьба остаётся:
+ *   без неё заявку на отгрузку не создать.
+ *
+ * «Важно» и пустая строка выделяют строку одинаково во всех каналах —
+ * разметка в Авито и MAX показалась бы звёздочками.
  */
-function pvzLines(deliveryMethod: string): string[] {
-  const point =
-    deliveryMethod === 'YANDEX_PVZ'
-      ? 'Яндекс ПВЗ'
-      : deliveryMethod === 'OZON_PVZ'
-        ? 'Ozon ПВЗ'
-        : null;
-  if (!point) return [];
-  return [
-    '',
-    `📦 Важно: после оплаты пришлите чек и сообщите удобный ${point} и номер телефона — оформим заявку на доставку.`,
-  ];
+function pvzLines(
+  order: ClientMessageOrder,
+  kind: ClientMessageKind,
+): string[] {
+  const method = order.deliveryMethod;
+  if (method !== 'YANDEX_PVZ' && method !== 'OZON_PVZ') return [];
+  const point = method === 'YANDEX_PVZ' ? 'Яндекс ПВЗ' : 'Ozon ПВЗ';
+
+  // Яндекс — старый способ, пункт у нас не хранится: просим как раньше.
+  if (method === 'YANDEX_PVZ') {
+    return [
+      '',
+      `📦 Важно: после оплаты пришлите чек и сообщите удобный ${point} и номер телефона — оформим заявку на доставку.`,
+    ];
+  }
+
+  const hasPoint = pvzKnown(order);
+  const hasPhone = phoneKnown(order);
+  const lines: string[] = [];
+  if (!hasPoint || !hasPhone) {
+    const ask = !hasPoint
+      ? hasPhone
+        ? `удобный ${point}`
+        : `удобный ${point} и номер телефона`
+      : 'номер телефона получателя';
+    lines.push(
+      '',
+      `📦 Важно: после оплаты пришлите чек и сообщите ${ask} — оформим заявку на доставку.`,
+    );
+  }
+  if (kind === 'READY' && hasPoint) {
+    lines.push(
+      '',
+      '📦 Статус посылки можно отслеживать в приложении Ozon — по номеру телефона, на который оформлена доставка.',
+    );
+  }
+  return lines;
 }
 
 /**
@@ -416,7 +468,7 @@ export function buildClientMessage(
     ...requisiteLines(order),
     '',
     ...callToActionLines(order, kind),
-    ...pvzLines(order.deliveryMethod),
+    ...pvzLines(order, kind),
     '',
     kind === 'CONFIRMATION'
       ? 'Спасибо за доверие! Приступаем к работе 🙌'

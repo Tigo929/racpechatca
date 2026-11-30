@@ -179,6 +179,50 @@ describe('сообщение клиенту', () => {
     );
   });
 
+  describe('пункт Ozon (правила владельца 30.11.2026)', () => {
+    const site = {
+      deliveryMethod: 'OZON_PVZ',
+      deliveryCost: 300,
+      pickupPointId: '1011000000123',
+      pickupPointNumber: '56-27',
+      note: 'Имя: Анна\nТелефон: +7 999 000-11-22',
+    };
+
+    it('с сайта пункт и телефон уже известны — в подтверждении не спрашиваем', () => {
+      const text = buildClientMessage(order(site), 'CONFIRMATION');
+      expect(text).not.toContain('сообщите');
+      expect(text).not.toContain('приложении Ozon');
+    });
+
+    it('в счёте на остаток не спрашиваем, а говорим, где следить', () => {
+      const text = buildClientMessage(order(site), 'READY');
+      expect(text).not.toContain('сообщите');
+      expect(text).toContain('отслеживать в приложении Ozon');
+    });
+
+    it('ручная заявка без пункта — в подтверждении спрашиваем', () => {
+      const text = buildClientMessage(
+        order({ deliveryMethod: 'OZON_PVZ', deliveryCost: 300 }),
+        'CONFIRMATION',
+      );
+      expect(text).toContain('сообщите удобный Ozon ПВЗ и номер телефона');
+    });
+
+    it('ручная заявка, пункт уже вписан — в счёте не спрашиваем', () => {
+      const text = buildClientMessage(
+        order({
+          deliveryMethod: 'OZON_PVZ',
+          deliveryCost: 300,
+          pickupPointNumber: '56-27',
+          recipientPhone: '+79990001122',
+        }),
+        'READY',
+      );
+      expect(text).not.toContain('сообщите');
+      expect(text).toContain('отслеживать в приложении Ozon');
+    });
+  });
+
   it('размер футболки назван буквой и номером на бирке', () => {
     // На изделии стоит «54», в карточке маркетплейса тоже «54», а в нашей
     // базе размер хранится как XXL. Клиент должен увидеть обе записи
