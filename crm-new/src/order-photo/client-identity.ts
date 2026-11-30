@@ -34,11 +34,22 @@ function phoneKey(value: string): string | null {
   return `7${tail}`;
 }
 
-/** Идентификатор диалога Авито из ссылки на переписку. */
+/**
+ * Идентификатор диалога Авито из ссылки на переписку.
+ *
+ * Ссылка выглядит как …/profile/messenger/channel/u2i-VzQm…~2~L5Ba…
+ * Раньше отсюда бралось слово «channel» — одно на всех, и все клиенты
+ * с Авито считались одним человеком (30.11.2026, заказ 20261121-159).
+ * Берём именно номер диалога: последний кусок пути до «?».
+ */
 function avitoChatKey(value: string): string | null {
   const match =
-    /avito\.ru\/[^\s]*?(?:messenger|chat)\/[^\s/?#]*?([\w-]{6,})/i.exec(value);
-  return match ? match[1].toLowerCase() : null;
+    /avito\.ru\/[^\s?#]*?(?:messenger|chat)\/(?:channel\/)?([\w~-]{6,})/i.exec(
+      value,
+    );
+  const id = match?.[1];
+  if (!id || /^(?:channel|messenger|chat)$/i.test(id)) return null;
+  return id.toLowerCase();
 }
 
 export interface ClientIdentitySource {

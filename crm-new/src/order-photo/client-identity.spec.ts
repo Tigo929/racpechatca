@@ -56,6 +56,22 @@ describe('кто перед нами — один и тот же клиент', 
     expect(b).toBe(a);
   });
 
+  it('разные диалоги Авито — разные люди (заказ 20261121-159)', () => {
+    const a = clientIdentity({
+      communicationPlatform: 'AVITO',
+      urlCommunication:
+        'https://www.avito.ru/profile/messenger/channel/u2i-VzQmkRQFIoY~2~L5Bal87Q',
+    });
+    const b = clientIdentity({
+      communicationPlatform: 'AVITO',
+      urlCommunication:
+        'https://m.avito.ru/profile/messenger/channel/u2i-AbCdEfGhIjK~2~Zz9yXx?sid=1',
+    });
+    expect(a).toBe('avito:u2i-vzqmkrqfioy~2~l5bal87q');
+    expect(b).toBe('avito:u2i-abcdefghijk~2~zz9yxx');
+    expect(a).not.toBe(b);
+  });
+
   it('покупателя Ozon без Telegram опознать нечем — и мы это признаём', () => {
     // Ссылка на чат своя у каждого отправления, идентификатора покупателя
     // площадка не отдаёт. Ключа нет — заказ остаётся сам по себе.
