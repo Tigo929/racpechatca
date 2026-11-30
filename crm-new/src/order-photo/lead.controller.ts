@@ -15,18 +15,13 @@ import { Throttle } from '@nestjs/throttler';
 import { OrderPhotoService } from './order-photo.service';
 import { DtoCreateLead } from './dto/create-lead.dto';
 import { DtoPhotosShortfall } from './dto/photos-shortfall.dto';
-import {
-  DtoPhotosFolder,
-  DtoPhotosOrderNumber,
-} from './dto/photos-folder.dto';
+import { DtoPhotosFolder, DtoPhotosOrderNumber } from './dto/photos-folder.dto';
 import { SiteLeadTokenGuard } from './site-lead-token.guard';
 import { ClientGreetingService } from './client-greeting.service';
 import { isGreetingStatus } from './client-greeting';
-import {
-  ClientDraftService,
-  isDraftStatus,
-} from './client-draft.service';
+import { ClientDraftService, isDraftStatus } from './client-draft.service';
 import { ClientReviewService } from './client-review.service';
+import { ArrivalNoticeService } from './arrival-notice.service';
 import { ClientReplyService } from './client-reply.service';
 import { ClientInvoiceService } from './client-invoice.service';
 
@@ -60,6 +55,7 @@ export class LeadController {
     private readonly greeting: ClientGreetingService,
     private readonly draft: ClientDraftService,
     private readonly clientReview: ClientReviewService,
+    private readonly arrivalNotice: ArrivalNoticeService,
     private readonly clientReply: ClientReplyService,
     private readonly clientInvoice: ClientInvoiceService,
   ) {}
@@ -131,9 +127,7 @@ export class LeadController {
   async pendingGreetings(@Query('limit') limit?: string) {
     const parsed = Number.parseInt(limit ?? '20', 10);
     return {
-      items: await this.greeting.pending(
-        Number.isFinite(parsed) ? parsed : 20,
-      ),
+      items: await this.greeting.pending(Number.isFinite(parsed) ? parsed : 20),
     };
   }
 
@@ -205,6 +199,33 @@ export class LeadController {
       throw new BadRequestException(`Неизвестный итог: ${status}`);
     }
     await this.clientReview.mark(id, status);
+    return { ok: true };
+  }
+
+  /*
+   * «Заказ прибыл в пункт Ozon» — клиенту в Telegram, тем же воркером.
+   * Отдаётся номер заказа, ник и готовый текст.
+   */
+  @Get('arrival/pending')
+  async pendingArrivalNotices(@Query('limit') limit?: string) {
+    const parsed = Number.parseInt(limit ?? '5', 10);
+    return {
+      items: await this.arrivalNotice.pending(
+        Number.isFinite(parsed) ? parsed : 5,
+      ),
+    };
+  }
+
+  @Post('arrival/mark')
+  @HttpCode(200)
+  async markArrivalNotice(@Body() body: { id?: string; status?: string }) {
+    const id = (body.id ?? '').trim();
+    const status = (body.status ?? '').trim();
+    if (!id) throw new BadRequestException('Не указан заказ.');
+    if (!isGreetingStatus(status)) {
+      throw new BadRequestException(`Неизвестный итог: ${status}`);
+    }
+    await this.arrivalNotice.mark(id, status);
     return { ok: true };
   }
 

@@ -17,7 +17,7 @@ from telethon.errors import (
     UsernameNotOccupiedError,
 )
 
-from review_queue import ReviewQueue, send_review_request
+from review_queue import ArrivalQueue, ReviewQueue, send_review_request
 
 
 class FakeClient:
@@ -133,6 +133,19 @@ class QueueTest(unittest.TestCase):
         path, body = http.posted[0]
         self.assertIn("/review/mark", path)
         self.assertIn('"status":"sent"', body)
+
+    def test_arrival_queue_uses_its_own_paths(self):
+        # «Заказ прибыл» — отдельная очередь CRM: итог не должен попасть
+        # в отметку об отзыве.
+        http = FakeHttp(
+            [{"id": "o1", "numberOrder": "20261130-001", "username": "client",
+              "text": "Ваш заказ прибыл"}]
+        )
+        client = FakeClient()
+        self.assertTrue(asyncio.run(ArrivalQueue(http, "с").process_one(client)))
+        self.assertIn("/arrival/pending", http.get_path)
+        self.assertIn("/arrival/mark", http.posted[0][0])
+        self.assertEqual(client.sent, [("Ваш заказ прибыл", False)])
 
     def test_empty_text_is_not_invented(self):
         # Текст собирает CRM. Пустой — рассогласование версий: отправить

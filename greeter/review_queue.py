@@ -46,6 +46,11 @@ MAX_FLOOD_WAIT = 300
 class ReviewQueue:
     """Очередь просьб об отзыве: спросить у CRM, отправить, отчитаться."""
 
+    # Путь очереди в CRM и как её называть в журнале. Та же механика
+    # служит и сообщению «заказ прибыл в пункт» (ArrivalQueue ниже).
+    path = "/review"
+    what = "Просьба об отзыве"
+
     def __init__(self, http: httpx.AsyncClient, secret: str):
         self.http = http
         self.secret = secret
@@ -59,7 +64,7 @@ class ReviewQueue:
         # неподписанный запрос независимо от метода, и очередь без неё
         # молча выглядит пустой.
         response = await self.http.get(
-            PREFIX + "/review/pending",
+            PREFIX + self.path + "/pending",
             params={"limit": limit},
             headers=sign(self.secret, ""),
         )
@@ -69,7 +74,7 @@ class ReviewQueue:
     async def mark(self, order_id: str, status: str) -> None:
         body = json.dumps({"id": order_id, "status": status}, separators=(",", ":"))
         response = await self.http.post(
-            PREFIX + "/review/mark",
+            PREFIX + self.path + "/mark",
             content=body,
             headers={"Content-Type": "application/json", **sign(self.secret, body)},
         )
@@ -83,13 +88,14 @@ class ReviewQueue:
             if not self._unavailable:
                 self._unavailable = True
                 log.warning(
-                    "Очередь отзывов недоступна (%s) — молчу до восстановления",
+                    "Очередь %s недоступна (%s) — молчу до восстановления",
+                    self.path,
                     type(exc).__name__,
                 )
             return False
         if self._unavailable:
             self._unavailable = False
-            log.info("Очередь отзывов снова отвечает")
+            log.info("Очередь %s снова отвечает", self.path)
         if not items:
             return False
 
@@ -108,7 +114,8 @@ class ReviewQueue:
 
         status = await send_review_request(client, item["username"], text)
         log.info(
-            "Просьба об отзыве по заказу %s для @%s: %s",
+            "%s по заказу %s для @%s: %s",
+            self.what,
             item.get("numberOrder", item["id"]),
             item["username"],
             status,
@@ -124,8 +131,19 @@ class ReviewQueue:
             # просьбу дважды. Неприятно, но лучше, чем молча не отправить:
             # повтор заметен, а тишина — нет.
             log.warning(
-                "Не удалось отметить просьбу об отзыве по заказу %s", order_id
+                "Не удалось отметить итог (%s) по заказу %s", self.path, order_id
             )
+
+
+class ArrivalQueue(ReviewQueue):
+    """«Заказ прибыл в пункт Ozon — можно забирать» (30.11.2026).
+
+    Те же правила отправки, что у просьбы об отзыве: клиент уже писал нам
+    в Telegram, текст собирает CRM, итог возвращается ей же.
+    """
+
+    path = "/arrival"
+    what = "Заказ в пункте Ozon"
 
 
 async def send_review_request(client, username: str, text: str) -> str:

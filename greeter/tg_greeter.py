@@ -45,7 +45,7 @@ from approval_delivery import ApprovalQueue
 from draft_queue import DraftQueue
 from reply_queue import ReplyQueue
 from invoice_queue import InvoiceQueue
-from review_queue import ReviewQueue
+from review_queue import ArrivalQueue, ReviewQueue
 
 BASE_DIR = Path(__file__).resolve().parent
 MESSAGE_DIR = Path(os.getenv("GREETER_MESSAGE_DIR", BASE_DIR))
@@ -218,6 +218,7 @@ async def main() -> int:
     approvals = ApprovalQueue(crm._client, CRM_SIGNING_SECRET)
     drafts = DraftQueue(crm._client, CRM_SIGNING_SECRET)
     reviews = ReviewQueue(crm._client, CRM_SIGNING_SECRET)
+    arrivals = ArrivalQueue(crm._client, CRM_SIGNING_SECRET)
     replies = ReplyQueue(crm._client, CRM_SIGNING_SECRET)
     invoices = InvoiceQueue(crm._client, CRM_SIGNING_SECRET)
     client = TelegramClient(
@@ -254,6 +255,8 @@ async def main() -> int:
             # отправляем по одной за круг: отзыв не срочный, а очередь
             # приветствий ждать из-за него не должна.
             await reviews.process_one(client)
+            # «Заказ прибыл в пункт» — так же по одному за круг.
+            await arrivals.process_one(client)
             # Ответы клиентов на приветствие: чтение, а не отправка —
             # Telegram за него не ограничивает, и очередь приветствий
             # из-за него не ждёт. Идёт перед счетами: счёт появляется

@@ -1,0 +1,70 @@
+import {
+  ArrivalNoticeService,
+  buildArrivalNoticeText,
+} from './arrival-notice.service';
+
+function build(rows: Record<string, unknown>[]) {
+  const findMany = jest.fn().mockResolvedValue(rows);
+  const update = jest
+    .fn()
+    .mockResolvedValue({ order: { numberOrder: '20261130-001' } });
+  const sendToOwner = jest.fn().mockResolvedValue(true);
+  const service = new ArrivalNoticeService(
+    { ozonShipment: { findMany, update } } as never,
+    { sendToOwner } as never,
+  );
+  return { service, findMany, update, sendToOwner };
+}
+
+const row = (order: Record<string, unknown>) => ({
+  orderId: 'o1',
+  order: {
+    numberOrder: '20261130-001',
+    clientTelegram: null,
+    communicationPlatform: 'TELEGRAM',
+    urlCommunication: 'https://t.me/anna_photo',
+    pickupPointAddress: 'Ростов-на-Дону, ул. Ленина, 1',
+    pickupPointSchedule: 'Ежедневно 9:00–21:00',
+    ...order,
+  },
+});
+
+describe('«заказ прибыл в пункт Ozon» — клиенту в Telegram', () => {
+  it('посылка в пункте — в очереди ник и текст с адресом', async () => {
+    const { service, findMany } = build([row({})]);
+    const items = await service.pending(1);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.username).toBe('anna_photo');
+    expect(items[0]!.text).toContain('прибыл в пункт выдачи Ozon');
+    expect(items[0]!.text).toContain('ул. Ленина, 1');
+    const where = findMany.mock.calls[0]![0].where;
+    expect(where.status).toBe('AT_PICKUP_POINT');
+    expect(where.arrivedAt.gte).toBeInstanceOf(Date);
+  });
+
+  it('из записи не выходит ника — помечаем и говорим владельцу', async () => {
+    const { service, update, sendToOwner } = build([
+      row({ urlCommunication: 'не ник', communicationPlatform: 'TELEGRAM' }),
+    ]);
+    expect(await service.pending(1)).toEqual([]);
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ arrivalNoticeStatus: 'not_found' }),
+      }),
+    );
+    expect(sendToOwner).toHaveBeenCalled();
+  });
+
+  it('удача — без сообщения владельцу; flood — тоже, повторим сами', async () => {
+    const { service, sendToOwner } = build([]);
+    await service.mark('o1', 'sent');
+    await service.mark('o1', 'flood');
+    expect(sendToOwner).not.toHaveBeenCalled();
+  });
+
+  it('без адреса текст всё равно понятный', () => {
+    const text = buildArrivalNoticeText({ numberOrder: '20261130-001' });
+    expect(text).toContain('можно забирать');
+    expect(text).not.toContain('📍');
+  });
+});

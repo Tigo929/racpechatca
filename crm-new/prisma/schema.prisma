@@ -2823,6 +2823,10 @@ model OzonShipment {
   cancelledAt     DateTime?
   lastSyncedAt    DateTime?
   ownerRemindedAt DateTime?
+  /// Сообщение клиенту «заказ прибыл в пункт» (30.11.2026): итог
+  /// отправки в Telegram (sent, privacy, not_found, flood…) и время попытки.
+  arrivalNoticeStatus String?
+  arrivalNoticeAt     DateTime?
 
   lastError String?
   /// Последний ответ Ozon по отправлению — для разбора, если что-то не так.
