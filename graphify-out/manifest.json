@@ -675,8 +675,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CreateOrderForm.tsx": {
-    "mtime": 1795719567.0835955,
-    "ast_hash": "1dd33e042e90e53b43de10a7c79d2d62",
+    "mtime": 1796062232.0177379,
+    "ast_hash": "41e9abfd35fc2a782e46570db1640221",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/ItemsTable.tsx": {
@@ -700,8 +700,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/TshirtItemsTable.tsx": {
-    "mtime": 1795719567.081597,
-    "ast_hash": "0bfa93d3e6e08a427b26187ec2fc8487",
+    "mtime": 1796062232.0187838,
+    "ast_hash": "7a73cb8a2735d2d22d95f093f9da0065",
     "semantic_hash": ""
   },
   "frontend/src/components/ui/DeliveryBadge.tsx": {

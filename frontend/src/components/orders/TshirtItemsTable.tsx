@@ -10,6 +10,7 @@ import { useAuth } from '../../context/useAuth';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import {
   FREE_PRICE_HINT,
+  CLIENT_ITEM_PRINT_NAME,
   basisPointsToRatePercent,
   payoutOf,
   ratePercentToBasisPoints,
@@ -63,11 +64,12 @@ type FreeState = {
   /** Своя ставка в процентах; пусто — общая из настроек. */
   ratePercent: string;
 };
+// По умолчанию — печать на изделии заказчика (просьба владельца 30.11.2026).
 const EMPTY_FREE: FreeState = {
-  name: '',
+  name: CLIENT_ITEM_PRINT_NAME,
   quantity: '1',
   price: '0',
-  partnerPayout: 'NONE',
+  partnerPayout: 'MARGIN_SHARE',
   ratePercent: '',
 };
 

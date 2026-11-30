@@ -33,6 +33,7 @@ import {
 import type { AppUser, CreateOrderDto } from '../../types/index';
 import {
   FREE_PRICE_HINT,
+  CLIENT_ITEM_PRINT_NAME,
   payoutOption,
   ratePercentToBasisPoints,
   type PartnerPayout,
@@ -1201,7 +1202,25 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
 
                 {/* Чекбокс свободной цены — первое поле позиции. */}
                 <label className="flex items-center gap-2.5 p-2.5 rounded-lg border border-gray-200 cursor-pointer hover:border-amber-300 transition-colors">
-                  <input type="checkbox" {...register(`tshirtItems.${idx}.freePrice`)} className="w-4 h-4 accent-amber-600" />
+                  <input
+                    type="checkbox"
+                    {...register(`tshirtItems.${idx}.freePrice`, {
+                      // Свободная позиция у футболок почти всегда — печать на
+                      // изделии заказчика (просьба владельца 30.11.2026):
+                      // подставляем её, если человек ничего не выбрал сам.
+                      onChange: (e) => {
+                        if (!e.target.checked) return;
+                        const payout = getValues(`tshirtItems.${idx}.partnerPayout`);
+                        if (!payout || payout === 'NONE') {
+                          setValue(`tshirtItems.${idx}.partnerPayout`, 'MARGIN_SHARE', { shouldDirty: true });
+                        }
+                        if (!(getValues(`tshirtItems.${idx}.name`) ?? '').trim()) {
+                          setValue(`tshirtItems.${idx}.name`, CLIENT_ITEM_PRINT_NAME, { shouldDirty: true });
+                        }
+                      },
+                    })}
+                    className="w-4 h-4 accent-amber-600"
+                  />
                   <span className="text-sm text-gray-700">Свободная цена — произвольная позиция (название и цена)</span>
                 </label>
 
