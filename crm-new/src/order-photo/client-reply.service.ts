@@ -2,7 +2,6 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EnumCommunication, EnumStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from 'src/telegram/telegram.service';
-import { MetrikaOrderOutboxService } from 'src/metrika/orders/metrika-order-outbox.service';
 import { telegramUsernameFromUrl } from './client-greeting';
 import { SITE_LEAD_PREFIX } from './client-greeting.service';
 import { isAffirmativeReply } from './client-reply';
@@ -45,7 +44,6 @@ export class ClientReplyService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly telegram: TelegramService,
-    private readonly metrikaOutbox: MetrikaOrderOutboxService,
   ) {}
 
   /**
@@ -130,52 +128,26 @@ export class ClientReplyService {
     const confirmed = isAffirmativeReply(clean);
     const now = new Date();
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.orderPhoto.update({
-        where: { id },
-        data: {
-          clientReplyText: clean,
-          clientReplyAt: now,
-          ...(confirmed ? { clientConfirmedAt: now } : {}),
-        },
-      });
-
-      if (!confirmed || order.status !== EnumStatus.LEAD) return;
-
-      /*
-       * Заявка становится заказом.
-       *
-       * Статус двигаем здесь, а не общим updateStatusOrder: у перехода нет
-       * пользователя, а тот метод проверяет права и роль того, кто нажал.
-       * Всё, что для этого перехода важно, делается тут же и в одной
-       * транзакции — история и очередь в Метрику, иначе воронка потеряет
-       * шаг «заявка стала заказом».
-       */
-      const history = await tx.statusHistory.create({
-        data: {
-          orderId: id,
-          fromStatus: order.status,
-          toStatus: EnumStatus.NEW,
-          // Не имя оператора: по этой отметке видно, что статус поставил
-          // ответ клиента, а не человек.
-          changedBy: 'auto:client-reply',
-        },
-      });
-      await tx.orderPhoto.update({
-        where: { id },
-        data: { status: EnumStatus.NEW, statusChangedAt: now },
-      });
-      await this.metrikaOutbox.enqueueTransition(tx, {
-        orderId: id,
-        fromStatus: order.status,
-        toStatus: EnumStatus.NEW,
-        statusHistoryId: history.id,
-      });
+    /*
+     * Статус заявки здесь не трогаем (01.12.2026, решение владельца).
+     *
+     * Раньше «да» клиента само переводило «Обратился» в «Новый», а дальше
+     * папка с фото — в «Создана папка». Владелец принимал это за оплату и
+     * выполнил заказ клиента, который отказался. Согласие записываем
+     * (по нему уходит счёт), а статус ведёт человек.
+     */
+    await this.prisma.orderPhoto.update({
+      where: { id },
+      data: {
+        clientReplyText: clean,
+        clientReplyAt: now,
+        ...(confirmed ? { clientConfirmedAt: now } : {}),
+      },
     });
 
     if (confirmed) {
       this.logger.log(
-        `Заказ ${order.numberOrder}: клиент подтвердил («${clean}») — заявка стала заказом`,
+        `Заказ ${order.numberOrder}: клиент подтвердил («${clean}») — уйдёт счёт, статус не меняем`,
       );
       if (order.totalOrder <= 0) {
         /*

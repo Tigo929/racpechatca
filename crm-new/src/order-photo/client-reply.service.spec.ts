@@ -4,7 +4,7 @@ import { ClientReplyService } from './client-reply.service';
  * Что происходит, когда клиент ответил на приветствие.
  *
  * Здесь решаются деньги и статус заказа, поэтому проверки сосредоточены
- * на трёх вещах: согласие переводит заявку в заказ и ставит счёт в очередь,
+ * на трёх вещах: согласие ставит счёт в очередь (статус не меняет),
  * любой другой ответ не меняет ничего, кроме отметки, а повторно принесённый
  * ответ не делает ничего вовсе — иначе клиент получит два счёта.
  */
@@ -30,7 +30,11 @@ function build(order: Record<string, unknown> | null = lead) {
     statusHistory: { create: createHistory },
   };
   const prisma = {
-    orderPhoto: { findUnique, findMany: jest.fn().mockResolvedValue([]) },
+    orderPhoto: {
+      findUnique,
+      findMany: jest.fn().mockResolvedValue([]),
+      update,
+    },
     $transaction: jest.fn(
       async (fn: (t: typeof tx) => Promise<unknown>) => await fn(tx),
     ),
@@ -38,7 +42,6 @@ function build(order: Record<string, unknown> | null = lead) {
   const service = new ClientReplyService(
     prisma as never,
     { sendToOwner } as never,
-    { enqueueTransition } as never,
   );
   return { service, update, createHistory, sendToOwner, enqueueTransition };
 }
@@ -51,7 +54,7 @@ function argOf<T>(fn: jest.Mock, call = 0): T {
 type UpdateCall = { data: Record<string, unknown> };
 
 describe('ответ клиента на приветствие', () => {
-  it('чистое «да» делает заявку заказом и готовит счёт', async () => {
+  it('чистое «да» готовит счёт, статус «Обратился» не меняет', async () => {
     const { service, update, createHistory, enqueueTransition } = build();
 
     const result = await service.accept('o1', 'Да, всё верно');
@@ -64,20 +67,12 @@ describe('ответ клиента на приветствие', () => {
     expect(argOf<UpdateCall>(update).data.clientConfirmedAt).toBeInstanceOf(
       Date,
     );
-    // Статус двигаем с историей: без неё переход не виден ни в карточке,
-    // ни в отчётах.
-    expect(argOf<UpdateCall>(createHistory).data).toMatchObject({
-      fromStatus: 'LEAD',
-      toStatus: 'NEW',
-      changedBy: 'auto:client-reply',
-    });
-    expect(argOf<UpdateCall>(update, 1).data).toMatchObject({ status: 'NEW' });
-    // И в Метрику: «заявка стала заказом» — шаг воронки, который нельзя
-    // потерять только потому, что статус поставил не человек.
-    expect(enqueueTransition).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ fromStatus: 'LEAD', toStatus: 'NEW' }),
-    );
+    // Статус не трогаем (01.12.2026): «Обратился» остаётся, пока его не
+    // поменяет человек. Счёт при этом уходит — по отметке согласия.
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(argOf<UpdateCall>(update).data.status).toBeUndefined();
+    expect(createHistory).not.toHaveBeenCalled();
+    expect(enqueueTransition).not.toHaveBeenCalled();
   });
 
   it('ответ с уточнением не двигает ни статус, ни счёт — зовёт человека', async () => {
