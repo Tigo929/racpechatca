@@ -130,30 +130,18 @@ describe('фотографии заказа на Диске', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('заказ встаёт на «Создана папка»', async () => {
-    // Раньше менеджер щёлкал этот статус руками ровно после того, как
-    // разложил фотографии по папкам.
-    const { service, statuses, history, metrika } = build(ORDER);
-
-    await service.recordPhotosFolder({ uploadId: 'u1', folder: '/x/20261024-301' });
-
-    expect(statuses).toEqual(['FOLDER_STRUCTURE_CREATED']);
-    expect(history).toEqual([
-      { from: 'NEW', to: 'FOLDER_STRUCTURE_CREATED', by: 'site' },
-    ]);
-    expect(metrika).toEqual(['FOLDER_STRUCTURE_CREATED']);
-  });
-
-  it('заказ в работе назад не тянется', async () => {
-    /*
-      Хвост доехал позже, папку дополнили — и повторное сообщение не
-      должно вернуть на первый шаг заказ, который уже печатают.
-    */
-    const { service, statuses } = build({ ...ORDER, status: 'PRINTED' });
+  it('статус заказа не меняется — только папка в примечании', async () => {
+    // 01.12.2026: «Создана папка» владелец принимал за оплату и выполнил
+    // заказ клиента, который отказался. Статус теперь ведёт человек.
+    const { service, statuses, history, metrika, updates } = build(ORDER);
 
     await service.recordPhotosFolder({ uploadId: 'u1', folder: '/x/20261024-301' });
 
     expect(statuses).toEqual([]);
+    expect(history).toEqual([]);
+    expect(metrika).toEqual([]);
+    expect(updates).toHaveLength(1);
+    expect(updates[0]).toContain('/x/20261024-301');
   });
 
   it('обращение остаётся обращением', async () => {
