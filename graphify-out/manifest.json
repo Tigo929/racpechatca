@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead.controller.ts": {
-    "mtime": 1796066651.8642802,
-    "ast_hash": "7e9abf9056959d65ee6ded071e492e57",
+    "mtime": 1796125154.0225735,
+    "ast_hash": "88fd3a45183ed580e267378cee4871ff",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-financial-integrity.service.ts": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1796066651.8765104,
-    "ast_hash": "d28c825689cf85969163a616a4666b18",
+    "mtime": 1796125154.0360131,
+    "ast_hash": "0e11b6cd3bf76893e435bb4f1a4a0ff4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -2230,8 +2230,8 @@
     "semantic_hash": ""
   },
   "greeter/tg_greeter.py": {
-    "mtime": 1796066694.4783945,
-    "ast_hash": "c242e8f610d46d7532321444a7bb3bf7",
+    "mtime": 1796125199.902833,
+    "ast_hash": "aa4753346c8fe5008a65b10be22a5a9b",
     "semantic_hash": ""
   },
   "greeter/README.md": {
@@ -5987,6 +5987,26 @@
   "crm-new/src/order-photo/arrival-notice.service.ts": {
     "mtime": 1796066651.8302772,
     "ast_hash": "9c066334ac5d47e4fbf5685df1bac0b3",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/telegram-contacts.service.spec.ts": {
+    "mtime": 1796125153.958295,
+    "ast_hash": "9ac7968dc1d36d7b8d43a00fe4b9ceff",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/telegram-contacts.service.ts": {
+    "mtime": 1796125140.4277027,
+    "ast_hash": "7dd0f15a16337a04b279d455a47a80fc",
+    "semantic_hash": ""
+  },
+  "greeter/contact_queue.py": {
+    "mtime": 1796125187.5427148,
+    "ast_hash": "8f43f4cd333ac6d864d135f3bf3b75de",
+    "semantic_hash": ""
+  },
+  "greeter/test_contact_queue.py": {
+    "mtime": 1796125199.9335792,
+    "ast_hash": "59b33de928a911e4777ec262ee971e73",
     "semantic_hash": ""
   }
 }

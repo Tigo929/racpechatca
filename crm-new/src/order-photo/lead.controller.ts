@@ -22,6 +22,10 @@ import { isGreetingStatus } from './client-greeting';
 import { ClientDraftService, isDraftStatus } from './client-draft.service';
 import { ClientReviewService } from './client-review.service';
 import { ArrivalNoticeService } from './arrival-notice.service';
+import {
+  isTgContactStatus,
+  TelegramContactsService,
+} from './telegram-contacts.service';
 import { ClientReplyService } from './client-reply.service';
 import { ClientInvoiceService } from './client-invoice.service';
 
@@ -56,6 +60,7 @@ export class LeadController {
     private readonly draft: ClientDraftService,
     private readonly clientReview: ClientReviewService,
     private readonly arrivalNotice: ArrivalNoticeService,
+    private readonly tgContacts: TelegramContactsService,
     private readonly clientReply: ClientReplyService,
     private readonly clientInvoice: ClientInvoiceService,
   ) {}
@@ -226,6 +231,33 @@ export class LeadController {
       throw new BadRequestException(`Неизвестный итог: ${status}`);
     }
     await this.arrivalNotice.mark(id, status);
+    return { ok: true };
+  }
+
+  /*
+   * Клиенты — в контакты Telegram-аккаунта greeter (01.12.2026).
+   * Отдаётся ник или телефон и имя контакта.
+   */
+  @Get('tg-contacts/pending')
+  async pendingTgContacts(@Query('limit') limit?: string) {
+    const parsed = Number.parseInt(limit ?? '1', 10);
+    return {
+      items: await this.tgContacts.pending(
+        Number.isFinite(parsed) ? parsed : 1,
+      ),
+    };
+  }
+
+  @Post('tg-contacts/mark')
+  @HttpCode(200)
+  async markTgContact(@Body() body: { id?: string; status?: string }) {
+    const id = (body.id ?? '').trim();
+    const status = (body.status ?? '').trim();
+    if (!id) throw new BadRequestException('Не указан контакт.');
+    if (!isTgContactStatus(status)) {
+      throw new BadRequestException(`Неизвестный итог: ${status}`);
+    }
+    await this.tgContacts.mark(id, status);
     return { ok: true };
   }
 
