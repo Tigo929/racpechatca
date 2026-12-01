@@ -41,6 +41,7 @@ function build(
           marketplacePostingNumber: '1234-0001-1',
           marketplaceAccountId: 'acc-1',
           marketplaceShipRequestedAt: null,
+          approvals: [],
         }
       : opts.order;
 
@@ -108,6 +109,7 @@ describe('передан в производство → собрать в ка�
         marketplacePostingNumber: '1234-0001-1',
         marketplaceAccountId: 'acc-1',
         marketplaceShipRequestedAt: new Date(),
+        approvals: [],
       },
     });
 
@@ -135,6 +137,7 @@ describe('передан в производство → собрать в ка�
         marketplacePostingNumber: null,
         marketplaceAccountId: null,
         marketplaceShipRequestedAt: null,
+        approvals: [],
       },
     });
 
@@ -155,5 +158,30 @@ describe('передан в производство → собрать в ка�
 
     expect(() => events.emitSentToProduction(EVENT)).not.toThrow();
     await settle();
+  });
+
+  it('кастомный склад: ждём, пока клиент подтвердит макет', async () => {
+    // 01.12.2026: с «Кастом Первомай» не собираем по неподтверждённому макету.
+    const custom = { ...(POSTING as object), warehouseId: '1020005039002830' };
+    const waiting = build({ posting: custom });
+    waiting.events.emitSentToProduction(EVENT);
+    await settle();
+    expect(waiting.ship).not.toHaveBeenCalled();
+
+    const approved = build({
+      posting: custom,
+      order: {
+        id: 'o1',
+        numberOrder: '20261104-001',
+        status: 'SENT',
+        marketplacePostingNumber: '1234-0001-1',
+        marketplaceAccountId: 'acc-1',
+        marketplaceShipRequestedAt: null,
+        approvals: [{ id: 'a1' }],
+      },
+    });
+    approved.events.emitSentToProduction(EVENT);
+    await settle();
+    expect(approved.ship).toHaveBeenCalledTimes(1);
   });
 });

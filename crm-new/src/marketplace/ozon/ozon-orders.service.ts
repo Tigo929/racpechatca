@@ -66,7 +66,11 @@ interface RawPosting {
   delivering_date?: string;
   tracking_number?: string;
   products?: RawPostingProduct[];
-  delivery_method?: { name?: string; warehouse?: string };
+  delivery_method?: {
+    name?: string;
+    warehouse?: string;
+    warehouse_id?: number | string;
+  };
   cancellation?: { cancel_reason?: string };
   financial_data?: {
     products?: { payout?: number }[];
@@ -116,6 +120,8 @@ export interface OzonOrderView {
   trackingNumber: string | null;
   deliveryMethod: string | null;
   warehouse: string | null;
+  /** warehouse_id склада отправления строкой: числа Ozon не влезают в double без потерь. */
+  warehouseId: string | null;
   cancelReason: string | null;
   items: OzonOrderItem[];
   /** Сумма по позициям, ₽. */
@@ -485,6 +491,10 @@ export class OzonOrdersService {
       trackingNumber: p.tracking_number || null,
       deliveryMethod: p.delivery_method?.name ?? null,
       warehouse: p.delivery_method?.warehouse ?? null,
+      warehouseId:
+        p.delivery_method?.warehouse_id != null
+          ? String(p.delivery_method.warehouse_id)
+          : null,
       cancelReason: p.cancellation?.cancel_reason || null,
       items,
       total: items.reduce((sum, i) => sum + i.price * i.quantity, 0),

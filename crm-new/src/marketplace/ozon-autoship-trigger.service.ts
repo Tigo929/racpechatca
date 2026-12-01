@@ -54,6 +54,11 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplacePostingNumber: true,
         marketplaceAccountId: true,
         marketplaceShipRequestedAt: true,
+        approvals: {
+          where: { status: 'APPROVED' },
+          select: { id: true },
+          take: 1,
+        },
       },
     });
     if (
@@ -84,6 +89,8 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplaceShipRequestedAt: order.marketplaceShipRequestedAt,
         marketplaceGroup: groupForStatus(posting.status),
         items: posting.items,
+        warehouseId: posting.warehouseId,
+        approved: order.approvals.length > 0,
       })
     ) {
       return;

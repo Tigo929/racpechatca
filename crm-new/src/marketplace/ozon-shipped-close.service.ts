@@ -111,6 +111,11 @@ export class OzonShippedCloseService {
           marketplaceShipRequestedAt: true,
           marketplacePostingNumber: true,
           marketplaceAccountId: true,
+          approvals: {
+            where: { status: 'APPROVED' },
+            select: { id: true },
+            take: 1,
+          },
         },
         orderBy: { createdAt: 'asc' },
         take: OzonShippedCloseService.BATCH,
@@ -151,6 +156,8 @@ export class OzonShippedCloseService {
               marketplaceShipRequestedAt: order.marketplaceShipRequestedAt,
               marketplaceGroup: group,
               items: posting?.items,
+              warehouseId: posting?.warehouseId,
+              approved: order.approvals.length > 0,
             })
           ) {
             const result = await this.autoship.ship({

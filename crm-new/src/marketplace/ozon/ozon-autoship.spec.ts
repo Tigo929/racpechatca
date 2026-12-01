@@ -146,4 +146,28 @@ describe('позиции упаковки', () => {
       { product_id: 2, quantity: 3 },
     ]);
   });
+
+  it('кастомный склад: без подтверждённого макета не собираем', () => {
+    const base = {
+      status: 'SENT',
+      marketplaceGroup: 'to_ship',
+      items: [{ sku: '555', quantity: 1 }],
+      warehouseId: '1020005039002830',
+    };
+    expect(shouldShipToAssembly({ ...base, approved: false })).toBe(false);
+    expect(shouldShipToAssembly({ ...base })).toBe(false);
+    expect(shouldShipToAssembly({ ...base, approved: true })).toBe(true);
+  });
+
+  it('обычный склад макета не ждёт', () => {
+    expect(
+      shouldShipToAssembly({
+        status: 'SENT',
+        marketplaceGroup: 'to_ship',
+        items: [{ sku: '555', quantity: 1 }],
+        warehouseId: '1020005038136110',
+        approved: false,
+      }),
+    ).toBe(true);
+  });
 });

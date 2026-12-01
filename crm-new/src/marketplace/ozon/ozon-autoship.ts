@@ -33,6 +33,25 @@ const SHIPPABLE_STATUS = 'SENT';
  */
 const SHIPPABLE_GROUP: OzonOrderGroup = 'to_ship';
 
+/**
+ * Склады, с которых посылку не собираем без согласованного макета
+ * (01.12.2026, решение владельца).
+ *
+ * На «Кастом Первомай» лежат только футболки «на заказ» — со своим фото,
+ * надписью, «папа». Их печатают по макету, который клиент должен
+ * подтвердить. «Передан в производство» здесь бывает раньше согласования, а
+ * собранную в Ozon посылку уже не вернуть — срок отгрузки пойдёт по
+ * неподтверждённому макету. Поэтому со склада из этого списка сборка ждёт
+ * подтверждения клиента в CRM.
+ */
+export const APPROVAL_REQUIRED_WAREHOUSE_IDS: ReadonlySet<string> = new Set([
+  '1020005039002830', // Кастом Первомай
+]);
+
+export function requiresApproval(warehouseId?: string | null): boolean {
+  return !!warehouseId && APPROVAL_REQUIRED_WAREHOUSE_IDS.has(warehouseId);
+}
+
 export interface AutoshipCandidate {
   /** Статус заказа в CRM. */
   status: string;
@@ -42,12 +61,18 @@ export interface AutoshipCandidate {
   marketplaceGroup?: string | null;
   /** Позиции отправления: без них нечего класть в упаковку. */
   items?: { sku: string | null; quantity: number }[];
+  /** Склад отправления в Ozon (warehouse_id строкой). */
+  warehouseId?: string | null;
+  /** Клиент подтвердил макет хотя бы одной позиции заказа. */
+  approved?: boolean;
 }
 
 export function shouldShipToAssembly(order: AutoshipCandidate): boolean {
   if (order.marketplaceShipRequestedAt) return false;
   if (order.status !== SHIPPABLE_STATUS) return false;
   if (order.marketplaceGroup !== SHIPPABLE_GROUP) return false;
+  // Кастомный склад — только после «клиент подтвердил».
+  if (requiresApproval(order.warehouseId) && !order.approved) return false;
   // Упаковка описывается позициями. Отправление без них — либо ответ
   // площадки не разобрался, либо это не наш товар: не угадываем.
   return packageProducts(order.items ?? []).length > 0;
