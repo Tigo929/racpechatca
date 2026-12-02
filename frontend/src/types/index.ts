@@ -506,6 +506,17 @@ export interface OrdersQuery {
   dir?: 'asc' | 'desc';
   /** Самовывоз или доставка — два разных дня работы. */
   delivery?: 'pickup' | 'delivery';
+  /*
+   * Фильтры своего направления (02.12.2026): у фото — срочность и формат,
+   * у футболок — макет и чьё изделие, у холстов — размер и опции.
+   */
+  urgent?: boolean;
+  photoFormat?: '10x15' | '7.5x10' | 'polaroid' | 'instax' | 'a4';
+  mockup?: 'none' | 'waiting' | 'approved';
+  clientItem?: boolean;
+  canvasSize?: string;
+  canvasVarnish?: boolean;
+  canvasFrame?: boolean;
 }
 
 /** Строка сводки «кто сколько тянет» для отбора по исполнителю. */

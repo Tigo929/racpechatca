@@ -1,3 +1,4 @@
+import { PHOTO_FORMAT_GROUPS, type PhotoFormatGroup } from '../category-filters';
 import { Transform, Type } from 'class-transformer';
 import {
   IsEnum,
@@ -120,4 +121,46 @@ export default class DtoAllOrdersforQuery {
   @IsIn(['pickup', 'delivery'])
   @IsOptional()
   delivery?: 'pickup' | 'delivery';
+
+  /*
+   * Фильтры своего направления (02.12.2026, просьба владельца): у фото,
+   * футболок и холстов свои процессы, и общий шаблон фильтров путал.
+   * Все — строками, как reviewLeft: implicit-conversion не должен
+   * превращать 'false' в true.
+   */
+
+  /** Фото: срочные или обычные. */
+  @IsIn(['true', 'false'])
+  @IsOptional()
+  urgent?: 'true' | 'false';
+
+  /** Фото: группа формата — формат в позициях записан свободным текстом. */
+  @IsIn(PHOTO_FORMAT_GROUPS)
+  @IsOptional()
+  photoFormat?: PhotoFormatGroup;
+
+  /** Футболки: состояние макета — нет, ждём ответа клиента, подтверждён. */
+  @IsIn(['none', 'waiting', 'approved'])
+  @IsOptional()
+  mockup?: 'none' | 'waiting' | 'approved';
+
+  /** Футболки: печать на изделии заказчика ('true') или на нашей футболке ('false'). */
+  @IsIn(['true', 'false'])
+  @IsOptional()
+  clientItem?: 'true' | 'false';
+
+  /** Холсты: размер вида «60x90». */
+  @IsOptional()
+  @Matches(/^\d{2,3}x\d{2,3}$/, { message: 'canvasSize: ожидается размер вида 60x90' })
+  canvasSize?: string;
+
+  /** Холсты: с лаком. */
+  @IsIn(['true'])
+  @IsOptional()
+  canvasVarnish?: 'true';
+
+  /** Холсты: с подрамником. */
+  @IsIn(['true'])
+  @IsOptional()
+  canvasFrame?: 'true';
 }

@@ -19,6 +19,17 @@ import type {
 } from '../types/index';
 import { api } from './client';
 
+/** Фильтры своего направления — одинаково для списка и для счётчиков. */
+function setCategoryParams(params: URLSearchParams, query: OrdersQuery): void {
+  if (query.urgent !== undefined) params.set('urgent', String(query.urgent));
+  if (query.photoFormat) params.set('photoFormat', query.photoFormat);
+  if (query.mockup) params.set('mockup', query.mockup);
+  if (query.clientItem !== undefined) params.set('clientItem', String(query.clientItem));
+  if (query.canvasSize) params.set('canvasSize', query.canvasSize);
+  if (query.canvasVarnish) params.set('canvasVarnish', 'true');
+  if (query.canvasFrame) params.set('canvasFrame', 'true');
+}
+
 export const ordersApi = {
   getAll: async (query: OrdersQuery = {}): Promise<OrdersResponse> => {
     const params = new URLSearchParams();
@@ -31,6 +42,7 @@ export const ordersApi = {
     if (query.search) params.set('search', query.search);
     if (query.executorId) params.set('executorId', query.executorId);
     if (query.delivery) params.set('delivery', query.delivery);
+    setCategoryParams(params, query);
     /*
       Порядок списка. Без него сервер отдаёт обычный порядок работы:
       активные сверху, срочные выше, дальше по дате.
@@ -58,6 +70,7 @@ export const ordersApi = {
     // Счётчики считаем по тому же отбору, что и список: иначе над
     // отфильтрованным списком висит число из другого набора заказов.
     if (query.delivery) params.set('delivery', query.delivery);
+    setCategoryParams(params, query);
     if (query.marketplace) params.set('marketplace', query.marketplace);
     const qs = params.toString();
     const { data } = await api.get<OrdersStats>(`/order-photo/stats${qs ? `?${qs}` : ''}`);

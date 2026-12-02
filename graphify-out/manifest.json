@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/dto/all-oreders-for-query.dto.ts": {
-    "mtime": 1792330640.175941,
-    "ast_hash": "bea0675e213d2d30f16518f7105772de",
+    "mtime": 1796243539.8481944,
+    "ast_hash": "2ae47290268067714f2c37133c84dbf9",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/dto/assign-executor.dto.ts": {
@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1796149140.3978305,
-    "ast_hash": "065c925ef69923e4c2546c0ba27cfd5a",
+    "mtime": 1796243560.8308053,
+    "ast_hash": "75609ce5b2dd8e6efee96d117c191d10",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -630,8 +630,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/orders.ts": {
-    "mtime": 1795910178.3587394,
-    "ast_hash": "6e77c7a38d441f2f142333c17d534aae",
+    "mtime": 1796243626.3232205,
+    "ast_hash": "83bbaf275c3bf07703eb1f3434225cb0",
     "semantic_hash": ""
   },
   "frontend/src/api/partnerSettings.ts": {
@@ -775,8 +775,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/OrdersPage.tsx": {
-    "mtime": 1795239885.8114758,
-    "ast_hash": "cbe4d08ff77586af9b0f93edfc1e6d26",
+    "mtime": 1796243658.2770412,
+    "ast_hash": "df4130610198ead29581e7f1f2d92df6",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReportsPage.tsx": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1795910178.357689,
-    "ast_hash": "7d2272bdabb8bad7f50c971330312f48",
+    "mtime": 1796243615.0949202,
+    "ast_hash": "c15ddc6b4b79bb4a7877d0e2043b0245",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -6007,6 +6007,16 @@
   "greeter/test_contact_queue.py": {
     "mtime": 1796125199.9335792,
     "ast_hash": "59b33de928a911e4777ec262ee971e73",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/category-filters.spec.ts": {
+    "mtime": 1796243585.6232066,
+    "ast_hash": "4c7b0383e6f5651d926afba703b9e4a5",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/category-filters.ts": {
+    "mtime": 1796243585.5862062,
+    "ast_hash": "10ee50ca615daf3fe5d58abc478c3351",
     "semantic_hash": ""
   }
 }

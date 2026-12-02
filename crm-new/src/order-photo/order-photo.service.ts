@@ -1,3 +1,4 @@
+import { categoryFilterWhere } from './category-filters';
 import { fulfillmentError } from './fulfillment';
 import { automaticStatusError } from './status-automatic';
 import { withShortfallLine } from './photos-shortfall';
@@ -1501,6 +1502,12 @@ export class OrderPhotoService {
         : {}),
       sourceOrder: query.sourceOrder,
       productCategory: query.productCategory,
+      // Фильтры своего направления: срочность и формат у фото, макет и
+      // изделие у футболок, размер и опции у холстов (category-filters.ts).
+      ...(() => {
+        const and = categoryFilterWhere(query);
+        return and.length ? { AND: and } : {};
+      })(),
       ...(query.reviewLeft !== undefined
         ? { clientReviewLeft: query.reviewLeft === 'true' }
         : {}),

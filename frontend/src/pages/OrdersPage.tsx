@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -252,6 +252,10 @@ export function OrdersPage({ section }: Props) {
   const setDelivery = (delivery: 'pickup' | 'delivery' | undefined) =>
     setQuery(q => ({ ...q, delivery, page: 1 }));
 
+  // Фильтры своего направления: повторное нажатие на выбранный чип снимает отбор.
+  const setCategoryFilter = <K extends keyof OrdersQuery>(key: K, value: OrdersQuery[K]) =>
+    setQuery(q => ({ ...q, [key]: q[key] === value ? undefined : value, page: 1 }));
+
   // Три состояния на один заголовок: по убыванию, по возрастанию и
   // обратно к обычному порядку работы (см. utils/orders-sort).
   const toggleSort = (field: OrdersSortField) =>
@@ -373,12 +377,66 @@ export function OrdersPage({ section }: Props) {
           )}
           {/* Отбор по исполнителю: кто что ведёт и что на ком висит.
               В обращениях не показываем — там работа ещё никому не роздана. */}
-          {isAdmin && !isLeads && (
+          {/* Исполнитель — только у фото: футболки и холсты ведёт владелец сам. */}
+          {isAdmin && !isLeads && section === 'PHOTO' && (
             <ExecutorFilter
               productCategory={query.productCategory}
               value={query.executorId}
               onChange={setExecutor}
             />
+          )}
+          {/*
+            Фильтры своего направления (02.12.2026): у фото, футболок и
+            холстов свои процессы, и общий шаблон путал.
+          */}
+          {!isLeads && section === 'PHOTO' && (
+            <>
+              <FilterRow label="Срочность">
+                <FilterChip active={query.urgent === undefined} onClick={() => setQuery(q => ({ ...q, urgent: undefined, page: 1 }))}>Все</FilterChip>
+                <FilterChip active={query.urgent === true} onClick={() => setCategoryFilter('urgent', true)}>⚡ Срочные</FilterChip>
+                <FilterChip active={query.urgent === false} onClick={() => setCategoryFilter('urgent', false)}>Обычные</FilterChip>
+              </FilterRow>
+              <FilterRow label="Формат">
+                <FilterChip active={!query.photoFormat} onClick={() => setQuery(q => ({ ...q, photoFormat: undefined, page: 1 }))}>Все</FilterChip>
+                {PHOTO_FORMAT_CHIPS.map(([value, label]) => (
+                  <FilterChip key={value} active={query.photoFormat === value} onClick={() => setCategoryFilter('photoFormat', value)}>
+                    {label}
+                  </FilterChip>
+                ))}
+              </FilterRow>
+            </>
+          )}
+          {!isLeads && section === 'TSHIRT' && (
+            <>
+              <FilterRow label="Макет">
+                <FilterChip active={!query.mockup} onClick={() => setQuery(q => ({ ...q, mockup: undefined, page: 1 }))}>Все</FilterChip>
+                <FilterChip active={query.mockup === 'none'} onClick={() => setCategoryFilter('mockup', 'none')}>Нет макета</FilterChip>
+                <FilterChip active={query.mockup === 'waiting'} onClick={() => setCategoryFilter('mockup', 'waiting')}>Ждём ответа клиента</FilterChip>
+                <FilterChip active={query.mockup === 'approved'} onClick={() => setCategoryFilter('mockup', 'approved')}>Подтверждён</FilterChip>
+              </FilterRow>
+              <FilterRow label="Изделие">
+                <FilterChip active={query.clientItem === undefined} onClick={() => setQuery(q => ({ ...q, clientItem: undefined, page: 1 }))}>Все</FilterChip>
+                <FilterChip active={query.clientItem === false} onClick={() => setCategoryFilter('clientItem', false)}>Наша футболка</FilterChip>
+                <FilterChip active={query.clientItem === true} onClick={() => setCategoryFilter('clientItem', true)}>Изделие заказчика</FilterChip>
+              </FilterRow>
+            </>
+          )}
+          {!isLeads && section === 'CANVAS' && (
+            <>
+              <FilterRow label="Размер">
+                <FilterChip active={!query.canvasSize} onClick={() => setQuery(q => ({ ...q, canvasSize: undefined, page: 1 }))}>Все</FilterChip>
+                {CANVAS_SIZE_CHIPS.map(size => (
+                  <FilterChip key={size} active={query.canvasSize === size} onClick={() => setCategoryFilter('canvasSize', size)}>
+                    {size.replace('x', '×')}
+                  </FilterChip>
+                ))}
+              </FilterRow>
+              <FilterRow label="Опции">
+                <FilterChip active={!query.canvasVarnish && !query.canvasFrame} onClick={() => setQuery(q => ({ ...q, canvasVarnish: undefined, canvasFrame: undefined, page: 1 }))}>Все</FilterChip>
+                <FilterChip active={!!query.canvasVarnish} onClick={() => setCategoryFilter('canvasVarnish', true)}>С лаком</FilterChip>
+                <FilterChip active={!!query.canvasFrame} onClick={() => setCategoryFilter('canvasFrame', true)}>С подрамником</FilterChip>
+              </FilterRow>
+            </>
           )}
           {/* Как забирают заказ: самовывоз собирают к приходу человека,
               посылку надо успеть отдать в пункт выдачи. Это два разных
@@ -856,5 +914,27 @@ export function OrdersPage({ section }: Props) {
         )}
       </Modal>
     </AppShell>
+  );
+}
+
+/** Группы формата фото: в позициях формат записан текстом, сервер ищет все написания. */
+const PHOTO_FORMAT_CHIPS: [NonNullable<OrdersQuery['photoFormat']>, string][] = [
+  ['10x15', '10×15'],
+  ['7.5x10', '7,5×10'],
+  ['polaroid', 'Полароид'],
+  ['instax', 'Инстакс'],
+  ['a4', 'А4'],
+];
+
+/** Ходовые размеры холста. */
+const CANVAS_SIZE_CHIPS = ['30x40', '40x50', '40x60', '50x70', '60x90'];
+
+/** Ряд фильтров с подписью — как у «Статус» и «Получение». */
+function FilterRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 flex-wrap">
+      <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex-shrink-0">{label}</span>
+      <div className="flex gap-1.5 flex-wrap">{children}</div>
+    </div>
   );
 }
