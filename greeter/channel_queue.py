@@ -1,6 +1,6 @@
 """Публикация одобренных постов в Telegram-канал «Распечатки» (03.12.2026).
 
-Канал t.me/raspechatka_print создан этим же аккаунтом. CRM хранит посты,
+Канал владельца t.me/raspe4atkaa; аккаунт должен быть в нём админом с правом публикации. CRM хранит посты,
 владелец одобряет их кнопкой в боте, здесь одобренный пост уходит в канал,
 итог — обратно в CRM. Спрашиваем очередь не чаще раза в CHANNEL_INTERVAL:
 этот же запрос заставляет CRM разослать владельцу превью новых черновиков.
@@ -22,7 +22,7 @@ log = logging.getLogger("greeter.channel")
 PREFIX = "/order-photo"
 CHANNEL_INTERVAL = 60
 # -100… — так Telethon понимает id канала без ника.
-CHANNEL = os.getenv("GREETER_CHANNEL", "raspechatka_print")
+CHANNEL = os.getenv("GREETER_CHANNEL", "raspe4atkaa")
 
 
 class ChannelQueue:

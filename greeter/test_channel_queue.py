@@ -45,7 +45,7 @@ class PublishTest(unittest.TestCase):
         self.assertIsNone(c.files[0][2])
 
     def test_channel_name(self):
-        self.assertEqual(channel_queue.CHANNEL, "raspechatka_print")
+        self.assertEqual(channel_queue.CHANNEL, "raspe4atkaa")
 
 
 if __name__ == "__main__":
