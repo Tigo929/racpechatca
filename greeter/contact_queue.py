@@ -23,7 +23,7 @@ from telethon.errors import (
     UsernameNotOccupiedError,
 )
 from telethon.tl.functions.contacts import AddContactRequest, ImportContactsRequest
-from telethon.tl.types import InputPhoneContact
+from telethon.tl.types import InputPhoneContact, User
 
 from signing import sign
 
@@ -107,6 +107,12 @@ async def add_contact(client, item: dict) -> tuple[str, int]:
                 entity = await client.get_entity(username)
             except (UsernameNotOccupiedError, UsernameInvalidError, ValueError):
                 return "not_found", 0
+            # Ник может принадлежать каналу или группе, а не человеку:
+            # в контакты такой не добавить. Раньше это роняло весь greeter
+            # (TypeError: Cannot cast InputPeerChannel to InputUser), и он
+            # перезапускался по кругу на том же клиенте.
+            if not isinstance(entity, User):
+                return "not_found", 0
             await client(
                 AddContactRequest(
                     id=entity,
@@ -140,4 +146,9 @@ async def add_contact(client, item: dict) -> tuple[str, int]:
         return "flood", 3600
     except RPCError as exc:
         log.warning("  отказ Telegram: %s", type(exc).__name__)
+        return "error", 0
+    except (TypeError, ValueError) as exc:
+        # Любая неожиданность по одному клиенту не должна останавливать
+        # приветствия, счета и отзывы: отмечаем и идём дальше.
+        log.warning("  контакт не добавить: %s", type(exc).__name__)
         return "error", 0

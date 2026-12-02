@@ -7,10 +7,12 @@ from telethon.tl.functions.contacts import AddContactRequest, ImportContactsRequ
 
 import contact_queue
 from contact_queue import ContactQueue, add_contact
+from telethon.tl.types import Channel, User
 
 
 class FakeClient:
-    def __init__(self, entity_error=None, call_error=None, users=1):
+    def __init__(self, entity_error=None, call_error=None, users=1, entity=None):
+        self.entity = entity if entity is not None else User(id=1)
         self.entity_error = entity_error
         self.call_error = call_error
         self.users = users
@@ -19,7 +21,7 @@ class FakeClient:
     async def get_entity(self, username):
         if self.entity_error:
             raise self.entity_error
-        return object()
+        return self.entity
 
     async def __call__(self, request):
         self.calls.append(request)
@@ -33,6 +35,14 @@ class FakeClient:
 
 
 class AddTest(unittest.TestCase):
+    def test_channel_nick_does_not_crash(self):
+        # 03.12.2026: ник канала ронял весь greeter по кругу.
+        chan = Channel(id=5, title="x", photo=None, date=None)
+        c = FakeClient(entity=chan)
+        status, _ = asyncio.run(add_contact(c, {"username": "somechannel", "firstName": "x"}))
+        self.assertEqual(status, "not_found")
+        self.assertEqual(c.calls, [])
+
     def test_by_username(self):
         c = FakeClient()
         status, _ = asyncio.run(
