@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import io
 import json
 import logging
 import os
@@ -61,12 +62,12 @@ class ChannelQueue:
             return False
         post = items[0]
         try:
-            msg_id = await publish(client, post)
+            msg_id = await publish(client, post, self.http)
         except FloodWaitError as exc:
             self._next_at = self.clock() + int(exc.seconds) + 5
             log.warning("Пост %s: Telegram просит подождать %s с", post["id"], exc.seconds)
             return False
-        except (RPCError, TypeError, ValueError, OSError) as exc:
+        except (RPCError, TypeError, ValueError, OSError, httpx.HTTPError) as exc:
             log.warning("Пост %s не опубликован: %s", post["id"], type(exc).__name__)
             await self._safe_mark(post["id"], "failed", error=f"{type(exc).__name__}: {exc}"[:300])
             return True
@@ -81,10 +82,24 @@ class ChannelQueue:
             log.warning("Не удалось отметить пост %s", post_id)
 
 
-async def publish(client, post: dict) -> int:
+async def fetch_images(http, urls: list[str]) -> list:
+    """Скачать картинки в JPEG: сайт отдаёт webp, а его Telegram шлёт файлом,
+    не фото. Next-оптимизатор и Ozon по Accept: image/jpeg отдают JPEG."""
+    files = []
+    for i, url in enumerate(urls):
+        r = await http.get(url, headers={"Accept": "image/jpeg,image/png;q=0.9"}, timeout=60)
+        r.raise_for_status()
+        buf = io.BytesIO(r.content)
+        buf.name = f"photo{i + 1}.jpg"
+        files.append(buf)
+    return files
+
+
+async def publish(client, post: dict, http=None) -> int:
     """Отправить пост в канал. Картинки — альбомом с подписью, иначе текст."""
     text = post.get("text") or ""
-    images = [u for u in (post.get("imageUrls") or []) if u][:10]
+    urls = [u for u in (post.get("imageUrls") or []) if u][:10]
+    images = await fetch_images(http, urls) if (http is not None and urls) else urls
     channel = int(CHANNEL) if CHANNEL.lstrip("-").isdigit() else CHANNEL
     if images:
         # Подпись к медиа в Telegram — до 1024 символов; длинный текст — отдельным сообщением.
