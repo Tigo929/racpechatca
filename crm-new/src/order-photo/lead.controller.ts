@@ -28,6 +28,7 @@ import {
 } from './telegram-contacts.service';
 import { ClientReplyService } from './client-reply.service';
 import { ClientInvoiceService } from './client-invoice.service';
+import { ChannelPostService } from 'src/telegram/channel-post.service';
 
 /**
  * Публичный контроллер для заявок с лендинга.
@@ -63,6 +64,7 @@ export class LeadController {
     private readonly tgContacts: TelegramContactsService,
     private readonly clientReply: ClientReplyService,
     private readonly clientInvoice: ClientInvoiceService,
+    private readonly channelPosts: ChannelPostService,
   ) {}
 
   @Post('lead')
@@ -211,6 +213,30 @@ export class LeadController {
    * «Заказ прибыл в пункт Ozon» — клиенту в Telegram, тем же воркером.
    * Отдаётся номер заказа, ник и готовый текст.
    */
+  /**
+   * Посты для Telegram-канала: greeter забирает одобренные владельцем
+   * и публикует их аккаунтом, который владеет каналом.
+   */
+  @Get('channel-posts/pending')
+  async pendingChannelPosts(@Query('limit') limit?: string) {
+    const parsed = Number.parseInt(limit ?? '1', 10);
+    return { items: await this.channelPosts.pending(Number.isFinite(parsed) ? parsed : 1) };
+  }
+
+  @Post('channel-posts/mark')
+  @HttpCode(200)
+  async markChannelPost(
+    @Body() body: { id?: string; status?: string; messageId?: number; error?: string },
+  ) {
+    const id = (body.id ?? '').trim();
+    if (!id) throw new BadRequestException('Не указан пост.');
+    if (body.status !== 'posted' && body.status !== 'failed') {
+      throw new BadRequestException('Неизвестный итог публикации.');
+    }
+    await this.channelPosts.mark(id, body.status, body.messageId, body.error);
+    return { ok: true };
+  }
+
   @Get('arrival/pending')
   async pendingArrivalNotices(@Query('limit') limit?: string) {
     const parsed = Number.parseInt(limit ?? '5', 10);

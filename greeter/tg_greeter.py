@@ -47,6 +47,7 @@ from reply_queue import ReplyQueue
 from invoice_queue import InvoiceQueue
 from review_queue import ArrivalQueue, ReviewQueue
 from contact_queue import ContactQueue
+from channel_queue import ChannelQueue
 
 BASE_DIR = Path(__file__).resolve().parent
 MESSAGE_DIR = Path(os.getenv("GREETER_MESSAGE_DIR", BASE_DIR))
@@ -221,6 +222,7 @@ async def main() -> int:
     reviews = ReviewQueue(crm._client, CRM_SIGNING_SECRET)
     arrivals = ArrivalQueue(crm._client, CRM_SIGNING_SECRET)
     contacts = ContactQueue(crm._client, CRM_SIGNING_SECRET)
+    channel = ChannelQueue(crm._client, CRM_SIGNING_SECRET)
     replies = ReplyQueue(crm._client, CRM_SIGNING_SECRET)
     invoices = InvoiceQueue(crm._client, CRM_SIGNING_SECRET)
     client = TelegramClient(
@@ -261,6 +263,8 @@ async def main() -> int:
             await arrivals.process_one(client)
             # Клиенты — в контакты, не чаще раза в 3 минуты (см. contact_queue).
             await contacts.process_one(client)
+            # Одобренные владельцем посты — в канал t.me/raspechatka_print.
+            await channel.process_one(client)
             # Ответы клиентов на приветствие: чтение, а не отправка —
             # Telegram за него не ограничивает, и очередь приветствий
             # из-за него не ждёт. Идёт перед счетами: счёт появляется

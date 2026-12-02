@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead.controller.ts": {
-    "mtime": 1796125154.0225735,
-    "ast_hash": "88fd3a45183ed580e267378cee4871ff",
+    "mtime": 1796245754.1004584,
+    "ast_hash": "b306f56917dadb31fa405844bb033c2e",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-financial-integrity.service.ts": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.module.ts": {
-    "mtime": 1786461057.70445,
-    "ast_hash": "8559d928895f50ac5b1187fa3f475191",
+    "mtime": 1796245754.0984585,
+    "ast_hash": "835b9307d9afaafbce3ef7daa78b15b2",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.service.ts": {
@@ -1235,8 +1235,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-update.service.ts": {
-    "mtime": 1794496013.77743,
-    "ast_hash": "4e2b5ca2616b479a94aabd5566fb512f",
+    "mtime": 1796245754.1004584,
+    "ast_hash": "d844f4b82d9fd024cb345e6f618f0295",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-webhook.controller.ts": {
@@ -2230,8 +2230,8 @@
     "semantic_hash": ""
   },
   "greeter/tg_greeter.py": {
-    "mtime": 1796125199.902833,
-    "ast_hash": "aa4753346c8fe5008a65b10be22a5a9b",
+    "mtime": 1796245812.1807535,
+    "ast_hash": "fd6121224ea0a91aa70d9d2279a9df10",
     "semantic_hash": ""
   },
   "greeter/README.md": {
@@ -6000,13 +6000,13 @@
     "semantic_hash": ""
   },
   "greeter/contact_queue.py": {
-    "mtime": 1796125187.5427148,
-    "ast_hash": "8f43f4cd333ac6d864d135f3bf3b75de",
+    "mtime": 1796245540.8908336,
+    "ast_hash": "c9246c12b4a74bece413b0da6b127dfe",
     "semantic_hash": ""
   },
   "greeter/test_contact_queue.py": {
-    "mtime": 1796125199.9335792,
-    "ast_hash": "59b33de928a911e4777ec262ee971e73",
+    "mtime": 1796245549.1033194,
+    "ast_hash": "3b4ef44b580fb22d2f28ca5cc1ce71d2",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/category-filters.spec.ts": {
@@ -6017,6 +6017,26 @@
   "crm-new/src/order-photo/category-filters.ts": {
     "mtime": 1796243585.5862062,
     "ast_hash": "10ee50ca615daf3fe5d58abc478c3351",
+    "semantic_hash": ""
+  },
+  "crm-new/src/telegram/channel-post.service.spec.ts": {
+    "mtime": 1796245776.71597,
+    "ast_hash": "f8cca80ee0ad1934d5112a59a6dd66a1",
+    "semantic_hash": ""
+  },
+  "crm-new/src/telegram/channel-post.service.ts": {
+    "mtime": 1796245743.764756,
+    "ast_hash": "33293bac8c279ef9bfa89badd5da4aab",
+    "semantic_hash": ""
+  },
+  "greeter/channel_queue.py": {
+    "mtime": 1796245800.4995236,
+    "ast_hash": "f9d2322e5e2fd88c02bd256d844c12cf",
+    "semantic_hash": ""
+  },
+  "greeter/test_channel_queue.py": {
+    "mtime": 1796245812.2235227,
+    "ast_hash": "61bb7efd25a4066e17aa7d255fe8f53c",
     "semantic_hash": ""
   }
 }

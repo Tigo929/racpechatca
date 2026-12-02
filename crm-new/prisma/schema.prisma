@@ -2893,3 +2893,29 @@ model MessengerIntent {
   @@index([createdAt])
   @@index([orderId])
 }
+
+/// Пост для Telegram-канала «Распечатки» (t.me/raspechatka_print), 03.12.2026.
+///
+/// Черновик готовит Claude, владелец одобряет кнопкой в боте CRM, публикует
+/// greeter — тем же аккаунтом photo_avito, который владеет каналом.
+/// Статусы: DRAFT → PREVIEW_SENT → APPROVED → POSTED; REJECTED; FAILED.
+model ChannelPost {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  /// Текст поста (HTML Telegram: <b>, <i>, <a href>).
+  text      String
+  /// Публичные ссылки на картинки (свои товары, не фото клиентов). До 10.
+  imageUrls String[] @default([])
+
+  status String @default("DRAFT")
+
+  previewSentAt    DateTime?
+  approvedAt       DateTime?
+  postedAt         DateTime?
+  channelMessageId Int?
+  error            String?
+
+  @@index([status])
+}

@@ -4,6 +4,7 @@ import { EnumProductCategory, EnumStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from './telegram.service';
 import { TelegramStickerLinkService } from './telegram-sticker-link.service';
+import { CHANNEL_POST_CB, ChannelPostService } from './channel-post.service';
 import { buildPartnerCaption, buildPartnerButtons } from 'src/order-photo/partner-telegram-format';
 import { calcGulianPayout } from 'src/gulian/gulian-payout';
 import { toGulianStatus } from 'src/gulian/gulian-status';
@@ -55,6 +56,7 @@ export class TelegramUpdateService {
     private readonly prisma: PrismaService,
     private readonly telegram: TelegramService,
     private readonly stickerLinks: TelegramStickerLinkService,
+    private readonly channelPosts: ChannelPostService,
   ) {}
 
   /**
@@ -70,6 +72,12 @@ export class TelegramUpdateService {
     const cb = update.callback_query;
     const data = cb?.data ?? '';
     if (!cb) return;
+
+    // Кнопки под превью поста для канала.
+    if (data.startsWith(CHANNEL_POST_CB)) {
+      await this.channelPosts.handleCallback(cb);
+      return;
+    }
 
     // Кнопка «Отправил клиенту» под напоминанием об отзыве.
     if (data.startsWith('review:')) {
