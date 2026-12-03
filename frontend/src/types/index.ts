@@ -656,7 +656,9 @@ export interface PnlMetrics {
   // Операционные расходы
   deliverySupplies: number;
   equipment: number;
-  marketing: number;
+  marketing: number; // реклама, внесённая руками (Авито и прочее)
+  directAds?: number; // Яндекс Директ — сам, с НДС, за вычетом бонуса
+  directAdsBonus?: number; // справочно: Директ, оплаченный бонусом Яндекса
   partnerShare: number;
   partnerReward: number;
   other: number;
@@ -726,7 +728,7 @@ export const EXPENSE_CATEGORY_LABELS: Record<EnumExpenseCategory, string> = {
   MATERIALS_TSHIRT: 'Материалы — Футболки',
   DELIVERY_SUPPLIES: 'Упаковка / Доставка',
   EQUIPMENT: 'Оборудование',
-  MARKETING: 'Реклама',
+  MARKETING: 'Реклама (кроме Директа)',
   PARTNER_SHARE: 'Доля Гриши',
   PARTNER_REWARD: 'Вознаграждение партнёру',
   CANVAS_CONTRACTOR: 'Подрядчик — Холсты',

@@ -12,6 +12,14 @@ import {
   EXCLUDE_MARKETPLACE_TSHIRT,
   ONLY_MARKETPLACE_TSHIRT,
 } from '../order-photo/marketplace-tshirt';
+import {
+  DIRECT_AD_SOURCE,
+  DIRECT_ADS_BONUS_CATEGORY,
+  DIRECT_ADS_CATEGORY,
+  directAdDays,
+  directAdHistoryStart,
+  directAdMoment,
+} from './direct-ad-cost';
 
 export type { CostSettings } from './order-cogs';
 
@@ -71,7 +79,9 @@ export interface PnlRaw {
   canvasContractorCost: number; // себестоимость — подрядчик по холстам
   deliverySupplies: number; // операц. — упаковка/доставка
   equipment: number; // операц. — оборудование
-  marketing: number; // операц. — реклама
+  marketing: number; // операц. — реклама, внесённая руками (Авито и прочее)
+  directAds: number; // операц. — Яндекс Директ с НДС, сам из AdSpend, за вычетом бонуса
+  directAdsBonus: number; // справочно — реклама Директа, оплаченная бонусом Яндекса (в прибыль НЕ идёт)
   partnerShare: number; // операц. — доля Гриши (партнёр)
   partnerReward: number; // операц. — вознаграждение партнёру за футболки
   canvasContractorPaid: number; // справочно — выплачено подрядчику по холстам (в прибыль НЕ идёт: себестоимость уже из заказов)
@@ -229,6 +239,8 @@ export function emptyBucket(): PnlRaw {
     deliverySupplies: 0,
     equipment: 0,
     marketing: 0,
+    directAds: 0,
+    directAdsBonus: 0,
     partnerShare: 0,
     partnerReward: 0,
     canvasContractorPaid: 0,
@@ -312,6 +324,12 @@ export function addExpense(b: PnlRaw, e: ExpenseRow): void {
     case 'MARKETING':
       b.marketing += e.amount;
       break;
+    case DIRECT_ADS_CATEGORY:
+      b.directAds += e.amount;
+      break;
+    case DIRECT_ADS_BONUS_CATEGORY:
+      b.directAdsBonus += e.amount;
+      break;
     case 'PARTNER_SHARE':
       b.partnerShare += e.amount;
       break;
@@ -377,8 +395,14 @@ export function finalize(b: PnlRaw) {
   const deliveryProfit = b.deliveryCost - b.deliveryPaid;
   // Реклама, оборудование, упаковка — расходы бизнеса, не заказа. Закупки
   // материалов и авто-расходы подрядчиков сюда не входят: уже в cogs.
+  // Директ — с НДС и без той части, что оплатил бонус (direct-ad-cost.ts).
   const operatingExpenses =
-    b.deliverySupplies + b.equipment + b.marketing + b.partnerShare + b.other;
+    b.deliverySupplies +
+    b.equipment +
+    b.marketing +
+    b.directAds +
+    b.partnerShare +
+    b.other;
   const totalExpenses = cogs + operatingExpenses;
   const netProfit =
     grossProfit - operatingExpenses - b.salaryAccrued + deliveryProfit;
@@ -445,7 +469,7 @@ export class ReportsService {
         createdAt: inPeriod,
       },
     ];
-    const [orders, expenses, salaryPayments] = await Promise.all([
+    const [orders, expenses, salaryPayments, directAds] = await Promise.all([
       this.prisma.orderPhoto.findMany({
         // Выручка = заказ отдан клиенту ИЛИ оплачен (см. isRevenueRealized).
         // Раньше учитывался только текущий статус SENT|PAID, из-за чего заказы
@@ -542,12 +566,59 @@ export class ReportsService {
         where: { createdAt: { gte: start, lt: endExclusive } },
         select: { createdAt: true, amount: true },
       }),
+      this.directAdExpenses(start, endExclusive),
     ]);
     return {
       orders: orders as OrderRow[],
-      expenses: expenses as ExpenseRow[],
+      expenses: [...(expenses as ExpenseRow[]), ...directAds],
       salaryPayments: salaryPayments as SalaryRow[],
     };
+  }
+
+  /**
+   * Расход Директа периода как расходы P&L: по дню на строку, с НДС; часть,
+   * оплаченная бонусом, — отдельной справочной строкой. Расход берётся с
+   * начала самого раннего бонуса: иначе не понять, сколько бонуса осталось
+   * к началу периода.
+   */
+  private async directAdExpenses(
+    start: Date,
+    endExclusive: Date,
+  ): Promise<ExpenseRow[]> {
+    const historyStart = directAdHistoryStart();
+    // День расхода хранится полночью UTC; сутки запаса — на сдвиг Москвы.
+    const dayBefore = new Date(start.getTime() - 24 * 60 * 60 * 1000);
+    const from =
+      historyStart && historyStart < dayBefore ? historyStart : dayBefore;
+    const rows = await this.prisma.adSpend.findMany({
+      where: {
+        source: DIRECT_AD_SOURCE,
+        date: { gte: from, lt: endExclusive },
+      },
+      select: { date: true, campaignId: true, spend: true, vatBasis: true },
+    });
+    const out: ExpenseRow[] = [];
+    for (const d of directAdDays(
+      rows.map((r) => ({ ...r, spend: Number(r.spend) })),
+    )) {
+      const at = directAdMoment(d.day);
+      if (at < start || at >= endExclusive) continue;
+      if (d.cost > 0) {
+        out.push({
+          createdAt: at,
+          amount: d.cost,
+          category: DIRECT_ADS_CATEGORY,
+        });
+      }
+      if (d.bonus > 0) {
+        out.push({
+          createdAt: at,
+          amount: d.bonus,
+          category: DIRECT_ADS_BONUS_CATEGORY,
+        });
+      }
+    }
+    return out;
   }
 
   /**

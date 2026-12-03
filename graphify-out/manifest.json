@@ -455,8 +455,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/reports/reports.service.ts": {
-    "mtime": 1795300592.4922235,
-    "ast_hash": "a3982c0772c0d8b41b4416a93ef953f8",
+    "mtime": 1796334611.5150266,
+    "ast_hash": "44ace1dff2796d6726126a8c611e274f",
     "semantic_hash": ""
   },
   "crm-new/src/salary/dto/create-payment-by-accruals.dto.ts": {
@@ -780,8 +780,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/ReportsPage.tsx": {
-    "mtime": 1790780362.2794018,
-    "ast_hash": "657df75287f3cb1261d6d61ac4b97874",
+    "mtime": 1796334512.4779296,
+    "ast_hash": "a80a76191b7245f57d7f9da2b1cbf2b5",
     "semantic_hash": ""
   },
   "frontend/src/pages/SalaryPage.tsx": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1796243615.0949202,
-    "ast_hash": "c15ddc6b4b79bb4a7877d0e2043b0245",
+    "mtime": 1796334503.4157417,
+    "ast_hash": "138fbfdcb5a2a2b312669b3f1b2c60e8",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -6047,6 +6047,16 @@
   "crm-new/src/canvas/canvas-month-pricing.service.ts": {
     "mtime": 1796329040.3756986,
     "ast_hash": "a9e648910e2a34f9c860f21284e82e6f",
+    "semantic_hash": ""
+  },
+  "crm-new/src/reports/direct-ad-cost.spec.ts": {
+    "mtime": 1796334611.4330258,
+    "ast_hash": "42e942185538c8a7a26204adb48a4539",
+    "semantic_hash": ""
+  },
+  "crm-new/src/reports/direct-ad-cost.ts": {
+    "mtime": 1796334611.4100254,
+    "ast_hash": "357aefb95e6be710bc98551204696227",
     "semantic_hash": ""
   }
 }

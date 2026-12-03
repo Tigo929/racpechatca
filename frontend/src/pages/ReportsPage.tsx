@@ -130,7 +130,13 @@ function ExpenseStructure({ m, periodLabel }: { m: PnlMetrics; periodLabel: stri
       color: 'bg-amber-400',
     },
     { label: 'Оборудование', value: m.equipment, color: 'bg-emerald-400' },
-    { label: 'Реклама', value: m.marketing, color: 'bg-pink-400' },
+    { label: 'Реклама (внесено вручную)', value: m.marketing, color: 'bg-pink-400' },
+    {
+      label: 'Яндекс Директ (с НДС, сам)',
+      value: m.directAds ?? 0,
+      color: 'bg-rose-400',
+      hint: m.directAdsBonus ? `ещё ${fmt(m.directAdsBonus)} оплатил бонус Яндекса` : undefined,
+    },
     { label: 'Доля Гриши', value: m.partnerShare, color: 'bg-indigo-400' },
     {
       label: 'Вознаграждение партнёру',
@@ -140,7 +146,8 @@ function ExpenseStructure({ m, periodLabel }: { m: PnlMetrics; periodLabel: stri
     { label: 'Прочее', value: m.other, color: 'bg-gray-400' },
     { label: 'Зарплата (начислено)', value: m.salaryAccrued, color: 'bg-rose-500' },
   ]
-    .filter((i) => i.value > 0)
+    // Месяц, целиком оплаченный бонусом, всё равно показывает строку Директа.
+    .filter((i) => i.value > 0 || Boolean(i.hint))
     .sort((a, b) => b.value - a.value);
 
   const total = items.reduce((s, i) => s + i.value, 0);
@@ -160,7 +167,10 @@ function ExpenseStructure({ m, periodLabel }: { m: PnlMetrics; periodLabel: stri
             return (
               <div key={i.label}>
                 <div className="flex items-center justify-between text-sm mb-1">
-                  <span className="text-gray-600">{i.label}</span>
+                  <span className="text-gray-600">
+                    {i.label}
+                    {i.hint && <span className="text-gray-400"> · {i.hint}</span>}
+                  </span>
                   <span className="text-gray-700 tabular-nums">
                     {fmt(i.value)} <span className="text-gray-400">· {pct}%</span>
                   </span>
