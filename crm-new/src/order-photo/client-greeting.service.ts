@@ -38,6 +38,8 @@ const MAX_AGE_HOURS = 12;
  * они, сторож тревожил бы о заявках, которые очередь уже не приветствует.
  */
 export const GREETING_MAX_AGE_MS = MAX_AGE_HOURS * 60 * 60 * 1000;
+/** Через сколько повторить приветствие после «flood»: запрет Telegram временный. */
+const GREETING_FLOOD_RETRY_MS = 60 * 60 * 1000;
 
 /** Заявки сайта помечены этим префиксом в externalRequestId. */
 export const SITE_LEAD_PREFIX = 'web-photo';
@@ -88,7 +90,19 @@ export class ClientGreetingService {
 
     const rows = await this.prisma.orderPhoto.findMany({
       where: {
-        clientGreetedAt: null,
+        /*
+         * Ещё не писали — или Telegram ответил «flood» (временный запрет
+         * писать незнакомым) больше часа назад. Раньше flood закрывал заказ
+         * навсегда: 03.12.2026 шесть клиентов так и не получили приветствие,
+         * хотя запрет через несколько часов сняли.
+         */
+        OR: [
+          { clientGreetedAt: null },
+          {
+            clientGreetStatus: 'flood',
+            clientGreetedAt: { lte: new Date(Date.now() - GREETING_FLOOD_RETRY_MS) },
+          },
+        ],
         communicationPlatform: EnumCommunication.TELEGRAM,
         externalRequestId: { startsWith: SITE_LEAD_PREFIX },
         createdAt: { gte: since },

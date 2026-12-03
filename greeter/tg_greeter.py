@@ -262,7 +262,12 @@ async def main() -> int:
             # «Заказ прибыл в пункт» — так же по одному за круг.
             await arrivals.process_one(client)
             # Клиенты — в контакты, не чаще раза в 3 минуты (см. contact_queue).
-            await contacts.process_one(client)
+            # Добавление в контакты ВЫКЛЮЧЕНО 03.12.2026: 185 контактов за сутки
+            # Telegram счёл спамом и запретил аккаунту писать незнакомым
+            # (PeerFlood) — перестали уходить приветствия и отзывы.
+            # Включать только по явному решению владельца: GREETER_CONTACTS=on.
+            if os.getenv("GREETER_CONTACTS", "off") == "on":
+                await contacts.process_one(client)
             # Одобренные владельцем посты — в канал t.me/raspechatka_print.
             await channel.process_one(client)
             # Ответы клиентов на приветствие: чтение, а не отправка —

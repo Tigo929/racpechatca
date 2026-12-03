@@ -39,7 +39,10 @@ describe('ClientGreetingService', () => {
     await service.pending(20);
 
     const where = findMany.mock.calls[0][0].where;
-    expect(where.clientGreetedAt).toBeNull();
+    // Ещё не писали — или «flood» старше часа (временный запрет Telegram).
+    expect(where.OR[0]).toEqual({ clientGreetedAt: null });
+    expect(where.OR[1].clientGreetStatus).toBe('flood');
+    expect(where.OR[1].clientGreetedAt.lte).toBeInstanceOf(Date);
     expect(where.communicationPlatform).toBe(EnumCommunication.TELEGRAM);
     expect(where.externalRequestId).toEqual({ startsWith: 'web-photo' });
     // Свежие: у фильтра по дате есть нижняя граница.
