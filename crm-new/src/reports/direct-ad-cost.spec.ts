@@ -64,6 +64,21 @@ describe('расход Директа в P&L', () => {
     ]);
   });
 
+  it('копейки дней не съедают рубль бонуса', () => {
+    // 3 дня по 0,5 ₽ с НДС: поштучное округление дало бы 3 ₽ (или 0), нарастающее — 2.
+    const days = directAdDays(
+      [
+        row('2026-09-01', 0.5, '1', 'INCLUDED'),
+        row('2026-09-02', 0.5, '1', 'INCLUDED'),
+        row('2026-09-03', 0.5, '1', 'INCLUDED'),
+      ],
+      [{ from: '2026-08-01', amount: 1.5, note: 't' }],
+    );
+    expect(days.reduce((s, d) => s + d.gross, 0)).toBe(2);
+    expect(days.reduce((s, d) => s + d.bonus, 0)).toBe(2);
+    expect(days.every((d) => d.cost === d.gross - d.bonus)).toBe(true);
+  });
+
   it('бонус не тратится на расход до своей даты', () => {
     const days = directAdDays(
       [row('2026-09-01', 1000), row('2026-11-01', 1000)],

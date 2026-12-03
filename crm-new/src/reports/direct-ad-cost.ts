@@ -94,6 +94,11 @@ export function directAdDays(
 
   const pending = [...bonuses].sort((a, b) => a.from.localeCompare(b.from));
   let pool = 0;
+  // Нарастающие итоги в копейках: рубли дня — разница округлённых итогов.
+  // Так сумма по дням равна округлённой сумме (бонус ровно 30 000, а не
+  // 29 999 из-за копеек каждого дня), а cost = gross − bonus в каждом дне.
+  let grossKop = 0;
+  let bonusKop = 0;
   const out: DirectAdDay[] = [];
   for (const day of [...byDay.keys()].sort()) {
     while (pending.length && pending[0].from <= day) {
@@ -103,10 +108,12 @@ export function directAdDays(
     const gross = acc.campaigns > 0 ? acc.campaigns : (acc.total ?? 0);
     const covered = Math.min(pool, gross);
     pool -= covered;
-    // В отчёте рубли целые, как у остальных расходов; cost = gross − bonus
-    // ровно, чтобы строки дня сходились.
-    const grossRub = Math.round(gross / 100);
-    const bonusRub = Math.round(covered / 100);
+    const grossRub =
+      Math.round((grossKop + gross) / 100) - Math.round(grossKop / 100);
+    const bonusRub =
+      Math.round((bonusKop + covered) / 100) - Math.round(bonusKop / 100);
+    grossKop += gross;
+    bonusKop += covered;
     out.push({
       day,
       gross: grossRub,
