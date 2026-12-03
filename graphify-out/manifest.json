@@ -775,8 +775,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/OrdersPage.tsx": {
-    "mtime": 1796243658.2770412,
-    "ast_hash": "df4130610198ead29581e7f1f2d92df6",
+    "mtime": 1796329259.6957433,
+    "ast_hash": "7b67ec04dc66e13d7e80662c2695f6f8",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReportsPage.tsx": {
@@ -1770,23 +1770,23 @@
     "semantic_hash": ""
   },
   "crm-new/src/canvas/canvas-production-price.spec.ts": {
-    "mtime": 1793821726.902888,
-    "ast_hash": "f56d4213d04dac44cfe7bad7a225fb68",
+    "mtime": 1796329191.693857,
+    "ast_hash": "f19c00426285357a1891a6611ba3c6ca",
     "semantic_hash": ""
   },
   "crm-new/src/canvas/canvas-production-price.ts": {
-    "mtime": 1793821726.9038873,
-    "ast_hash": "717382e2ad03ced5f199adadd6d07d04",
+    "mtime": 1796329011.7782743,
+    "ast_hash": "df503176383678e0bdd3cbbf2dd1a5c1",
     "semantic_hash": ""
   },
   "crm-new/src/canvas/canvas-production.controller.ts": {
-    "mtime": 1793821726.9048886,
-    "ast_hash": "432fb7ae77d6d70f05c607b778dc4b50",
+    "mtime": 1796329054.6721606,
+    "ast_hash": "e7b62537a5e2bebaf15abdd325d15b7e",
     "semantic_hash": ""
   },
   "crm-new/src/canvas/canvas.module.ts": {
-    "mtime": 1790262957.7114928,
-    "ast_hash": "803835376cc81ed6e97eecb47b57c7aa",
+    "mtime": 1796329054.6721606,
+    "ast_hash": "0cbafa693c776d97714c5dec9f9f289b",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/marketplace-access.guard.spec.ts": {
@@ -1815,8 +1815,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/canvasProduction.ts": {
-    "mtime": 1793821726.9138868,
-    "ast_hash": "50e1c5a38cd7c9556de1b8b2c5b265d2",
+    "mtime": 1796329305.3083298,
+    "ast_hash": "2bfd6b7ddbf96bc3340aedbebe91aaa2",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditor.tsx": {
@@ -5360,8 +5360,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead-canvas-position.spec.ts": {
-    "mtime": 1793821726.90689,
-    "ast_hash": "26ef41ea7afa6cd2caa5368ec96a03c2",
+    "mtime": 1796329223.2388978,
+    "ast_hash": "b3138c31cd29356e76a3aeab2db9cdb6",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead-canvas-position.ts": {
@@ -6037,6 +6037,16 @@
   "greeter/test_channel_queue.py": {
     "mtime": 1796246834.494609,
     "ast_hash": "e86c38dc45e4a69b84939b664ffd7951",
+    "semantic_hash": ""
+  },
+  "crm-new/src/canvas/canvas-month-pricing.service.spec.ts": {
+    "mtime": 1796329191.724858,
+    "ast_hash": "e37eba495861f468f4c0e11fa11c14d2",
+    "semantic_hash": ""
+  },
+  "crm-new/src/canvas/canvas-month-pricing.service.ts": {
+    "mtime": 1796329040.3756986,
+    "ast_hash": "a9e648910e2a34f9c860f21284e82e6f",
     "semantic_hash": ""
   }
 }

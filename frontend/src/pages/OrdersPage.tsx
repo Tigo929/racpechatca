@@ -21,6 +21,7 @@ import { MarketplaceBadge } from '../components/ui/MarketplaceBadge';
 import { approvalChip } from '../components/orders/order-approval-state';
 import { ExecutorFilter } from '../components/orders/ExecutorFilter';
 import { FilterChip } from '../components/ui/FilterChip';
+import { canvasProductionApi } from '../api/canvasProduction';
 import { SortableHeader } from '../components/orders/SortableHeader';
 import { nextSort, type OrdersSortField } from '../utils/orders-sort';
 import { DeliveryBadge } from '../components/ui/DeliveryBadge';
@@ -312,6 +313,9 @@ export function OrdersPage({ section }: Props) {
       ) : undefined}
     >
       <div className="space-y-4">
+
+        {/* Рубильник цены производства холстов на месяц (03.12.2026). */}
+        {section === 'CANVAS' && isAdmin && <CanvasRegimeBanner />}
 
         {/* Поиск */}
         <div className="relative">
@@ -935,6 +939,40 @@ function FilterRow({ label, children }: { label: string; children: ReactNode }) 
     <div className="flex items-center gap-3 flex-wrap">
       <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider flex-shrink-0">{label}</span>
       <div className="flex gap-1.5 flex-wrap">{children}</div>
+    </div>
+  );
+}
+
+const MONTHS_RU = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
+
+/**
+ * «В декабре передано подрядчику 7 из 10 — себестоимость: розница −20 %».
+ * Набрали 10 — весь месяц считается по опту, и плашка становится зелёной.
+ */
+function CanvasRegimeBanner() {
+  const { data } = useQuery({
+    queryKey: ['canvas-month-regime'],
+    queryFn: canvasProductionApi.regime,
+    staleTime: 60_000,
+  });
+  if (!data) return null;
+  const wholesale = data.regime === 'WHOLESALE';
+  const monthName = MONTHS_RU[Number(data.month.slice(5, 7)) - 1] ?? data.month;
+  const left = Math.max(0, data.threshold - data.passedOrders);
+  return (
+    <div
+      className={`rounded-xl border px-4 py-3 text-sm ${
+        wholesale ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'
+      }`}
+    >
+      <span className="font-semibold">
+        В {monthName} передано подрядчику {data.passedOrders} из {data.threshold}
+      </span>
+      {' — себестоимость: '}
+      <span className="font-semibold">{data.label}</span>
+      {wholesale
+        ? '. Порог набран: все заказы месяца считаются по опту.'
+        : `. До опта осталось ${left} — тогда весь месяц пересчитается по оптовому прайсу.`}
     </div>
   );
 }

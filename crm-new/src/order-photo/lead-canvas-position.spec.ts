@@ -17,10 +17,15 @@ import {
  * Поэтому проверки здесь — про деньги, а не про форму объекта.
  */
 
-/** 20×30 синтетика: розница 630, опт 470 — живой пример из прайса. */
+/**
+ * 20×30 синтетика: розница 630. Новая заявка получает «розницу −20 %»
+ * (504 ₽) — худший случай; опт ставит рубильник месяца, когда набрано 10
+ * заказов (canvas-month-pricing.service).
+ */
 const SIZE = '20x30';
 const RETAIL_PRICE = canvasRetailPrice(SIZE, 'SYNTHETIC');
-const WHOLESALE_PRICE = canvasWholesalePrice(SIZE, 'SYNTHETIC');
+const WHOLESALE_PRICE = Math.round(RETAIL_PRICE * 0.8);
+void canvasWholesalePrice;
 
 describe('позиция холста из заявки с сайта', () => {
   it('себестоимость берётся из прайса, а не из нуля', () => {

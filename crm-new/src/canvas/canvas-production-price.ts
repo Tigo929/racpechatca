@@ -22,11 +22,47 @@
  * Проверка на живом примере владельца: 20×30 синтетика, подрамник 2 см —
  * 630 ₽ клиенту, 470 ₽ производству, заработок 160 ₽ с полотна.
  *
+ * 03.12.2026 условие снова поменялось — теперь по объёму (решение
+ * владельца, договорённость с производством). Это «рубильник» на месяц:
+ *   — 10 и больше заказов холстов передано подрядчику за календарный
+ *     месяц — весь этот месяц считается по оптовому прайсу;
+ *   — меньше — по «рознице минус 20 %», и заработок = 20 % розницы.
+ * Считает и пересчитывает месяц CanvasMonthPricingService. Новая позиция,
+ * пока заказ не передан подрядчику, получает «розницу −20 %» — худший
+ * случай, чтобы прибыль не завышалась заранее.
+ *
  * Заказы, оформленные до отмены вычета, не пересчитываются: в их позициях
  * лежат свои числа, по ним с производством уже рассчитались.
  */
 
 export type CanvasMaterialKind = 'SYNTHETIC' | 'COTTON';
+
+/** Режим цены производства на месяц: опт или «розница минус 20 %». */
+export type CanvasPriceRegime = 'WHOLESALE' | 'RETAIL_MINUS_20';
+
+/** Сколько заказов холстов за месяц нужно передать подрядчику ради опта. */
+export const CANVAS_WHOLESALE_MONTHLY_THRESHOLD = 10;
+
+/** Скидка от розницы производства, когда опта нет. */
+export const CANVAS_RETAIL_DISCOUNT = 0.2;
+
+/**
+ * С какого месяца действует рубильник. Раньше — опт без условий, и по тем
+ * заказам с производством уже рассчитались: их не пересчитываем.
+ */
+export const CANVAS_REGIME_EFFECTIVE_FROM = '2026-12';
+
+export const CANVAS_REGIME_LABELS: Record<CanvasPriceRegime, string> = {
+  WHOLESALE: 'опт',
+  RETAIL_MINUS_20: 'розница −20 %',
+};
+
+/** Режим месяца по числу заказов, переданных подрядчику. */
+export function canvasRegimeFor(passedOrders: number): CanvasPriceRegime {
+  return passedOrders >= CANVAS_WHOLESALE_MONTHLY_THRESHOLD
+    ? 'WHOLESALE'
+    : 'RETAIL_MINUS_20';
+}
 
 export const CANVAS_MATERIAL_KIND_LABELS: Record<CanvasMaterialKind, string> = {
   SYNTHETIC: 'Синтетика',
@@ -523,18 +559,19 @@ export function canvasWholesalePrice(
 }
 
 /**
- * Сколько мы должны производству за один холст — оптовая цена прайса.
- *
- * Ничего не вычитаем и не округляем: опт приходит готовым числом в рублях.
- * Прежний вычет 20% из розницы отменён вместе с договорённостью, по
- * которой он считался (см. заголовок файла). 0 — размера нет в прайсе:
- * себестоимость такой позиции вводят руками.
+ * Сколько мы должны производству за один холст в данном режиме месяца:
+ * опт — число из прайса, «розница −20 %» — розница × 0,8 с округлением до
+ * рубля. По умолчанию — «розница −20 %»: худший случай, пока месяц не
+ * набрал опт. 0 — размера нет в прайсе: себестоимость вводят руками.
  */
 export function canvasContractorCost(
   key: string,
   material: CanvasMaterialKind,
+  regime: CanvasPriceRegime = 'RETAIL_MINUS_20',
 ): number {
-  return canvasWholesalePrice(key, material);
+  if (regime === 'WHOLESALE') return canvasWholesalePrice(key, material);
+  const retail = canvasRetailPrice(key, material);
+  return retail > 0 ? Math.round(retail * (1 - CANVAS_RETAIL_DISCOUNT)) : 0;
 }
 
 /**
@@ -559,7 +596,7 @@ export function resolveCanvasPosition(input: {
   material?: CanvasMaterialKind;
   formatCanvas?: string;
   contractorPrice?: number;
-}): CanvasPositionPricing {
+}, regime: CanvasPriceRegime = 'RETAIL_MINUS_20'): CanvasPositionPricing {
   const row = input.sizeKey
     ? findCanvasProductionPrice(input.sizeKey)
     : undefined;
@@ -578,6 +615,6 @@ export function resolveCanvasPosition(input: {
     formatCanvas: `${canvasSizeLabel(row)}, ${CANVAS_MATERIAL_KIND_LABELS[material].toLowerCase()}`,
     sizeKey: row.key,
     material,
-    contractorPrice: canvasContractorCost(row.key, material),
+    contractorPrice: canvasContractorCost(row.key, material, regime),
   };
 }

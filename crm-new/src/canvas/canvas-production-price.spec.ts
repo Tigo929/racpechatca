@@ -1,6 +1,7 @@
 import {
   CANVAS_PRODUCTION_PRICES,
   canvasContractorCost,
+  canvasRegimeFor,
   canvasRetailPrice,
   canvasWholesalePrice,
   findCanvasProductionPrice,
@@ -72,44 +73,49 @@ describe('прайс производства на холст', () => {
 });
 
 /**
- * Долг производству.
+ * Долг производству — рубильник месяца (03.12.2026).
  *
- * Одна система: сколько стоит холст по оптовой колонке, столько и должны.
- * Прежняя договорённость («розница минус 20%») отменена, и тест сторожит,
- * что она не вернулась незаметно: 504 ₽ вместо 470 ₽ на 20×30 — это
- * завышенная себестоимость и заниженная прибыль в отчёте.
+ * 10+ заказов холстов передано подрядчику за месяц — опт из прайса;
+ * меньше — «розница минус 20 %», и заработок ровно 20 % розницы.
+ * По умолчанию (месяц ещё не набрал опт) — «розница −20 %».
  */
 describe('сколько должны производству', () => {
-  it('равен оптовой цене прайса', () => {
-    expect(canvasContractorCost('20x30', 'SYNTHETIC')).toBe(470);
-    expect(canvasContractorCost('20x30', 'COTTON')).toBe(590);
-    expect(canvasContractorCost('50x70', 'SYNTHETIC')).toBe(
+  it('опт — число из оптовой колонки прайса', () => {
+    expect(canvasContractorCost('20x30', 'SYNTHETIC', 'WHOLESALE')).toBe(470);
+    expect(canvasContractorCost('20x30', 'COTTON', 'WHOLESALE')).toBe(590);
+    expect(canvasContractorCost('50x70', 'SYNTHETIC', 'WHOLESALE')).toBe(
       canvasWholesalePrice('50x70', 'SYNTHETIC'),
     );
   });
 
-  it('из розницы ничего не вычитается', () => {
-    // 630 − 20% = 504: ровно та цифра, которую мы платили по прежней
-    // договорённости. Её здесь быть не должно.
-    expect(canvasContractorCost('20x30', 'SYNTHETIC')).not.toBe(504);
+  it('без опта — розница минус 20 %, это и по умолчанию', () => {
+    // Пример: 20×30 синтетика, 630 ₽ розница → 504 ₽ производству.
+    expect(canvasContractorCost('20x30', 'SYNTHETIC', 'RETAIL_MINUS_20')).toBe(504);
+    expect(canvasContractorCost('20x30', 'SYNTHETIC')).toBe(504);
     for (const row of CANVAS_PRODUCTION_PRICES) {
       for (const material of ['SYNTHETIC', 'COTTON'] as CanvasMaterialKind[]) {
         expect(canvasContractorCost(row.key, material)).toBe(
-          canvasWholesalePrice(row.key, material),
+          Math.round(canvasRetailPrice(row.key, material) * 0.8),
         );
       }
     }
   });
 
-  it('заработок на полотне — розница минус опт', () => {
-    // Пример владельца: 20×30 синтетика, 630 ₽ клиенту, 470 ₽ производству.
+  it('заработок без опта — 20 % розницы, с оптом — розница минус опт', () => {
     const client = canvasRetailPrice('20x30', 'SYNTHETIC');
-    const owed = canvasContractorCost('20x30', 'SYNTHETIC');
-    expect(client - owed).toBe(160);
+    expect(client - canvasContractorCost('20x30', 'SYNTHETIC')).toBe(126);
+    expect(client - canvasContractorCost('20x30', 'SYNTHETIC', 'WHOLESALE')).toBe(160);
+  });
+
+  it('порог опта — 10 заказов в месяц', () => {
+    expect(canvasRegimeFor(9)).toBe('RETAIL_MINUS_20');
+    expect(canvasRegimeFor(10)).toBe('WHOLESALE');
+    expect(canvasRegimeFor(25)).toBe('WHOLESALE');
   });
 
   it('размера нет в прайсе — ноль, себестоимость вводят руками', () => {
     expect(canvasContractorCost('33x33', 'COTTON')).toBe(0);
+    expect(canvasContractorCost('33x33', 'COTTON', 'WHOLESALE')).toBe(0);
   });
 });
 
@@ -121,7 +127,7 @@ describe('позиция заказа по выбору размера', () => {
       formatCanvas: '20 × 30 см, синтетика',
       sizeKey: '20x30',
       material: 'SYNTHETIC',
-      contractorPrice: 470,
+      contractorPrice: 504,
     });
     expect(
       resolveCanvasPosition({ sizeKey: '30x40', material: 'COTTON' }),
@@ -129,7 +135,7 @@ describe('позиция заказа по выбору размера', () => {
       formatCanvas: '30 × 40 см, хлопок',
       sizeKey: '30x40',
       material: 'COTTON',
-      contractorPrice: 590,
+      contractorPrice: Math.round(canvasRetailPrice('30x40', 'COTTON') * 0.8),
     });
   });
 
@@ -147,7 +153,11 @@ describe('позиция заказа по выбору размера', () => {
       material: 'COTTON',
       contractorPrice: 1,
     });
-    expect(p.contractorPrice).toBe(590);
+    expect(p.contractorPrice).toBe(Math.round(canvasRetailPrice('20x30', 'COTTON') * 0.8));
+    // В месяце с оптом — опт.
+    expect(
+      resolveCanvasPosition({ sizeKey: '20x30', material: 'COTTON' }, 'WHOLESALE').contractorPrice,
+    ).toBe(590);
   });
 
   it('нестандартный размер остаётся ручным', () => {

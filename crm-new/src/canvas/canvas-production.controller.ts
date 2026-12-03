@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
@@ -7,8 +7,10 @@ import { PartnerSettingsService } from 'src/partner/partner-settings.service';
 import {
   CANVAS_MATERIAL_KIND_LABELS,
   CANVAS_PRODUCTION_PRICES,
+  CANVAS_REGIME_LABELS,
   canvasContractorCost,
 } from './canvas-production-price';
+import { CanvasMonthPricingService, mskMonthKey } from './canvas-month-pricing.service';
 import { findCanvasSize } from '../scenarios/products/canvas.pricing';
 
 /**
@@ -26,13 +28,36 @@ import { findCanvasSize } from '../scenarios/products/canvas.pricing';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(EnumRole.ADMIN)
 export class CanvasProductionController {
-  constructor(private readonly settings: PartnerSettingsService) {}
+  constructor(
+    private readonly settings: PartnerSettingsService,
+    private readonly monthPricing: CanvasMonthPricingService,
+  ) {}
+
+  /**
+   * Рубильник месяца: сколько заказов холстов передано подрядчику, порог
+   * опта и какой режим цены действует сейчас.
+   */
+  @Get('regime')
+  async regime() {
+    const r = await this.monthPricing.regimeOf(mskMonthKey(new Date()));
+    return { ...r, label: CANVAS_REGIME_LABELS[r.regime] };
+  }
+
+  /** Пересчитать текущий месяц сейчас, не дожидаясь таймера. */
+  @Post('regime/recalc')
+  @HttpCode(200)
+  async recalc() {
+    const r = await this.monthPricing.recalcMonth(mskMonthKey(new Date()));
+    return { ...r, label: CANVAS_REGIME_LABELS[r.regime] };
+  }
 
   @Get('pricing')
   async pricing() {
     const s = await this.settings.get();
+    const month = await this.monthPricing.regimeOf(mskMonthKey(new Date()));
 
     return {
+      regime: { ...month, label: CANVAS_REGIME_LABELS[month.regime] },
       delivery: {
         cost: s.canvasDeliveryCost,
         price: s.canvasDeliveryPrice,
@@ -65,8 +90,8 @@ export class CanvasProductionController {
           COTTON: row.wholesaleCotton,
         },
         cost: {
-          SYNTHETIC: canvasContractorCost(row.key, 'SYNTHETIC'),
-          COTTON: canvasContractorCost(row.key, 'COTTON'),
+          SYNTHETIC: canvasContractorCost(row.key, 'SYNTHETIC', month.regime),
+          COTTON: canvasContractorCost(row.key, 'COTTON', month.regime),
         },
       })),
     };
