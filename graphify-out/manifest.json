@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1796125154.0360131,
-    "ast_hash": "0e11b6cd3bf76893e435bb4f1a4a0ff4",
+    "mtime": 1796396755.8414214,
+    "ast_hash": "be636af3c90657f3591864b827b907cb",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -6057,6 +6057,21 @@
   "crm-new/src/reports/direct-ad-cost.ts": {
     "mtime": 1796335623.7988725,
     "ast_hash": "094581234adcf66f676af4fe0167e1c4",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/disk-cleanup.service.ts": {
+    "mtime": 1796396755.7924223,
+    "ast_hash": "b691f5f6f872b2a40e3dd883e4ea2578",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/disk-cleanup.spec.ts": {
+    "mtime": 1796396774.2736976,
+    "ast_hash": "183db5e146432e9c4c6feda9a757e062",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/disk-cleanup.ts": {
+    "mtime": 1796396685.1497593,
+    "ast_hash": "b74d391d7fbf40e65a03affda1465c50",
     "semantic_hash": ""
   }
 }
