@@ -5455,18 +5455,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.service.ts": {
-    "mtime": 1796061991.5837157,
-    "ast_hash": "93b47d2c6183773ab9ac28ef4f8337bf",
+    "mtime": 1796400015.391752,
+    "ast_hash": "6eb7ebe253428349a0bb37528cb4ae27",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.spec.ts": {
-    "mtime": 1796061989.0416584,
-    "ast_hash": "c8fc3e2b1ef3851e707f9f1154775430",
+    "mtime": 1796400015.4266045,
+    "ast_hash": "b6f4347123e9729ccc7942a23c9af0be",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1796061991.6523907,
-    "ast_hash": "3ebed6a96d19b27122a37c4eae1f8bd8",
+    "mtime": 1796400015.3747478,
+    "ast_hash": "1472b37375f41c9ec3ea7cc4f25fc85b",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {
@@ -5980,13 +5980,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/arrival-notice.service.spec.ts": {
-    "mtime": 1796066648.3053253,
-    "ast_hash": "7eef8dac6e36321780b27d4f10c7bb09",
+    "mtime": 1796400013.1844041,
+    "ast_hash": "c3c59a004b162129affa8a3845bbce88",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/arrival-notice.service.ts": {
-    "mtime": 1796066651.8302772,
-    "ast_hash": "9c066334ac5d47e4fbf5685df1bac0b3",
+    "mtime": 1796399995.9924798,
+    "ast_hash": "b84ab866e35f8569eb496ee4fd5aeb17",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/telegram-contacts.service.spec.ts": {

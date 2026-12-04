@@ -62,6 +62,16 @@ describe('«заказ прибыл в пункт Ozon» — клиенту в T
     expect(sendToOwner).not.toHaveBeenCalled();
   });
 
+  it('есть номер заказа Ozon — называем его, а не номер CRM', () => {
+    const text = buildArrivalNoticeText({
+      numberOrder: '20261130-001',
+      postingNumber: '3939YE8E0PP9-P97B',
+    });
+    expect(text).toContain('Номер заказа Ozon: `3939YE8E0PP9-P97B`');
+    expect(text).not.toContain('20261130-001');
+    expect(text).toContain('назовите этот номер');
+  });
+
   it('без адреса текст всё равно понятный', () => {
     const text = buildArrivalNoticeText({ numberOrder: '20261130-001' });
     expect(text).toContain('можно забирать');

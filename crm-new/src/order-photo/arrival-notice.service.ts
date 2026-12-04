@@ -35,19 +35,33 @@ const FLOOD_RETRY_MS = 60 * 60 * 1000;
 
 export function buildArrivalNoticeText(order: {
   numberOrder: string;
+  /** Номер заказа Ozon: по нему клиент получает посылку (04.12.2026). */
+  postingNumber?: string | null;
   pickupPointAddress?: string | null;
   pickupPointSchedule?: string | null;
 }): string {
-  const lines = [
-    `📦 Ваш заказ ${order.numberOrder} прибыл в пункт выдачи Ozon — можно забирать!`,
-  ];
+  const posting = order.postingNumber?.trim();
+  // Номер CRM клиенту в пункте Ozon ни о чём не говорит — называем номер
+  // заказа Ozon. В обратных кавычках: greeter шлёт с разметкой Telegram,
+  // номер становится моноширинным и копируется одним нажатием.
+  const lines = posting
+    ? [
+        '📦 Ваш заказ прибыл в пункт выдачи Ozon — можно забирать!',
+        '',
+        `🔢 Номер заказа Ozon: \`${posting}\``,
+      ]
+    : [
+        `📦 Ваш заказ ${order.numberOrder} прибыл в пункт выдачи Ozon — можно забирать!`,
+      ];
   const address = order.pickupPointAddress?.trim();
   if (address) lines.push('', `📍 ${address}`);
   const schedule = order.pickupPointSchedule?.trim();
   if (schedule) lines.push(`🕘 ${schedule}`);
   lines.push(
     '',
-    'При получении назовите номер телефона, на который оформлена доставка, или покажите код из приложения Ozon.',
+    posting
+      ? 'При получении назовите этот номер или номер телефона, на который оформлена доставка, либо покажите код из приложения Ozon.'
+      : 'При получении назовите номер телефона, на который оформлена доставка, или покажите код из приложения Ozon.',
   );
   return lines.join('\n');
 }
@@ -88,6 +102,7 @@ export class ArrivalNoticeService {
       take: 50,
       select: {
         orderId: true,
+        postingNumber: true,
         order: {
           select: {
             numberOrder: true,
@@ -116,7 +131,10 @@ export class ArrivalNoticeService {
         id: row.orderId,
         numberOrder: row.order.numberOrder,
         username,
-        text: buildArrivalNoticeText(row.order),
+        text: buildArrivalNoticeText({
+          ...row.order,
+          postingNumber: row.postingNumber,
+        }),
       });
     }
     return items;

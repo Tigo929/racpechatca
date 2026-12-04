@@ -43,6 +43,14 @@ export interface ClientMessageOrder {
   productCategory?: string | null;
   status?: string | null;
   deliveryMethod: string;
+  /**
+   * Посылка Ozon, если её уже оформили. По её номеру клиент получает заказ
+   * в пункте и следит за ним в приложении — его и называем (04.12.2026).
+   */
+  ozonShipment?: {
+    postingNumber: string | null;
+    status?: string | null;
+  } | null;
   /** Пункт Ozon уже выбран (на карте сайта или менеджером). */
   pickupPointId?: string | null;
   pickupPointNumber?: string | null;
@@ -298,6 +306,27 @@ function pvzKnown(order: ClientMessageOrder): boolean {
   );
 }
 
+/**
+ * Номер заказа Ozon для клиента: у доставки Ozon, когда посылка оформлена и
+ * не отменена. Его, а не номер CRM, называют в пункте выдачи (решение
+ * владельца 04.12.2026).
+ */
+export function ozonNumberForClient(order: ClientMessageOrder): string | null {
+  if (order.deliveryMethod !== 'OZON_PVZ') return null;
+  const s = order.ozonShipment;
+  if (!s || s.status === 'CANCELLED' || s.status === 'ERROR') return null;
+  return s.postingNumber?.trim() || null;
+}
+
+function orderNumberLine(order: ClientMessageOrder): string {
+  const ozon = ozonNumberForClient(order);
+  if (!ozon) return `📌 Номер заказа: ${formatOrderNumberForClient(order)}`;
+  // Telegram: моноширинный блок копируется одним нажатием (как номер CRM).
+  const shown =
+    order.communicationPlatform === 'TELEGRAM' ? `\`${ozon}\`` : ozon;
+  return `📌 Номер заказа Ozon: ${shown}`;
+}
+
 /** Телефон получателя уже есть: в карточке или в заявке с сайта. */
 function phoneKnown(order: ClientMessageOrder): boolean {
   if (order.recipientPhone?.trim()) return true;
@@ -352,7 +381,9 @@ function pvzLines(
   if (kind === 'READY' && hasPoint) {
     lines.push(
       '',
-      '📦 Статус посылки можно отслеживать в приложении Ozon — по номеру телефона, на который оформлена доставка.',
+      ozonNumberForClient(order)
+        ? '📦 Посылку можно отслеживать в приложении Ozon по номеру заказа Ozon — по нему же её выдадут в пункте.'
+        : '📦 Статус посылки можно отслеживать в приложении Ozon — по номеру телефона, на который оформлена доставка.',
     );
   }
   return lines;
@@ -453,7 +484,7 @@ export function buildClientMessage(
     kind === 'CONFIRMATION'
       ? '✅ Отлично, ваш заказ подтверждён!'
       : '🎉 Ваш заказ готов!',
-    `📌 Номер заказа: ${formatOrderNumberForClient(order)}`,
+    orderNumberLine(order),
     '',
     '📋 Состав заказа:',
     ...compositionLines(order),

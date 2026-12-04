@@ -251,3 +251,63 @@ describe('сообщение клиенту', () => {
     expect(prepaymentNeedsAttention(order({ status: 'PAID' }))).toBe(false);
   });
 });
+
+describe('номер заказа Ozon вместо номера CRM (04.12.2026)', () => {
+  const ozon = {
+    deliveryMethod: 'OZON_PVZ',
+    deliveryCost: 300,
+    pickupPointId: '1011000000123',
+    note: 'Телефон: +7 999 000-11-22',
+  };
+
+  it('посылка оформлена — называем её номер, номера CRM в тексте нет', () => {
+    const text = buildClientMessage(
+      order({
+        ...ozon,
+        ozonShipment: {
+          postingNumber: 'EBPPY3PY6Y44-P7BP',
+          status: 'IN_TRANSIT',
+        },
+      }),
+      'READY',
+    );
+    expect(text).toContain('📌 Номер заказа Ozon: EBPPY3PY6Y44-P7BP');
+    expect(text).not.toContain('20260920-001');
+    expect(text).toContain('по номеру заказа Ozon');
+  });
+
+  it('в Telegram номер Ozon моноширинный, как номер CRM', () => {
+    const text = buildClientMessage(
+      order({
+        ...ozon,
+        communicationPlatform: 'TELEGRAM',
+        ozonShipment: { postingNumber: 'EBPPY3PY6Y44-P7BP', status: 'CREATED' },
+      }),
+      'CONFIRMATION',
+    );
+    expect(text).toContain('📌 Номер заказа Ozon: `EBPPY3PY6Y44-P7BP`');
+  });
+
+  it('посылки ещё нет или она отменена — номер CRM, как раньше', () => {
+    expect(buildClientMessage(order(ozon), 'READY')).toContain(
+      '📌 Номер заказа: 20260920-001',
+    );
+    expect(
+      buildClientMessage(
+        order({
+          ...ozon,
+          ozonShipment: { postingNumber: 'X-1', status: 'CANCELLED' },
+        }),
+        'READY',
+      ),
+    ).toContain('📌 Номер заказа: 20260920-001');
+  });
+
+  it('самовывоз и Яндекс — номер CRM, даже если посылка где-то записана', () => {
+    const text = buildClientMessage(
+      order({ ozonShipment: { postingNumber: 'X-1', status: 'CREATED' } }),
+      'READY',
+    );
+    expect(text).toContain('📌 Номер заказа: 20260920-001');
+  });
+});

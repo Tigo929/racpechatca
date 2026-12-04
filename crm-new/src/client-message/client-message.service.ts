@@ -45,6 +45,7 @@ export class ClientMessageService {
         deliveryMethod: true,
         pickupPointId: true,
         pickupPointNumber: true,
+        ozonShipment: { select: { postingNumber: true, status: true } },
         recipientPhone: true,
         note: true,
         deliveryCost: true,
