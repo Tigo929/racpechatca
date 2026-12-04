@@ -2265,13 +2265,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/greeting-message.spec.ts": {
-    "mtime": 1793787916.590363,
-    "ast_hash": "337fecf14153fdc2362f4e8a4b923ba8",
+    "mtime": 1796410828.420303,
+    "ast_hash": "88dc02e8ea5f2a609686a3d89f07435b",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/greeting-message.ts": {
-    "mtime": 1793787916.6789317,
-    "ast_hash": "e009069d19278e5996ae6947bcc09d63",
+    "mtime": 1796410828.381304,
+    "ast_hash": "dac24f4e8c7479aef6640ab49e57200f",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/GreetingCopyButton.tsx": {

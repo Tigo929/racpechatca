@@ -170,7 +170,9 @@ export function itemsList(items: GreetingItem[] | null | undefined): string {
     const quantity = Number(item?.quantity ?? 0);
     rows.push(quantity > 0 ? `• ${title} — ${quantity} шт.` : `• ${title}`);
   }
-  return rows.length > 0 ? rows.join('\n') : '• уточним состав заказа в переписке';
+  return rows.length > 0
+    ? rows.join('\n')
+    : '• уточним состав заказа в переписке';
 }
 
 /** Сумма с пробелами между разрядами: 2 490, а не 2490. */
@@ -187,20 +189,36 @@ export function money(total: number | null | undefined): string {
  * товаров и суммой, и человек прочтёт её как сбой. Поэтому у самовывоза
  * своя формулировка, а не отсутствие строки.
  */
+/**
+ * Название пункта — по способу из заказа. Раньше любая платная доставка
+ * называлась «Яндекс ПВЗ»: так 04.12.2026 клиенту, выбравшему на сайте
+ * пункт Ozon, пришло «Доставка Яндекс ПВЗ», и он переспросил.
+ */
+const PVZ_LABELS: Record<string, string> = {
+  YANDEX_PVZ: 'Яндекс ПВЗ',
+  OZON_PVZ: 'Ozon ПВЗ',
+};
+
 export function deliveryLine(
   method: string | null | undefined,
   cost: number | null | undefined,
 ): string {
   const value = Math.trunc(Number(cost ?? 0));
-  if ((method ?? '').toUpperCase() === 'PRODUCTION_MSK') {
-    return Number.isFinite(value) && value > 0
+  const code = (method ?? '').toUpperCase();
+  const paid = Number.isFinite(value) && value > 0;
+  if (code === 'PRODUCTION_MSK') {
+    return paid
       ? `🚚 Доставка до двери по Москве — ${money(value)} ₽`
       : '🚚 Доставка до двери по Москве';
   }
-  if (Number.isFinite(value) && value > 0) {
-    return `🚚 Доставка Яндекс ПВЗ — ${money(value)} ₽`;
+  const pvz = PVZ_LABELS[code];
+  if (paid) {
+    // Способ не распознан — не придумываем пункт, называем просто доставкой.
+    return pvz
+      ? `🚚 Доставка ${pvz} — ${money(value)} ₽`
+      : `🚚 Доставка — ${money(value)} ₽`;
   }
-  if ((method ?? '').toUpperCase() === 'YANDEX_PVZ') {
+  if (pvz) {
     /*
       Ноль у выбранного ПВЗ теперь означает бесплатную доставку: CRM
       обнуляет её сама, когда сумма позиций достаёт до порога. Раньше здесь
@@ -208,7 +226,7 @@ export function deliveryLine(
       Оставить ту формулировку значило бы пугать человека уточнением там, где
       он уже получил доставку в подарок.
     */
-    return '🚚 Доставка Яндекс ПВЗ — бесплатно';
+    return `🚚 Доставка ${pvz} — бесплатно`;
   }
   return '🏠 Самовывоз — бесплатно';
 }
@@ -261,7 +279,10 @@ export function renderGreeting(
   return template
     .replace('{greeting}', safe(greetingFor(data.name)))
     .replace('{{СПИСОК_ТОВАРОВ}}', safe(itemsList(data.items)))
-    .replace('{{ДОСТАВКА}}', deliveryLine(data.deliveryMethod, data.deliveryCost))
+    .replace(
+      '{{ДОСТАВКА}}',
+      deliveryLine(data.deliveryMethod, data.deliveryCost),
+    )
     .replace('{{СУММА}}', money(data.total))
     .replace('{{НОМЕР}}', number);
 }

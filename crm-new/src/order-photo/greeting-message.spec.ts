@@ -42,7 +42,11 @@ describe('первое сообщение клиенту', () => {
 
   it('самовывоз назван бесплатным, а не пропущен', () => {
     // Пустая строка оставила бы дыру между списком и суммой.
-    const text = renderGreeting({ ...base, deliveryMethod: 'PICKUP', deliveryCost: 0 });
+    const text = renderGreeting({
+      ...base,
+      deliveryMethod: 'PICKUP',
+      deliveryCost: 0,
+    });
     expect(text).toContain('Самовывоз — бесплатно');
   });
 
@@ -50,6 +54,22 @@ describe('первое сообщение клиенту', () => {
     // CRM обнуляет доставку сама, когда сумма достаёт до порога.
     expect(deliveryLine('YANDEX_PVZ', 0)).toContain('бесплатно');
     expect(deliveryLine('YANDEX_PVZ', 0)).toContain('Яндекс ПВЗ');
+  });
+
+  it('пункт Ozon назван Ozon, а не Яндекс (04.12.2026)', () => {
+    // Клиент выбрал на сайте Ozon, а в приветствии прочёл «Яндекс ПВЗ».
+    expect(deliveryLine('OZON_PVZ', 300)).toBe('🚚 Доставка Ozon ПВЗ — 300 ₽');
+    expect(deliveryLine('OZON_PVZ', 0)).toBe(
+      '🚚 Доставка Ozon ПВЗ — бесплатно',
+    );
+    expect(deliveryLine('YANDEX_PVZ', 300)).toBe(
+      '🚚 Доставка Яндекс ПВЗ — 300 ₽',
+    );
+  });
+
+  it('неизвестный способ с ценой — просто «Доставка», без выдуманного пункта', () => {
+    expect(deliveryLine(null, 300)).toBe('🚚 Доставка — 300 ₽');
+    expect(deliveryLine('WB_SELLER', 300)).not.toContain('Яндекс');
   });
 
   it('своя доставка холста названа доставкой до двери, а не Яндекс ПВЗ', () => {
@@ -84,9 +104,13 @@ describe('первое сообщение клиенту', () => {
   });
 
   it('у каждого направления свой следующий шаг', () => {
-    expect(renderGreeting({ ...base, category: 'PHOTO' })).toContain('фотографии');
+    expect(renderGreeting({ ...base, category: 'PHOTO' })).toContain(
+      'фотографии',
+    );
     expect(renderGreeting({ ...base, category: 'CANVAS' })).toContain('холсте');
-    expect(renderGreeting({ ...base, category: 'TSHIRT' })).toContain('футболке');
+    expect(renderGreeting({ ...base, category: 'TSHIRT' })).toContain(
+      'футболке',
+    );
   });
 
   it('незнакомое направление получает общий текст, а не пустоту', () => {
