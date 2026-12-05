@@ -163,6 +163,11 @@ model OrderPhoto {
   /// Итог отправки счёта: sent либо причина отказа (not_found, privacy,
   /// blocked, flood, error). По нему видно, где нужен человек.
   invoiceStatus     String?
+  /// «Заказ готов» клиенту MAX (05.12.2026). Бота у MAX нет: сообщение
+  /// отправляют руками из web.max.ru по очереди max/pending, здесь —
+  /// когда и с каким итогом (sent, not_found). Пусто — ещё не писали.
+  clientReadyNotifiedAt DateTime?
+  clientReadyStatus     String?
   // Когда статус менялся в последний раз. По нему видно «зависшие» заказы:
   // updatedAt для этого не годится — он дёргается от любой правки заказа.
   statusChangedAt   DateTime?

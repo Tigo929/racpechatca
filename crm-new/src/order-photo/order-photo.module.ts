@@ -3,6 +3,7 @@ import { OrderPhotoService } from './order-photo.service';
 import { ClientDraftService } from './client-draft.service';
 import { ClientMessageService } from 'src/client-message/client-message.service';
 import { ClientReviewService } from './client-review.service';
+import { ClientMaxService } from './client-max.service';
 import { ArrivalNoticeService } from './arrival-notice.service';
 import { TelegramContactsService } from './telegram-contacts.service';
 import { ClientReplyService } from './client-reply.service';
@@ -77,6 +78,8 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     ClientDraftService,
     ClientMessageService,
     ClientReviewService,
+    // Очередь сообщений клиентам MAX: отправляют руками из web.max.ru.
+    ClientMaxService,
     ArrivalNoticeService,
     TelegramContactsService,
     ClientReplyService,

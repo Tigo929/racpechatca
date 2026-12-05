@@ -21,6 +21,8 @@ import { ClientGreetingService } from './client-greeting.service';
 import { isGreetingStatus } from './client-greeting';
 import { ClientDraftService, isDraftStatus } from './client-draft.service';
 import { ClientReviewService } from './client-review.service';
+import { ClientMaxService } from './client-max.service';
+import { isMaxMarkStatus, isMaxMessageKind } from './max-chat';
 import { ArrivalNoticeService } from './arrival-notice.service';
 import {
   isTgContactStatus,
@@ -60,6 +62,7 @@ export class LeadController {
     private readonly greeting: ClientGreetingService,
     private readonly draft: ClientDraftService,
     private readonly clientReview: ClientReviewService,
+    private readonly clientMax: ClientMaxService,
     private readonly arrivalNotice: ArrivalNoticeService,
     private readonly tgContacts: TelegramContactsService,
     private readonly clientReply: ClientReplyService,
@@ -209,6 +212,46 @@ export class LeadController {
     return { ok: true };
   }
 
+  /**
+   * Очередь сообщений клиентам MAX: приветствие заявке, «готово», просьба
+   * об отзыве. Бота у MAX нет — отправляют руками из web.max.ru по команде
+   * владельца, а сюда возвращают итог (и найденный адрес чата).
+   */
+  @Get('max/pending')
+  async pendingMaxMessages() {
+    return { items: await this.clientMax.pending() };
+  }
+
+  @Post('max/mark')
+  @HttpCode(200)
+  async markMaxMessage(
+    @Body()
+    body: {
+      id?: string;
+      kind?: string;
+      status?: string;
+      chatUrl?: string;
+    },
+  ) {
+    const id = (body.id ?? '').trim();
+    const kind = (body.kind ?? '').trim();
+    const status = (body.status ?? '').trim();
+    if (!id) throw new BadRequestException('Не указан заказ.');
+    if (!isMaxMessageKind(kind)) {
+      throw new BadRequestException(`Неизвестный повод: ${kind}`);
+    }
+    if (!isMaxMarkStatus(status)) {
+      throw new BadRequestException(`Неизвестный итог: ${status}`);
+    }
+    const result = await this.clientMax.mark(
+      id,
+      kind,
+      status,
+      body.chatUrl?.trim() || null,
+    );
+    return { ok: true, ...result };
+  }
+
   /*
    * «Заказ прибыл в пункт Ozon» — клиенту в Telegram, тем же воркером.
    * Отдаётся номер заказа, ник и готовый текст.
@@ -220,13 +263,23 @@ export class LeadController {
   @Get('channel-posts/pending')
   async pendingChannelPosts(@Query('limit') limit?: string) {
     const parsed = Number.parseInt(limit ?? '1', 10);
-    return { items: await this.channelPosts.pending(Number.isFinite(parsed) ? parsed : 1) };
+    return {
+      items: await this.channelPosts.pending(
+        Number.isFinite(parsed) ? parsed : 1,
+      ),
+    };
   }
 
   @Post('channel-posts/mark')
   @HttpCode(200)
   async markChannelPost(
-    @Body() body: { id?: string; status?: string; messageId?: number; error?: string },
+    @Body()
+    body: {
+      id?: string;
+      status?: string;
+      messageId?: number;
+      error?: string;
+    },
   ) {
     const id = (body.id ?? '').trim();
     if (!id) throw new BadRequestException('Не указан пост.');
