@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { archiveUrlNamedBy, photosArchiveUrl } from './photos-archive';
+import { archiveTitle, archiveUrlNamedBy, photosArchiveUrl } from './photos-archive';
 
 /**
  * Откуда берётся ссылка на фотографии клиента.
@@ -63,6 +63,69 @@ describe('имя скачиваемого архива', () => {
   it('номера нет — ссылку не трогаем', () => {
     expect(archiveUrlNamedBy('https://site/archive', null)).toBe(
       'https://site/archive',
+    );
+  });
+});
+
+/**
+ * Имя скачанного архива подсказывает, как печатать (05.12.2026):
+ * владелец путал заказы с полями и на матовой бумаге.
+ */
+describe('имя архива: номер и как печатать', () => {
+  const photo = (items: { formatPaper: string; typePaper: string }[]) => ({
+    numberOrder: '20261203-020',
+    productCategory: 'PHOTO',
+    items,
+  });
+
+  it('стандарт — без полей, глянец — только номер', () => {
+    expect(archiveTitle(photo([{ formatPaper: 'Фото 7,5×10 без полей', typePaper: 'GLOSS' }]))).toBe(
+      '20261203-020',
+    );
+  });
+
+  it('с полями и матовая — оба слова', () => {
+    expect(archiveTitle(photo([{ formatPaper: 'Фото 10×15 с полями', typePaper: 'MATTE' }]))).toBe(
+      '20261203-020 с полями матовая',
+    );
+  });
+
+  it('только матовая', () => {
+    expect(archiveTitle(photo([{ formatPaper: 'Фото 10×15 без полей', typePaper: 'MATTE' }]))).toBe(
+      '20261203-020 матовая',
+    );
+  });
+
+  it('«c полями» латинской c, как бывает в ручных позициях', () => {
+    expect(archiveTitle(photo([{ formatPaper: '10x15(c полями)', typePaper: 'GLOSS' }]))).toBe(
+      '20261203-020 с полями',
+    );
+  });
+
+  it('не весь заказ — «часть»', () => {
+    expect(
+      archiveTitle(
+        photo([
+          { formatPaper: 'Фото 10×15 с полями', typePaper: 'GLOSS' },
+          { formatPaper: 'Фото 10×15 без полей', typePaper: 'MATTE' },
+        ]),
+      ),
+    ).toBe('20261203-020 часть с полями часть матовая');
+  });
+
+  it('не фото — только номер', () => {
+    expect(
+      archiveTitle({
+        numberOrder: '20261203-019',
+        productCategory: 'TSHIRT',
+        items: [{ formatPaper: 'что-то с полями', typePaper: 'MATTE' }],
+      }),
+    ).toBe('20261203-019');
+  });
+
+  it('подпись уходит в ссылку целиком', () => {
+    expect(archiveUrlNamedBy('https://x/a?token=1', '20261203-020 с полями')).toBe(
+      'https://x/a?token=1&name=' + encodeURIComponent('20261203-020 с полями'),
     );
   });
 });

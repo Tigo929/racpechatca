@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1795975675.1619904,
-    "ast_hash": "5fcee8a2b3feb150adb4cd703578b4c0",
+    "mtime": 1796464170.2868803,
+    "ast_hash": "5969a707aed00cd5ee078b7266855735",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -5110,13 +5110,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/photos-archive.test.ts": {
-    "mtime": 1792330640.216961,
-    "ast_hash": "8fb5f890a3a987774217d6e327b91c3a",
+    "mtime": 1796464182.3724098,
+    "ast_hash": "d8aec1c10c93ac7fbb49772a416cc552",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/photos-archive.ts": {
-    "mtime": 1792330640.2174878,
-    "ast_hash": "c4a92073e18927fe67f1cc0ba0035aec",
+    "mtime": 1796464167.7499437,
+    "ast_hash": "11f9d16166abbaa818ab7393190f8e67",
     "semantic_hash": ""
   },
   "frontend/src/pages/AiPage.tsx": {

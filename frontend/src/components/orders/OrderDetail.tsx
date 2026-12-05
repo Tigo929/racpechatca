@@ -15,7 +15,7 @@ import {
   AlarmClock,
   Download,
 } from "lucide-react";
-import { archiveUrlNamedBy, photosArchiveUrl } from "./photos-archive";
+import { archiveTitle, archiveUrlNamedBy, photosArchiveUrl } from "./photos-archive";
 import { WaitingBadge } from "./WaitingBadge";
 import { usersApi } from "../../api/users";
 import { DELIVERY_LABELS, SOURCE_ORDER_LABELS } from "../../constants";
@@ -554,7 +554,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
   // и ищет в «Загрузках».
   const archiveUrl = (() => {
     const url = photosArchiveUrl(order);
-    return url ? archiveUrlNamedBy(url, order.numberOrder) : null;
+    return url ? archiveUrlNamedBy(url, archiveTitle(order)) : null;
   })();
 
   const techSpecPaths =
