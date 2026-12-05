@@ -6075,13 +6075,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.spec.ts": {
-    "mtime": 1796472383.001523,
-    "ast_hash": "cdc546bfad9bae8314c04d990a352e54",
+    "mtime": 1796473262.2959201,
+    "ast_hash": "67b8d7d7f75b4616ffd70b98629187b4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.ts": {
-    "mtime": 1796472403.12946,
-    "ast_hash": "a9d37b59e0bd9538ae0fd19102f1f902",
+    "mtime": 1796473262.2949224,
+    "ast_hash": "538f202ad996c04ac9ac1aa9bbbbe2e4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/max-chat.ts": {

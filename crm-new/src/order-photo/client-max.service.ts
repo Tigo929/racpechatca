@@ -96,7 +96,10 @@ export class ClientMaxService {
         externalRequestId: { startsWith: SITE_LEAD_PREFIX },
         clientGreetedAt: null,
         createdAt: { gte: new Date(now.getTime() - MAX_GREETING_MAX_AGE_MS) },
-        status: { not: EnumStatus.CANCELLED },
+        // Только пока это заявка. Взятый в работу заказ значит, что с
+        // человеком уже говорили: «здравствуйте, получили заявку» там лишнее
+        // (05.12.2026 очередь предложила его готовому и оплаченному 035).
+        status: EnumStatus.LEAD,
       },
       orderBy: { createdAt: 'asc' },
       take: 50,

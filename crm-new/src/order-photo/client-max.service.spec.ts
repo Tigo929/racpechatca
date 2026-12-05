@@ -144,6 +144,8 @@ describe('очередь MAX', () => {
     for (const [args] of calls) {
       expect(args.where.communicationPlatform).toBe('MAX');
     }
+    // Приветствие — только заявке: заказ в работе уже обсуждали.
+    expect(calls[0][0].where.status).toBe('LEAD');
   });
 
   it('отзыв не просим раньше срока и у того, кого уже спрашивали', async () => {
