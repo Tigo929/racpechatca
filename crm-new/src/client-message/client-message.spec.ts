@@ -126,11 +126,52 @@ describe('сообщение клиенту', () => {
   });
 
   it('полностью оплаченный заказ не просит денег', () => {
+    // 05.12.2026, заказ 20261205-035: внесли всю сумму сразу, а «Готово»
+    // всё равно присылало реквизиты и «остаток можно внести».
+    for (const kind of ['CONFIRMATION', 'READY'] as const) {
+      const text = buildClientMessage(
+        order({ status: 'READY', prepaidAmount: 3000 }),
+        kind,
+      );
+      expect(text).toContain('Заказ оплачен полностью');
+      expect(text).not.toContain('Реквизиты');
+      expect(text).not.toContain('Остаток');
+      expect(text).not.toContain('чек');
+      expect(text).not.toContain('к оплате');
+      expect(text).not.toContain('Предоплата');
+      expect(text).not.toMatch(/\n\n\n/);
+    }
+  });
+
+  it('оплаченная доставка Ozon просит только пункт, без чека', () => {
     const text = buildClientMessage(
-      order({ status: 'READY', prepaidAmount: 3000 }),
+      order({
+        status: 'READY',
+        prepaidAmount: 3000,
+        deliveryMethod: 'OZON_PVZ',
+      }),
+      'READY',
+    );
+    expect(text).toContain('📦 Важно: сообщите удобный Ozon ПВЗ');
+    expect(text).not.toContain('после оплаты');
+  });
+
+  it('статус «Оплачен» — тоже без реквизитов', () => {
+    const text = buildClientMessage(
+      order({ status: 'PAID', prepaidAmount: null }),
       'READY',
     );
     expect(text).toContain('Заказ оплачен полностью');
+    expect(text).not.toContain('Реквизиты');
+  });
+
+  it('пока есть остаток — реквизиты на месте', () => {
+    const text = buildClientMessage(
+      order({ status: 'READY', prepaidAmount: 1500 }),
+      'READY',
+    );
+    expect(text).toContain('Реквизиты для перевода');
+    expect(text).toContain('Остаток можно внести');
   });
 
   it('состав, суммы и реквизиты одинаковы в обоих сообщениях', () => {

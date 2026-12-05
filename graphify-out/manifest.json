@@ -5460,13 +5460,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.spec.ts": {
-    "mtime": 1796400015.4266045,
-    "ast_hash": "b6f4347123e9729ccc7942a23c9af0be",
+    "mtime": 1796466860.9998732,
+    "ast_hash": "0e9ef5adb36922f7c591aa80f70f2b82",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1796400015.3747478,
-    "ast_hash": "1472b37375f41c9ec3ea7cc4f25fc85b",
+    "mtime": 1796466867.5653682,
+    "ast_hash": "957260d7e5ca77d384d7148e9a1de76e",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {

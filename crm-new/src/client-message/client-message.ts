@@ -223,7 +223,10 @@ function totalsLines(order: ClientMessageOrder): string[] {
     ...(delivery > 0
       ? [`🚚 Доставка (${deliveryLabel}): ${money(delivery)}`]
       : []),
-    `📦 Итого к оплате: ${money(order.totalOrder ?? 0)}`,
+    // Оплаченному заказу «к оплате» читается как новый счёт.
+    paidInFull(order)
+      ? `📦 Итого: ${money(order.totalOrder ?? 0)}`
+      : `📦 Итого к оплате: ${money(order.totalOrder ?? 0)}`,
   ];
 }
 
@@ -255,6 +258,20 @@ export function prepaymentNeedsAttention(order: ClientMessageOrder): boolean {
   return order.prepaidAmount === null || order.prepaidAmount === undefined;
 }
 
+/**
+ * Заказ оплачен целиком: внесённая сумма покрывает итог (или больше —
+ * тогда остаток к возврату). Такому клиенту не шлём ни реквизитов, ни
+ * просьб о чеке: 05.12.2026 по заказу 20261205-035, оплаченному сразу
+ * полностью, сообщение о готовности снова звало доплатить остаток.
+ *
+ * Только по записанной сумме: ориентир 50% — не оплата.
+ */
+export function paidInFull(order: ClientMessageOrder): boolean {
+  if (order.status === 'PAID' || order.status === 'COMPLETED') return true;
+  const { balanceDue, recorded } = clientPrepayment(order);
+  return recorded && (order.totalOrder ?? 0) > 0 && balanceDue <= 0;
+}
+
 /** Блок оплаты. Единственное место, где сообщения расходятся по смыслу. */
 function paymentLines(
   order: ClientMessageOrder,
@@ -262,6 +279,13 @@ function paymentLines(
 ): string[] {
   const { prepaid, balanceDue, recorded } = clientPrepayment(order);
   const isPickup = order.deliveryMethod === 'PICKUP';
+
+  // Оплачено ровно — одной строкой: «предоплата внесена» рядом с
+  // «оплачен полностью» читается как два платежа. Переплату (минус)
+  // показываем дальше как есть — там важна сумма к возврату.
+  if (paidInFull(order) && balanceDue >= 0) {
+    return ['💳 Оплата:', '✅ Заказ оплачен полностью'];
+  }
 
   // Как называем первый платёж: записанную сумму — как внесённую, ориентир —
   // как долю. В сообщении о готовности он в любом случае уже внесён.
@@ -355,12 +379,16 @@ function pvzLines(
   const method = order.deliveryMethod;
   if (method !== 'YANDEX_PVZ' && method !== 'OZON_PVZ') return [];
   const point = method === 'YANDEX_PVZ' ? 'Яндекс ПВЗ' : 'Ozon ПВЗ';
+  // Оплаченному заказу про чек не напоминаем — только что сообщить.
+  const ask = paidInFull(order)
+    ? 'сообщите'
+    : 'после оплаты пришлите чек и сообщите';
 
   // Яндекс — старый способ, пункт у нас не хранится: просим как раньше.
   if (method === 'YANDEX_PVZ') {
     return [
       '',
-      `📦 Важно: после оплаты пришлите чек и сообщите удобный ${point} и номер телефона — оформим заявку на доставку.`,
+      `📦 Важно: ${ask} удобный ${point} и номер телефона — оформим заявку на доставку.`,
     ];
   }
 
@@ -368,15 +396,12 @@ function pvzLines(
   const hasPhone = phoneKnown(order);
   const lines: string[] = [];
   if (!hasPoint || !hasPhone) {
-    const ask = !hasPoint
+    const what = !hasPoint
       ? hasPhone
         ? `удобный ${point}`
         : `удобный ${point} и номер телефона`
       : 'номер телефона получателя';
-    lines.push(
-      '',
-      `📦 Важно: после оплаты пришлите чек и сообщите ${ask} — оформим заявку на доставку.`,
-    );
+    lines.push('', `📦 Важно: ${ask} ${what} — оформим заявку на доставку.`);
   }
   if (kind === 'READY' && hasPoint) {
     lines.push(
@@ -456,6 +481,8 @@ function callToActionLines(
   order: ClientMessageOrder,
   kind: ClientMessageKind,
 ): string[] {
+  // Платить больше нечего — и просить не о чем.
+  if (paidInFull(order)) return [];
   if (kind === 'CONFIRMATION') {
     return ['👉 Как только внесёте предоплату, пришлите, пожалуйста, чек.'];
   }
@@ -467,6 +494,11 @@ function callToActionLines(
       ? '👉 Остаток можно внести при получении или переводом заранее — тогда пришлите, пожалуйста, чек.'
       : '👉 Пожалуйста, доплатите остаток и пришлите чек — реквизиты выше.',
   ];
+}
+
+/** Пустая строка-отбивка перед непустым блоком. */
+function withBlankBefore(lines: string[]): string[] {
+  return lines.length ? ['', ...lines] : [];
 }
 
 /**
@@ -495,10 +527,9 @@ export function buildClientMessage(
     ...paymentLines(order, kind),
     ...pickupLines(order, kind),
     ...(kind === 'CONFIRMATION' ? productionTermLines(order) : []),
-    '',
-    ...requisiteLines(order),
-    '',
-    ...callToActionLines(order, kind),
+    // Реквизиты — только когда есть что платить.
+    ...(paidInFull(order) ? [] : ['', ...requisiteLines(order)]),
+    ...withBlankBefore(callToActionLines(order, kind)),
     ...pvzLines(order, kind),
     '',
     kind === 'CONFIRMATION'
