@@ -1,0 +1,30 @@
+{
+  "name": "marking-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Маркировка «Честный знак» для заказов маркетплейсов: справочник GTIN, проверка кода сканером, прикрепление кода к отправлению. Отдельный переносимый сервис: REST + MCP + страница сканера.",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-ui.mjs",
+    "start": "node --env-file-if-exists=.env --no-warnings=ExperimentalWarning dist/http/main.js",
+    "start:mcp": "node --env-file-if-exists=.env --no-warnings=ExperimentalWarning dist/mcp/main.js",
+    "dev": "tsx --env-file-if-exists=.env src/http/main.ts",
+    "dev:mcp": "tsx --env-file-if-exists=.env src/mcp/main.ts",
+    "import-catalog": "tsx --env-file-if-exists=.env src/cli/import-catalog.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "exceljs": "^4.4.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
