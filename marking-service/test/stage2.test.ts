@@ -206,3 +206,17 @@ test('этикетка: Data Matrix в SVG, артикул и размер, фо
   assert.match(html, /labrov-nadpis-L/);
   assert.match(html, /size: 58mm 40mm/);
 });
+
+test('этикетка заказа Ozon: крупно последние 4 цифры номера заказа', async () => {
+  const { ozonShortNumber } = await import('../src/labels/label.js');
+  assert.equal(ozonShortNumber('0113437356-1221-1'), '1221');
+  assert.equal(ozonShortNumber('58184913-0243-1'), '0243');
+  const html = labelsHtml(
+    [{ fullCode: code('A000000000001'), gtin: GTIN, serial: 'A000000000001', offerId: 'labrov-nadpis-L', size: 'L',
+       color: 'черный', shipmentId: '0113437356-1221-1', position: 1, marketplace: 'ozon' }],
+    { autoPrint: false },
+  );
+  assert.match(html, /<div class="big">1221<\/div>/);
+  assert.match(html, /0113437356-<b>1221<\/b>-1/);
+  assert.doesNotMatch(html, /labrov-nadpis-L/); // вместо артикула — номер заказа
+});

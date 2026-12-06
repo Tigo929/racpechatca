@@ -38,6 +38,8 @@ export interface QueueUnit {
 
 export interface QueueShipment {
   id: string;
+  /** Маркетплейс отправления (ozon, …). */
+  marketplace: string;
   warehouseId: string;
   warehouseName?: string;
   shipBy?: string;
@@ -75,6 +77,7 @@ export class MarkingService {
     const scanned = units.every((u) => u.code && SCANNED_STATES.includes(u.code.status));
     return {
       id: s.id,
+      marketplace: s.marketplace,
       warehouseId: s.warehouseId,
       warehouseName: s.warehouseName,
       shipBy: s.shipBy,
@@ -240,6 +243,7 @@ export class MarkingService {
         color: u.catalog?.color,
         shipmentId,
         position: u.index + 1,
+        marketplace: q.marketplace,
       });
       if (markPrinted && c.status === 'ORDERED') this.store.saveCode({ ...c, status: 'PRINTED' });
     }
