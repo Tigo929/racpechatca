@@ -1976,6 +1976,11 @@ export class OrderPhotoService {
     // PAID закрывает деньги и остаётся админским действием; CANCELLED тоже
     // оставляем админским, потому что это выводит заказ из рабочего процесса.
     // Менеджер по оформлению деньги не закрывает — эти статусы ему тоже нельзя.
+    // Статусы, в которые заказ фотопечати без исполнителя не переводится никем.
+    const NEEDS_EXECUTOR_STATUSES: EnumStatus[] = [
+      EnumStatus.SHIPMENT_CREATED,
+      EnumStatus.SENT,
+    ];
     const ADMIN_ONLY_STATUSES: EnumStatus[] = [
       EnumStatus.PAID,
       EnumStatus.CANCELLED,
@@ -2001,13 +2006,17 @@ export class OrderPhotoService {
     // Защита от «отправлен без исполнителя»: у фото при переходе в SENT
     // начисляется зарплата, а начислять некому — значит исполнитель просто
     // забыт. У внешних продуктов исполнителя нет (их ведёт подрядчик), их не трогаем.
+    // Правило владельца (06.12.2026): и «Отгрузка создана» без исполнителя
+    // не ставить — тоже для всех, включая администратора.
     if (
-      newStatus === EnumStatus.SENT &&
+      NEEDS_EXECUTOR_STATUSES.includes(newStatus) &&
       earnsStaffSalary(order.productCategory) &&
       !order.executorId
     ) {
       throw new BadRequestException(
-        'Нельзя перевести заказ в «Отправлен» без исполнителя — сначала назначьте исполнителя.',
+        newStatus === EnumStatus.SENT
+          ? 'Нельзя перевести заказ в «Отправлен» / «Выдан клиенту» без исполнителя — сначала назначьте исполнителя.'
+          : 'Нельзя создать отгрузку без исполнителя — сначала назначьте исполнителя.',
       );
     }
 
@@ -2052,7 +2061,7 @@ export class OrderPhotoService {
         );
       }
       if (
-        newStatus === EnumStatus.SENT &&
+        NEEDS_EXECUTOR_STATUSES.includes(newStatus) &&
         earnsStaffSalary(lockedOrder.productCategory) &&
         !lockedOrder.executorId
       ) {
