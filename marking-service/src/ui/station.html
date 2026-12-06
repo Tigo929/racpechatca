@@ -3,200 +3,359 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Маркировка — станция упаковки</title>
+<title>Маркировка · станция упаковки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2230; --muted:#6b7280; --line:#e5e7eb;
-          --ok:#16a34a; --okbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2; --accent:#2563eb; }
+  /* Фирменный стиль «Распечатка PRO» (BRANDBOOK.md) */
+  :root {
+    --ink:#1E1B4B; --deep:#312E81; --primary:#4338CA; --indigo-50:#EEF2FF;
+    --amber:#D97706; --amber-hover:#B45309; --amber-50:#FFFBEB; --amber-100:#FEF3C7;
+    --text:#0F172A; --muted:#64748B; --line:#E2E8F0; --bg:#F1F5F9; --surface:#fff;
+    --ok:#16A34A; --ok-50:#F0FDF4; --ok-100:#DCFCE7; --bad:#DC2626; --bad-50:#FEF2F2; --bad-100:#FEE2E2;
+    --mono:'JetBrains Mono','Fira Code',Consolas,monospace;
+    --radius:14px; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; gap:16px; padding:12px 20px; background:var(--card); border-bottom:1px solid var(--line); }
-  header h1 { font-size:18px; margin:0; }
-  header .meta { color:var(--muted); font-size:13px; }
-  header button { margin-left:auto; }
-  main { display:grid; grid-template-columns:340px 1fr; gap:16px; padding:16px 20px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; }
-  .list { max-height:calc(100vh - 110px); overflow:auto; }
-  .row { padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; }
-  .row:hover { background:#f3f4f6; }
-  .row.active { background:#eff6ff; border-left:3px solid var(--accent); }
-  .row .id { font-weight:600; }
-  .row .sub { color:var(--muted); font-size:13px; }
-  .tag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; margin-left:6px; }
-  .tag.ok { background:var(--okbg); color:var(--ok); } .tag.bad { background:var(--badbg); color:var(--bad); }
-  .tag.wait { background:#f3f4f6; color:var(--muted); }
-  .detail { padding:18px; }
-  .scan { width:100%; font-size:20px; padding:14px; border:2px solid var(--accent); border-radius:10px; margin:10px 0 14px; }
-  .verdict { font-size:22px; font-weight:700; padding:18px; border-radius:10px; margin-bottom:14px; display:none; }
-  .verdict.ok { display:block; background:var(--okbg); color:var(--ok); }
-  .verdict.bad { display:block; background:var(--badbg); color:var(--bad); }
-  table { width:100%; border-collapse:collapse; }
-  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:500; font-size:13px; }
-  td.mono { font-family:ui-monospace,Consolas,monospace; font-size:13px; }
-  tr.current { background:#fffbeb; }
-  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
-  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
-  button:disabled { opacity:.5; cursor:not-allowed; }
-  .empty { color:var(--muted); padding:30px; text-align:center; }
-  .hint { color:var(--muted); font-size:13px; }
+  html, body { height:100%; }
+  body { margin:0; font:15px/1.45 'Inter','Segoe UI',system-ui,sans-serif; background:var(--bg); color:var(--text);
+         display:flex; flex-direction:column; -webkit-font-smoothing:antialiased; }
+  button { font:inherit; cursor:pointer; }
+
+  /* ── шапка ── */
+  header { background:var(--ink); color:#fff; padding:14px 24px; display:flex; align-items:center; gap:18px;
+           box-shadow:0 2px 12px rgba(30,27,75,.35); position:relative; z-index:2; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--amber),#F59E0B);
+          display:grid; place-items:center; box-shadow:0 2px 8px rgba(217,119,6,.45); }
+  .logo svg { width:22px; height:22px; }
+  .brand b { font-size:17px; font-weight:800; letter-spacing:-.01em; display:block; }
+  .brand span { font-size:12px; color:#A5B4FC; font-weight:500; }
+  .chips { display:flex; gap:8px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+  .chip { font-size:12px; font-weight:600; padding:5px 11px; border-radius:99px; background:rgba(255,255,255,.08);
+          color:#E0E7FF; border:1px solid rgba(255,255,255,.12); display:flex; align-items:center; gap:6px; white-space:nowrap; }
+  .chip i { width:7px; height:7px; border-radius:50%; background:#94A3B8; display:inline-block; }
+  .chip.on i { background:#4ADE80; box-shadow:0 0 0 3px rgba(74,222,128,.2); }
+  .chip.warn i { background:#FBBF24; box-shadow:0 0 0 3px rgba(251,191,36,.2); }
+  .icon-btn { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); color:#fff; border-radius:10px;
+              padding:7px 12px; font-size:13px; font-weight:600; display:flex; gap:6px; align-items:center; }
+  .icon-btn:hover { background:rgba(255,255,255,.18); }
+
+  /* ── раскладка ── */
+  main { flex:1; min-height:0; display:grid; grid-template-columns:360px 1fr; gap:20px; padding:20px 24px; }
+  .panel { background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); min-height:0; display:flex; flex-direction:column; }
+  .panel-head { padding:16px 18px 12px; display:flex; align-items:baseline; justify-content:space-between; border-bottom:1px solid var(--line); }
+  .panel-head h2 { margin:0; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .count { font-family:var(--mono); font-weight:700; color:var(--primary); background:var(--indigo-50); padding:2px 9px; border-radius:99px; font-size:13px; }
+
+  /* ── очередь ── */
+  .queue { overflow:auto; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .order { border:1px solid var(--line); border-radius:12px; padding:12px 14px; cursor:pointer; transition:.15s; background:#fff; position:relative; }
+  .order:hover { border-color:#C7D2FE; box-shadow:0 2px 10px rgba(67,56,202,.08); }
+  .order.active { border-color:var(--primary); box-shadow:0 0 0 3px rgba(67,56,202,.15); }
+  .order.active::before { content:''; position:absolute; left:-1px; top:12px; bottom:12px; width:4px; border-radius:4px; background:var(--amber); }
+  .order-top { display:flex; align-items:center; gap:10px; }
+  .num4 { font-family:var(--mono); font-weight:800; font-size:26px; letter-spacing:.02em; line-height:1; color:var(--ink); }
+  .num-full { font-family:var(--mono); font-size:11.5px; color:var(--muted); }
+  .num-full b { color:var(--text); }
+  .order-meta { margin-top:8px; display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); gap:8px; }
+  .items { font-size:12.5px; color:var(--text); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar { height:6px; background:#EEF2F7; border-radius:99px; margin-top:10px; overflow:hidden; }
+  .bar > div { height:100%; background:linear-gradient(90deg,var(--primary),#6366F1); border-radius:99px; transition:width .3s; }
+  .bar.done > div { background:var(--ok); }
+  .badge { font-size:11.5px; font-weight:700; padding:3px 9px; border-radius:99px; margin-left:auto; white-space:nowrap; }
+  .badge.ok { background:var(--ok-100); color:#15803D; }
+  .badge.bad { background:var(--bad-100); color:#B91C1C; }
+  .badge.wait { background:#F1F5F9; color:var(--muted); }
+  .badge.amber { background:var(--amber-100); color:var(--amber-hover); }
+  .late { color:var(--bad); font-weight:600; }
+
+  /* ── карточка заказа ── */
+  .detail { overflow:auto; }
+  .detail-head { padding:20px 24px 16px; display:flex; align-items:flex-end; gap:18px; border-bottom:1px solid var(--line); }
+  .detail-head .num4 { font-size:44px; }
+  .detail-head .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+  .detail-head .sub b { color:var(--text); font-weight:600; }
+  .body { padding:20px 24px 24px; }
+
+  /* зона скана */
+  .scan { border-radius:16px; padding:18px 20px; display:flex; align-items:center; gap:16px; background:var(--indigo-50);
+          border:2px dashed #A5B4FC; transition:background .2s, border-color .2s; }
+  .scan.ok { background:var(--ok-50); border:2px solid var(--ok); }
+  .scan.bad { background:var(--bad-50); border:2px solid var(--bad); animation:shake .35s; }
+  .scan.busy { background:var(--amber-50); border:2px solid var(--amber); }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .scan-icon { width:56px; height:56px; border-radius:14px; flex:none; display:grid; place-items:center; background:#fff; box-shadow:var(--shadow); }
+  .scan-icon svg { width:30px; height:30px; }
+  .scan-text { flex:1; min-width:0; }
+  .scan-title { font-size:18px; font-weight:700; }
+  .scan.ok .scan-title { color:#15803D; } .scan.bad .scan-title { color:#B91C1C; }
+  .scan-hint { color:var(--muted); font-size:13.5px; margin-top:2px; }
+  .scan input { position:absolute; opacity:0; pointer-events:none; width:1px; height:1px; }
+  .next { margin-top:10px; font-size:14px; }
+  .next b { font-family:var(--mono); }
+
+  /* футболки */
+  .units { margin-top:20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .unit { border:1px solid var(--line); border-radius:12px; padding:14px; background:#fff; position:relative; }
+  .unit.current { border-color:var(--amber); box-shadow:0 0 0 3px rgba(217,119,6,.15); }
+  .unit.done { border-color:#BBF7D0; background:linear-gradient(180deg,#F7FEF9,#fff); }
+  .unit-top { display:flex; align-items:center; gap:10px; }
+  .pos { width:30px; height:30px; border-radius:9px; background:var(--ink); color:#fff; display:grid; place-items:center; font-weight:800; font-size:14px; flex:none; }
+  .unit.done .pos { background:var(--ok); }
+  .offer { font-weight:700; font-size:14px; word-break:break-all; }
+  .tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .tag { font-size:12px; font-weight:600; padding:2px 9px; border-radius:7px; background:#F1F5F9; color:var(--text); }
+  .tag.black { background:#0F172A; color:#fff; } .tag.white { background:#fff; border:1px solid var(--line); }
+  .gtin { font-family:var(--mono); font-size:12px; color:var(--muted); margin-top:8px; }
+  .gtin.missing { color:var(--bad); font-weight:600; font-family:inherit; }
+  /* шаги кода */
+  .steps { display:flex; gap:4px; margin-top:12px; }
+  .step { flex:1; text-align:center; font-size:10.5px; font-weight:600; color:#94A3B8; }
+  .step::before { content:''; display:block; height:4px; border-radius:4px; background:#E2E8F0; margin-bottom:5px; }
+  .step.on { color:var(--primary); } .step.on::before { background:var(--primary); }
+  .unit.done .step.on { color:#15803D; } .unit.done .step.on::before { background:var(--ok); }
+  .code { font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-top:8px; display:flex; justify-content:space-between; align-items:center; }
+  .link { background:none; border:none; color:var(--muted); font-size:12px; text-decoration:underline; padding:0; }
+  .link:hover { color:var(--bad); }
+
+  /* кнопки */
+  .actions { margin-top:22px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .btn { border:1px solid var(--line); background:#fff; color:var(--text); border-radius:11px; padding:11px 18px; font-weight:600; font-size:14px;
+         display:inline-flex; align-items:center; gap:8px; transition:.15s; }
+  .btn:hover:not(:disabled) { border-color:#CBD5E1; background:#F8FAFC; }
+  .btn.cta { background:var(--amber); border-color:var(--amber); color:#fff; box-shadow:0 2px 8px rgba(217,119,6,.35); }
+  .btn.cta:hover:not(:disabled) { background:var(--amber-hover); border-color:var(--amber-hover); }
+  .btn.go { background:var(--ok); border-color:var(--ok); color:#fff; box-shadow:0 2px 8px rgba(22,163,74,.3); }
+  .btn.go:hover:not(:disabled) { background:#15803D; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; box-shadow:none; }
+  .note { font-size:12.5px; color:var(--muted); margin-top:10px; display:flex; gap:6px; align-items:flex-start; }
+
+  /* пустые состояния */
+  .empty { flex:1; display:grid; place-items:center; text-align:center; padding:40px; color:var(--muted); }
+  .empty svg { width:64px; height:64px; margin-bottom:10px; opacity:.5; }
+  .empty b { display:block; color:var(--text); font-size:16px; margin-bottom:4px; }
+  .skeleton { height:92px; border-radius:12px; background:linear-gradient(90deg,#F1F5F9,#E2E8F0,#F1F5F9); background-size:200% 100%; animation:sk 1.2s infinite; }
+  @keyframes sk { to { background-position:-200% 0; } }
+
+  @media (max-width:900px) { main { grid-template-columns:1fr; } .queue { max-height:40vh; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Маркировка · станция упаковки</h1>
-  <span class="meta" id="meta">…</span>
-  <button onclick="loadQueue()">Обновить</button>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></div>
+    <div><b>Маркировка</b><span>Станция упаковки · Честный знак</span></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <button class="icon-btn" onclick="loadQueue(true)" title="Обновить">↻ Обновить</button>
 </header>
+
 <main>
-  <section class="card list" id="queue"><div class="empty">Загрузка…</div></section>
-  <section class="card detail" id="detail"><div class="empty">Выберите отправление слева</div></section>
+  <section class="panel">
+    <div class="panel-head"><h2>Ждут сборки</h2><span class="count" id="qcount">…</span></div>
+    <div class="queue" id="queue"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+  </section>
+  <section class="panel detail" id="detail"></section>
 </main>
+
 <script>
+const DEMO = new URLSearchParams(location.search).has('demo');
 const TOKEN_KEY = 'marking_token';
 let token = localStorage.getItem(TOKEN_KEY) || '';
-let queue = [];
-let current = null;
+let queue = [], current = null, health = {}, verdict = null, busy = false;
 
+const SCANNED = ['SCANNED', 'INTRODUCED', 'ATTACHED'];
+const isScanned = u => u.code && SCANNED.includes(u.code.status);
+const nextUnit = s => s.units.find(u => !isScanned(u)) || null;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short4 = id => id.replace(/-\d+$/, '').replace(/\D/g, '').slice(-4);
+const numFull = id => { const o = id.replace(/-\d+$/, ''); return esc(o.slice(0, -4)) + '<b>' + esc(o.slice(-4)) + '</b>' + esc(id.slice(o.length)); };
+
+const ICON = {
+  scan: '<svg viewBox="0 0 24 24" fill="none" stroke="#4338CA" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 15v2h2"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  bad: '<svg viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+  busy: '<svg viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/></path></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+};
+
+// ── API (с демо-режимом ?demo для проверки вида) ──
 async function api(path, opts = {}) {
-  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json',
-    ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
-  if (res.status === 401) {
-    token = prompt('Токен доступа к сервису маркировки') || '';
-    localStorage.setItem(TOKEN_KEY, token);
-    return api(path, opts);
-  }
+  if (DEMO) return demoApi(path, opts);
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+  if (res.status === 401) { token = prompt('Токен доступа к сервису маркировки') || ''; localStorage.setItem(TOKEN_KEY, token); return api(path, opts); }
   return res.json();
 }
 
 function beep(ok) {
-  try {
-    const ctx = new AudioContext(); const o = ctx.createOscillator(); const g = ctx.createGain();
-    o.frequency.value = ok ? 880 : 220; o.type = ok ? 'sine' : 'square';
-    o.connect(g); g.connect(ctx.destination); g.gain.value = 0.15; o.start();
-    o.stop(ctx.currentTime + (ok ? 0.12 : 0.6));
-  } catch {}
+  try { const ctx = new AudioContext(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = ok ? 880 : 220; o.type = ok ? 'sine' : 'square'; o.connect(g); g.connect(ctx.destination);
+    g.gain.value = .15; o.start(); o.stop(ctx.currentTime + (ok ? .12 : .6)); } catch {}
 }
 
-function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function chips() {
+  const c = [
+    { t: health.mode === 'production' ? 'Боевой режим' : health.mode === 'sandbox' ? 'Тестовый стенд ЧЗ' : 'Режим: проверка', s: health.mode === 'production' ? 'on' : 'warn' },
+    { t: 'Запись в Ozon: ' + (health.ozonWrite ? 'вкл' : 'выкл'), s: health.ozonWrite ? 'on' : 'warn' },
+    { t: 'Заказ кодов: ' + (health.codesOrdering ? 'вкл' : 'выкл'), s: health.codesOrdering ? 'on' : '' },
+    { t: 'Справочник: ' + (health.catalog ?? '—'), s: health.catalog ? 'on' : 'warn' },
+  ];
+  document.getElementById('chips').innerHTML = c.map(x => `<span class="chip ${x.s}"><i></i>${esc(x.t)}</span>`).join('');
+}
 
-function shipTag(s) {
-  if (s.attached) return '<span class="tag ok">передано в Ozon</span>';
-  if (s.missingGtin.length) return '<span class="tag bad">нет GTIN</span>';
-  if (s.readyToAttach) return '<span class="tag ok">отсканировано</span>';
+function shipState(s) {
   const done = s.units.filter(isScanned).length;
-  return `<span class="tag wait">${done}/${s.units.length}</span>`;
+  if (s.attached) return { cls: 'ok', t: 'В Ozon', done };
+  if (s.missingGtin.length) return { cls: 'bad', t: 'Нет GTIN', done };
+  if (s.readyToAttach) return { cls: 'ok', t: 'Готово', done };
+  if (s.units.some(u => u.code && !isScanned(u))) return { cls: 'amber', t: 'Наклеить', done };
+  return { cls: 'wait', t: `${done}/${s.units.length}`, done };
 }
 
-let codesOrdering = false;
-async function loadQueue() {
-  const h = await api('/health');
-  codesOrdering = !!h.codesOrdering;
-  document.getElementById('meta').textContent =
-    `режим: ${h.mode} · запись в Ozon: ${h.ozonWrite ? 'ВКЛ' : 'выкл'} · справочник: ${h.catalog} арт.`;
+function deadline(s) {
+  if (!s.shipBy) return '';
+  const d = new Date(s.shipBy), late = d < new Date();
+  return `<span class="${late ? 'late' : ''}">${late ? 'просрочено · ' : 'до '}${d.toLocaleString('ru', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>`;
+}
+
+async function loadQueue(spin) {
+  if (spin) document.getElementById('queue').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  health = await api('/health'); chips();
   queue = await api('/api/queue');
+  document.getElementById('qcount').textContent = Array.isArray(queue) ? queue.length : 0;
   const el = document.getElementById('queue');
-  if (!Array.isArray(queue) || !queue.length) { el.innerHTML = '<div class="empty">Нет отправлений, ждущих сборки</div>'; return; }
-  el.innerHTML = queue.map(s => `
-    <div class="row ${current && current.id === s.id ? 'active' : ''}" onclick="openShipment('${esc(s.id)}')">
-      <div class="id">${esc(s.id)} ${shipTag(s)}</div>
-      <div class="sub">${s.units.map(u => esc(u.offerId)).join(', ')}</div>
-      <div class="sub">${esc(s.warehouseName || s.warehouseId)}${s.shipBy ? ' · отгрузить до ' + new Date(s.shipBy).toLocaleString('ru') : ''}</div>
-    </div>`).join('');
+  if (!Array.isArray(queue) || !queue.length) {
+    el.innerHTML = `<div class="empty">${ICON.box}<div><b>Заказов нет</b>Новые заказы Ozon появятся здесь сами</div></div>`;
+    if (!current) renderDetail();
+    return;
+  }
+  el.innerHTML = queue.map(s => {
+    const st = shipState(s), pct = s.units.length ? Math.round(st.done / s.units.length * 100) : 0;
+    return `<div class="order ${current && current.id === s.id ? 'active' : ''}" onclick="openShipment('${esc(s.id)}')">
+      <div class="order-top"><span class="num4">${esc(short4(s.id))}</span><span class="badge ${st.cls}">${st.t}</span></div>
+      <div class="num-full">${numFull(s.id)}</div>
+      <div class="items">${s.units.map(u => esc(u.offerId)).join(' · ')}</div>
+      <div class="bar ${st.cls === 'ok' ? 'done' : ''}"><div style="width:${pct}%"></div></div>
+      <div class="order-meta"><span>${esc(s.warehouseName || s.warehouseId)}</span>${deadline(s)}</div>
+    </div>`;
+  }).join('');
 }
 
-const SCANNED = ['SCANNED', 'INTRODUCED', 'ATTACHED'];
-const isScanned = u => u.code && SCANNED.includes(u.code.status);
-function nextUnit(s) { return s.units.find(u => !isScanned(u)) || null; }
-function codeCell(u) {
-  if (!u.code) return '—';
-  const tail = '…' + esc(u.code.cis.slice(-6));
-  if (isScanned(u)) return `${tail} <span class="tag ok">${u.code.status === 'ATTACHED' ? 'в Ozon' : 'сверен'}</span>`;
-  return `${tail} <span class="tag wait">${u.code.status === 'PRINTED' ? 'напечатан — сканируйте' : 'закреплён — печатайте'}</span>`;
+function stepsHtml(u) {
+  const st = u.code ? u.code.status : '';
+  const order = ['ORDERED', 'PRINTED', 'SCANNED', 'ATTACHED'];
+  const reached = st === 'INTRODUCED' ? 2 : order.indexOf(st);
+  const own = u.code && u.code.emissionOrderId;
+  const names = own ? ['Код', 'Печать', 'Скан', 'В Ozon'] : ['—', '—', 'Скан', 'В Ozon'];
+  return '<div class="steps">' + names.map((n, i) => `<div class="step ${i <= reached && (own || i >= 2) ? 'on' : ''}">${n}</div>`).join('') + '</div>';
 }
 
-function renderDetail(verdict) {
-  const s = current; const el = document.getElementById('detail');
-  if (!s) { el.innerHTML = '<div class="empty">Выберите отправление слева</div>'; return; }
+function colorTag(c) {
+  if (!c) return '';
+  const k = /чёрн|черн/i.test(c) ? 'black' : /бел/i.test(c) ? 'white' : '';
+  return `<span class="tag ${k}">${esc(c)}</span>`;
+}
+
+function renderDetail() {
+  const el = document.getElementById('detail');
+  const s = current;
+  if (!s) { el.innerHTML = `<div class="empty">${ICON.scan}<div><b>Выберите заказ слева</b>Затем сканируйте коды на футболках</div></div>`; return; }
   const next = nextUnit(s);
+  const v = verdict;
+  const scanCls = busy ? 'busy' : v ? (v.ok ? 'ok' : 'bad') : '';
+  const scanTitle = busy ? 'Работаю…' : v ? (v.ok ? 'Код подходит' : 'Не подходит') : next ? 'Сканируйте код Честного знака' : 'Все футболки отсканированы';
+  const scanHint = v ? esc(v.message) : next ? `Футболка №${next.index + 1}: ${esc(next.offerId)}` : 'Можно передавать коды в Ozon';
+  const canOrder = health.codesOrdering && s.units.some(u => !u.code);
+  const canReprint = s.units.some(u => u.code && u.code.emissionOrderId);
   el.innerHTML = `
-    <h2 style="margin:0 0 4px">${esc(s.id)} ${shipTag(s)}</h2>
-    <div class="hint">${esc(s.warehouseName || s.warehouseId)}${s.markRequired ? ' · Ozon требует код маркировки' : ''}</div>
-    <div class="verdict ${verdict ? (verdict.ok ? 'ok' : 'bad') : ''}">${verdict ? esc(verdict.message) : ''}</div>
-    ${next ? `<div>Сканируйте код Честного знака для: <b>${esc(next.offerId)}</b> (позиция ${next.index + 1})</div>` :
-      '<div><b>Все футболки отсканированы.</b></div>'}
-    <input class="scan" id="scan" autocomplete="off" placeholder="Наведите сканер на квадратный код…">
-    <table>
-      <tr><th>#</th><th>Артикул</th><th>Нужен GTIN</th><th>Код на футболке</th><th></th></tr>
-      ${s.units.map(u => `
-        <tr class="${next && next.index === u.index ? 'current' : ''}">
-          <td>${u.index + 1}</td>
-          <td>${esc(u.offerId)}<div class="hint">${esc(u.name)}</div></td>
-          <td class="mono">${u.expectedGtin ? esc(u.expectedGtin) : '<span class="tag bad">нет в справочнике</span>'}</td>
-          <td class="mono">${codeCell(u)}</td>
-          <td>${u.code && u.code.status !== 'ATTACHED' ? `<button onclick="unbind(${u.index})">Снять</button>` : ''}</td>
-        </tr>`).join('')}
-    </table>
-    <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
-      <button ${codesOrdering && s.units.some(u => !u.code) ? '' : 'disabled'} onclick="orderCodes()">Заказать коды и напечатать</button>
-      <button ${s.units.some(u => u.code && u.code.emissionOrderId) ? '' : 'disabled'} onclick="printLabels()">Печать этикеток ещё раз</button>
-      <button class="primary" ${s.readyToAttach && !s.attached ? '' : 'disabled'} onclick="attach()">Передать коды в Ozon</button>
+    <div class="detail-head">
+      <div><div class="num4">${esc(short4(s.id))}</div></div>
+      <div><div class="num-full" style="font-size:13px">${numFull(s.id)}</div>
+        <div class="sub"><b>${esc(s.warehouseName || s.warehouseId)}</b> · ${s.units.length} шт. ${s.shipBy ? '· ' + deadline(s) : ''}${s.markRequired ? ' · <b style="color:var(--amber-hover)">Ozon требует код</b>' : ''}</div></div>
     </div>
-    ${codesOrdering ? '' : '<div class="hint" style="margin-top:8px">Заказ кодов выключен (режим off или нет настроек Честного знака) — сканируйте коды заготовок.</div>'}`;
+    <div class="body">
+      <div class="scan ${scanCls}" onclick="focusScan()">
+        <div class="scan-icon">${busy ? ICON.busy : v ? (v.ok ? ICON.ok : ICON.bad) : ICON.scan}</div>
+        <div class="scan-text"><div class="scan-title">${scanTitle}</div><div class="scan-hint">${scanHint}</div></div>
+        <input id="scan" autocomplete="off">
+      </div>
+      <div class="units">${s.units.map(u => {
+        const done = isScanned(u), cur = next && next.index === u.index;
+        return `<div class="unit ${done ? 'done' : ''} ${cur ? 'current' : ''}">
+          <div class="unit-top"><div class="pos">${done ? '✓' : u.index + 1}</div><div class="offer">${esc(u.offerId)}</div></div>
+          <div class="tags">${colorTag(u.catalog && u.catalog.color)}${u.catalog && u.catalog.size ? `<span class="tag">${esc(u.catalog.size)}</span>` : ''}</div>
+          ${u.expectedGtin ? `<div class="gtin">GTIN ${esc(u.expectedGtin)}</div>` : '<div class="gtin missing">Нет GTIN в справочнике — маркировать нельзя</div>'}
+          ${stepsHtml(u)}
+          ${u.code ? `<div class="code"><span>код …${esc(u.code.cis.slice(-6))}</span>${u.code.status !== 'ATTACHED' ? `<button class="link" onclick="event.stopPropagation();unbind(${u.index})">снять</button>` : ''}</div>` : ''}
+        </div>`; }).join('')}</div>
+      <div class="actions">
+        <button class="btn cta" ${canOrder && !busy ? '' : 'disabled'} onclick="orderCodes()">▤ Заказать коды и напечатать</button>
+        <button class="btn" ${canReprint ? '' : 'disabled'} onclick="printLabels()">⎙ Печать ещё раз</button>
+        <button class="btn go" style="margin-left:auto" ${s.readyToAttach && !s.attached && !busy ? '' : 'disabled'} onclick="attach()">➜ Передать коды в Ozon</button>
+      </div>
+      ${health.codesOrdering ? '' : '<div class="note">ⓘ Заказ кодов выключен (режим проверки или нет настроек Честного знака) — сканируйте коды на заготовках.</div>'}
+    </div>`;
   const input = document.getElementById('scan');
-  input.focus();
-  input.addEventListener('keydown', async e => {
-    if (e.key !== 'Enter') return;
-    const raw = input.value; input.value = '';
-    const target = nextUnit(current);
-    if (!target) return;
-    const r = await api(`/api/shipments/${encodeURIComponent(current.id)}/scan`, {
-      method: 'POST', body: JSON.stringify({ itemIndex: target.index, raw }) });
-    beep(r.ok);
-    if (r.shipment) current = r.shipment;
-    renderDetail(r);
-    loadQueue();
-  });
+  input.addEventListener('keydown', onScanKey);
+  focusScan();
 }
 
-async function openShipment(id) {
-  current = await api('/api/shipments/' + encodeURIComponent(id));
-  renderDetail(null); loadQueue();
+function focusScan() { const i = document.getElementById('scan'); if (i) i.focus(); }
+
+async function onScanKey(e) {
+  if (e.key !== 'Enter') return;
+  const input = e.target, raw = input.value; input.value = '';
+  const target = nextUnit(current); if (!target || !raw) return;
+  const r = await api(`/api/shipments/${encodeURIComponent(current.id)}/scan`, { method: 'POST', body: JSON.stringify({ itemIndex: target.index, raw }) });
+  beep(r.ok); if (r.shipment) current = r.shipment; verdict = r; renderDetail(); loadQueue();
 }
 
-async function unbind(index) {
-  await api(`/api/shipments/${encodeURIComponent(current.id)}/unbind`, { method: 'POST', body: JSON.stringify({ itemIndex: index }) });
-  openShipment(current.id);
-}
-
-function printLabels() {
-  window.open('/labels/' + encodeURIComponent(current.id) + (token ? '?token=' + encodeURIComponent(token) : ''), '_blank');
-}
+async function openShipment(id) { current = await api('/api/shipments/' + encodeURIComponent(id)); verdict = null; renderDetail(); loadQueue(); }
+async function unbind(index) { await api(`/api/shipments/${encodeURIComponent(current.id)}/unbind`, { method: 'POST', body: JSON.stringify({ itemIndex: index }) }); verdict = null; openShipment(current.id); }
+function printLabels() { if (DEMO) return alert('Демо: здесь откроется печать этикеток'); window.open('/labels/' + encodeURIComponent(current.id) + (token ? '?token=' + encodeURIComponent(token) : ''), '_blank'); }
 
 async function orderCodes() {
-  renderDetail({ ok: true, message: 'Заказываю коды в Честном знаке… (нужна подпись — помощник на ПК должен быть запущен)' });
+  busy = true; verdict = { ok: true, message: 'Заказываю коды в Честном знаке… Нужна подпись: помощник на ПК склада должен быть запущен.' }; renderDetail();
   const r = await api(`/api/shipments/${encodeURIComponent(current.id)}/codes`, { method: 'POST' });
-  beep(r.ok);
-  if (r.shipment) current = r.shipment;
-  renderDetail({ ok: r.ok, message: r.message });
-  if (r.ok) printLabels();
-  loadQueue();
+  busy = false; beep(r.ok); if (r.shipment) current = r.shipment; verdict = r; renderDetail(); if (r.ok) printLabels(); loadQueue();
 }
 
 async function attach() {
+  busy = true; verdict = null; renderDetail();
   const r = await api(`/api/shipments/${encodeURIComponent(current.id)}/attach`, { method: 'POST' });
-  beep(r.ok);
-  if (r.shipment) current = r.shipment;
-  renderDetail({ ok: r.ok, message: r.message });
-  loadQueue();
+  busy = false; beep(r.ok); if (r.shipment) current = r.shipment; verdict = { ok: r.ok, message: r.message }; renderDetail(); loadQueue();
 }
 
-// Сканер работает как клавиатура: держим фокус на поле, даже если кликнули мимо.
-document.addEventListener('click', e => {
-  const input = document.getElementById('scan');
-  if (input && !['BUTTON', 'INPUT'].includes(e.target.tagName)) input.focus();
-});
-loadQueue();
-setInterval(loadQueue, 60000);
+// Сканер работает как клавиатура: держим фокус на поле скана.
+document.addEventListener('click', e => { if (!['BUTTON', 'INPUT', 'A'].includes(e.target.tagName)) focusScan(); });
+
+// ── демо-данные (?demo) — только для просмотра вида, без сервера ──
+function demoApi(path) {
+  const u = (i, offer, color, size, status, own) => ({ index: i, sku: '1', offerId: offer, name: '', expectedGtin: '04630776007017',
+    catalog: { color, size }, code: status ? { cis: '0104630776007017215Bj=CQhBX' + i, status, emissionOrderId: own ? 'X' : null } : null });
+  const ships = [
+    { id: '0113437356-1221-1', marketplace: 'ozon', warehouseName: 'Первомай Тигран', shipBy: new Date(Date.now() + 5 * 3600e3).toISOString(), markRequired: true,
+      units: [u(0, 'labrov-nadpis-L', 'черный', 'L', 'SCANNED', true), u(1, 'cat-3-4-white-S', 'белый', 'S', 'PRINTED', true), u(2, 'ai-music-8-black-M', 'черный', 'M', null)],
+      readyToAttach: false, attached: false, missingGtin: [] },
+    { id: '58184913-0243-1', marketplace: 'ozon', warehouseName: 'Первомай Тигран', shipBy: new Date(Date.now() - 2 * 3600e3).toISOString(), markRequired: false,
+      units: [u(0, 'nadpisi-3-black-L', 'черный', 'L', 'SCANNED', true)], readyToAttach: true, attached: false, missingGtin: [] },
+    { id: '66386204-0256-1', marketplace: 'ozon', warehouseName: 'Кастом Первомай', shipBy: new Date(Date.now() + 26 * 3600e3).toISOString(), markRequired: false,
+      units: [u(0, 'ПАПА-black-XL', 'черный', 'XL', null), u(1, 'ПАПА-white-S', 'белый', 'S', null)], readyToAttach: false, attached: false, missingGtin: [] },
+  ];
+  if (path === '/health') return { mode: 'sandbox', ozonWrite: false, codesOrdering: true, catalog: 965 };
+  if (path === '/api/queue') return ships;
+  const m = path.match(/^\/api\/shipments\/([^/]+)/);
+  if (m) {
+    const s = ships.find(x => x.id === decodeURIComponent(m[1]));
+    if (path.endsWith('/scan')) return { ok: false, error: 'NOT_RESERVED_CODE', message: 'Не та наклейка. Для этой футболки напечатан код …BX1, а отсканирован …BX7.', shipment: s };
+    return s;
+  }
+  return {};
+}
+
+loadQueue().then(() => { if (DEMO && queue.length) openShipment(queue[0].id); });
+setInterval(() => loadQueue(), 60000);
 </script>
 </body>
 </html>
