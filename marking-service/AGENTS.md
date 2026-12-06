@@ -17,13 +17,40 @@
    `OZON_WRITE_ENABLED=false`: тогда выполняется только проверка (dry-run).
 5. **Журнал**: каждый скан, привязка, передача — с результатом.
 
-## Этапы дальше (разъёмы уже заложены)
+## Этап 2 — готово: коды под заказ и печать
 
-- `adapters/marking/` — Честный знак: заказ кодов в СУЗ, отчёт о нанесении,
-  ввод в оборот (LP_INTRODUCE_GOODS), вывод «дистанционная продажа», возврат.
-- `adapters/signer/` — подпись УКЭП через «помощника подписи» на ПК склада
-  (ключ не покидает ПК; сотрудник по МЧД).
-- Сверки, оповещения, отчёт по операциям подрядчика.
+6. **Заказ кодов в СУЗ** (`adapters/marking/crpt.ts`) по официальной спецификации
+   «API СУЗ 3.0» (ЦРПТ): токен через True API `auth/key` → присоединённая подпись →
+   `auth/simpleSignIn/{omsConnection}` (кэш 9 ч); `POST /api/v3/order?omsId=` с
+   `X-Signature` (открепленная CMS тела, base64), тело lp: `productGroup "lp"`,
+   `products[{gtin, quantity, serialNumberType OPERATOR, templateId 10, cisType UNIT}]`,
+   `attributes.releaseMethodType PRODUCTION`; `GET /api/v3/order/status`
+   (`bufferStatus`), `GET /api/v3/codes`. Отчёт о нанесении для lp ЧЗ формирует сам.
+7. **Закрепление кода за футболкой** (`requestCodes`): сначала из запаса
+   (свободные свои коды того же GTIN), недостающее — заказ в СУЗ. Повторный
+   вызов ничего не дублирует. Снятый свой код возвращается в запас.
+8. **Строгий скан**: если за позицией закреплён свой код, принимается только
+   он (`NOT_RESERVED_CODE` на любую другую наклейку, даже того же GTIN).
+9. **Этикетки** `GET /labels/:shipmentId` — HTML под термопринтер (58×40 по
+   умолчанию), GS1 Data Matrix (FNC1 первым символом и между полями).
+   Проверено декодером zxing-cpp: символика `]d2`, тип GS1, байты = код с GS.
+10. **Подпись** (`adapters/signer/`):
+    - `QueueSigner` (SIGNER=queue) — задание в очередь, подписывает помощник
+      `src/agent/main.ts` на ПК склада (`npm run agent`, настройки `agent.env`),
+      через `GET /agent/sign-jobs/next` и `POST /agent/sign-jobs/:id`;
+    - `CsptestSigner` (SIGNER=csptest) — КриптоПро `csptest -sfsign` на этом же ПК.
+
+Проверено только на подставном API (тесты). Первый реальный заказ — на тестовом
+стенде ЧЗ (MARKING_MODE=sandbox) с подписью сотрудника.
+
+## Этапы дальше
+
+- **Этап 3:** ввод в оборот `LP_INTRODUCE_GOODS` (True API `/lk/documents/create?pg=lp`,
+  `production_type OWN_PRODUCTION`, `participant_inn/producer_inn/owner_inn`,
+  `products[{uit_code, tnved_code, certificate_document_data}]`, открепленная
+  подпись документа) — нужна декларация соответствия; вывод «дистанционная
+  продажа» (LK_RECEIPT), возврат в оборот.
+- **Этап 4:** сверки, оповещения, отчёт по операциям подрядчика.
 
 ## Архитектура
 
@@ -69,7 +96,8 @@ test/                    — node:test, без сети (подменённый 
                 "<путь>/marking-service/dist/mcp/main.js"] } } }
    ```
    Инструменты: `marking_status`, `marking_queue`, `marking_shipment`,
-   `marking_check_scan`, `marking_attach`, `marking_lookup`,
+   `marking_check_scan`, `marking_attach`, `marking_request_codes`,
+   `marking_labels`, `marking_emission_orders`, `marking_lookup`,
    `marking_code_info`, `marking_import_catalog`.
 
 ## Как добавить вкладку «Маркировка» в админку
@@ -89,6 +117,11 @@ test/                    — node:test, без сети (подменённый 
 | POST | `/api/shipments/:id/attach` | — |
 | GET | `/api/catalog/:offerIdOrGtin` | — |
 | POST | `/api/code-info` | `{ raw }` |
+| POST | `/api/shipments/:id/codes` | — (закрепить/заказать коды) |
+| GET | `/api/emission-orders` | — |
+| GET | `/labels/:id` | — (страница печати; `?token=`, `?preview=1` без отметки «напечатано») |
+| GET | `/agent/sign-jobs/next` | — (помощник подписи, токен MARKING_AGENT_TOKEN) |
+| POST | `/agent/sign-jobs/:id` | `{ signature }` или `{ error }` |
 
 Заголовок `Authorization: Bearer <MARKING_API_TOKEN>`, если токен задан.
 
@@ -102,6 +135,8 @@ test/                    — node:test, без сети (подменённый 
 
 ## Тесты
 
-`npm test` — 19 тестов: разбор кода, защита от чужого кода, повторное
+`npm test` — 28 тестов: разбор кода, защита от чужого кода, повторное
 использование, сценарий скан → передача, адаптер Ozon (dry-run, фильтр складов,
-порядок create-or-get → set → status).
+порядок create-or-get → set → status), адаптер ЧЗ (вход по подписи, тело заказа
+lp, X-Signature ровно тела, кэш токена, отказ СУЗ), закрепление и запас кодов,
+строгий скан, очередь подписи, аргументы csptest, этикетка.

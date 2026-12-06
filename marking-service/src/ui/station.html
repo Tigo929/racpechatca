@@ -83,12 +83,14 @@ function shipTag(s) {
   if (s.attached) return '<span class="tag ok">передано в Ozon</span>';
   if (s.missingGtin.length) return '<span class="tag bad">нет GTIN</span>';
   if (s.readyToAttach) return '<span class="tag ok">отсканировано</span>';
-  const done = s.units.filter(u => u.code).length;
+  const done = s.units.filter(isScanned).length;
   return `<span class="tag wait">${done}/${s.units.length}</span>`;
 }
 
+let codesOrdering = false;
 async function loadQueue() {
   const h = await api('/health');
+  codesOrdering = !!h.codesOrdering;
   document.getElementById('meta').textContent =
     `режим: ${h.mode} · запись в Ozon: ${h.ozonWrite ? 'ВКЛ' : 'выкл'} · справочник: ${h.catalog} арт.`;
   queue = await api('/api/queue');
@@ -102,7 +104,15 @@ async function loadQueue() {
     </div>`).join('');
 }
 
-function nextUnit(s) { return s.units.find(u => !u.code) || null; }
+const SCANNED = ['SCANNED', 'INTRODUCED', 'ATTACHED'];
+const isScanned = u => u.code && SCANNED.includes(u.code.status);
+function nextUnit(s) { return s.units.find(u => !isScanned(u)) || null; }
+function codeCell(u) {
+  if (!u.code) return '—';
+  const tail = '…' + esc(u.code.cis.slice(-6));
+  if (isScanned(u)) return `${tail} <span class="tag ok">${u.code.status === 'ATTACHED' ? 'в Ozon' : 'сверен'}</span>`;
+  return `${tail} <span class="tag wait">${u.code.status === 'PRINTED' ? 'напечатан — сканируйте' : 'закреплён — печатайте'}</span>`;
+}
 
 function renderDetail(verdict) {
   const s = current; const el = document.getElementById('detail');
@@ -122,13 +132,16 @@ function renderDetail(verdict) {
           <td>${u.index + 1}</td>
           <td>${esc(u.offerId)}<div class="hint">${esc(u.name)}</div></td>
           <td class="mono">${u.expectedGtin ? esc(u.expectedGtin) : '<span class="tag bad">нет в справочнике</span>'}</td>
-          <td class="mono">${u.code ? esc(u.code.cis) + ` <span class="tag ok">${esc(u.code.status)}</span>` : '—'}</td>
+          <td class="mono">${codeCell(u)}</td>
           <td>${u.code && u.code.status !== 'ATTACHED' ? `<button onclick="unbind(${u.index})">Снять</button>` : ''}</td>
         </tr>`).join('')}
     </table>
-    <div style="margin-top:16px; display:flex; gap:10px">
+    <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+      <button ${codesOrdering && s.units.some(u => !u.code) ? '' : 'disabled'} onclick="orderCodes()">Заказать коды и напечатать</button>
+      <button ${s.units.some(u => u.code && u.code.emissionOrderId) ? '' : 'disabled'} onclick="printLabels()">Печать этикеток ещё раз</button>
       <button class="primary" ${s.readyToAttach && !s.attached ? '' : 'disabled'} onclick="attach()">Передать коды в Ozon</button>
-    </div>`;
+    </div>
+    ${codesOrdering ? '' : '<div class="hint" style="margin-top:8px">Заказ кодов выключен (режим off или нет настроек Честного знака) — сканируйте коды заготовок.</div>'}`;
   const input = document.getElementById('scan');
   input.focus();
   input.addEventListener('keydown', async e => {
@@ -153,6 +166,20 @@ async function openShipment(id) {
 async function unbind(index) {
   await api(`/api/shipments/${encodeURIComponent(current.id)}/unbind`, { method: 'POST', body: JSON.stringify({ itemIndex: index }) });
   openShipment(current.id);
+}
+
+function printLabels() {
+  window.open('/labels/' + encodeURIComponent(current.id) + (token ? '?token=' + encodeURIComponent(token) : ''), '_blank');
+}
+
+async function orderCodes() {
+  renderDetail({ ok: true, message: 'Заказываю коды в Честном знаке… (нужна подпись — помощник на ПК должен быть запущен)' });
+  const r = await api(`/api/shipments/${encodeURIComponent(current.id)}/codes`, { method: 'POST' });
+  beep(r.ok);
+  if (r.shipment) current = r.shipment;
+  renderDetail({ ok: r.ok, message: r.message });
+  if (r.ok) printLabels();
+  loadQueue();
 }
 
 async function attach() {

@@ -60,6 +60,31 @@ server.tool(
 );
 
 server.tool(
+  'marking_request_codes',
+  'Этап 2: закрепить за каждой футболкой отправления свой код Честного знака — из запаса или заказать в СУЗ (нужна подпись: помощник на ПК склада). После — печать этикеток.',
+  { shipmentId: z.string() },
+  async ({ shipmentId }) => json(await c.service.requestCodes(shipmentId)),
+);
+
+server.tool(
+  'marking_labels',
+  'Данные этикеток отправления (свои коды по позициям) и адрес страницы печати. Без отметки «напечатано».',
+  { shipmentId: z.string() },
+  async ({ shipmentId }) =>
+    json({
+      printUrl: `http://localhost:${c.config.MARKING_HTTP_PORT}/labels/${encodeURIComponent(shipmentId)}`,
+      labels: await c.service.labels(shipmentId, false),
+    }),
+);
+
+server.tool(
+  'marking_emission_orders',
+  'Последние заказы кодов в СУЗ: GTIN, количество, сколько получено, статус, ошибка.',
+  {},
+  async () => json(c.store.emissionOrders()),
+);
+
+server.tool(
   'marking_lookup',
   'Найти GTIN по артикулу маркетплейса (или артикулы по GTIN).',
   { query: z.string() },

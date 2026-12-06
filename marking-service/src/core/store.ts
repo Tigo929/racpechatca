@@ -32,6 +32,8 @@ export interface CodeRecord {
   sku: string | null;
   itemIndex: number | null;
   updatedAt: string;
+  /** Заказ СУЗ, из которого код (свой код). Пусто — код снят с заготовки. */
+  emissionOrderId?: string | null;
 }
 
 export class Store {
@@ -75,7 +77,126 @@ export class Store {
       );
       CREATE INDEX IF NOT EXISTS events_cis ON events(cis);
       CREATE INDEX IF NOT EXISTS events_shipment ON events(shipment_id);
+      CREATE TABLE IF NOT EXISTS emission_orders (
+        order_id   TEXT PRIMARY KEY,
+        gtin       TEXT NOT NULL,
+        quantity   INTEGER NOT NULL,
+        received   INTEGER NOT NULL DEFAULT 0,
+        status     TEXT NOT NULL,
+        error      TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS sign_jobs (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        mode       TEXT NOT NULL,
+        purpose    TEXT NOT NULL,
+        data       TEXT NOT NULL,
+        status     TEXT NOT NULL,
+        signature  TEXT,
+        error      TEXT,
+        created_at TEXT NOT NULL,
+        taken_at   TEXT,
+        done_at    TEXT
+      );
+      CREATE TABLE IF NOT EXISTS kv (
+        key        TEXT PRIMARY KEY,
+        value      TEXT NOT NULL,
+        expires_at TEXT
+      );
     `);
+    // Колонка заказа СУЗ у кода (добавлена на этапе 2).
+    const cols = (this.db.prepare('PRAGMA table_info(codes)').all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes('emission_order_id')) this.db.exec('ALTER TABLE codes ADD COLUMN emission_order_id TEXT');
+  }
+
+  // ---------- ключ-значение (токены) ----------
+
+  kvGet(key: string): string | null {
+    const row = this.db.prepare('SELECT value, expires_at FROM kv WHERE key = ?').get(key) as
+      | { value: string; expires_at: string | null }
+      | undefined;
+    if (!row) return null;
+    if (row.expires_at && row.expires_at < new Date().toISOString()) return null;
+    return row.value;
+  }
+
+  kvSet(key: string, value: string, ttlMs?: number): void {
+    const exp = ttlMs ? new Date(Date.now() + ttlMs).toISOString() : null;
+    this.db
+      .prepare('INSERT INTO kv (key, value, expires_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at')
+      .run(key, value, exp);
+  }
+
+  // ---------- заказы кодов в СУЗ ----------
+
+  saveEmissionOrder(o: { orderId: string; gtin: string; quantity: number; status: string; received?: number; error?: string | null }): void {
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO emission_orders (order_id, gtin, quantity, received, status, error, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(order_id) DO UPDATE SET received = excluded.received, status = excluded.status,
+           error = excluded.error, updated_at = excluded.updated_at`,
+      )
+      .run(o.orderId, o.gtin, o.quantity, o.received ?? 0, o.status, o.error ?? null, now, now);
+  }
+
+  emissionOrders(limit = 50): Record<string, unknown>[] {
+    return this.db.prepare('SELECT * FROM emission_orders ORDER BY created_at DESC LIMIT ?').all(limit);
+  }
+
+  /** Свободные (ни к чему не привязанные) коды под GTIN — пул на будущие заказы. */
+  freeCodes(gtin: string, limit: number): CodeRecord[] {
+    return (
+      this.db
+        .prepare(
+          `SELECT * FROM codes WHERE gtin = ? AND shipment_id IS NULL AND status IN ('ORDERED','PRINTED')
+           ORDER BY updated_at LIMIT ?`,
+        )
+        .all(gtin, limit) as Record<string, string | number | null>[]
+    ).map(rowToCode);
+  }
+
+  setEmissionOrderOfCode(cis: string, orderId: string): void {
+    this.db.prepare('UPDATE codes SET emission_order_id = ? WHERE cis = ?').run(orderId, cis);
+  }
+
+  // ---------- очередь подписи ----------
+
+  addSignJob(mode: string, purpose: string, data: string): number {
+    const r = this.db
+      .prepare("INSERT INTO sign_jobs (mode, purpose, data, status, created_at) VALUES (?, ?, ?, 'NEW', ?)")
+      .run(mode, purpose, data, new Date().toISOString());
+    return Number(r.lastInsertRowid);
+  }
+
+  /** Взять следующее задание (помощник подписи). Задания старше 2 минут считаются брошенными и выдаются снова. */
+  takeSignJob(): { id: number; mode: string; purpose: string; data: string } | null {
+    const stale = new Date(Date.now() - 120_000).toISOString();
+    const row = this.db
+      .prepare(
+        `SELECT id, mode, purpose, data FROM sign_jobs
+         WHERE status = 'NEW' OR (status = 'TAKEN' AND taken_at < ?) ORDER BY id LIMIT 1`,
+      )
+      .get(stale) as { id: number; mode: string; purpose: string; data: string } | undefined;
+    if (!row) return null;
+    this.db.prepare("UPDATE sign_jobs SET status = 'TAKEN', taken_at = ? WHERE id = ?").run(new Date().toISOString(), row.id);
+    return row;
+  }
+
+  finishSignJob(id: number, result: { signature?: string; error?: string }): void {
+    this.db
+      .prepare('UPDATE sign_jobs SET status = ?, signature = ?, error = ?, done_at = ? WHERE id = ?')
+      .run(result.signature ? 'DONE' : 'FAILED', result.signature ?? null, result.error ?? null, new Date().toISOString(), id);
+  }
+
+  signJob(id: number): { status: string; signature: string | null; error: string | null } | null {
+    return (
+      (this.db.prepare('SELECT status, signature, error FROM sign_jobs WHERE id = ?').get(id) as
+        | { status: string; signature: string | null; error: string | null }
+        | undefined) ?? null
+    );
   }
 
   // ---------- справочник ----------
@@ -154,8 +275,16 @@ export class Store {
     return { ...rec, updatedAt };
   }
 
+  /** Забыть код (скан кода заготовки, который ошибочно привязали). */
   releaseCode(cis: string): void {
     this.db.prepare('DELETE FROM codes WHERE cis = ?').run(cis);
+  }
+
+  /** Вернуть свой (заказанный в СУЗ) код в пул: он остаётся нашим, просто ни к чему не привязан. */
+  detachCode(cis: string): void {
+    this.db
+      .prepare('UPDATE codes SET shipment_id = NULL, offer_id = NULL, sku = NULL, item_index = NULL, updated_at = ? WHERE cis = ?')
+      .run(new Date().toISOString(), cis);
   }
 
   // ---------- история ----------
@@ -209,5 +338,6 @@ function rowToCode(row: Record<string, string | number | null>): CodeRecord {
     sku: (row.sku as string | null) ?? null,
     itemIndex: (row.item_index as number | null) ?? null,
     updatedAt: row.updated_at as string,
+    emissionOrderId: (row.emission_order_id as string | null) ?? null,
   };
 }

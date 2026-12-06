@@ -15,10 +15,13 @@
     "dev:mcp": "tsx --env-file-if-exists=.env src/mcp/main.ts",
     "import-catalog": "tsx --env-file-if-exists=.env src/cli/import-catalog.ts",
     "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "agent": "node --env-file-if-exists=agent.env --no-warnings=ExperimentalWarning dist/agent/main.js",
+    "dev:agent": "tsx --env-file-if-exists=agent.env src/agent/main.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.31.0",
+    "bwip-js": "^4.11.4",
     "exceljs": "^4.4.0",
     "zod": "^3.23.8"
   },

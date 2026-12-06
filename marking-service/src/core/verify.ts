@@ -18,7 +18,8 @@ export type VerifyError =
   | 'NO_GTIN_FOR_OFFER'
   | 'WRONG_GTIN'
   | 'USED_ELSEWHERE'
-  | 'ALREADY_FINISHED';
+  | 'ALREADY_FINISHED'
+  | 'NOT_RESERVED_CODE';
 
 export interface VerifyInput {
   raw: string;
@@ -29,6 +30,8 @@ export interface VerifyInput {
   expected: CatalogEntry | null;
   /** Что журнал уже знает об этом коде (null — код новый). */
   known: CodeRecord | null;
+  /** Код, заказанный и напечатанный именно для этой позиции (этап 2). Тогда подходит только он. */
+  reserved?: CodeRecord | null;
 }
 
 export type VerifyResult =
@@ -64,6 +67,17 @@ export function verifyScan(input: VerifyInput): VerifyResult {
       error: 'WRONG_GTIN',
       code,
       message: `ЧУЖОЙ КОД. На футболке GTIN ${code.gtin}, а для ${input.offerId} нужен ${input.expected.gtin}. Не клейте эту наклейку на этот заказ.`,
+    };
+  }
+
+  // Для позиции уже напечатан свой код — принимаем только его.
+  const r = input.reserved;
+  if (r && r.cis !== code.cis) {
+    return {
+      ok: false,
+      error: 'NOT_RESERVED_CODE',
+      code,
+      message: `Не та наклейка. Для этой футболки напечатан код …${r.cis.slice(-6)}, а отсканирован …${code.cis.slice(-6)}.`,
     };
   }
 
