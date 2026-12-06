@@ -23,7 +23,13 @@ export function isMaxLink(value: string | null | undefined): boolean {
 }
 
 /** Какие сообщения клиенту MAX собирает очередь. */
-export const MAX_MESSAGE_KINDS = ['GREETING', 'READY', 'REVIEW'] as const;
+export const MAX_MESSAGE_KINDS = [
+  'GREETING',
+  'CONFIRMATION',
+  'READY',
+  'ARRIVAL',
+  'REVIEW',
+] as const;
 export type MaxMessageKind = (typeof MAX_MESSAGE_KINDS)[number];
 
 export function isMaxMessageKind(value: string): value is MaxMessageKind {

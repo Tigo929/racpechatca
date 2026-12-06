@@ -6075,18 +6075,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.spec.ts": {
-    "mtime": 1796473262.2959201,
-    "ast_hash": "67b8d7d7f75b4616ffd70b98629187b4",
+    "mtime": 1796585340.2460012,
+    "ast_hash": "6096facd4914d2569b3694462d78d7c4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.ts": {
-    "mtime": 1796473262.2949224,
-    "ast_hash": "538f202ad996c04ac9ac1aa9bbbbe2e4",
+    "mtime": 1796585340.1972759,
+    "ast_hash": "d32edb6878015a41c82f44b7277c78f7",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/max-chat.ts": {
-    "mtime": 1796472214.1518626,
-    "ast_hash": "b3ee5069ae5b2251d10e4166ab097ffc",
+    "mtime": 1796585310.3458023,
+    "ast_hash": "746ce2162941c74708c36da62cc04183",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/delivery-memory.spec.ts": {

@@ -22,6 +22,10 @@ import { buildReviewRequestText } from './review-reminder.service';
 import { skipAlreadyAsked } from './client-identity';
 import { ReviewAudienceService } from './review-audience.service';
 import {
+  ARRIVAL_NOTICE_FRESH_MS,
+  buildArrivalNoticeText,
+} from './arrival-notice.service';
+import {
   isMaxLink,
   maxChatUrl,
   maxLinkNoteLine,
@@ -39,10 +43,17 @@ import {
  * отдаёт, кому и что написать, и запоминает итог, чтобы второй раз
  * тому же человеку не писать.
  *
- * Три повода — те же, что у Telegram:
+ * Поводы идут по жизни заказа — те же, что у Telegram:
  * - GREETING: свежая заявка с сайта, ещё не здоровались;
+ * - CONFIRMATION: заявку взяли в работу — подтверждение с суммой и
+ *   реквизитами (06.12.2026; в Telegram его шлёт сам автомат после «да»);
  * - READY: заказ стал «Готов»;
+ * - ARRIVAL: посылка Ozon лежит в пункте выдачи (06.12.2026);
  * - REVIEW: пора просить отзыв (правила общие, review-reminder-rules).
+ *
+ * Очередь не знает, что владелец уже написал клиенту руками. Поэтому
+ * перед отправкой переписку открывают и читают: если такое сообщение
+ * там уже есть, второй раз не шлют, а только ставят отметку.
  */
 
 /**
@@ -57,6 +68,21 @@ export const MAX_GREETING_MAX_AGE_MS = 48 * 60 * 60 * 1000;
  * написал бы всем, кто давно лежит в «Готов», — им уже писали руками.
  */
 export const MAX_READY_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * Статусы «заказ в работе»: заявка подтверждена, дальше производство.
+ * Подтверждение с суммой и реквизитами уместно, пока заказ в одном из них.
+ */
+export const MAX_CONFIRMATION_STATUSES: EnumStatus[] = [
+  EnumStatus.NEW,
+  EnumStatus.APPROVAL_SENT,
+  EnumStatus.FOLDER_STRUCTURE_CREATED,
+  EnumStatus.IN_PROGRESS,
+  EnumStatus.PRINTED,
+];
+
+/** Подтверждение — только недавно взятым в работу (как и «Готов»). */
+export const MAX_CONFIRMATION_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
 
 export interface PendingMaxMessage {
   kind: MaxMessageKind;
@@ -84,7 +110,9 @@ export class ClientMaxService {
   async pending(now = new Date()): Promise<PendingMaxMessage[]> {
     return [
       ...(await this.pendingGreetings(now)),
+      ...(await this.pendingConfirmations(now)),
       ...(await this.pendingReady(now)),
+      ...(await this.pendingArrivals(now)),
       ...(await this.pendingReviews(now)),
     ];
   }
@@ -117,6 +145,76 @@ export class ClientMaxService {
       items.push(this.item('GREETING', row, text));
     }
     return items;
+  }
+
+  private async pendingConfirmations(now: Date): Promise<PendingMaxMessage[]> {
+    const rows = await this.prisma.orderPhoto.findMany({
+      where: {
+        communicationPlatform: EnumCommunication.MAX,
+        status: { in: MAX_CONFIRMATION_STATUSES },
+        invoiceSentAt: null,
+        invoiceStatus: null,
+        // Без суммы это не подтверждение: «Итого к оплате: 0 ₽» хуже,
+        // чем ничего (корпоративные футболки до расчёта менеджера).
+        totalOrder: { gt: 0 },
+        statusChangedAt: {
+          gte: new Date(now.getTime() - MAX_CONFIRMATION_FRESH_MS),
+        },
+      },
+      orderBy: { statusChangedAt: 'asc' },
+      take: 50,
+      select: {
+        id: true,
+        numberOrder: true,
+        note: true,
+        urlCommunication: true,
+      },
+    });
+    const items: PendingMaxMessage[] = [];
+    for (const row of rows) {
+      const text = await this.messages.textFor(row.id, 'CONFIRMATION');
+      if (!text) continue;
+      items.push(this.item('CONFIRMATION', row, text));
+    }
+    return items;
+  }
+
+  private async pendingArrivals(now: Date): Promise<PendingMaxMessage[]> {
+    const rows = await this.prisma.ozonShipment.findMany({
+      where: {
+        status: 'AT_PICKUP_POINT',
+        arrivedAt: { gte: new Date(now.getTime() - ARRIVAL_NOTICE_FRESH_MS) },
+        arrivalNoticeStatus: null,
+        order: { communicationPlatform: EnumCommunication.MAX },
+      },
+      orderBy: { arrivedAt: 'asc' },
+      take: 50,
+      select: {
+        postingNumber: true,
+        order: {
+          select: {
+            id: true,
+            numberOrder: true,
+            note: true,
+            urlCommunication: true,
+            pickupPointAddress: true,
+            pickupPointSchedule: true,
+          },
+        },
+      },
+    });
+    return rows.map((row) =>
+      this.item(
+        'ARRIVAL',
+        row.order,
+        // Обратные кавычки — разметка Telegram (моноширинный номер). MAX
+        // показал бы их как есть, поэтому убираем.
+        buildArrivalNoticeText({
+          ...row.order,
+          postingNumber: row.postingNumber,
+        }).replace(/`/g, ''),
+      ),
+    );
   }
 
   private async pendingReady(now: Date): Promise<PendingMaxMessage[]> {
@@ -252,6 +350,7 @@ export class ClientMaxService {
         urlCommunication: true,
         note: true,
         reviewReminderNotifiedAt: true,
+        ozonShipment: { select: { id: true } },
       },
     });
     if (!order) throw new NotFoundException('Заказ не найден.');
@@ -265,6 +364,11 @@ export class ClientMaxService {
     if (chatUrl && !link) {
       throw new BadRequestException(
         'Адрес чата должен быть вида https://web.max.ru/<число>.',
+      );
+    }
+    if (kind === 'ARRIVAL' && !order.ozonShipment) {
+      throw new BadRequestException(
+        `Заказ ${order.numberOrder}: нет отправления Ozon.`,
       );
     }
     const linked = Boolean(link && link !== order.urlCommunication);
@@ -283,9 +387,18 @@ export class ClientMaxService {
     if (kind === 'GREETING') {
       data.clientGreetedAt = now;
       data.clientGreetStatus = status;
+    } else if (kind === 'CONFIRMATION') {
+      // Те же поля, что у счёта, который в Telegram уходит сам после «да»:
+      // по ним видно, что подтверждение с суммой клиент получил.
+      data.invoiceStatus = status;
+      if (sent) data.invoiceSentAt = now;
     } else if (kind === 'READY') {
       data.clientReadyNotifiedAt = now;
       data.clientReadyStatus = status;
+    } else if (kind === 'ARRIVAL') {
+      data.ozonShipment = {
+        update: { arrivalNoticeStatus: status, arrivalNoticeAt: now },
+      };
     } else {
       data.reviewRequestStatus = status;
       if (sent) {

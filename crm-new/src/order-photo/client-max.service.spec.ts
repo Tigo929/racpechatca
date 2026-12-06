@@ -67,16 +67,22 @@ function dataOf(update: jest.Mock): Record<string, unknown> {
 
 function build(opts: {
   greetings?: Record<string, unknown>[];
+  confirmations?: Record<string, unknown>[];
   ready?: Record<string, unknown>[];
+  arrivals?: Record<string, unknown>[];
   reviews?: Record<string, unknown>[];
   asked?: string[];
   order?: Record<string, unknown> | null;
 }) {
+  // Порядок отборов заказов: приветствие, подтверждение, «готово», отзыв.
   const findMany = jest
     .fn()
     .mockResolvedValueOnce(opts.greetings ?? [])
+    .mockResolvedValueOnce(opts.confirmations ?? [])
     .mockResolvedValueOnce(opts.ready ?? [])
     .mockResolvedValueOnce(opts.reviews ?? []);
+  // «Посылка в пункте» отбирается по отправлениям Ozon.
+  const shipmentFindMany = jest.fn().mockResolvedValue(opts.arrivals ?? []);
   const findUnique = jest.fn().mockResolvedValue(
     opts.order === undefined
       ? {
@@ -85,33 +91,57 @@ function build(opts: {
           urlCommunication: 'https://max.ru/79990000000',
           note: 'Имя: Анна',
           reviewReminderNotifiedAt: null,
+          ozonShipment: { id: 's1' },
         }
       : opts.order,
   );
   const update = jest.fn().mockResolvedValue({});
   const greeting = { textFor: jest.fn().mockResolvedValue('Привет, Анна!') };
-  const messages = { textFor: jest.fn().mockResolvedValue('Заказ готов!') };
+  const messages = {
+    textFor: jest.fn((_id: string, kind: string) =>
+      Promise.resolve(kind === 'READY' ? 'Заказ готов!' : 'Заказ подтверждён!'),
+    ),
+  };
   const audience = {
     askedIdentities: jest.fn().mockResolvedValue(new Set(opts.asked ?? [])),
   };
   const service = new ClientMaxService(
-    { orderPhoto: { findMany, findUnique, update } } as never,
+    {
+      orderPhoto: { findMany, findUnique, update },
+      ozonShipment: { findMany: shipmentFindMany },
+    } as never,
     greeting as never,
     messages as never,
     audience as never,
   );
-  return { service, findMany, findUnique, update, greeting, messages };
+  return {
+    service,
+    findMany,
+    shipmentFindMany,
+    findUnique,
+    update,
+    greeting,
+    messages,
+  };
 }
 
 describe('очередь MAX', () => {
-  it('отдаёт приветствие, «готово» и отзыв с текстом и адресом чата', async () => {
-    const { service, findMany, messages } = build({
+  it('отдаёт все поводы по жизни заказа с текстом и адресом чата', async () => {
+    const { service, findMany, shipmentFindMany, messages } = build({
       greetings: [
         {
           id: 'g1',
           numberOrder: '20261205-040',
           note: 'Имя: Анна',
           urlCommunication: 'https://max.ru/79990000000',
+        },
+      ],
+      confirmations: [
+        {
+          id: 'c1',
+          numberOrder: '20261205-036',
+          note: null,
+          urlCommunication: 'https://web.max.ru/111222',
         },
       ],
       ready: [
@@ -122,22 +152,48 @@ describe('очередь MAX', () => {
           urlCommunication: 'https://web.max.ru/360182459',
         },
       ],
+      arrivals: [
+        {
+          postingNumber: '0123456789-0001-1',
+          order: {
+            id: 'a1',
+            numberOrder: '20261201-008',
+            note: 'Имя: Ольга',
+            urlCommunication: 'https://web.max.ru/333444',
+            pickupPointAddress: 'Москва, Первомайская улица, 128а',
+            pickupPointSchedule: 'ежедневно 10–22',
+          },
+        },
+      ],
       reviews: [reviewRow],
     });
 
     const items = await service.pending(NOW);
 
-    expect(items.map((i) => i.kind)).toEqual(['GREETING', 'READY', 'REVIEW']);
+    expect(items.map((i) => i.kind)).toEqual([
+      'GREETING',
+      'CONFIRMATION',
+      'READY',
+      'ARRIVAL',
+      'REVIEW',
+    ]);
     // Заготовка max.ru/<телефон> — чат ещё искать по номеру.
     expect(items[0]).toMatchObject({ chatUrl: null, name: 'Анна' });
-    expect(items[1]).toMatchObject({
+    expect(items[1]).toMatchObject({ text: 'Заказ подтверждён!' });
+    expect(messages.textFor).toHaveBeenCalledWith('c1', 'CONFIRMATION');
+    expect(items[2]).toMatchObject({
       chatUrl: 'https://web.max.ru/360182459',
       text: 'Заказ готов!',
     });
     expect(messages.textFor).toHaveBeenCalledWith('d1', 'READY');
+    // «Посылка в пункте»: номер Ozon и адрес, без разметки Telegram.
+    expect(items[3]).toMatchObject({ id: 'a1', name: 'Ольга' });
+    expect(items[3].text).toContain('0123456789-0001-1');
+    expect(items[3].text).toContain('Первомайская улица, 128а');
+    expect(items[3].text).not.toContain('`');
     // Сайт → отзыв на Яндекс Картах, а не ссылка на чат MAX.
-    expect(items[2].text).toContain('на Яндекс Картах');
-    expect(items[2].text).not.toContain('web.max.ru');
+    expect(items[4].text).toContain('на Яндекс Картах');
+    expect(items[4].text).not.toContain('web.max.ru');
 
     // Только MAX в каждом отборе.
     const calls = findMany.mock.calls as [{ where: Record<string, unknown> }][];
@@ -146,6 +202,19 @@ describe('очередь MAX', () => {
     }
     // Приветствие — только заявке: заказ в работе уже обсуждали.
     expect(calls[0][0].where.status).toBe('LEAD');
+    // Подтверждение — только заказу в работе, ещё не получившему его.
+    expect(calls[1][0].where).toMatchObject({
+      invoiceSentAt: null,
+      invoiceStatus: null,
+      totalOrder: { gt: 0 },
+    });
+    const shipmentCalls = shipmentFindMany.mock.calls as [
+      {
+        where: { order: Record<string, unknown>; arrivalNoticeStatus: unknown };
+      },
+    ][];
+    expect(shipmentCalls[0][0].where.order.communicationPlatform).toBe('MAX');
+    expect(shipmentCalls[0][0].where.arrivalNoticeStatus).toBeNull();
   });
 
   it('отзыв не просим раньше срока и у того, кого уже спрашивали', async () => {
@@ -224,6 +293,42 @@ describe('отметка после отправки в MAX', () => {
     expect(dataOf(update)).toEqual({
       reviewRequestStatus: 'not_found',
     });
+  });
+
+  it('подтверждение: те же поля, что у счёта в Telegram', async () => {
+    const { service, update } = build({});
+    await service.mark('c1', 'CONFIRMATION', 'sent', null, NOW);
+    expect(dataOf(update)).toEqual({
+      invoiceStatus: 'sent',
+      invoiceSentAt: NOW,
+    });
+  });
+
+  it('«посылка в пункте»: отметка в отправлении Ozon', async () => {
+    const { service, update } = build({});
+    await service.mark('a1', 'ARRIVAL', 'sent', null, NOW);
+    expect(dataOf(update)).toEqual({
+      ozonShipment: {
+        update: { arrivalNoticeStatus: 'sent', arrivalNoticeAt: NOW },
+      },
+    });
+  });
+
+  it('«посылка в пункте» без отправления Ozon — отказ', async () => {
+    const noShipment = build({
+      order: {
+        numberOrder: '20261205-040',
+        communicationPlatform: 'MAX',
+        urlCommunication: 'https://web.max.ru/1',
+        note: null,
+        reviewReminderNotifiedAt: null,
+        ozonShipment: null,
+      },
+    });
+    await expect(
+      noShipment.service.mark('x', 'ARRIVAL', 'sent'),
+    ).rejects.toThrow('нет отправления Ozon');
+    expect(noShipment.update).not.toHaveBeenCalled();
   });
 
   it('не MAX и кривой адрес — отказ, в базу ничего не пишется', async () => {
