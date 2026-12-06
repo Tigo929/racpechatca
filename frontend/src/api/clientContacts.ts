@@ -18,6 +18,15 @@ export interface ClientContact {
   marketingConsentSource: string | null;
   unsubscribedAt: string | null;
   ownerNote: string | null;
+  /** Последняя доставка в пункт Ozon — подставится в новый заказ. */
+  pickupPointId: string | null;
+  pickupPointNumber: string | null;
+  pickupPointAddress: string | null;
+  pickupPointSchedule: string | null;
+  recipientName: string | null;
+  recipientPhone: string | null;
+  /** Дата заказа, с которого взята доставка. */
+  deliveryAt: string | null;
   canSendPromo: boolean;
   stats: {
     ordersCount: number;

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { Download, Megaphone, Pencil, UserRound } from 'lucide-react';
 import { AppShell } from '../components/layout/AppShell';
 import { Modal } from '../components/ui/Modal';
+import { ClientDelivery } from '../components/clients/ClientDelivery';
 import { clientContactsApi, type ClientContact } from '../api/clientContacts';
 import { COMMUNICATION_LABELS, SOURCE_ORDER_LABELS } from '../constants';
 import { getErrorMessage } from '../utils/get-error-message';
@@ -311,6 +312,7 @@ export function ClientsPage() {
                     ))}
                     {c.orders.length > 8 && <span className="text-[11px] text-gray-400">ещё {c.orders.length - 8}</span>}
                   </div>
+                  <ClientDelivery c={c} />
                   {c.ownerNote && <div className="text-sm text-gray-600 whitespace-pre-wrap">📝 {c.ownerNote}</div>}
                   {c.canSendPromo && c.marketingConsentSource && (
                     <div className="text-xs text-emerald-700">
