@@ -62,6 +62,7 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
   // а не от «50% суммы», и он не «уезжает» при правках заказа.
   const prepaidRecorded = form.prepaidAmount !== null && form.prepaidAmount !== undefined;
   const prepay = computePrepayment(orderTotal, form.prepaidAmount);
+  const fullyPaid = prepaidRecorded && orderTotal > 0 && prepay.balanceDue <= 0;
 
   return (
     <div className="space-y-4">
@@ -283,6 +284,40 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
             />
             <span className="text-sm font-medium text-gray-800">Клиент внёс предоплату</span>
           </label>
+          {/* Одним нажатием — «оплачено полностью»: предоплата = вся сумма
+              заказа (просьба владельца 06.12.2026). Повторное нажатие
+              возвращает ориентир 50%. */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={fullyPaid}
+            onClick={() =>
+              set({
+                prepaidAmount: fullyPaid
+                  ? computePrepayment(orderTotal, null).prepaid
+                  : orderTotal,
+              })
+            }
+            className={
+              'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ' +
+              (fullyPaid
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm hover:bg-emerald-700'
+                : 'border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-100')
+            }
+          >
+            <span
+              className={
+                'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ' +
+                (fullyPaid ? 'border-white bg-white text-emerald-600' : 'border-emerald-400')
+              }
+            >
+              {fullyPaid && <Check size={13} strokeWidth={3} />}
+            </span>
+            Оплачено полностью
+            <span className={'ml-auto text-xs ' + (fullyPaid ? 'text-emerald-50' : 'text-emerald-700/70')}>
+              {orderTotal.toLocaleString('ru-RU')} ₽
+            </span>
+          </button>
           {prepaidRecorded ? (
             <div>
               <p className={labelCls}>Внесённая предоплата, ₽</p>
