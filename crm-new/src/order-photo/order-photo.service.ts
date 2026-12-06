@@ -1,3 +1,4 @@
+import { fillDeliveryFromHistory } from './delivery-memory';
 import { categoryFilterWhere } from './category-filters';
 import { fulfillmentError } from './fulfillment';
 import { automaticStatusError } from './status-automatic';
@@ -628,6 +629,8 @@ export class OrderPhotoService {
         .catch(() => {});
     }
 
+    await this.rememberDelivery(result);
+
     return result;
   }
 
@@ -651,6 +654,7 @@ export class OrderPhotoService {
        * очередь повторит сама.
        */
       void this.leadAlerts?.flush();
+      await this.rememberDelivery(created);
       return created;
     } catch (error) {
       // Страховка на случай, если доставки пришли в разные процессы и
@@ -2569,6 +2573,40 @@ export class OrderPhotoService {
     idOrder: string,
     dto: DtoUpdateOrder,
     changedBy = 'system',
+  ) {
+    const updated = await this.updateOrderTx(idOrder, dto, changedBy);
+    // Сменили доставку на «Ozon ПВЗ» — подставить пункт с прошлого заказа.
+    if (dto.deliveryMethod === EnumDeliveryMethod.OZON_PVZ)
+      await this.rememberDelivery(updated);
+    return updated;
+  }
+
+  /**
+   * Пункт Ozon и получатель с прошлого заказа того же клиента
+   * (delivery-memory.ts). Подставленное сразу видно в ответе.
+   */
+  private async rememberDelivery<T extends { id: string }>(order: T) {
+    if (!order?.id) return;
+    const from = await fillDeliveryFromHistory(this.prisma, order.id);
+    if (!from) return;
+    const fresh = await this.prisma.orderPhoto.findUnique({
+      where: { id: order.id },
+      select: {
+        pickupPointId: true,
+        pickupPointNumber: true,
+        pickupPointAddress: true,
+        pickupPointSchedule: true,
+        recipientName: true,
+        recipientPhone: true,
+      },
+    });
+    if (fresh) Object.assign(order, fresh);
+  }
+
+  private async updateOrderTx(
+    idOrder: string,
+    dto: DtoUpdateOrder,
+    changedBy: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "OrderPhoto" WHERE "id" = ${idOrder} FOR UPDATE`;

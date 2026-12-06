@@ -54,6 +54,9 @@ export interface ClientMessageOrder {
   /** Пункт Ozon уже выбран (на карте сайта или менеджером). */
   pickupPointId?: string | null;
   pickupPointNumber?: string | null;
+  pickupPointAddress?: string | null;
+  /** Кому вручать посылку. */
+  recipientName?: string | null;
   /** Телефон получателя посылки. */
   recipientPhone?: string | null;
   /** Примечание заявки: с сайта там «Телефон: …». */
@@ -415,6 +418,36 @@ function pvzLines(
 }
 
 /**
+ * Куда и кому везём — в подтверждении, когда пункт Ozon уже известен
+ * (просьба владельца 06.12.2026). У постоянного клиента пункт и получатель
+ * подставляются с прошлого заказа (delivery-memory.ts) — клиент видит их
+ * здесь и может поправить, не диктуя всё заново.
+ */
+function deliveryLines(
+  order: ClientMessageOrder,
+  kind: ClientMessageKind,
+): string[] {
+  if (kind !== 'CONFIRMATION' || order.deliveryMethod !== 'OZON_PVZ') return [];
+  if (!pvzKnown(order)) return [];
+  const address = order.pickupPointAddress?.trim();
+  const number = order.pickupPointNumber?.trim();
+  const place = address
+    ? number
+      ? `${address} (пункт ${number})`
+      : address
+    : `пункт ${number ?? order.pickupPointId}`;
+  const name = order.recipientName?.trim();
+  const phone = order.recipientPhone?.trim();
+  const who = [name, phone].filter(Boolean).join(', ');
+  return [
+    '',
+    `📍 Доставка в Ozon ПВЗ: ${place}`,
+    ...(who ? [`👤 Получатель: ${who}`] : []),
+    '✏️ Если адрес или получатель изменились — напишите, поправим.',
+  ];
+}
+
+/**
  * Срок изготовления — только в подтверждении и только у фото и холстов.
  *
  * День оформления не считается: отсчёт со следующего дня, клиенту называем
@@ -526,6 +559,7 @@ export function buildClientMessage(
     SEPARATOR,
     ...paymentLines(order, kind),
     ...pickupLines(order, kind),
+    ...deliveryLines(order, kind),
     ...(kind === 'CONFIRMATION' ? productionTermLines(order) : []),
     // Реквизиты — только когда есть что платить.
     ...(paidInFull(order) ? [] : ['', ...requisiteLines(order)]),

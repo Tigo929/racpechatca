@@ -2754,6 +2754,18 @@ model ClientContact {
   tgContactStatus String?
   tgContactAt     DateTime?
 
+  /// Последняя доставка в пункт Ozon (06.12.2026): при повторном заказе
+  /// пункт и получатель подставляются сами (order-photo/delivery-memory.ts).
+  /// Хранится здесь, чтобы не пропасть вместе с удалённым заказом.
+  pickupPointId       String?
+  pickupPointNumber   String?
+  pickupPointAddress  String?
+  pickupPointSchedule String?
+  recipientName       String?
+  recipientPhone      String?
+  /// Дата заказа, с которого взята доставка: свежий заказ главнее.
+  deliveryAt          DateTime?
+
   orders ClientContactOrder[]
 
   @@index([lastOrderAt])

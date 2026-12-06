@@ -35,6 +35,13 @@ export interface ContactOrderSource extends ContactSourceOrder {
   productCategory: string;
   totalOrder?: number | null;
   createdAt: Date | string;
+  deliveryMethod?: string | null;
+  pickupPointId?: string | null;
+  pickupPointNumber?: string | null;
+  pickupPointAddress?: string | null;
+  pickupPointSchedule?: string | null;
+  recipientName?: string | null;
+  recipientPhone?: string | null;
 }
 
 export const CONTACT_ORDER_SELECT = {
@@ -49,6 +56,13 @@ export const CONTACT_ORDER_SELECT = {
   urlCommunication: true,
   clientTelegram: true,
   note: true,
+  deliveryMethod: true,
+  pickupPointId: true,
+  pickupPointNumber: true,
+  pickupPointAddress: true,
+  pickupPointSchedule: true,
+  recipientName: true,
+  recipientPhone: true,
 } as const;
 
 /**
@@ -92,6 +106,7 @@ export async function saveClientContact(
         ? existing.firstOrderAt
         : orderAt,
     lastOrderAt: newer ? orderAt : (existing?.lastOrderAt ?? orderAt),
+    ...contactDelivery(order, orderAt, existing),
   };
 
   const contact = await db.clientContact.upsert({
@@ -117,6 +132,31 @@ export async function saveClientContact(
     update: row,
   });
   return contact.id;
+}
+
+/**
+ * Пункт Ozon и получатель для карточки контакта — с самого свежего заказа,
+ * где пункт выбран. Заказ без пункта старое не затирает.
+ */
+function contactDelivery(
+  order: ContactOrderSource,
+  orderAt: Date,
+  existing: { deliveryAt: Date | null } | null,
+) {
+  const hasPoint =
+    order.deliveryMethod === 'OZON_PVZ' &&
+    Boolean(order.pickupPointId?.trim() || order.pickupPointNumber?.trim());
+  if (!hasPoint) return {};
+  if (existing?.deliveryAt && existing.deliveryAt > orderAt) return {};
+  return {
+    pickupPointId: order.pickupPointId ?? null,
+    pickupPointNumber: order.pickupPointNumber ?? null,
+    pickupPointAddress: order.pickupPointAddress ?? null,
+    pickupPointSchedule: order.pickupPointSchedule ?? null,
+    recipientName: order.recipientName?.trim() || null,
+    recipientPhone: order.recipientPhone?.trim() || null,
+    deliveryAt: orderAt,
+  };
 }
 
 const RECENT_INTERVAL_MS = 15 * 60 * 1000;
