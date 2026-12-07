@@ -27,6 +27,7 @@ export const MAX_MESSAGE_KINDS = [
   'GREETING',
   'CONFIRMATION',
   'READY',
+  'SHIPPED',
   'ARRIVAL',
   'REVIEW',
 ] as const;

@@ -29,6 +29,7 @@ import {
   findPosting,
   labelFromJson,
   labelUrl,
+  plannedDeliveryAt,
   postingStatus,
 } from './ozon-json';
 
@@ -673,6 +674,8 @@ export class OzonShipmentService {
         /^(actual_delivery_cost|delivery_cost|total_cost|cost)$/i,
       ),
     );
+    // Когда посылка будет в пункте — по плану Ozon; называем клиенту.
+    const planned = plannedDeliveryAt(posting);
     await this.prisma.ozonShipment.update({
       where: { id: shipment.id },
       data: {
@@ -682,6 +685,7 @@ export class OzonShipmentService {
         lastSyncedAt: now,
         raw: posting as Prisma.InputJsonValue,
         ...(actual !== null && actual > 0 ? { actualCost: actual } : {}),
+        ...(planned ? { plannedDeliveryAt: planned } : {}),
         ...(next
           ? {
               status: next,

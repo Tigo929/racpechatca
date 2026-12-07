@@ -2849,6 +2849,14 @@ model OzonShipment {
   /// отправки в Telegram (sent, privacy, not_found, flood…) и время попытки.
   arrivalNoticeStatus String?
   arrivalNoticeAt     DateTime?
+  /// Плановая дата доставки в пункт по Ozon (delivery_at из posting/info,
+  /// 07.12.2026). Её называем клиенту в сообщении «заказ отгружен».
+  plannedDeliveryAt   DateTime?
+  /// Сообщение клиенту «заказ отгружен, едет в пункт» (07.12.2026): итог
+  /// отправки (sent, privacy, not_found, flood… или before_launch — посылки,
+  /// уехавшие до запуска) и время попытки.
+  shippedNoticeStatus String?
+  shippedNoticeAt     DateTime?
 
   lastError String?
   /// Последний ответ Ozon по отправлению — для разбора, если что-то не так.

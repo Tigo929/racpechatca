@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead.controller.ts": {
-    "mtime": 1796472310.8243406,
-    "ast_hash": "e7427adb3298c09169db0c3519f29c7c",
+    "mtime": 1796655772.1891265,
+    "ast_hash": "0a32df9d838bd34b64119b2bc1a923a6",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-financial-integrity.service.ts": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1796472271.1130567,
-    "ast_hash": "8e1833eb9e97c1c111ad834924971ec5",
+    "mtime": 1796655776.665946,
+    "ast_hash": "1a31eff02893f791965d4bc489b70a9b",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -2230,8 +2230,8 @@
     "semantic_hash": ""
   },
   "greeter/tg_greeter.py": {
-    "mtime": 1796320118.1960857,
-    "ast_hash": "e4856d7c2ad5d4bac6c88c260dadf8f3",
+    "mtime": 1796655882.1791189,
+    "ast_hash": "5ebe1c3771aaa3686d8574c35191a66c",
     "semantic_hash": ""
   },
   "greeter/README.md": {
@@ -5435,13 +5435,13 @@
     "semantic_hash": ""
   },
   "greeter/review_queue.py": {
-    "mtime": 1796066694.4783945,
-    "ast_hash": "20150c47e6d64fb2256ce9b09f39c7b7",
+    "mtime": 1796655878.0800445,
+    "ast_hash": "77ec5c21ea08f188713a40bc52697d02",
     "semantic_hash": ""
   },
   "greeter/test_review_queue.py": {
-    "mtime": 1796066704.4884193,
-    "ast_hash": "55e04ff59d7b99105fd6f4fa00789ec3",
+    "mtime": 1796655888.5837142,
+    "ast_hash": "97695ce8e24ead377eeba9936004306a",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CanvasPriceHint.test.tsx": {
@@ -5745,8 +5745,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-json.ts": {
-    "mtime": 1795378750.004638,
-    "ast_hash": "249974fe941d005ea362db8db343d076",
+    "mtime": 1796655733.2631257,
+    "ast_hash": "af6bd58eb49e2fe454854e271c0b90dc",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment-sync.service.ts": {
@@ -5760,8 +5760,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.service.ts": {
-    "mtime": 1795718357.9802194,
-    "ast_hash": "8d51d024610a68218fb611cf74f662fb",
+    "mtime": 1796655737.9704876,
+    "ast_hash": "4837e3a709757ab6021309ada430ceaf",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.spec.ts": {
@@ -6075,18 +6075,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.spec.ts": {
-    "mtime": 1796585340.2460012,
-    "ast_hash": "6096facd4914d2569b3694462d78d7c4",
+    "mtime": 1796655865.2678363,
+    "ast_hash": "77250c78faeb75768d7f09d3b0b68c75",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-max.service.ts": {
-    "mtime": 1796585340.1972759,
-    "ast_hash": "d32edb6878015a41c82f44b7277c78f7",
+    "mtime": 1796655796.2538297,
+    "ast_hash": "9a60c9982d9a465c8e4c9b9921574a6d",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/max-chat.ts": {
-    "mtime": 1796585310.3458023,
-    "ast_hash": "746ce2162941c74708c36da62cc04183",
+    "mtime": 1796655777.9931862,
+    "ast_hash": "e7a869be9fb0f9e5717b9da2b8ce8a72",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/delivery-memory.spec.ts": {
@@ -6140,8 +6140,8 @@
     "semantic_hash": ""
   },
   "marking-service/src/app/marking-service.ts": {
-    "mtime": 1796590596.7676601,
-    "ast_hash": "da952d808e21e9861602b7b66ab2255b",
+    "mtime": 1796590994.955789,
+    "ast_hash": "029e5ab178fcb5d4a948c265d8bb22a8",
     "semantic_hash": ""
   },
   "marking-service/src/cli/import-catalog.ts": {
@@ -6225,8 +6225,8 @@
     "semantic_hash": ""
   },
   "marking-service/src/ui/station.html": {
-    "mtime": 1796590645.2217503,
-    "ast_hash": "0caf36820102f8d24ced0ad1f88dd6f9",
+    "mtime": 1796591533.8256235,
+    "ast_hash": "dd44ea26d33dfcb5eb4ac57eb91fdef4",
     "semantic_hash": ""
   },
   "marking-service/src/adapters/marking/crpt.ts": {
@@ -6250,13 +6250,38 @@
     "semantic_hash": ""
   },
   "marking-service/src/labels/label.ts": {
-    "mtime": 1796590530.8866253,
-    "ast_hash": "b47424b360956d0a46499fc29fb9d3a9",
+    "mtime": 1796590986.2283666,
+    "ast_hash": "8d11ad3eb2c7ac3048ea1b3ad733fdb3",
     "semantic_hash": ""
   },
   "marking-service/test/stage2.test.ts": {
-    "mtime": 1796590702.6391308,
-    "ast_hash": "f0bf405f2b035fa539aef1c172b01566",
+    "mtime": 1796590994.986614,
+    "ast_hash": "7fe1a0a8383ea7a51ffb77c44a725d97",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/shipped-notice.service.spec.ts": {
+    "mtime": 1796655970.3424208,
+    "ast_hash": "93eb787e109cf530d215e90388f4dfa6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/shipped-notice.service.ts": {
+    "mtime": 1796655837.4422643,
+    "ast_hash": "9f385ce9cfad0d645091477febe2f246",
+    "semantic_hash": ""
+  },
+  "marking-label/package.json": {
+    "mtime": 1796591671.1468828,
+    "ast_hash": "6fac02029d5e969e390e9ebc3fed0f35",
+    "semantic_hash": ""
+  },
+  "marking-label/src/datamatrix.ts": {
+    "mtime": 1796591680.350264,
+    "ast_hash": "95299a7f92bbc6d2ba0b24a5c4b63778",
+    "semantic_hash": ""
+  },
+  "marking-label/tsconfig.json": {
+    "mtime": 1796591673.091717,
+    "ast_hash": "f1f8b0af458ba3df4cbfe3389913b1e6",
     "semantic_hash": ""
   }
 }

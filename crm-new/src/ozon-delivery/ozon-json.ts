@@ -70,6 +70,18 @@ export function postingStatus(posting: unknown): string | null {
   );
 }
 
+/**
+ * Плановая дата доставки в пункт: delivery_at в /v1/posting/info
+ * (07.12.2026). Ozon двигает её, если посылка задерживается, и на живых
+ * данных посылки приезжали в этот день или раньше. null — даты нет.
+ */
+export function plannedDeliveryAt(posting: unknown): Date | null {
+  const raw = deepFind(posting, /^delivery_at$/i);
+  if (!raw || !/^\d{4}-\d{2}-\d{2}T/.test(raw)) return null;
+  const at = new Date(raw);
+  return Number.isNaN(at.getTime()) ? null : at;
+}
+
 /** PDF этикетки из JSON: base64 в одном из полей. */
 export function labelFromJson(value: unknown): Buffer | null {
   const b64 = deepFind(

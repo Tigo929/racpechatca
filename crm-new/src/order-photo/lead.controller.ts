@@ -24,6 +24,7 @@ import { ClientReviewService } from './client-review.service';
 import { ClientMaxService } from './client-max.service';
 import { isMaxMarkStatus, isMaxMessageKind } from './max-chat';
 import { ArrivalNoticeService } from './arrival-notice.service';
+import { ShippedNoticeService } from './shipped-notice.service';
 import {
   isTgContactStatus,
   TelegramContactsService,
@@ -64,6 +65,7 @@ export class LeadController {
     private readonly clientReview: ClientReviewService,
     private readonly clientMax: ClientMaxService,
     private readonly arrivalNotice: ArrivalNoticeService,
+    private readonly shippedNotice: ShippedNoticeService,
     private readonly tgContacts: TelegramContactsService,
     private readonly clientReply: ClientReplyService,
     private readonly clientInvoice: ClientInvoiceService,
@@ -310,6 +312,33 @@ export class LeadController {
       throw new BadRequestException(`Неизвестный итог: ${status}`);
     }
     await this.arrivalNotice.mark(id, status);
+    return { ok: true };
+  }
+
+  /*
+   * «Заказ отгружен — едет в пункт Ozon» (07.12.2026): Ozon принял посылку,
+   * клиенту — плановая дата и как следить. Отправляет greeter.
+   */
+  @Get('shipped/pending')
+  async pendingShippedNotices(@Query('limit') limit?: string) {
+    const parsed = Number.parseInt(limit ?? '5', 10);
+    return {
+      items: await this.shippedNotice.pending(
+        Number.isFinite(parsed) ? parsed : 5,
+      ),
+    };
+  }
+
+  @Post('shipped/mark')
+  @HttpCode(200)
+  async markShippedNotice(@Body() body: { id?: string; status?: string }) {
+    const id = (body.id ?? '').trim();
+    const status = (body.status ?? '').trim();
+    if (!id) throw new BadRequestException('Не указан заказ.');
+    if (!isGreetingStatus(status)) {
+      throw new BadRequestException(`Неизвестный итог: ${status}`);
+    }
+    await this.shippedNotice.mark(id, status);
     return { ok: true };
   }
 

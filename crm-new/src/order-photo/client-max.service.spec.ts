@@ -69,6 +69,7 @@ function build(opts: {
   greetings?: Record<string, unknown>[];
   confirmations?: Record<string, unknown>[];
   ready?: Record<string, unknown>[];
+  shipped?: Record<string, unknown>[];
   arrivals?: Record<string, unknown>[];
   reviews?: Record<string, unknown>[];
   asked?: string[];
@@ -81,8 +82,11 @@ function build(opts: {
     .mockResolvedValueOnce(opts.confirmations ?? [])
     .mockResolvedValueOnce(opts.ready ?? [])
     .mockResolvedValueOnce(opts.reviews ?? []);
-  // «Посылка в пункте» отбирается по отправлениям Ozon.
-  const shipmentFindMany = jest.fn().mockResolvedValue(opts.arrivals ?? []);
+  // «Отгружен» и «посылка в пункте» — по отправлениям Ozon, в этом порядке.
+  const shipmentFindMany = jest
+    .fn()
+    .mockResolvedValueOnce(opts.shipped ?? [])
+    .mockResolvedValueOnce(opts.arrivals ?? []);
   const findUnique = jest.fn().mockResolvedValue(
     opts.order === undefined
       ? {
@@ -152,6 +156,20 @@ describe('очередь MAX', () => {
           urlCommunication: 'https://web.max.ru/360182459',
         },
       ],
+      shipped: [
+        {
+          postingNumber: '0123456789-0002-1',
+          plannedDeliveryAt: new Date('2026-12-08T19:00:00Z'),
+          order: {
+            id: 's1',
+            numberOrder: '20261204-031',
+            note: 'Имя: Елена',
+            urlCommunication: 'https://web.max.ru/555666',
+            pickupPointAddress: 'Москва, Сиреневый бульвар, 4/1',
+            recipientPhone: '79991234567',
+          },
+        },
+      ],
       arrivals: [
         {
           postingNumber: '0123456789-0001-1',
@@ -174,6 +192,7 @@ describe('очередь MAX', () => {
       'GREETING',
       'CONFIRMATION',
       'READY',
+      'SHIPPED',
       'ARRIVAL',
       'REVIEW',
     ]);
@@ -186,14 +205,21 @@ describe('очередь MAX', () => {
       text: 'Заказ готов!',
     });
     expect(messages.textFor).toHaveBeenCalledWith('d1', 'READY');
-    // «Посылка в пункте»: номер Ozon и адрес, без разметки Telegram.
-    expect(items[3]).toMatchObject({ id: 'a1', name: 'Ольга' });
-    expect(items[3].text).toContain('0123456789-0001-1');
-    expect(items[3].text).toContain('Первомайская улица, 128а');
+    // «Отгружен»: номер Ozon, плановая дата, телефон из заявки, без разметки.
+    expect(items[3]).toMatchObject({ id: 's1', name: 'Елена' });
+    expect(items[3].text).toContain('Ваш заказ отгружен');
+    expect(items[3].text).toContain('0123456789-0002-1');
+    expect(items[3].text).toContain('к 8 декабря (вторник)');
+    expect(items[3].text).toContain('+7 999 123-45-67');
     expect(items[3].text).not.toContain('`');
+    // «Посылка в пункте»: номер Ozon и адрес, без разметки Telegram.
+    expect(items[4]).toMatchObject({ id: 'a1', name: 'Ольга' });
+    expect(items[4].text).toContain('0123456789-0001-1');
+    expect(items[4].text).toContain('Первомайская улица, 128а');
+    expect(items[4].text).not.toContain('`');
     // Сайт → отзыв на Яндекс Картах, а не ссылка на чат MAX.
-    expect(items[4].text).toContain('на Яндекс Картах');
-    expect(items[4].text).not.toContain('web.max.ru');
+    expect(items[5].text).toContain('на Яндекс Картах');
+    expect(items[5].text).not.toContain('web.max.ru');
 
     // Только MAX в каждом отборе.
     const calls = findMany.mock.calls as [{ where: Record<string, unknown> }][];
@@ -209,12 +235,16 @@ describe('очередь MAX', () => {
       totalOrder: { gt: 0 },
     });
     const shipmentCalls = shipmentFindMany.mock.calls as [
-      {
-        where: { order: Record<string, unknown>; arrivalNoticeStatus: unknown };
-      },
+      { where: Record<string, unknown> & { order: Record<string, unknown> } },
     ][];
+    // «Отгружен» — только пока посылка в пути и ещё без отметки.
+    expect(shipmentCalls[0][0].where).toMatchObject({
+      status: 'IN_TRANSIT',
+      shippedNoticeStatus: null,
+    });
     expect(shipmentCalls[0][0].where.order.communicationPlatform).toBe('MAX');
-    expect(shipmentCalls[0][0].where.arrivalNoticeStatus).toBeNull();
+    expect(shipmentCalls[1][0].where.order.communicationPlatform).toBe('MAX');
+    expect(shipmentCalls[1][0].where.arrivalNoticeStatus).toBeNull();
   });
 
   it('отзыв не просим раньше срока и у того, кого уже спрашивали', async () => {
@@ -310,6 +340,16 @@ describe('отметка после отправки в MAX', () => {
     expect(dataOf(update)).toEqual({
       ozonShipment: {
         update: { arrivalNoticeStatus: 'sent', arrivalNoticeAt: NOW },
+      },
+    });
+  });
+
+  it('«отгружен»: отметка в отправлении Ozon', async () => {
+    const { service, update } = build({});
+    await service.mark('s1', 'SHIPPED', 'sent', null, NOW);
+    expect(dataOf(update)).toEqual({
+      ozonShipment: {
+        update: { shippedNoticeStatus: 'sent', shippedNoticeAt: NOW },
       },
     });
   });

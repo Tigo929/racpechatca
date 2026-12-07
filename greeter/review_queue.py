@@ -146,6 +146,17 @@ class ArrivalQueue(ReviewQueue):
     what = "Заказ в пункте Ozon"
 
 
+class ShippedQueue(ReviewQueue):
+    """«Заказ отгружен — посылка едет в пункт Ozon» (07.12.2026).
+
+    Как только Ozon принял посылку: плановая дата, как следить в приложении
+    Ozon и что о прибытии напишем сами. Правила отправки те же.
+    """
+
+    path = "/shipped"
+    what = "Заказ отгружен"
+
+
 async def send_review_request(client, username: str, text: str) -> str:
     """Отправить просьбу. Итог — из закрытого списка, который знает CRM."""
     try:

@@ -45,7 +45,7 @@ from approval_delivery import ApprovalQueue
 from draft_queue import DraftQueue
 from reply_queue import ReplyQueue
 from invoice_queue import InvoiceQueue
-from review_queue import ArrivalQueue, ReviewQueue
+from review_queue import ArrivalQueue, ReviewQueue, ShippedQueue
 from contact_queue import ContactQueue
 from channel_queue import ChannelQueue
 
@@ -220,6 +220,7 @@ async def main() -> int:
     approvals = ApprovalQueue(crm._client, CRM_SIGNING_SECRET)
     drafts = DraftQueue(crm._client, CRM_SIGNING_SECRET)
     reviews = ReviewQueue(crm._client, CRM_SIGNING_SECRET)
+    shipped = ShippedQueue(crm._client, CRM_SIGNING_SECRET)
     arrivals = ArrivalQueue(crm._client, CRM_SIGNING_SECRET)
     contacts = ContactQueue(crm._client, CRM_SIGNING_SECRET)
     channel = ChannelQueue(crm._client, CRM_SIGNING_SECRET)
@@ -259,7 +260,8 @@ async def main() -> int:
             # отправляем по одной за круг: отзыв не срочный, а очередь
             # приветствий ждать из-за него не должна.
             await reviews.process_one(client)
-            # «Заказ прибыл в пункт» — так же по одному за круг.
+            # «Заказ отгружен» и «прибыл в пункт» — так же по одному за круг.
+            await shipped.process_one(client)
             await arrivals.process_one(client)
             # Клиенты — в контакты, не чаще раза в 3 минуты (см. contact_queue).
             # Добавление в контакты ВЫКЛЮЧЕНО 03.12.2026: 185 контактов за сутки

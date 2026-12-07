@@ -25,6 +25,7 @@ import {
   ARRIVAL_NOTICE_FRESH_MS,
   buildArrivalNoticeText,
 } from './arrival-notice.service';
+import { buildShippedNoticeText } from './shipped-notice.service';
 import {
   isMaxLink,
   maxChatUrl,
@@ -48,6 +49,7 @@ import {
  * - CONFIRMATION: заявку взяли в работу — подтверждение с суммой и
  *   реквизитами (06.12.2026; в Telegram его шлёт сам автомат после «да»);
  * - READY: заказ стал «Готов»;
+ * - SHIPPED: Ozon принял посылку — едет в пункт, плановая дата (07.12.2026);
  * - ARRIVAL: посылка Ozon лежит в пункте выдачи (06.12.2026);
  * - REVIEW: пора просить отзыв (правила общие, review-reminder-rules).
  *
@@ -84,6 +86,12 @@ export const MAX_CONFIRMATION_STATUSES: EnumStatus[] = [
 /** Подтверждение — только недавно взятым в работу (как и «Готов»). */
 export const MAX_CONFIRMATION_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
 
+/**
+ * «Отгружен» — пока посылка свежая в пути. Шире, чем у Telegram (сутки):
+ * очередь MAX разбирают, когда владелец сел за компьютер.
+ */
+export const MAX_SHIPPED_FRESH_MS = 2 * 24 * 60 * 60 * 1000;
+
 export interface PendingMaxMessage {
   kind: MaxMessageKind;
   id: string;
@@ -112,6 +120,7 @@ export class ClientMaxService {
       ...(await this.pendingGreetings(now)),
       ...(await this.pendingConfirmations(now)),
       ...(await this.pendingReady(now)),
+      ...(await this.pendingShipped(now)),
       ...(await this.pendingArrivals(now)),
       ...(await this.pendingReviews(now)),
     ];
@@ -177,6 +186,49 @@ export class ClientMaxService {
       items.push(this.item('CONFIRMATION', row, text));
     }
     return items;
+  }
+
+  private async pendingShipped(now: Date): Promise<PendingMaxMessage[]> {
+    const rows = await this.prisma.ozonShipment.findMany({
+      where: {
+        // Уже в пункте — уйдёт «прибыл», «едет» лишнее.
+        status: 'IN_TRANSIT',
+        shippedAt: { gte: new Date(now.getTime() - MAX_SHIPPED_FRESH_MS) },
+        shippedNoticeStatus: null,
+        order: { communicationPlatform: EnumCommunication.MAX },
+      },
+      orderBy: { shippedAt: 'asc' },
+      take: 50,
+      select: {
+        postingNumber: true,
+        plannedDeliveryAt: true,
+        order: {
+          select: {
+            id: true,
+            numberOrder: true,
+            note: true,
+            urlCommunication: true,
+            pickupPointAddress: true,
+            recipientPhone: true,
+          },
+        },
+      },
+    });
+    return rows.map((row) =>
+      this.item(
+        'SHIPPED',
+        row.order,
+        // Обратные кавычки — разметка Telegram; в MAX они видны как есть.
+        buildShippedNoticeText(
+          {
+            ...row.order,
+            postingNumber: row.postingNumber,
+            plannedDeliveryAt: row.plannedDeliveryAt,
+          },
+          now,
+        ).replace(/`/g, ''),
+      ),
+    );
   }
 
   private async pendingArrivals(now: Date): Promise<PendingMaxMessage[]> {
@@ -366,7 +418,7 @@ export class ClientMaxService {
         'Адрес чата должен быть вида https://web.max.ru/<число>.',
       );
     }
-    if (kind === 'ARRIVAL' && !order.ozonShipment) {
+    if ((kind === 'ARRIVAL' || kind === 'SHIPPED') && !order.ozonShipment) {
       throw new BadRequestException(
         `Заказ ${order.numberOrder}: нет отправления Ozon.`,
       );
@@ -395,6 +447,10 @@ export class ClientMaxService {
     } else if (kind === 'READY') {
       data.clientReadyNotifiedAt = now;
       data.clientReadyStatus = status;
+    } else if (kind === 'SHIPPED') {
+      data.ozonShipment = {
+        update: { shippedNoticeStatus: status, shippedNoticeAt: now },
+      };
     } else if (kind === 'ARRIVAL') {
       data.ozonShipment = {
         update: { arrivalNoticeStatus: status, arrivalNoticeAt: now },
