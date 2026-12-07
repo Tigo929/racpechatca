@@ -6310,13 +6310,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-carousel.spec.ts": {
-    "mtime": 1796660818.6861987,
-    "ast_hash": "38c77a7a3cf7442f8357fe70bcf535e6",
+    "mtime": 1796662303.4340599,
+    "ast_hash": "50c7912087562434a0eeadedad320a90",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-carousel.ts": {
-    "mtime": 1796661280.90804,
-    "ast_hash": "15d96fbc3539d41364bbdbf2197fe765",
+    "mtime": 1796662303.2262657,
+    "ast_hash": "1d3983a3fd739682c5a15c7c4ec53b93",
     "semantic_hash": ""
   },
   "frontend/src/api/ozonCarousel.ts": {

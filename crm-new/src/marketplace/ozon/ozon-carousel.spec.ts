@@ -165,7 +165,7 @@ describe('Карусель цен Ozon', () => {
       expect(plan.groupReason).toContain('Ни одна группа пока не проходит');
     });
 
-    it('минимальная цена — в пол, автодобавление Ozon — выключить, кастом не трогаем', () => {
+    it('минимальную цену у отдыхающих не трогаем, автодобавление Ozon — выключить, кастом не трогаем', () => {
       const plan = planCarousel({
         rules: RULES,
         skus: [
@@ -179,10 +179,42 @@ describe('Карусель цен Ozon', () => {
       });
       const rules = plan.items.filter((i) => i.kind === 'PRICE_RULES');
       expect(rules.map((i) => i.offerId)).toEqual(['cat-1-black-M']);
-      expect(rules[0].minPrice).toBe(2490);
+      expect(rules[0].minPrice).toBe(3390);
+      expect(rules[0].reason).not.toContain('минимальная цена');
       expect(rules[0].price).toBe(4290);
       expect(plan.items.some((i) => i.offerId.startsWith('papa'))).toBe(false);
       expect(plan.items.some((i) => i.offerId.startsWith('ПАПА'))).toBe(false);
+    });
+
+    it('входит в бустинг ниже своей минимальной цены — минимальная опускается до пола', () => {
+      const plan = planCarousel({
+        rules: RULES,
+        skus: [
+          sku('cat-1-black-M', {
+            minPrice: 3390,
+            elastic: elastic({ priceMinBoost: 3000, priceMaxBoost: 2000 }),
+          }),
+        ],
+        groups: groupsOf([['cat-1', 1]]),
+        activeGroup: 1,
+        elasticActionId: 1977747,
+      });
+      const enter = plan.items.find((i) => i.kind === 'ENTER')!;
+      expect(enter.price).toBe(2490);
+      const rules = plan.items.find((i) => i.kind === 'PRICE_RULES')!;
+      expect(rules.minPrice).toBe(2490);
+    });
+
+    it('минимальная цена ниже пола поднимается до пола', () => {
+      const plan = planCarousel({
+        rules: RULES,
+        skus: [sku('cat-1-black-M', { minPrice: 0 })],
+        groups: groupsOf([['cat-1', 1]]),
+        activeGroup: 1,
+        elasticActionId: 1977747,
+      });
+      const rules = plan.items.find((i) => i.kind === 'PRICE_RULES')!;
+      expect(rules.minPrice).toBe(2490);
     });
 
     it('товар с чужой ценой возвращается к цене отдыха', () => {
@@ -196,6 +228,18 @@ describe('Карусель цен Ozon', () => {
       const item = plan.items.find((i) => i.kind === 'PRICE_RULES')!;
       expect(item.price).toBe(4290);
       expect(item.oldPrice).toBe(6000);
+    });
+
+    it('зачёркнутую цену не придумываем', () => {
+      const plan = planCarousel({
+        rules: RULES,
+        skus: [sku('mem-1-black-S1', { price: 2151, oldPrice: 3000 })],
+        groups: groupsOf([['mem-1', 2]]),
+        activeGroup: 1,
+        elasticActionId: 1977747,
+      });
+      const item = plan.items.find((i) => i.kind === 'PRICE_RULES')!;
+      expect(item.oldPrice).toBe(0);
     });
 
     it('новогодняя акция по 4 076 ₽ — даже группе на отдыхе; ниже нужной цены — только группе в акции', () => {

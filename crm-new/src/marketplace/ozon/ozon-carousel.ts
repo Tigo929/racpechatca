@@ -339,6 +339,8 @@ export function planCarousel(input: CarouselPlanInput): CarouselPlanResult {
       switched = true;
     } else if (alive(current)) {
       groupReason = `Группа ${current} остаётся в акции, хотя цена сползла до ${rub(cur.medianPrice ?? 0)}: другие группы ещё не отдохнули.`;
+    } else if (cur.eligible > 0) {
+      groupReason = `Ни одна группа пока не проходит целиком: большинству товаров Ozon даёт бустинг только ниже ${rub(floor)}. Они отдыхают по ${rub(rules.restPrice)}; в бустинг идут только ${cur.eligible} товаров группы ${current}, где он выходит не ниже минимальной цены.`;
     } else {
       groupReason = `Ни одна группа пока не проходит: Ozon даёт бустинг только ниже ${rub(floor)}. Все товары отдыхают по ${rub(rules.restPrice)}, ждём, пока пороги поднимутся.`;
     }
@@ -431,20 +433,29 @@ export function planCarousel(input: CarouselPlanInput): CarouselPlanResult {
     }
   }
 
-  // Порядок цен в кабинете: пол — минимальной ценой, чтобы Ozon сам не
-  // опустил ниже; автодобавление выключено, чтобы акциями управляла
-  // карусель, а не Ozon. Товары с чужой ценой возвращаем к цене отдыха.
+  // Порядок цен в кабинете: автодобавление Ozon выключено, чтобы акциями
+  // управляла карусель, а не Ozon; товары с чужой ценой возвращаем к цене
+  // отдыха. Минимальную цену опускаем до пола только тем, кто встаёт в акцию
+  // ниже неё: у остальных она — страховка, и трогать её незачем. Выше цены
+  // Ozon её не примет, ниже пола — не пускаем.
   const priceItems: CarouselItem[] = [];
   for (const s of managed) {
-    const needsRules =
-      s.minPrice !== floor || s.autoAddEnabled || s.price !== rules.restPrice;
-    if (!needsRules && !touchedBelowMin.has(s.productId)) continue;
     const price = rules.restPrice;
-    const oldPrice =
-      s.oldPrice > price ? s.oldPrice : Math.round((price * 1.2) / 10) * 10;
+    const minPrice =
+      touchedBelowMin.has(s.productId) ||
+      s.minPrice < floor ||
+      s.minPrice > price
+        ? floor
+        : s.minPrice;
+    const needsRules =
+      minPrice !== s.minPrice || s.autoAddEnabled || s.price !== price;
+    if (!needsRules) continue;
+    // Зачёркнутую цену не придумываем: оставляем ту, что стоит, а если она
+    // не выше новой цены (Ozon такую не примет) — убираем.
+    const oldPrice = s.oldPrice > price ? s.oldPrice : 0;
     const why: string[] = [];
-    if (s.minPrice !== floor) {
-      why.push(`минимальная цена ${rub(s.minPrice)} → ${rub(floor)}`);
+    if (minPrice !== s.minPrice) {
+      why.push(`минимальная цена ${rub(s.minPrice)} → ${rub(minPrice)}`);
     }
     if (s.price !== price) why.push(`цена ${rub(s.price)} → ${rub(price)}`);
     if (s.autoAddEnabled) why.push('автодобавление Ozon в акции — выключить');
@@ -458,7 +469,7 @@ export function planCarousel(input: CarouselPlanInput): CarouselPlanResult {
       actionTitle: null,
       price,
       oldPrice,
-      minPrice: floor,
+      minPrice,
       boost: null,
       net: netAt(price, rules),
       reason: why.join('; ') || 'минимальная цена под цену акции',
