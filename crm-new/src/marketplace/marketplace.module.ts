@@ -29,6 +29,9 @@ import { OzonStockService } from './ozon/ozon-stock.service';
 import { OzonBulkStockService } from './ozon/ozon-bulk-stock.service';
 import { OzonBulkStockProcessorService } from './ozon/ozon-bulk-stock-processor.service';
 import { OzonCrmOrderService } from './ozon-crm-order.service';
+import { OzonCarouselService } from './ozon-carousel.service';
+import { OzonCarouselPollService } from './ozon-carousel-poll.service';
+import { OzonCarouselController } from './ozon-carousel.controller';
 import { OrderPhotoModule } from 'src/order-photo/order-photo.module';
 import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
 import { TelegramModule } from 'src/telegram/telegram.module';
@@ -57,6 +60,7 @@ import { OrderEventsModule } from 'src/events/order-events.module';
     OzonPhotoController,
     OzonOrdersController,
     OzonProductCatalogController,
+    OzonCarouselController,
     OzonCatalogController,
   ],
   providers: [
@@ -86,6 +90,8 @@ import { OrderEventsModule } from 'src/events/order-events.module';
     OzonBulkStockService,
     OzonBulkStockProcessorService,
     OzonCrmOrderService,
+    OzonCarouselService,
+    OzonCarouselPollService,
   ],
   exports: [
     MarketplaceAccountService,

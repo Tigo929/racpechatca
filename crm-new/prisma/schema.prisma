@@ -430,6 +430,7 @@ model MarketplaceAccount {
 
   ozonCatalogTemplate OzonCatalogTemplate?
   ozonUnitEconomics   OzonUnitEconomics?
+  ozonCarousel        OzonCarouselSettings?
   ozonPrints          OzonPrint[]
   ozonWarehouses      OzonWarehouse[]
   ozonStockOperations OzonStockBulkOperation[]
@@ -577,6 +578,96 @@ model OzonUnitEconomics {
   /// отдаёт процент, куда зашиты акции, и он расходится с отчётом —
   /// тогда сюда вписывают своё значение. null — берём из API.
   commissionOverrideBasisPoints Int?
+}
+
+/// «Карусель» цен Ozon (07.12.2026): товары делятся на группы, и в акции
+/// стоит одна группа, пока Ozon даёт ей бустинг не ниже минимальной цены.
+/// Остальные отдыхают на цене отдыха: Ozon считает скидку от медианы цены
+/// за 30 дней, а после долгой акции — от прежней акционной цены, поэтому
+/// без отдыха цена в акции только сползает вниз.
+model OzonCarouselSettings {
+  id                   String             @id @default(uuid())
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  marketplaceAccountId String             @unique
+  account              MarketplaceAccount @relation(fields: [marketplaceAccountId], references: [id], onDelete: Cascade)
+
+  /// Считать ли план каждое утро.
+  enabled     Boolean @default(true)
+  /// Применять план самому, без кнопки. Этап 2 — по решению владельца.
+  autoApply   Boolean @default(false)
+  /// Ниже этой цены продавца товар не встаёт ни в одну акцию. Она же
+  /// уходит в поле Ozon «минимальная цена».
+  floorPrice  Int     @default(2490)
+  /// Цена отдыха — на ней товар стоит вне акции и «восстанавливает» медиану.
+  restPrice   Int     @default(4290)
+  /// Сколько хотим чистыми с продажи. Группа, у которой цена в акции
+  /// опустилась ниже нужной для этого, уступает место отдохнувшей.
+  targetNet   Int     @default(400)
+  groupCount  Int     @default(3)
+  /// Входить в эластичный бустинг, только если при цене не ниже минимальной
+  /// Ozon даёт хотя бы такой бустинг, %.
+  minEntryBoost Int   @default(30)
+  /// Доля цены, которую забирают комиссия, эквайринг, возвраты и налог,
+  /// сотые процента: 6400 = 64%. Из отчёта начислений апрель–ноябрь 2026.
+  variableBasisPoints Int @default(6400)
+  /// Расходы на продажу, не зависящие от цены: логистика 203, себестоимость
+  /// 380, штрафы 23, отзывы 17 — итого 623 ₽.
+  fixedCost   Int     @default(623)
+  /// Начала артикулов, которые карусель не трогает: кастом печатается по
+  /// макету клиента, и его цену владелец ведёт сам. Через запятую.
+  excludedPrefixes String @default("papa,папа,eyes,customer")
+
+  /// Какая группа сейчас в акции и с какого дня.
+  activeGroup Int       @default(1)
+  activeSince DateTime?
+
+  models OzonCarouselModel[]
+  plans  OzonCarouselPlan[]
+}
+
+/// Модель (принт со всеми цветами и размерами) и её группа в карусели.
+/// Группа назначается один раз: ходовые модели раскладываются поровну,
+/// чтобы в каждой группе было что продавать.
+model OzonCarouselModel {
+  id         String               @id @default(uuid())
+  createdAt  DateTime             @default(now())
+  settingsId String
+  settings   OzonCarouselSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  /// Ключ модели: model_id Ozon, а без него — артикул без цвета и размера.
+  modelKey   String
+  /// Как модель называть человеку: первый артикул без размера.
+  label      String
+  groupNo    Int
+
+  @@unique([settingsId, modelKey])
+}
+
+/// План карусели на день: что поставить в акцию, что снять, что обновить.
+/// Пока владелец не нажал «Применить» (или не включён autoApply), в кабинете
+/// Ozon ничего не меняется.
+model OzonCarouselPlan {
+  id         String               @id @default(uuid())
+  createdAt  DateTime             @default(now())
+  settingsId String
+  settings   OzonCarouselSettings @relation(fields: [settingsId], references: [id], onDelete: Cascade)
+  /// День плана по Москве, YYYY-MM-DD.
+  day        String
+  /// PROPOSED | APPLIED | PARTIAL | FAILED | SUPERSEDED
+  status     String               @default("PROPOSED")
+  activeGroup Int
+  /// Сводка для экрана и сообщения: сколько куда, средние цены, группы.
+  summary    Json
+  /// Действия построчно — ровно то, что уйдёт в Ozon.
+  items      Json
+  /// Снимок порогов бустинга по товарам на момент расчёта.
+  snapshot   Json
+  appliedAt  DateTime?
+  appliedBy  String?
+  /// Итог применения построчно: принято, отклонено и почему.
+  result     Json?
+
+  @@index([settingsId, day])
 }
 
 /// Принт (дизайн) — то, что в интерфейсе Ozon называется карточкой товара:

@@ -11,6 +11,7 @@ import { CatalogTab } from '../components/marketplace/CatalogTab';
 import { ProductsTab } from '../components/marketplace/ProductsTab';
 import { CardsSection } from '../components/marketplace/CardsSection';
 import { OrdersTab } from '../components/marketplace/OrdersTab';
+import { CarouselTab } from '../components/marketplace/CarouselTab';
 import { SoonTab } from '../components/marketplace/SoonTab';
 import { ShopSwitcher } from '../components/marketplace/ShopSwitcher';
 import { usePersistentState } from '../hooks/usePersistentState';
@@ -143,6 +144,11 @@ export default function MarketplacePage() {
           <CardsSection />
         ) : section.key === 'products' ? (
           <ProductsTab accountId={accountId} />
+        ) : section.key === 'prices' ? (
+          // Карусель меняет цены и акции в кабинете — это решение владельца.
+          user?.role === 'ADMIN'
+            ? <CarouselTab accountId={accountId} />
+            : <SoonTab text="Карусель цен настраивает владелец CRM." />
         ) : (
           <OrdersTab accountId={accountId} />
         )}

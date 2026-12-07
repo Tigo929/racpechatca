@@ -1295,8 +1295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/marketplace.module.ts": {
-    "mtime": 1793794174.032574,
-    "ast_hash": "1d5db70fb3ee7183db9f8b6cfb5ef585",
+    "mtime": 1796661072.1319246,
+    "ast_hash": "0fa120948890b1820da976542d1c4989",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-api.client.ts": {
@@ -1425,8 +1425,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/MarketplacePage.tsx": {
-    "mtime": 1787579671.4125834,
-    "ast_hash": "204af25c64d7d15d08d7f62a8321efe4",
+    "mtime": 1796661231.9056315,
+    "ast_hash": "8cb61c9f339367fcaec3dac5a7c239ae",
     "semantic_hash": ""
   },
   "frontend/src/utils/photo-material.ts": {
@@ -1605,8 +1605,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/sections.ts": {
-    "mtime": 1787579671.410583,
-    "ast_hash": "ecff2d0c77a53c1f84297cbbaae0fb2e",
+    "mtime": 1796661231.9056315,
+    "ast_hash": "9d7aa9c7bcca5b95537a6e88f16c3c94",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/dto/ozon-catalog-edit.dto.ts": {
@@ -6282,6 +6282,51 @@
   "marking-label/tsconfig.json": {
     "mtime": 1796591673.091717,
     "ast_hash": "f1f8b0af458ba3df4cbfe3389913b1e6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/dto/update-ozon-carousel.dto.ts": {
+    "mtime": 1796661071.9358792,
+    "ast_hash": "682147ebe4a521e4135cbcc69ec62f91",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-carousel-poll.service.ts": {
+    "mtime": 1796661048.752041,
+    "ast_hash": "24871ac57eeb895d5412ea8d8c1f87dd",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-carousel.controller.ts": {
+    "mtime": 1796661071.9698772,
+    "ast_hash": "d9c8d8760a596b5e4cb4e88c6fca359f",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-carousel.service.spec.ts": {
+    "mtime": 1796661280.90804,
+    "ast_hash": "90201707041841ba65077a5ae3c7d1a8",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-carousel.service.ts": {
+    "mtime": 1796661309.75859,
+    "ast_hash": "c41510d60e235123746ee2f4222a5950",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon/ozon-carousel.spec.ts": {
+    "mtime": 1796660818.6861987,
+    "ast_hash": "38c77a7a3cf7442f8357fe70bcf535e6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon/ozon-carousel.ts": {
+    "mtime": 1796661280.90804,
+    "ast_hash": "15d96fbc3539d41364bbdbf2197fe765",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/ozonCarousel.ts": {
+    "mtime": 1796661163.186226,
+    "ast_hash": "6026b631e969c8ee6b436a6d348abf7b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/marketplace/CarouselTab.tsx": {
+    "mtime": 1796661225.102511,
+    "ast_hash": "0dc4e5eeee5a182c136a8a8847fa018a",
     "semantic_hash": ""
   }
 }
