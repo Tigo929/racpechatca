@@ -96,4 +96,48 @@ describe('блок «Доставка Ozon»', () => {
       expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled(),
     );
   });
+  it('«Оплачено полностью» в форме «Изменить» — кнопка включается сразу после сохранения', async () => {
+    // Как в CRM: кэш свежий 30 секунд, а на время правки блок убран со страницы.
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+    const view = vi
+      .spyOn(ozonDeliveryApi, 'view')
+      .mockResolvedValue({ ...lead, blocker: 'Заказ не оплачен полностью: остаток 500 ₽.' });
+    const first = render(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o2" revision="PRINTED|500" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('button', { name: /Создать отправление/ })).toBeDisabled();
+    first.unmount();
+
+    view.mockResolvedValue({ ...lead, blocker: null });
+    render(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o2" revision="PRINTED|1000" />
+      </QueryClientProvider>,
+    );
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled(),
+    );
+  });
+  it('получателя поменяли в «Изменить» заказа — это не несохранённая правка блока', async () => {
+    const client = new QueryClient();
+    const view = vi.spyOn(ozonDeliveryApi, 'view').mockResolvedValue({ ...lead, blocker: null });
+    const { rerender } = render(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o3" revision="READY|1056" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('button', { name: /Создать отправление/ })).toBeEnabled();
+
+    view.mockResolvedValue({ ...lead, blocker: null, recipientName: 'Виктория Иванова' });
+    rerender(
+      <QueryClientProvider client={client}>
+        <OzonDeliveryBlock orderId="o3" revision="READY|1056|новое имя" />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('Виктория Иванова')).toBeInTheDocument();
+    expect(screen.queryByText('Изменения не сохранены')).toBeNull();
+    expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled();
+  });
 });

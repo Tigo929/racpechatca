@@ -1,5 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import {
   AlertCircle,
@@ -65,6 +70,17 @@ function day(v: string | null) {
   return v ? new Date(v).toLocaleDateString('ru-RU') : null;
 }
 
+/**
+ * Какую версию заказа блок уже видел — отдельно для каждого QueryClient.
+ *
+ * Живёт вне компонента, потому что на время «Изменить» карточка убирает блок,
+ * а после сохранения монтирует заново — уже с новой версией. Ref внутри
+ * компонента рождался с ней же, перемены не замечал, а кэш (свежий 30 секунд)
+ * отдавал прежний запрет: после «Оплачено полностью» кнопка «Создать
+ * отправление» оставалась серой до перезагрузки страницы (владелец, 09.12).
+ */
+const seenRevisions = new WeakMap<QueryClient, Map<string, string | undefined>>();
+
 export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revision?: string }) {
   const qc = useQueryClient();
   const key = ['ozon-delivery', orderId];
@@ -75,11 +91,18 @@ export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revi
 
   // Оплата и статус живут в самом заказе, а «можно ли отправлять» считает
   // сервер. Поменялся заказ — тихо перечитываем блок, без перезагрузки страницы.
-  const seen = useRef(revision);
   useEffect(() => {
-    if (seen.current === revision) return;
-    seen.current = revision;
-    void qc.invalidateQueries({ queryKey: ['ozon-delivery', orderId] });
+    let seen = seenRevisions.get(qc);
+    if (!seen) {
+      seen = new Map();
+      seenRevisions.set(qc, seen);
+    }
+    const known = seen.has(orderId);
+    const before = seen.get(orderId);
+    seen.set(orderId, revision);
+    if (known && before !== revision) {
+      void qc.invalidateQueries({ queryKey: ['ozon-delivery', orderId] });
+    }
   }, [revision, orderId, qc]);
 
   const put = (v: DeliveryView) => {
@@ -185,8 +208,11 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
+  // Несохранённая правка бывает только при открытых полях. Иначе получатель,
+  // поменянный в «Изменить» заказа, выглядел бы правкой и держал кнопку серой.
   const dirty =
-    name !== (data.recipientName ?? '') || phone !== (data.recipientPhone ?? '');
+    editingWho &&
+    (name !== (data.recipientName ?? '') || phone !== (data.recipientPhone ?? ''));
   const setDim = (k: keyof Parcel) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setParcel({ ...parcel, [k]: Number(e.target.value) || 0 });
   const st = s ? STATUS[s.status] : null;
@@ -290,7 +316,17 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
                   <span className="text-gray-500"> · {data.recipientPhone ?? 'нет телефона'}</span>
                 </div>
                 {editable && (
-                  <button type="button" onClick={() => setEditingWho(true)} className={pencilBtn} aria-label="Изменить получателя">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      // Поля — от того, что сейчас в заказе, а не от первого показа блока.
+                      setName(data.recipientName ?? '');
+                      setPhone(data.recipientPhone ?? '');
+                      setEditingWho(true);
+                    }}
+                    className={pencilBtn}
+                    aria-label="Изменить получателя"
+                  >
                     <Pencil size={14} />
                   </button>
                 )}

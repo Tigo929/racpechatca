@@ -344,6 +344,9 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       // этап там считается по заказу CRM, и без этой строки список
       // показывал старый этап до перезагрузки страницы.
       qc.invalidateQueries({ queryKey: ["ozon-orders"] });
+      // «Можно ли создавать отправление» считает сервер по оплате и статусу:
+      // после «Оплачено полностью» блок доставки должен перечитать его сразу.
+      qc.invalidateQueries({ queryKey: ["ozon-delivery", orderId] });
       setEditing(false);
       toast.success("Заявка обновлена");
     },
