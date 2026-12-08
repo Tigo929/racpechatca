@@ -5740,8 +5740,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-delivery.client.ts": {
-    "mtime": 1795546574.8859365,
-    "ast_hash": "af85790e4647e29ea26bde011ffab0f7",
+    "mtime": 1796765034.070479,
+    "ast_hash": "ba4982c93b5dfd051afa6d0e74060695",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-json.ts": {
@@ -5765,8 +5765,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.spec.ts": {
-    "mtime": 1795718376.034973,
-    "ast_hash": "09dbf5c902d71e2ea39ec84bef8ea5b9",
+    "mtime": 1796765046.1357017,
+    "ast_hash": "e807ba5928b36a7579cf79895d96862d",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.ts": {

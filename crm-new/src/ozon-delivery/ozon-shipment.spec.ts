@@ -140,6 +140,19 @@ describe('ответы Ozon', () => {
 
   it('нехватка баланса — понятными словами', () => {
     expect(humanOzonError('NotEnoughBalance', 'x')).toMatch(/Пополните баланс/);
+    // 09.12.2026: сбой сервера Ozon — по-русски, а не их английский текст.
+    expect(
+      humanOzonError(
+        null,
+        "The connection pool has been exhausted, either raise 'Max Pool Size' (currently 10) or 'Timeout' (currently 2 seconds) in your connection string.",
+      ),
+    ).toMatch(/Сбой на стороне Ozon Доставки/);
+    expect(
+      humanOzonError(
+        null,
+        'Внутренняя ошибка сервиса. Повторите запрос позже.',
+      ),
+    ).toMatch(/через 15–30 минут/);
   });
 });
 

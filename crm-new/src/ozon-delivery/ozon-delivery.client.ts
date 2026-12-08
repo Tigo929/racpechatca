@@ -52,6 +52,18 @@ export function humanOzonError(code: string | null, message: string): string {
   if (/deliverypoint|delivery_point/.test(c)) {
     return `Пункт выдачи не подходит: ${message}. Выберите другой пункт.`;
   }
+  // 09.12.2026 ночью Ozon Доставка отвечала на расчёт то «Внутренняя ошибка
+  // сервиса», то английским «connection pool has been exhausted… Max Pool
+  // Size» — это их сервер, а не CRM и не заказ. Владелец видел английский
+  // текст и думал, что сломалась CRM.
+  if (
+    /connection pool|max pool size|timeout expired|service unavailable/i.test(
+      message,
+    ) ||
+    /внутренняя ошибка сервиса/i.test(message)
+  ) {
+    return 'Сбой на стороне Ozon Доставки (их сервер перегружен) — CRM и заказ тут ни при чём. Попробуйте через 15–30 минут.';
+  }
   return message;
 }
 
