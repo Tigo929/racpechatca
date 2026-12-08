@@ -57,7 +57,7 @@ export function humanOzonError(code: string | null, message: string): string {
   // Size» — это их сервер, а не CRM и не заказ. Владелец видел английский
   // текст и думал, что сломалась CRM.
   if (
-    /connection pool|max pool size|timeout expired|service unavailable/i.test(
+    /connection pool|max pool size|timeout expired|timed out|service unavailable/i.test(
       message,
     ) ||
     /внутренняя ошибка сервиса/i.test(message)
