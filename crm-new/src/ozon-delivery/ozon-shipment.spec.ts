@@ -153,6 +153,9 @@ describe('ответы Ozon', () => {
         'Внутренняя ошибка сервиса. Повторите запрос позже.',
       ),
     ).toMatch(/через 15–30 минут/);
+    expect(humanOzonError(null, 'The operation has timed out.')).toMatch(
+      /Сбой на стороне Ozon Доставки/,
+    );
   });
 });
 
