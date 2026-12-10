@@ -29,6 +29,7 @@ import { MarketplacePrintStrip } from "./MarketplacePrintStrip";
 import { GulianSyncBlock } from './GulianSyncBlock';
 import { DispatchToExecutorModal } from './DispatchToExecutorModal';
 import { DeleteOrderModal } from './DeleteOrderModal';
+import { PrinterTaskBlock } from './PrinterTaskBlock';
 import { GreetingCopyButton } from './GreetingCopyButton';
 import { OrderContact } from './OrderContact';
 import { ApprovalsBlock } from '../approval/ApprovalsBlock';
@@ -913,6 +914,11 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
           />
         )}
       </div>
+
+      {/* Задание фотопечатнику-подрядчику: текст + файлы в личку Telegram. */}
+      {isAdmin && order.productCategory === "PHOTO" && (
+        <PrinterTaskBlock orderId={order.id} />
+      )}
 
       {/* ТЗ исполнителю-партнёру — только TSHIRT-заказы, только админ */}
       {/* Заработок по фотозаказу — то же, что по футболкам и холстам:

@@ -45,6 +45,7 @@ from approval_delivery import ApprovalQueue
 from draft_queue import DraftQueue
 from reply_queue import ReplyQueue
 from invoice_queue import InvoiceQueue
+from printer_queue import PrinterQueue
 from review_queue import ArrivalQueue, ReviewQueue, ShippedQueue
 from contact_queue import ContactQueue
 from channel_queue import ChannelQueue
@@ -226,6 +227,7 @@ async def main() -> int:
     channel = ChannelQueue(crm._client, CRM_SIGNING_SECRET)
     replies = ReplyQueue(crm._client, CRM_SIGNING_SECRET)
     invoices = InvoiceQueue(crm._client, CRM_SIGNING_SECRET)
+    printer = PrinterQueue(crm._client, CRM_SIGNING_SECRET)
     client = TelegramClient(
         str(SESSION_PATH), API_ID, API_HASH, proxy=parse_proxy(PROXY_URL)
     )
@@ -281,6 +283,8 @@ async def main() -> int:
             # человек ждёт реквизиты прямо сейчас, а новая заявка ещё
             # ничего не ждёт.
             await invoices.process_one(client)
+            # Задание печатнику: владелец нажал кнопку в карточке и ждёт.
+            await printer.process_one(client)
             try:
                 queue = await crm.pending(limit=1)
             except (httpx.HTTPError, OSError) as exc:

@@ -365,6 +365,7 @@ model OrderPhoto {
   canvasItems    ItemCanvas[]
   accruals       SalaryAccrual[]
   statusHistory  StatusHistory[]
+  printerTasks   PrinterTask[]
   assignments    OrderAssignment[]
   stockMovements StockMovement[]
   tasks          Task[]
@@ -3034,4 +3035,33 @@ model ChannelPost {
   error            String?
 
   @@index([status])
+}
+
+/// Задание фотопечатнику-подрядчику (10.12.2026).
+///
+/// Владелец жмёт в карточке фотозаказа «Отправить печатнику»: текст задания
+/// (номер, форматы, количество, бумага, получение) и файлы для печати
+/// складываются сюда, а greeter отправляет их с живого аккаунта в личку
+/// подрядчика. Бот сам написать человеку первым не может — поэтому greeter.
+/// Одно задание — одна отправка: перепечатка — новое задание.
+model PrinterTask {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  /// Никнейм подрядчика без @ на момент отправки.
+  recipient String
+  text      String
+  /// [{ stored, name, size }] — файлы в UPLOAD_DIR/printer-tasks/<id>/.
+  files     Json     @default("[]")
+  /// draft — собирается (файлы грузятся), queued — ждёт greeter,
+  /// sent — ушло; иначе причина отказа (not_found, privacy, blocked, flood, error).
+  status    String   @default("draft")
+  sentAt    DateTime?
+
+  @@index([status])
+  @@index([orderId])
 }

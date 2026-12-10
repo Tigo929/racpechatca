@@ -150,8 +150,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/app.module.ts": {
-    "mtime": 1792330640.1733038,
-    "ast_hash": "603390ca26db8f746ba2512f757c7cb4",
+    "mtime": 1796920918.0343168,
+    "ast_hash": "20813cb463c4edabedbf407ce07decbc",
     "semantic_hash": ""
   },
   "crm-new/src/auth/auth.controller.ts": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1796764513.1906471,
-    "ast_hash": "b52e15703c7bbed6ec7513b65e91af47",
+    "mtime": 1796921031.63807,
+    "ast_hash": "a8092789f2354ecba6396c3783ccced2",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -2230,8 +2230,8 @@
     "semantic_hash": ""
   },
   "greeter/tg_greeter.py": {
-    "mtime": 1796655882.1791189,
-    "ast_hash": "5ebe1c3771aaa3686d8574c35191a66c",
+    "mtime": 1796920979.7455006,
+    "ast_hash": "b6fe34cda0a792aec2446ba294c587ae",
     "semantic_hash": ""
   },
   "greeter/README.md": {
@@ -5740,8 +5740,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-delivery.client.ts": {
-    "mtime": 1796765034.070479,
-    "ast_hash": "ba4982c93b5dfd051afa6d0e74060695",
+    "mtime": 1796765204.1267455,
+    "ast_hash": "790c853924a0ae551509ca9302437cef",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-json.ts": {
@@ -5765,8 +5765,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.spec.ts": {
-    "mtime": 1796765046.1357017,
-    "ast_hash": "e807ba5928b36a7579cf79895d96862d",
+    "mtime": 1796765233.679659,
+    "ast_hash": "613fb953f354c2fc42cbd876b229de57",
     "semantic_hash": ""
   },
   "crm-new/src/ozon-delivery/ozon-shipment.ts": {
@@ -6327,6 +6327,51 @@
   "frontend/src/components/marketplace/CarouselTab.tsx": {
     "mtime": 1796661225.102511,
     "ast_hash": "0dc4e5eeee5a182c136a8a8847fa018a",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task-text.spec.ts": {
+    "mtime": 1796921054.9421637,
+    "ast_hash": "c9f05267f358b216f598ead1d456d6b5",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task-text.ts": {
+    "mtime": 1796920868.5508862,
+    "ast_hash": "61a0b75c7cbc66c03352491da4d1efcb",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task.controller.ts": {
+    "mtime": 1796920912.8930771,
+    "ast_hash": "92ee60778486ccc2fd4325b6ba3af071",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task.module.ts": {
+    "mtime": 1796920912.9170778,
+    "ast_hash": "90e805d7fd948e0a0b2b969a25171963",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task.service.ts": {
+    "mtime": 1796920917.9712162,
+    "ast_hash": "5e7c5b17695b23730437cdcc6f3ed8d6",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/printerTask.ts": {
+    "mtime": 1796921000.5470102,
+    "ast_hash": "714a8b6f0270f82a22e90c206b3aa3b9",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/PrinterTaskBlock.tsx": {
+    "mtime": 1796921026.6028335,
+    "ast_hash": "b384ba8bde8d7aa2eb1441cf6744b8d7",
+    "semantic_hash": ""
+  },
+  "greeter/printer_queue.py": {
+    "mtime": 1796920979.7445006,
+    "ast_hash": "dda6ce1e9d5c4c3f7d76fca166e52e62",
+    "semantic_hash": ""
+  },
+  "greeter/test_printer_queue.py": {
+    "mtime": 1796920985.433658,
+    "ast_hash": "4cd10fdb47f62df983350351cbdef5d5",
     "semantic_hash": ""
   }
 }

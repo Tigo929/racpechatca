@@ -18,6 +18,7 @@ import { MarketplaceModule } from './marketplace/marketplace.module';
 import { GulianModule } from './gulian/gulian.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { CanvasModule } from './canvas/canvas.module';
+import { PrinterTaskModule } from './printer-task/printer-task.module';
 import { ApprovalModule } from './approval/approval.module';
 import { PushModule } from './push/push.module';
 import { ImageCardsModule } from './marketplace/image-cards/image-cards.module';
@@ -59,6 +60,7 @@ import { HealthController } from './health.controller';
     ScenarioModule,
     GulianModule,
     CanvasModule,
+    PrinterTaskModule,
     ApprovalModule,
     ImageCardsModule,
     MetrikaModule,

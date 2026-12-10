@@ -1,0 +1,275 @@
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { TelegramService } from 'src/telegram/telegram.service';
+import {
+  GREETING_STATUSES,
+  type GreetingStatus,
+} from 'src/order-photo/client-greeting';
+import { buildPrinterTaskText } from './printer-task-text';
+
+/**
+ * Задание фотопечатнику-подрядчику (10.12.2026).
+ *
+ * Как это идёт:
+ *  1. Владелец открывает окно в карточке: CRM предлагает текст задания.
+ *  2. «Отправить» — создаётся черновик с текстом, файлы грузятся по одному
+ *     (каждый своим запросом: nginx пропускает до 30 МБ за раз, а заказ
+ *     на 70 полароидов весит больше).
+ *  3. Черновик ставится в очередь, greeter забирает его и отправляет с
+ *     живого аккаунта в личку подрядчика: сначала текст, следом файлы
+ *     документами — без сжатия Telegram, иначе печатать будет нечего.
+ *  4. Итог возвращается сюда; файлы после удачной отправки стираем —
+ *     у подрядчика они уже есть, а диск сервера не резиновый.
+ */
+
+/** Подрядчик по умолчанию; поменять — переменной окружения. */
+const DEFAULT_RECIPIENT = 'daoartshop';
+/** Через сколько повторять, если Telegram попросил подождать. */
+const FLOOD_RETRY_MS = 30 * 60 * 1000;
+export const PRINTER_FILE_MAX_BYTES = 30 * 1024 * 1024;
+const MAX_FILES = 300;
+
+export interface PrinterTaskFile {
+  stored: string;
+  name: string;
+  size: number;
+}
+
+export interface PrinterTaskView {
+  id: string;
+  createdAt: Date;
+  recipient: string;
+  status: string;
+  sentAt: Date | null;
+  fileCount: number;
+  text: string;
+}
+
+export const PRINTER_TASK_STATUSES = GREETING_STATUSES;
+
+function filesOf(value: unknown): PrinterTaskFile[] {
+  return Array.isArray(value) ? (value as PrinterTaskFile[]) : [];
+}
+
+/** Имя файла без путей и управляющих символов — таким его и увидит подрядчик. */
+function cleanName(name: string): string {
+  // multer отдаёт имя в latin1 — русские имена превращаются в кракозябры.
+  const decoded = Buffer.from(name, 'latin1').toString('utf8');
+  const base = path.basename(decoded.includes('�') ? name : decoded);
+  return base.replace(/[\u0000-\u001f/\\]/g, '_').slice(0, 180) || 'file';
+}
+
+@Injectable()
+export class PrinterTaskService {
+  private readonly logger = new Logger(PrinterTaskService.name);
+  private readonly recipient: string;
+  private readonly dir: string;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly telegram: TelegramService,
+    config: ConfigService,
+  ) {
+    this.recipient = (
+      config.get<string>('PRINTER_TELEGRAM_USERNAME') ?? DEFAULT_RECIPIENT
+    )
+      .trim()
+      .replace(/^@/, '');
+    const upload =
+      config.get<string>('UPLOAD_DIR') || path.join(process.cwd(), 'uploads');
+    this.dir = path.resolve(upload, 'printer-tasks');
+  }
+
+  /** Что показать в карточке: предложенный текст и прошлые отправки. */
+  async overview(orderId: string) {
+    const order = await this.prisma.orderPhoto.findUnique({
+      where: { id: orderId },
+      select: {
+        numberOrder: true,
+        isUrgent: true,
+        deliveryMethod: true,
+        items: { select: { formatPaper: true, typePaper: true, quantity: true } },
+        printerTasks: { orderBy: { createdAt: 'desc' }, take: 10 },
+      },
+    });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    return {
+      recipient: this.recipient,
+      draftText: buildPrinterTaskText(order),
+      tasks: order.printerTasks
+        .filter((t) => t.status !== 'draft')
+        .map((t) => this.view(t)),
+    };
+  }
+
+  async createDraft(orderId: string, text: string) {
+    const clean = (text ?? '').trim();
+    if (!clean) throw new BadRequestException('Пустой текст задания');
+    if (clean.length > 3500) {
+      throw new BadRequestException('Текст длиннее 3500 знаков');
+    }
+    const order = await this.prisma.orderPhoto.findUnique({
+      where: { id: orderId },
+      select: { id: true },
+    });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    const task = await this.prisma.printerTask.create({
+      data: { orderId, recipient: this.recipient, text: clean },
+    });
+    return { id: task.id };
+  }
+
+  async addFile(taskId: string, file: Express.Multer.File) {
+    const task = await this.prisma.printerTask.findUnique({
+      where: { id: taskId },
+    });
+    if (!task) throw new NotFoundException('Задание не найдено');
+    if (task.status !== 'draft') {
+      throw new BadRequestException('Задание уже отправлено');
+    }
+    const files = filesOf(task.files);
+    if (files.length >= MAX_FILES) {
+      throw new BadRequestException(`Не больше ${MAX_FILES} файлов`);
+    }
+    const name = cleanName(file.originalname);
+    const stored = `${String(files.length + 1).padStart(3, '0')}${path.extname(name).toLowerCase().slice(0, 10)}`;
+    const folder = path.join(this.dir, taskId);
+    await fs.mkdir(folder, { recursive: true });
+    await fs.writeFile(path.join(folder, stored), file.buffer);
+    files.push({ stored, name, size: file.size });
+    await this.prisma.printerTask.update({
+      where: { id: taskId },
+      data: { files: files as object[] },
+    });
+    return { count: files.length };
+  }
+
+  /** Всё загружено — отдаём greeter. Число файлов дописываем в текст сами. */
+  async submit(taskId: string) {
+    const task = await this.prisma.printerTask.findUnique({
+      where: { id: taskId },
+    });
+    if (!task) throw new NotFoundException('Задание не найдено');
+    if (task.status !== 'draft') {
+      throw new BadRequestException('Задание уже отправлено');
+    }
+    const count = filesOf(task.files).length;
+    const text =
+      count > 0 && !/Файлы для печати/i.test(task.text)
+        ? `${task.text}\nФайлы для печати: ${count} шт — ниже`
+        : task.text;
+    const updated = await this.prisma.printerTask.update({
+      where: { id: taskId },
+      data: { status: 'queued', text },
+    });
+    return this.view(updated);
+  }
+
+  // ── очередь greeter ────────────────────────────────────────────────
+
+  async pending(limit: number) {
+    const rows = await this.prisma.printerTask.findMany({
+      where: {
+        OR: [
+          { status: 'queued' },
+          {
+            status: 'flood',
+            updatedAt: { lte: new Date(Date.now() - FLOOD_RETRY_MS) },
+          },
+        ],
+      },
+      orderBy: { createdAt: 'asc' },
+      take: Math.max(1, Math.min(limit, 5)),
+      include: { order: { select: { numberOrder: true } } },
+    });
+    return rows.map((t) => ({
+      id: t.id,
+      numberOrder: t.order.numberOrder,
+      username: t.recipient,
+      text: t.text,
+      files: filesOf(t.files).map((f, index) => ({
+        index,
+        name: f.name,
+        size: f.size,
+      })),
+    }));
+  }
+
+  async filePath(taskId: string, index: number) {
+    const task = await this.prisma.printerTask.findUnique({
+      where: { id: taskId },
+    });
+    const file = task ? filesOf(task.files)[index] : undefined;
+    if (!file) throw new NotFoundException('Файл не найден');
+    return { full: path.join(this.dir, taskId, file.stored), name: file.name };
+  }
+
+  async mark(taskId: string, status: GreetingStatus) {
+    const sent = status === 'sent';
+    const task = await this.prisma.printerTask.update({
+      where: { id: taskId },
+      data: { status, ...(sent ? { sentAt: new Date() } : {}) },
+      include: { order: { select: { numberOrder: true } } },
+    });
+    if (sent) {
+      // Файлы уже у подрядчика; перепечатка — новое задание с новой загрузкой.
+      await fs
+        .rm(path.join(this.dir, taskId), { recursive: true, force: true })
+        .catch(() => undefined);
+      this.logger.log(
+        `Заказ ${task.order.numberOrder}: задание ушло печатнику @${task.recipient}`,
+      );
+      return;
+    }
+    if (status === 'flood') return; // повторим сами, человеку пока нечего делать
+    try {
+      await this.telegram.sendToOwner(
+        [
+          '⚠️ <b>Задание печатнику не ушло</b>',
+          '',
+          `Заказ: <code>${task.order.numberOrder}</code>`,
+          `Кому: @${task.recipient}`,
+          `Причина: ${FAILURE_REASONS[status] ?? status}.`,
+          'Отправьте заново из карточки заказа или руками.',
+        ].join('\n'),
+      );
+    } catch {
+      /* уведомление — не повод терять отметку */
+    }
+  }
+
+  private view(t: {
+    id: string;
+    createdAt: Date;
+    recipient: string;
+    status: string;
+    sentAt: Date | null;
+    files: unknown;
+    text: string;
+  }): PrinterTaskView {
+    return {
+      id: t.id,
+      createdAt: t.createdAt,
+      recipient: t.recipient,
+      status: t.status,
+      sentAt: t.sentAt,
+      fileCount: filesOf(t.files).length,
+      text: t.text,
+    };
+  }
+}
+
+const FAILURE_REASONS: Record<string, string> = {
+  not_found: 'такого ника в Telegram нет',
+  privacy: 'аккаунт подрядчика не принимает сообщения от незнакомых',
+  blocked: 'подрядчик заблокировал отправителя',
+  error: 'Telegram отказал',
+};
