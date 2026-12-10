@@ -1,6 +1,6 @@
 import { api } from './client';
 
-/** Задание фотопечатнику-подрядчику: текст + файлы, уходит через greeter. */
+/** Задание подрядчику по холстам: текст + файлы, уходит через greeter. */
 export interface PrinterTask {
   id: string;
   createdAt: string;
@@ -14,6 +14,8 @@ export interface PrinterTask {
 
 export interface PrinterTaskOverview {
   recipient: string;
+  /** Способ получения заказа: при PRODUCTION_MSK окно просит вписать адрес. */
+  deliveryMethod: string | null;
   draftText: string;
   tasks: PrinterTask[];
 }

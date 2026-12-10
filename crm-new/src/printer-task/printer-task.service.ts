@@ -17,7 +17,8 @@ import {
 import { buildPrinterTaskText } from './printer-task-text';
 
 /**
- * Задание фотопечатнику-подрядчику (10.12.2026).
+ * Задание подрядчику по холстам (10.12.2026). Только для заказов холстов:
+ * фото печатаем сами, футболки уходят партнёру своим ТЗ.
  *
  * Как это идёт:
  *  1. Владелец открывает окно в карточке: CRM предлагает текст задания.
@@ -106,8 +107,15 @@ export class PrinterTaskService {
         numberOrder: true,
         isUrgent: true,
         deliveryMethod: true,
-        items: {
-          select: { formatPaper: true, typePaper: true, quantity: true },
+        canvasItems: {
+          select: {
+            formatCanvas: true,
+            material: true,
+            quantity: true,
+            varnish: true,
+            frame: true,
+          },
+          orderBy: { createdAt: 'asc' },
         },
         printerTasks: { orderBy: { createdAt: 'desc' }, take: 10 },
       },
@@ -115,6 +123,7 @@ export class PrinterTaskService {
     if (!order) throw new NotFoundException('Заказ не найден');
     return {
       recipient: this.recipient,
+      deliveryMethod: order.deliveryMethod,
       draftText: buildPrinterTaskText(order),
       tasks: order.printerTasks
         .filter((t) => t.status !== 'draft')
@@ -130,9 +139,16 @@ export class PrinterTaskService {
     }
     const order = await this.prisma.orderPhoto.findUnique({
       where: { id: orderId },
-      select: { id: true },
+      select: { id: true, productCategory: true },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
+    // Подрядчик делает только холсты: задание по фото или футболке ему
+    // пришло бы по ошибке.
+    if (order.productCategory !== 'CANVAS') {
+      throw new BadRequestException(
+        'Задание подрядчику отправляется только по заказам холстов',
+      );
+    }
     await this.dropStaleDrafts();
     const task = await this.prisma.printerTask.create({
       data: { orderId, recipient: this.recipient, text: clean },
@@ -264,7 +280,7 @@ export class PrinterTaskService {
         .rm(path.join(this.dir, taskId), { recursive: true, force: true })
         .catch(() => undefined);
       this.logger.log(
-        `Заказ ${task.order.numberOrder}: задание ушло печатнику @${task.recipient}`,
+        `Заказ ${task.order.numberOrder}: задание ушло подрядчику по холстам @${task.recipient}`,
       );
       return;
     }
@@ -272,7 +288,7 @@ export class PrinterTaskService {
     try {
       await this.telegram.sendToOwner(
         [
-          '⚠️ <b>Задание печатнику не ушло</b>',
+          '⚠️ <b>Задание подрядчику по холстам не ушло</b>',
           '',
           `Заказ: <code>${task.order.numberOrder}</code>`,
           `Кому: @${task.recipient}`,

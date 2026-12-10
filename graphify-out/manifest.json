@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1796921031.63807,
-    "ast_hash": "a8092789f2354ecba6396c3783ccced2",
+    "mtime": 1796933374.3793924,
+    "ast_hash": "b363ed27b1af921d14b8c13fde051551",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -6330,13 +6330,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task-text.spec.ts": {
-    "mtime": 1796922104.6489985,
-    "ast_hash": "804d79b8d15776ca989b77d3812127bb",
+    "mtime": 1796933361.0375755,
+    "ast_hash": "7c1b1b31977f4b05000182a39ff617fa",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task-text.ts": {
-    "mtime": 1796920868.5508862,
-    "ast_hash": "61a0b75c7cbc66c03352491da4d1efcb",
+    "mtime": 1796933317.801686,
+    "ast_hash": "317d795ccb859a6a0ed68424c9b566f2",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.controller.ts": {
@@ -6350,18 +6350,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.ts": {
-    "mtime": 1796922176.5126293,
-    "ast_hash": "92e4961345cfceca8b5396bd80e1176d",
+    "mtime": 1796933340.449533,
+    "ast_hash": "6be52a7b135d7735b2d3ed3135fe44ad",
     "semantic_hash": ""
   },
   "frontend/src/api/printerTask.ts": {
-    "mtime": 1796921000.5470102,
-    "ast_hash": "714a8b6f0270f82a22e90c206b3aa3b9",
+    "mtime": 1796933395.0484176,
+    "ast_hash": "37232bf09298fdc2230f1798b62a88e2",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/PrinterTaskBlock.tsx": {
-    "mtime": 1796922064.017391,
-    "ast_hash": "3d3a9fc7831335c39586685b20932160",
+    "mtime": 1796933390.6350527,
+    "ast_hash": "c0b4eba125589d11a791453d4ac4acf6",
     "semantic_hash": ""
   },
   "greeter/printer_queue.py": {
@@ -6375,8 +6375,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.spec.ts": {
-    "mtime": 1796922152.6523812,
-    "ast_hash": "38177d5e6bab48d25f46959177510060",
+    "mtime": 1796933350.3138342,
+    "ast_hash": "ed1ef7383cd649c4d4dbffa14136d6ef",
     "semantic_hash": ""
   }
 }

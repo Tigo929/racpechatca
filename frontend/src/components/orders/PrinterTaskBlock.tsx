@@ -6,10 +6,10 @@ import { printerTaskApi, type PrinterTask } from "../../api/printerTask";
 import { getErrorMessage } from "../../utils/get-error-message";
 
 /**
- * Задание фотопечатнику-подрядчику (10.12.2026).
+ * Задание подрядчику по холстам (10.12.2026). Только в заказах холстов.
  *
- * Одна кнопка: окно с готовым текстом (номер, формат, количество, бумага,
- * получение) и файлами для печати. «Отправить» — текст и файлы уходят
+ * Одна кнопка: окно с готовым текстом (номер, размер, количество, материал,
+ * лак/багет, получение) и файлами для печати. «Отправить» — текст и файлы уходят
  * подрядчику в личку Telegram с нашего аккаунта (через greeter) сами.
  * «Скопировать» — на случай, если удобнее отправить руками.
  */
@@ -63,7 +63,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <p className="text-xs font-medium text-gray-500">
-            Печатник @{data.recipient}
+            Подрядчик по холстам @{data.recipient}
           </p>
           {last ? (
             <p
@@ -80,7 +80,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
               {last.fileCount > 0 && `, файлов: ${last.fileCount}`}
             </p>
           ) : (
-            <p className="text-sm text-gray-600">Задание печатнику ещё не отправляли.</p>
+            <p className="text-sm text-gray-600">Задание подрядчику ещё не отправляли.</p>
           )}
         </div>
         <button
@@ -88,7 +88,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
         >
           <Printer size={14} aria-hidden="true" />
-          {last ? "Отправить печатнику ещё раз" : "Отправить печатнику"}
+          {last ? "Отправить подрядчику ещё раз" : "Отправить подрядчику"}
         </button>
       </div>
       {open && (
@@ -96,6 +96,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           orderId={orderId}
           recipient={data.recipient}
           draftText={data.draftText}
+          deliveryByProduction={data.deliveryMethod === "PRODUCTION_MSK"}
           onClose={() => setOpen(false)}
           onSent={() => {
             setOpen(false);
@@ -111,12 +112,14 @@ function PrinterTaskModal({
   orderId,
   recipient,
   draftText,
+  deliveryByProduction,
   onClose,
   onSent,
 }: {
   orderId: string;
   recipient: string;
   draftText: string;
+  deliveryByProduction: boolean;
   onClose: () => void;
   onSent: () => void;
 }) {
@@ -192,12 +195,20 @@ function PrinterTaskModal({
       <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-lg mx-4 space-y-4">
         <div className="flex items-start justify-between">
           <h2 className="text-lg font-bold text-gray-900">
-            Задание печатнику @{recipient}
+            Задание подрядчику по холстам @{recipient}
           </h2>
           <button onClick={onClose} disabled={busy} className="text-gray-400 hover:text-gray-600">
             <X size={20} />
           </button>
         </div>
+
+        {deliveryByProduction && (
+          // Адрес клиента автомат не пишет — это личные данные; но везёт
+          // производство, и без адреса холст никуда не уедет.
+          <p className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800">
+            Доставку везёт производство — впишите в текст адрес и получателя.
+          </p>
+        )}
 
         <textarea
           value={text}

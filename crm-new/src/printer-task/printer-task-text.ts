@@ -1,33 +1,40 @@
 /**
- * Текст задания фотопечатнику.
+ * Текст задания подрядчику по холстам (@daoartshop).
  *
- * Только то, что нужно для печати: номер заказа, что и сколько печатать,
- * на какой бумаге и как заказ уходит дальше. Ни имени, ни телефона, ни
- * адреса клиента — подрядчику они не нужны, и это чужие личные данные.
+ * Только то, что нужно для производства: номер заказа, какой холст и
+ * сколько, материал, допы (лак, багет) и как заказ уходит дальше. Ни имени,
+ * ни телефона, ни адреса клиента — это чужие личные данные; если везёт
+ * производство, адрес владелец впишет в окне сам.
  *
- * Владелец видит текст в окне перед отправкой и может его поправить:
- * формулировки вроде «доставка» подрядчик понимает по-своему, и решать
- * их за владельца автомат не должен.
+ * Владелец видит текст в окне перед отправкой и может его поправить.
  */
+
+export interface PrinterTaskCanvasItem {
+  formatCanvas: string;
+  material: string | null;
+  quantity: number;
+  varnish: boolean;
+  frame: boolean;
+}
 
 export interface PrinterTaskOrder {
   numberOrder: string;
   isUrgent: boolean;
   deliveryMethod: string | null;
-  items: { formatPaper: string; typePaper: string; quantity: number }[];
+  canvasItems: PrinterTaskCanvasItem[];
 }
 
-const PAPER_LABELS: Record<string, string> = {
-  GLOSS: 'глянцевая',
-  MATTE: 'матовая',
+const MATERIAL_LABELS: Record<string, string> = {
+  SYNTHETIC: 'синтетика',
+  COTTON: 'хлопок',
 };
 
-/** Как заказ уходит от нас: подрядчику важно одно — забираем или везём. */
+/** Как заказ уходит от производства: забираем сами или везут они. */
 const DELIVERY_LABELS: Record<string, string> = {
   PICKUP: 'самовывоз',
+  PRODUCTION_MSK: 'доставка по Москве (в пределах МКАД)',
   YANDEX_PVZ: 'доставка (ПВЗ Яндекс)',
   OZON_PVZ: 'доставка (ПВЗ Ozon)',
-  PRODUCTION_MSK: 'доставка по Москве',
   OZON_SELLER: 'доставка (Ozon)',
   WB_SELLER: 'доставка (WB)',
 };
@@ -35,6 +42,22 @@ const DELIVERY_LABELS: Record<string, string> = {
 export function deliveryLabel(method: string | null): string {
   if (!method) return 'уточню';
   return DELIVERY_LABELS[method] ?? method;
+}
+
+/** «Холст 50 × 70 см, синтетика — 1 шт, лак, багет». */
+function canvasLine(item: PrinterTaskCanvasItem): string {
+  const format = item.formatCanvas.trim();
+  const name = /холст/i.test(format) ? format : `Холст ${format}`;
+  const extras: string[] = [];
+  const material = item.material ? MATERIAL_LABELS[item.material] : undefined;
+  // В новых позициях материал уже в названии размера — не повторяем.
+  if (material && !format.toLowerCase().includes(material)) {
+    extras.push(material);
+  }
+  if (item.varnish) extras.push('лак');
+  if (item.frame) extras.push('багет');
+  const tail = extras.length > 0 ? `, ${extras.join(', ')}` : '';
+  return `• ${name} — ${item.quantity} шт${tail}`;
 }
 
 export function buildPrinterTaskText(
@@ -45,12 +68,11 @@ export function buildPrinterTaskText(
   if (order.isUrgent) lines.push('🔥 СРОЧНО');
   lines.push(`Заказ ${order.numberOrder}`);
   lines.push('');
-  const total = order.items.reduce((s, i) => s + i.quantity, 0);
-  for (const item of order.items) {
-    const paper = PAPER_LABELS[item.typePaper] ?? item.typePaper;
-    lines.push(`• ${item.formatPaper.trim()} — ${item.quantity} шт, ${paper}`);
+  for (const item of order.canvasItems) lines.push(canvasLine(item));
+  if (order.canvasItems.length > 1) {
+    const total = order.canvasItems.reduce((s, i) => s + i.quantity, 0);
+    lines.push(`Всего: ${total} шт`);
   }
-  if (order.items.length > 1) lines.push(`Всего: ${total} шт`);
   lines.push('');
   lines.push(`Получение: ${deliveryLabel(order.deliveryMethod)}`);
   if (fileCount > 0) lines.push(`Файлы для печати: ${fileCount} шт — ниже`);

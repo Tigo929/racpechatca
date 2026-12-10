@@ -915,8 +915,8 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
         )}
       </div>
 
-      {/* Задание фотопечатнику-подрядчику: текст + файлы в личку Telegram. */}
-      {isAdmin && order.productCategory === "PHOTO" && (
+      {/* Задание подрядчику по холстам: текст + файлы в личку Telegram. */}
+      {isAdmin && order.productCategory === "CANVAS" && (
         <PrinterTaskBlock orderId={order.id} />
       )}
 

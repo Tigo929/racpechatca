@@ -7,7 +7,10 @@ import type { TelegramService } from 'src/telegram/telegram.service';
 import { DRAFT_TTL_MS, PrinterTaskService } from './printer-task.service';
 
 /** Ровно то, чем сервис пользуется в таблице PrinterTask. */
-function setup(rows: { id: string; status: string; createdAt: Date }[]) {
+function setup(
+  rows: { id: string; status: string; createdAt: Date }[],
+  productCategory = 'CANVAS',
+) {
   const printerTask = {
     findMany: jest.fn(
       ({ where }: { where: { status: string; createdAt: { lt: Date } } }) =>
@@ -25,7 +28,9 @@ function setup(rows: { id: string; status: string; createdAt: Date }[]) {
   };
   const prisma = {
     orderPhoto: {
-      findUnique: jest.fn(() => Promise.resolve({ id: 'order-1' })),
+      findUnique: jest.fn(() =>
+        Promise.resolve({ id: 'order-1', productCategory }),
+      ),
     },
     printerTask,
   } as unknown as PrismaService;
@@ -97,4 +102,16 @@ describe('PrinterTaskService.createDraft', () => {
     ).resolves.toEqual({ id: 'new-task' });
     expect(printerTask.deleteMany).not.toHaveBeenCalled();
   });
+
+  it.each(['PHOTO', 'TSHIRT'])(
+    'заказ %s подрядчику по холстам не уходит',
+    async (category) => {
+      const { prisma, printerTask } = setup([], category);
+
+      await expect(
+        service(prisma).createDraft('order-1', 'Заказ 1'),
+      ).rejects.toThrow('только по заказам холстов');
+      expect(printerTask.create).not.toHaveBeenCalled();
+    },
+  );
 });

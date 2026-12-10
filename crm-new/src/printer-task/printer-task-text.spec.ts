@@ -1,42 +1,76 @@
 import { buildPrinterTaskText } from './printer-task-text';
 
 describe('buildPrinterTaskText', () => {
-  it('номер, формат, количество, бумага и получение — без данных клиента', () => {
+  it('холст: номер, размер, количество, материал и получение — без данных клиента', () => {
     const text = buildPrinterTaskText({
-      numberOrder: '20261206-046',
+      numberOrder: '20261208-060',
       isUrgent: false,
-      deliveryMethod: 'OZON_PVZ',
-      items: [
+      deliveryMethod: 'PICKUP',
+      canvasItems: [
         {
-          formatPaper: 'Печать фото в стиле Polaroid',
-          typePaper: 'GLOSS',
-          quantity: 33,
+          formatCanvas: '50 × 70 см, синтетика',
+          material: 'SYNTHETIC',
+          quantity: 1,
+          varnish: false,
+          frame: false,
         },
       ],
     });
     expect(text).toBe(
       [
-        'Заказ 20261206-046',
+        'Заказ 20261208-060',
         '',
-        '• Печать фото в стиле Polaroid — 33 шт, глянцевая',
+        '• Холст 50 × 70 см, синтетика — 1 шт',
         '',
-        'Получение: доставка (ПВЗ Ozon)',
+        'Получение: самовывоз',
       ].join('\n'),
     );
   });
 
-  it('срочный заказ из нескольких позиций — с пометкой и итогом', () => {
+  it('материал из прайса дописывается, допы — следом', () => {
     const text = buildPrinterTaskText({
       numberOrder: '1',
+      isUrgent: false,
+      deliveryMethod: 'PRODUCTION_MSK',
+      canvasItems: [
+        {
+          formatCanvas: '30×40 см',
+          material: 'COTTON',
+          quantity: 2,
+          varnish: true,
+          frame: true,
+        },
+      ],
+    });
+    expect(text).toContain('• Холст 30×40 см — 2 шт, хлопок, лак, багет');
+    expect(text).toContain('Получение: доставка по Москве (в пределах МКАД)');
+  });
+
+  it('срочный заказ из нескольких холстов — с пометкой и итогом', () => {
+    const text = buildPrinterTaskText({
+      numberOrder: '2',
       isUrgent: true,
-      deliveryMethod: 'PICKUP',
-      items: [
-        { formatPaper: '10×15', typePaper: 'MATTE', quantity: 2 },
-        { formatPaper: '15×20', typePaper: 'GLOSS', quantity: 3 },
+      deliveryMethod: null,
+      canvasItems: [
+        {
+          formatCanvas: 'Модульный холст 3 части',
+          material: null,
+          quantity: 1,
+          varnish: false,
+          frame: false,
+        },
+        {
+          formatCanvas: '60×40 см',
+          material: null,
+          quantity: 3,
+          varnish: false,
+          frame: false,
+        },
       ],
     });
     expect(text.startsWith('🔥 СРОЧНО')).toBe(true);
-    expect(text).toContain('Всего: 5 шт');
-    expect(text).toContain('Получение: самовывоз');
+    expect(text).toContain('• Модульный холст 3 части — 1 шт');
+    expect(text).toContain('Всего: 4 шт');
+    expect(text).toContain('Получение: уточню');
   });
 });
