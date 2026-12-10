@@ -7,6 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import type { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from 'src/telegram/telegram.service';
 import {
@@ -36,6 +37,12 @@ const DEFAULT_RECIPIENT = 'daoartshop';
 const FLOOD_RETRY_MS = 30 * 60 * 1000;
 export const PRINTER_FILE_MAX_BYTES = 30 * 1024 * 1024;
 const MAX_FILES = 300;
+/**
+ * Черновик, который так и не ушёл в очередь (закрыли вкладку посреди
+ * загрузки, упала сеть), через столько считается брошенным: его файлы
+ * лежат на диске и никому уже не нужны.
+ */
+export const DRAFT_TTL_MS = 6 * 60 * 60 * 1000;
 
 export interface PrinterTaskFile {
   stored: string;
@@ -64,7 +71,10 @@ function cleanName(name: string): string {
   // multer отдаёт имя в latin1 — русские имена превращаются в кракозябры.
   const decoded = Buffer.from(name, 'latin1').toString('utf8');
   const base = path.basename(decoded.includes('�') ? name : decoded);
-  return base.replace(/[\u0000-\u001f/\\]/g, '_').slice(0, 180) || 'file';
+  const safe = Array.from(base, (ch) =>
+    ch.charCodeAt(0) < 32 || ch === '/' || ch === '\\' ? '_' : ch,
+  ).join('');
+  return safe.slice(0, 180) || 'file';
 }
 
 @Injectable()
@@ -96,7 +106,9 @@ export class PrinterTaskService {
         numberOrder: true,
         isUrgent: true,
         deliveryMethod: true,
-        items: { select: { formatPaper: true, typePaper: true, quantity: true } },
+        items: {
+          select: { formatPaper: true, typePaper: true, quantity: true },
+        },
         printerTasks: { orderBy: { createdAt: 'desc' }, take: 10 },
       },
     });
@@ -121,10 +133,37 @@ export class PrinterTaskService {
       select: { id: true },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
+    await this.dropStaleDrafts();
     const task = await this.prisma.printerTask.create({
       data: { orderId, recipient: this.recipient, text: clean },
     });
     return { id: task.id };
+  }
+
+  /** Брошенные черновики — вместе с файлами. Уборка не мешает новой отправке. */
+  private async dropStaleDrafts() {
+    try {
+      const stale = await this.prisma.printerTask.findMany({
+        where: {
+          status: 'draft',
+          createdAt: { lt: new Date(Date.now() - DRAFT_TTL_MS) },
+        },
+        select: { id: true },
+      });
+      if (stale.length === 0) return;
+      for (const t of stale) {
+        await fs
+          .rm(path.join(this.dir, t.id), { recursive: true, force: true })
+          .catch(() => undefined);
+      }
+      await this.prisma.printerTask.deleteMany({
+        where: { id: { in: stale.map((t) => t.id) }, status: 'draft' },
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Не удалось убрать брошенные черновики: ${(error as Error).message}`,
+      );
+    }
   }
 
   async addFile(taskId: string, file: Express.Multer.File) {
@@ -147,7 +186,7 @@ export class PrinterTaskService {
     files.push({ stored, name, size: file.size });
     await this.prisma.printerTask.update({
       where: { id: taskId },
-      data: { files: files as object[] },
+      data: { files: files as unknown as Prisma.InputJsonValue },
     });
     return { count: files.length };
   }

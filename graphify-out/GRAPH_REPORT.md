@@ -1,16 +1,16 @@
 # Graph Report - racpechatca  (2026-12-10)
 
 ## Corpus Check
-- 1229 files · ~1,640,681 words
+- 1230 files · ~1,641,417 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 11310 nodes · 23330 edges · 496 communities (461 shown, 35 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 701 edges (avg confidence: 0.77)
+- 11316 nodes · 23344 edges · 467 communities (436 shown, 31 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 702 edges (avg confidence: 0.77)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a4b238c0`
+- Built from commit: `8495e2c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - 09_DASHBOARD_V1.md
 - Roles
 - System Map
-- DtoCreateExpense
+- expenses.controller.ts
 - PeriodQuery
 - test_reply_queue.py
 - ozon-carousel.service.ts
@@ -45,23 +45,23 @@
 - compilerOptions
 - MarketplaceController
 - metrika-api.client.ts
-- metrika-dates.ts
+- analytics-period.ts
 - ProductsTab.tsx
 - tasks.controller.ts
 - devDependencies
 - getErrorMessage
 - DtoCreateLead
 - InvoiceQueue
-- OrderPhotoService
+- order-photo.service.ts
 - Интеграция с исполнителем-партнёром (печать футболок)
-- analytics-metrics.service.ts
+- app.module.ts
 - CRM «Распечатка» — как всё устроено
 - PushService
 - insights-engine.ts
 - 06_CRM_TO_METRIKA.md
 - types/analytics.ts
 - DiskCleanupService
-- lead-alert.service.ts
+- marketplace.module.ts
 - ContactQueue
 - DtoCreateOzonPrint
 - MarketplacePage.tsx
@@ -69,12 +69,12 @@
 - Исправленные проблемы
 - crm-new/README.md
 - daily-plan-rules.ts
-- ozon-api.client.ts
+- ozon-warehouse.service.ts
 - scripts
 - scripts
 - Repository Guide
 - Architecture
-- PartnerAdminController
+- TechSpecStorageService
 - package.json
 - ozon-attributes.ts
 - metrika-analytics-sync.service.ts
@@ -84,20 +84,20 @@
 - metrika-query-catalog.ts
 - nest-cli.json
 - SitePhotosService
-- growth-compute.ts
+- AnalyticsGrowthService
 - 12_PRODUCTION_ROLLOUT.md
 - gulian-outbox.service.ts
 - growth-sections.tsx
-- AnalyticsGrowthService
+- GrowthDashboardController
 - React + TypeScript + Vite
 - backup-db.sh
-- marketplace.module.ts
+- partner.module.ts
 - 08_ANALYTICS_METRICS.md
 - frontend/tsconfig.json
-- LeadController
+- telegram-contacts.service.ts
 - auth.controller.ts
 - 06_PRODUCTION_ROLLOUT_PHASE_I_J.md
-- ImageCardTemplateController
+- ImageCardTemplateService
 - ozonProductCatalog.ts
 - 04_EVENT_MODEL_FIX_01.md
 - AiService
@@ -105,7 +105,7 @@
 - OrderDetail.tsx
 - insights-sections.tsx
 - DASHBOARD_CONTRACT.md
-- OzonPrintService
+- CanvasMonthPricingService
 - approval-delivery.service.ts
 - 05_YANDEX_METRIKA_API_LIVE_SMOKE.md
 - MarketplaceAccountService
@@ -113,30 +113,30 @@
 - behavior-compute.ts
 - 12_AUTOMATED_INSIGHTS — автоматические выводы и приоритизация сигналов
 - ClientsPage.tsx
-- DtoCreateOrder
+- order-photo.controller.ts
 - behavior-sections.tsx
 - tshirt-partner-telegram.service.ts
-- review-reminder.service.ts
-- printer-task.service.ts
+- review-reminder-rules.ts
+- PrinterTaskService
 - shipment-reminder-rules.ts
 - 8. EXECUTOR_REPORT_FIX_01 — 11.09.2026
 - OrdersTab.tsx
 - 07_METRIKA_TO_ANALYTICS.md
-- reports.service.ts
+- ReportsService
 - dispatcher.mjs
 - render
 - crm-mcp/package.json
 - 13 — RELIABILITY & SECURITY
 - 06_PRODUCTION_ROLLOUT.md
-- sticker.service.ts
+- CarouselTab.tsx
 - tools/orders.ts
 - AnalyticsPage.tsx
 - 08_PRODUCTION_ROLLOUT.md
-- analytics-insights.service.ts
+- AnalyticsInsightsService
 - messenger-intent.service.ts
 - 05_YANDEX_METRIKA_API.md
 - ТЗ: семантика и структура страниц raspechatkaa.ru
-- DtoDeleteOrder
+- scenario.registry.ts
 - 11_GROWTH_AND_EXPERIMENTS.md
 - 61. EXECUTOR_REPORT
 - 09_PRODUCTION_ROLLOUT.md
@@ -144,9 +144,9 @@
 - retention.spec.ts
 - sign
 - 35. EXECUTOR_REPORT_STAGE12_PRODUCTION_ROLLOUT — 17.09.2026
-- analytics-growth.service.ts
+- growth-compute.ts
 - 32. EXECUTOR_REPORT_STAGE13_RELIABILITY_SECURITY — 17.09.2026
-- metrics-contract.ts
+- report-build.ts
 - scripts
 - Выкатка: репозиторий → сервер
 - canvas.pricing.ts
@@ -162,22 +162,22 @@
 - auto-update.sh
 - Первое сообщение клиенту
 - OzonShipmentSyncService
-- OpsStatusService
-- PrismaService
+- ops-status.service.ts
+- scenario.mapping.ts
 - 35. EXECUTOR_REPORT_STAGE11_PRODUCTION_ROLLOUT — 15–16.09.2026
 - site-lead-token.guard.ts
-- telegram-update.service.ts
+- sticker.service.ts
 - 04_EVENT_MODEL.md
 - plan.ts
 - types/ads.ts
 - DraftQueue
-- OzonShipmentController
+- metrika-goal-registry.ts
 - 01_CURRENT_STATE.md
 - OzonCatalogController
 - quality.ts
 - approval-ozon-chat.service.ts
 - 59. EXECUTOR_REPORT — 12.09.2026
-- canvas-item.service.ts
+- prisma.service.ts
 - 05_YANDEX_METRIKA_OAUTH_REAL_APP.md
 - Повторная проверка аналитики и отчёта для ИИ — 27.09.2026
 - Словарь канонических метрик (этап 08)
@@ -208,18 +208,18 @@
 - sql.ts
 - Этап 08 — Production rollout canonical analytics metrics
 - Этап 09 — Dashboard V1 для руководителя
-- constants.ts
-- MetrikaOrderOutboxService
+- ItemsTable.tsx
+- scenario-draft.service.ts
 - OzonCredentials
 - marking-service.ts
 - ozon-product-catalog.service.ts
 - ImageCardStorageService
 - metrika-sync.ts
 - OzonCrmOrderService
-- client-max.service.ts
-- tshirtSizeLabel
+- .item
+- greeting-message.ts
 - 28. Required executor report
-- ImageCardBatchService
+- DtoCreateImageCardBatch
 - vitest
 - 03_HISTORICAL_BACKFILL.md
 - 64. EXECUTOR_REPORT (13–14.09.2026)
@@ -246,7 +246,7 @@
 - 33. EXECUTOR_REPORT_ROLLOUT — PHASE B–H, 12.09.2026
 - 21. EXECUTOR_REPORT_FIX_01 — 12.09.2026
 - Наборы этапа 10 — поведение
-- DtoUpdateOzonCatalogTemplate
+- MessengerIntentOrderController
 - EXECUTOR_REPORT
 - 22. PREFLIGHT перед live write — 12.09.2026 (POST не выполнялся)
 - 21. EXECUTOR_REPORT — 11.09.2026
@@ -268,14 +268,14 @@
 - BEHAVIOR_DATA_MODEL.md
 - 10. Найденные проблемы текущей системы
 - 30. Tests
-- prisma.service.ts
+- order-photo.module.ts
 - 15_AI_ANALYTICS_REPORT.md
 - seed.js
 - 13. Тесты
 - 18. DASHBOARD UI
 - 23. Тесты
 - 23. Попытка live write по команде владельца — 12.09.2026 (POST не выполнялся)
-- scenario.registry.ts
+- scenario.types.ts
 - 13. Потоки данных
 - 4. Текущий известный контекст проекта
 - 8. Себестоимость
@@ -304,7 +304,7 @@
 - Этап 06 — CRM → Яндекс Метрика: реальные заказы, оплаты, отмены и надёжная доставка
 - Этап 06 — Production rollout CRM → Яндекс Метрика
 - Этап 07 — Яндекс Метрика → локальная аналитика
-- DtoUpdateOzonPrint
+- PrinterTaskBlock.tsx
 - 50. EXECUTOR_REPORT_STAGE12_FIX01 — 16.09.2026
 - 10_BEHAVIOR_AND_FUNNELS.md
 - 10. ISSUE DETECTION
@@ -316,11 +316,11 @@
 - 23. TESTS
 - 39. TEST MATRIX — ОБЯЗАТЕЛЬНО
 - Статистика оценки «до / после» (этап 11): формулы, допущения, MDE, вердикты
-- order-origin-metrics.spec.ts
+- order-origin.ts
 - BACKUP_RESTORE_RUNBOOK — резервные копии и восстановление CRM (этап 13, раздел 14)
 - Этап 08 — Канонические метрики, воронки, деньги и сравнение периодов
-- TelegramService
-- analytics-period.ts
+- PrismaService
+- order-origin-metrics.spec.ts
 - tools/marketplace.ts
 - § 16. EXECUTOR_REPORT — MINI-ROLLOUT FIX + GATES D–H (22.09.2026, 20:34–21:48 MSK)
 - Реестр изменений и оценка «до / после» (этап 11) — контракт данных
@@ -336,7 +336,7 @@
 - HARDENING_BACKLOG — отложенные работы по надёжности и безопасности
 - MIGRATION_SAFETY — миграции Prisma и drift (этап 13, раздел 17; R3)
 - OrderPhoto
-- DtoParcel
+- OzonShipmentController
 - 22. FIX_01 ROLLOUT (правило 11.1 — окна измерения шагов)
 - 30. UI — «Инсайты»
 - 35. DATA QUALITY INSIGHTS
@@ -363,7 +363,7 @@
 - 5. Change types and evidence strength
 - 18. MONEY INSIGHTS
 - 29. API
-- salary.controller.ts
+- SalaryService
 - Оформление и получение заказов
 - service.test.ts
 - INCIDENT_RUNBOOK — операционные условия аналитики и действия оператора (этап 13, разделы 5–6, 21–22)
@@ -395,12 +395,12 @@
 - Push-уведомления о заявках с сайта
 - Analytics integrity and Direct costs
 - vite
-- .createLeadTx
+- useOrderAutoAdvance.ts
 - ad-spend-import.ts
 - ozon-shipment.service.ts
 - MarkingService
 - DtoClientContactQuery
-- approval.module.ts
+- ApprovalStorageService
 - catalog-import.ts
 - App.tsx
 - CanvasItemsTable.tsx
@@ -410,106 +410,77 @@
 - metrika-orders.ts
 - Скидка клиенту в рублях
 - Номер заказа с маркетплейса
-- ApprovalsBlock.tsx
-- order-photo.controller.ts
+- PartnerStatusPollService
+- roles.decorator.ts
 - @testing-library/dom
 - Достоверность значений аналитики — 28.09.2026
 - OzonShipmentService
 - image-card-placement.ts
-- bulk-ship.service.ts
-- ApprovalStorageService
+- .constructor
+- printer-task-text.ts
 - ozon-unit-economics.service.ts
 - publish
-- order-photo.service.ts
-- DtoBulkStock
-- metrika-analytics.module.ts
-- OrderArchiveService
-- greeting-stuck.ts
+- src/main.ts
+- client-invoice.service.spec.ts
+- metrika-report-fetcher.ts
+- greeting-watchdog.service.ts
 - ApprovalService
 - ClientHistoryBanner.tsx
-- OzonDeliveryClient
-- insights-fixture.spec-helper.spec.ts
 - globals
 - client-identity.ts
-- metrika-period-snapshot.service.ts
-- task-reminder-rules.ts
-- DtoUpdateImageCardTemplate
 - frontend/package.json
 - DtoPublishOzonPrints
 - DtoOzonUpdateCardText
-- image-card-batch.service.ts
+- image-cards.module.ts
 - label.ts
 - MarkingSystemPort
 - PrinterQueue
 - DtoUpdateOzonUnitEconomics
 - typescript
-- DtoArchiveQuery
-- partner.module.ts
+- PartnerOzonController
 - Аудит для ТЗ «Сквозная маркетинговая аналитика через MCP» — этап 0
-- order-archive.service.spec.ts
-- image-card-template.service.ts
+- ImageCardGenerationService
 - AvitoController
 - ImageCardRenderService
 - ozon-orders.service.ts
-- LocalAgentTasksController
+- LocalAgentTaskService
 - marking-service — инструкция для агента
 - ScenarioController
 - production.ts
 - tailwindcss
-- PartnerSettingsService
+- partner-settings.service.spec.ts
 - src/datamatrix.ts
-- direct-ad-cost.ts
-- DtoUpdateMockupTemplate
-- DtoOzonColorGroup
+- reports.service.ts
+- MockupService
 - MockupController
 - OzonPhotoStorageService
 - .createOrder
 - @types/web-push
-- DtoPhotosShortfall
-- metrika-order-outbox-processor.spec.ts
-- LocalAgentTaskService
-- TasksService
+- metrika-order-outbox-processor.service.ts
 - Маркировка «Честный знак» — простыми словами
 - stage2.test.ts
 - @types/node
-- image-card-generation.service.ts
+- DtoBulkCards
 - login_steps.py
 - OzonSiteController
 - DtoUpdateOzonCarousel
 - CrptAdapter
-- MetrikaOrderOutboxProcessorService
 - ReportsController
 - eslint-plugin-react-refresh
-- DailyPlanService
 - OzonCarouselController
-- PartnerApiController
-- DtoUpdateCanvasItem
-- tasks.module.ts
 - order-lifecycle.ts
-- ops-status.service.spec.ts
-- ClientContactController
 - task-reminder.service.spec.ts
-- AdPerformanceController
-- DtoUpdateApproval
-- DtoSaveDraft
+- analytics-dashboard.controller.ts
+- scenario.controller.ts
 - CreateReportDto
-- DtoCreateOzonCrmOrder
-- DtoBulkShip
-- DtoSetClientTelegram
-- DtoSetShipmentLead
-- fullDate
-- local-agent-report.ts
-- approval-position.spec.ts
-- SetClientPaidAt
-- appendPdf
 
 ## God Nodes (most connected - your core abstractions)
-1. `PrismaService` - 242 edges
+1. `PrismaService` - 243 edges
 2. `Roles()` - 127 edges
 3. `Body` - 107 edges
 4. `getErrorMessage()` - 97 edges
 5. `AnalyticsPeriod` - 69 edges
-6. `TelegramService` - 63 edges
+6. `TelegramService` - 64 edges
 7. `CurrentUser` - 60 edges
 8. `OzonCredentials` - 55 edges
 9. `OrderPhotoService` - 50 edges
@@ -522,23 +493,23 @@
   crm-new/src/analytics/behavior/behavior-compute.ts → frontend/src/features/analytics/ads-sections.test.tsx
 - `planCarousel()` --indirect_call--> `s()`  [INFERRED]
   crm-new/src/marketplace/ozon/ozon-carousel.ts → frontend/src/features/analytics/ads-sections.test.tsx
-- `computeConfounders()` --indirect_call--> `fmtDate()`  [INFERRED]
-  crm-new/src/analytics/growth/growth-compute.ts → crm-new/src/analytics/growth/growth-windows.ts
+- `OriginChange` --references--> `OrderOrigin`  [EXTRACTED]
+  crm-new/src/analytics/backfill/order-origin-backfill.ts → crm-new/src/order-photo/order-origin.ts
 - `build()` --indirect_call--> `text()`  [INFERRED]
   crm-new/src/analytics/insights/insights-engine.ts → crm-new/src/approval/approval-render.service.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (496 total, 35 thin omitted)
+## Communities (467 total, 31 thin omitted)
 
 ### Community 0 - "metrics-compute.ts"
-Cohesion: 0.05
-Nodes (73): AdSpendTotals, computeSpendMetrics(), sumAdSpend(), WebsiteOutcome, cohortsFor(), INPUT, NOW, ORDERS (+65 more)
+Cohesion: 0.03
+Nodes (136): AdSpendRow, AdSpendTotals, computeSpendMetrics(), sumAdSpend(), WebsiteOutcome, stub(), COUNTER_DATA_SINCE, CRM_TO_METRIKA_LIVE_AT (+128 more)
 
 ### Community 1 - "types/index.ts"
 Cohesion: 0.03
-Nodes (100): authApi, avitoApi, AvitoChatQuery, api, deletedOrdersApi, expensesApi, reportsApi, MySalaryBalance (+92 more)
+Nodes (105): mockupsApi, avitoApi, AvitoChatQuery, api, ClientContactPatch, ClientContactsResponse, deletedOrdersApi, expensesApi (+97 more)
 
 ### Community 2 - "dependencies"
 Cohesion: 0.04
@@ -558,31 +529,31 @@ Nodes (16): jest, collectCoverageFrom, coverageDirectory, moduleFileExtensions, 
 
 ### Community 6 - "approval.service.ts"
 Cohesion: 0.09
-Nodes (29): DPI_ACCEPTABLE, DPI_GOOD, estimateDpi(), formatCm(), formatSizeCm(), isCalibrated(), isOutsidePrintArea(), PrintAreaCalibration (+21 more)
+Nodes (15): positions, date, approvalInclude, DtoCreateApproval, IsEnum, IsOptional, IsString, IsUUID (+7 more)
 
 ### Community 7 - "order-archive.service.ts"
-Cohesion: 0.13
-Nodes (23): ACCRUAL_FIELDS, ASSIGNMENT_FIELDS, buildOrderSnapshot(), daysLeft(), DEFAULT_RETENTION_DAYS, GENERATED_ORDER_FIELDS, ITEM_CANVAS_FIELDS, ITEM_PHOTO_FIELDS (+15 more)
+Cohesion: 0.05
+Nodes (46): DtoArchiveQuery, IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength (+38 more)
 
 ### Community 8 - "09_DASHBOARD_V1.md"
 Cohesion: 0.03
 Nodes (62): 10. Site funnel, 11. CRM funnel, 12. Coverage warning, 13. First natural leads without ClientID, 14. Trend chart, 15. Traffic sources, 16. UTM, 17. Sales channels (+54 more)
 
 ### Community 9 - "Roles"
-Cohesion: 0.05
-Nodes (36): Body, Patch, AnalyticsReportController, Controller, Post, UseGuards, CurrentUser, Roles() (+28 more)
+Cohesion: 0.06
+Nodes (28): Body, Patch, Post, CurrentUser, Roles(), Param, OrderPhotoController, Controller (+20 more)
 
 ### Community 10 - "System Map"
 Cohesion: 0.05
 Nodes (36): 2026-07-08, 2026-07-09, 2026-07-11, 2026-08-24, 2026-08-24 (later), 2026-08-25, Access Rules, App Modules (+28 more)
 
-### Community 11 - "DtoCreateExpense"
+### Community 11 - "expenses.controller.ts"
 Cohesion: 0.09
-Nodes (19): DtoCreateExpense, IsEnum, IsInt, IsOptional, IsString, Min, ExpensesController, Controller (+11 more)
+Nodes (20): DtoCreateExpense, IsEnum, IsInt, IsOptional, IsString, Min, ExpensesController, RequestUser (+12 more)
 
 ### Community 12 - "PeriodQuery"
-Cohesion: 0.17
-Nodes (13): Get, Query, BehaviorDashboardController, Controller, Get, Query, UseGuards, AnalyticsDashboardController (+5 more)
+Cohesion: 0.15
+Nodes (14): Get, Query, BehaviorDashboardController, Controller, Get, Query, UseGuards, AnalyticsDashboardController (+6 more)
 
 ### Community 13 - "test_reply_queue.py"
 Cohesion: 0.14
@@ -590,11 +561,11 @@ Nodes (12): datetime, parse_time(), Ответ клиента на привет�
 
 ### Community 14 - "ozon-carousel.service.ts"
 Cohesion: 0.06
-Nodes (42): OzonCarouselPollService, Injectable, amount(), CarouselApplyResult, CarouselPlanView, CarouselSettingsView, CarouselSummary, Money (+34 more)
+Nodes (41): OzonCarouselPollService, Injectable, CarouselApplyResult, CarouselPlanView, CarouselSettingsView, CarouselSummary, Money, moscowDay() (+33 more)
 
 ### Community 15 - "OrdersPage.tsx"
-Cohesion: 0.04
-Nodes (65): OrdersPage, ExecutorFilter(), Props, approvalChip(), ApprovalChipView, CHIP, Harness(), HarnessProps (+57 more)
+Cohesion: 0.03
+Nodes (78): OrdersPage, APPROVED, BEFORE_PRODUCTION, byStatus(), FILTERABLE, MarketplaceCrmOrder, MarketplaceStageKey, NOT_CREATED (+70 more)
 
 ### Community 16 - "Брендбук — Распечатка PRO"
 Cohesion: 0.08
@@ -609,8 +580,8 @@ Cohesion: 0.09
 Nodes (22): compilerOptions, allowSyntheticDefaultImports, baseUrl, declaration, emitDecoratorMetadata, esModuleInterop, experimentalDecorators, forceConsistentCasingInFileNames (+14 more)
 
 ### Community 19 - "PrintDesignerEngine"
-Cohesion: 0.22
-Nodes (3): PrintDesignerEngine, Slot, PrintDesignerPage()
+Cohesion: 0.14
+Nodes (8): PrintDesignerPage, PrintDesignerEngine, Slot, COLORS, EXPORT_SCALES, PrintDesignerPage(), PRINT_TEMPLATES, PrintTemplate
 
 ### Community 20 - "compilerOptions"
 Cohesion: 0.08
@@ -637,8 +608,8 @@ Cohesion: 0.08
 Nodes (23): 10. ISSUE RULES PRODUCTION CHECK, 11. PRIVACY CHECK, 12. PERFORMANCE, 13. ENABLE ANALYTICS SCHEDULER, 14. API / AUTH SMOKE, 15. OWNER SMOKE, 16. ROLLBACK, 17. STOP CONDITIONS (+15 more)
 
 ### Community 26 - "ApprovalEditor.tsx"
-Cohesion: 0.06
-Nodes (57): mockupsApi, ALL_SIDES, ApprovalEditor(), CmField(), downloadBlob(), Draft, Props, SIDE_LABELS (+49 more)
+Cohesion: 0.05
+Nodes (68): approvalsApi, ALL_SIDES, ApprovalEditor(), CmField(), downloadBlob(), Props, SIDE_LABELS, Sides (+60 more)
 
 ### Community 27 - "compilerOptions"
 Cohesion: 0.09
@@ -649,20 +620,20 @@ Cohesion: 0.12
 Nodes (14): DtoCreateMarketplaceAccount, IsEnum, IsString, MaxLength, MinLength, MarketplaceController, Controller, Delete (+6 more)
 
 ### Community 29 - "metrika-api.client.ts"
-Cohesion: 0.07
-Nodes (32): isoDate(), main(), FetchLike, humanize(), kindOf(), METRIKA_API, MetrikaErrorKind, REQUEST_TIMEOUT_MS (+24 more)
+Cohesion: 0.06
+Nodes (37): isoDate(), main(), SnapshotsClient, BEHAVIOR_GOALS, GOAL_USERS_ROW, NOW, FetchLike, humanize() (+29 more)
 
-### Community 30 - "metrika-dates.ts"
-Cohesion: 0.11
-Nodes (21): AfterSyncHook, DAILY_WINDOW_DAYS, HOURLY_WINDOW_DAYS, PeriodSnapshots, planTick(), SchedulerOptions, TickKind, TickPlan (+13 more)
+### Community 30 - "analytics-period.ts"
+Cohesion: 0.07
+Nodes (66): arg(), main(), parseDays(), lagDays(), buildWindows(), cutoverDayOf(), observationCutoffOf(), weekdayMix() (+58 more)
 
 ### Community 31 - "ProductsTab.tsx"
-Cohesion: 0.07
-Nodes (53): CreateOzonPrintDto, EnumOzonSyncStatus, EnumTshirtGender, OzonAttributeValueOption, ozonCatalogApi, OzonCatalogTemplate, OzonColorGroupInput, OzonPrint (+45 more)
+Cohesion: 0.06
+Nodes (56): CreateOzonPrintDto, EnumOzonSyncStatus, EnumTshirtGender, OzonAttributeValueOption, ozonCatalogApi, OzonCatalogTemplate, OzonColorGroupInput, OzonPrint (+48 more)
 
 ### Community 32 - "tasks.controller.ts"
-Cohesion: 0.10
-Nodes (22): DtoCreateTask, IsEnum, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min (+14 more)
+Cohesion: 0.08
+Nodes (25): DtoCreateTask, IsEnum, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min (+17 more)
 
 ### Community 33 - "devDependencies"
 Cohesion: 0.09
@@ -670,7 +641,7 @@ Nodes (23): eslint-plugin-react-hooks, devDependencies, eslint, @eslint/js, esli
 
 ### Community 34 - "getErrorMessage"
 Cohesion: 0.05
-Nodes (62): ozonBatchesApi, ozonCardsApi, PrinterTask, printerTaskApi, PrinterTaskOverview, CardBatchReport(), CardEditorModal(), CardFinalizePanel() (+54 more)
+Nodes (69): ozonBatchesApi, ozonCardsApi, Area, areaOf(), CalibrationModal(), clamp(), MockupTemplatesCard(), TemplateRow() (+61 more)
 
 ### Community 35 - "DtoCreateLead"
 Cohesion: 0.09
@@ -680,17 +651,17 @@ Nodes (23): DtoCreateLead, DtoLeadItem, base, meta, pipe, ArrayMaxSize, IsArray,
 Cohesion: 0.14
 Nodes (10): InvoiceQueue, AsyncClient, Отправить счёт. Итог — из закрытого списка, который знает CRM., Очередь счетов: спросить у CRM, отправить, отчитаться., Взять один счёт и отправить. True — что-то сделали., send_invoice(), FakeClient, QueueTest (+2 more)
 
-### Community 37 - "OrderPhotoService"
-Cohesion: 0.06
-Nodes (26): anyContains(), canvasSizeSpellings(), CategoryFilterQuery, categoryFilterWhere(), PHOTO_FORMAT_GROUPS, PHOTO_FORMAT_SPELLINGS, PhotoFormatGroup, DtoAllOrdersforQuery (+18 more)
+### Community 37 - "order-photo.service.ts"
+Cohesion: 0.03
+Nodes (80): anyContains(), canvasSizeSpellings(), CategoryFilterQuery, categoryFilterWhere(), PHOTO_FORMAT_GROUPS, PHOTO_FORMAT_SPELLINGS, PhotoFormatGroup, ClientTelegram (+72 more)
 
 ### Community 38 - "Интеграция с исполнителем-партнёром (печать футболок)"
 Cohesion: 0.12
 Nodes (15): 1. Модель взаимодействия, 2. Аутентификация, 3. Webhook, который мы отправляем партнёру, 4.1 Данные заказа, 4.2 ТЗ-фото (макет), 4.3 Стикер (PDF, 58×40 мм), 4.4 Смена статуса заказа (партнёр → нам), 4. Эндпоинты, откуда партнёр забирает данные (pull) (+7 more)
 
-### Community 39 - "analytics-metrics.service.ts"
-Cohesion: 0.04
-Nodes (58): AdSpendRow, BehaviorModule, Module, dashboardEnabledFromEnv(), Inject, AnalyticsDashboardModule, Module, GROWTH_ENABLED_ENV (+50 more)
+### Community 39 - "app.module.ts"
+Cohesion: 0.06
+Nodes (37): AnalyticsDashboardModule, Module, AnalyticsMetricsModule, Module, OpsModule, Module, ReportDeliveryModule, Module (+29 more)
 
 ### Community 40 - "CRM «Распечатка» — как всё устроено"
 Cohesion: 0.11
@@ -698,11 +669,11 @@ Nodes (18): 10. Слабые места, 11. Что дальше, 1. Что эт
 
 ### Community 41 - "PushService"
 Cohesion: 0.07
-Nodes (24): PushController, Controller, Get, Res, PushEndpointDto, PushKeysDto, PushSubscribeDto, IsNumber (+16 more)
+Nodes (22): PushController, Controller, Get, Res, PushEndpointDto, PushKeysDto, PushSubscribeDto, IsNumber (+14 more)
 
 ### Community 42 - "insights-engine.ts"
-Cohesion: 0.04
-Nodes (85): build(), canonicalPayload(), changeEvaluationDetector, clientIdCoverageDetector, cogsDetector, conversionHypothesis(), crmLeadToAcceptedDetector, crmLeadToPaidDetector (+77 more)
+Cohesion: 0.02
+Nodes (168): FunnelStep, EvaluationInputs, Confounder, DataQualityFlag, EvaluationWindows, GrowthEvaluation, MetricEvaluation, Verdict (+160 more)
 
 ### Community 43 - "06_CRM_TO_METRIKA.md"
 Cohesion: 0.03
@@ -716,21 +687,21 @@ Nodes (46): PRESET_LABELS, PRESET_ORDER, PeriodSelector(), SalesChannelsBlock(),
 Cohesion: 0.13
 Nodes (13): canCleanUp(), CleanupOrder, cleanupRoots(), DISK_CLEANUP_GRACE_MS, isHandedToClient(), orderNumberOfFolder(), PHOTO_HANDED, PRODUCTION_HANDED (+5 more)
 
-### Community 46 - "lead-alert.service.ts"
-Cohesion: 0.18
-Nodes (12): ALERT_LIFETIME_MS, alertExpired(), humanAge(), lateNotice(), moscowStamp(), moscowTime, nextAlertDelayMs(), LeadAlertService (+4 more)
+### Community 46 - "marketplace.module.ts"
+Cohesion: 0.08
+Nodes (17): Catch, OrderEventsModule, Module, OzonApiExceptionFilter, Captured, humanize(), OzonApiClient, OzonApiError (+9 more)
 
 ### Community 47 - "ContactQueue"
 Cohesion: 0.11
 Nodes (11): add_contact(), ContactQueue, AsyncClient, Клиенты — в контакты Telegram-аккаунта (01.12.2026, просьба владельца). CRM…, Добавить. Итог из закрытого списка CRM и сколько ждать дальше., AddTest, FakeClient, FakeHttp (+3 more)
 
 ### Community 48 - "DtoCreateOzonPrint"
-Cohesion: 0.09
-Nodes (22): DtoCreateOzonPrint, ArrayMaxSize, ArrayMinSize, ArrayNotEmpty, IsArray, IsEnum, IsInt, IsOptional (+14 more)
+Cohesion: 0.06
+Nodes (35): DtoCreateOzonPrint, ArrayMaxSize, ArrayMinSize, ArrayNotEmpty, IsArray, IsEnum, IsInt, IsOptional (+27 more)
 
 ### Community 49 - "MarketplacePage.tsx"
-Cohesion: 0.05
-Nodes (48): CreateAccountDto, EnumMarketplace, MarketplaceAccount, marketplaceApi, OzonConnectionInfo, UpdateAccountDto, CarouselApplyResult, CarouselGroupStat (+40 more)
+Cohesion: 0.08
+Nodes (30): CreateAccountDto, EnumMarketplace, MarketplaceAccount, marketplaceApi, OzonConnectionInfo, UpdateAccountDto, MarketplacePage, AccountCard() (+22 more)
 
 ### Community 50 - "ad-performance.service.ts"
 Cohesion: 0.11
@@ -745,12 +716,12 @@ Cohesion: 0.20
 Nodes (9): Compile and run the project, Deployment, Description, License, Project setup, Resources, Run tests, Stay in touch (+1 more)
 
 ### Community 53 - "daily-plan-rules.ts"
-Cohesion: 0.12
-Nodes (34): buildDailyPlanMessage(), dayMonth(), effectiveDeadline(), executorKey(), inWorkTail(), moscowHm(), needsShipping(), orderMarker() (+26 more)
+Cohesion: 0.06
+Nodes (56): buildDailyPlanMessage(), dayMonth(), effectiveDeadline(), executorKey(), inWorkTail(), isWithinPlanWindow(), moscowHm(), needsShipping() (+48 more)
 
-### Community 54 - "ozon-api.client.ts"
-Cohesion: 0.08
-Nodes (23): Catch, OzonApiExceptionFilter, Captured, OzonApiError, OzonErrorBody, CREDS, RESPONSE, editability() (+15 more)
+### Community 54 - "ozon-warehouse.service.ts"
+Cohesion: 0.12
+Nodes (16): editability(), isStale(), NOT_EDITABLE, RawWarehouse, sortForPicker(), toWarehouseStates(), WAREHOUSE_CACHE_TTL_MS, WarehouseState (+8 more)
 
 ### Community 55 - "scripts"
 Cohesion: 0.07
@@ -768,21 +739,21 @@ Nodes (5): Architecture Rules, Commands, Repository Guide, Verification, Workspa
 Cohesion: 0.20
 Nodes (8): API routes (prefix: `/order-photo`), Architecture, Commands, Data model, Environment, Key behaviors, Module structure, Граф знаний (graphify)
 
-### Community 59 - "PartnerAdminController"
-Cohesion: 0.23
-Nodes (9): PartnerAdminController, Controller, Get, Param, Post, Res, UploadedFiles, UseGuards (+1 more)
+### Community 59 - "TechSpecStorageService"
+Cohesion: 0.10
+Nodes (17): PartnerAdminController, Controller, Get, Param, Post, Res, UploadedFiles, UseGuards (+9 more)
 
 ### Community 60 - "package.json"
 Cohesion: 0.25
 Nodes (7): concurrently, devDependencies, concurrently, name, private, scripts, dev
 
 ### Community 61 - "ozon-attributes.ts"
-Cohesion: 0.11
-Nodes (25): buildExtraImages(), buildImportItem(), CatalogTemplateForImport, COLOR_CODE_BY_LABEL, DEFAULT_SIZES, dictAttr(), dictListAttr(), dictListAttrFromLabels() (+17 more)
+Cohesion: 0.05
+Nodes (49): DEFAULT_SIZE_DIMENSIONS, UpdateOzonCatalogTemplateInput, buildExtraImages(), buildImportItem(), buildOfferId(), CatalogTemplateForImport, chunk(), COLOR_CODE_BY_LABEL (+41 more)
 
 ### Community 62 - "metrika-analytics-sync.service.ts"
-Cohesion: 0.06
-Nodes (41): ExactWindowSnapshots, DatasetState, QualityReport, BatchStatus, DatasetOutcome, MetrikaAnalyticsSyncService, MetrikaReportsClient, day() (+33 more)
+Cohesion: 0.04
+Nodes (65): directReportsConfig, DirectSearchQuerySync, FetchLike, parseSearchQueryTsv(), SEARCH_QUERY_FIELDS, SearchQueryRow, bareAdId(), DirectSpendDetailSync (+57 more)
 
 ### Community 63 - "exclude"
 Cohesion: 0.25
@@ -797,64 +768,64 @@ Cohesion: 0.04
 Nodes (57): devDependencies, eslint, eslint-config-prettier, @eslint/eslintrc, @eslint/js, eslint-plugin-prettier, globals, jest (+49 more)
 
 ### Community 66 - "metrika-query-catalog.ts"
-Cohesion: 0.03
-Nodes (76): WindowInput, ctx, GOALS, registry, BEHAVIOR_EVENTS, BEHAVIOR_GOALS_PER_REQUEST, BehaviorEvent, behaviorGoalChunks() (+68 more)
+Cohesion: 0.04
+Nodes (67): WindowInput, ctx, GOALS, registry, BEHAVIOR_EVENTS, BEHAVIOR_GOALS_PER_REQUEST, BehaviorEvent, behaviorGoalChunks() (+59 more)
 
 ### Community 67 - "nest-cli.json"
 Cohesion: 0.33
 Nodes (5): collection, compilerOptions, deleteOutDir, $schema, sourceRoot
 
-### Community 69 - "growth-compute.ts"
-Cohesion: 0.09
-Nodes (54): computeEvaluation(), computeStatistics(), countValue(), evaluateMetric(), evaluateSegments(), factText(), fmtInt(), fmtPct() (+46 more)
+### Community 69 - "AnalyticsGrowthService"
+Cohesion: 0.12
+Nodes (9): AnalyticsGrowthService, cohortsFor(), INPUT, NOW, ORDERS, Row, AnalyticsChangeRecord, GrowthEvaluationSummary (+1 more)
 
 ### Community 70 - "12_PRODUCTION_ROLLOUT.md"
 Cohesion: 0.05
 Nodes (36): 10. МОМЕНТ ВКЛЮЧЕНИЯ — решение, 11. CONTROLLED ENABLE, 12. CONTROLLED FIRST RUN, 13. PRODUCTION RECONCILIATION: API = service = SQL, 14. ВСЕ 19 ДЕТЕКТОРОВ, 16. FACT / HYPOTHESIS / RECOMMENDATION, ЯЗЫК, ОТСУТСТВИЕ CAUSAL CLAIMS, 17. LIFECYCLE / DEDUPE / VERSIONING / RESOLVED / REOPEN — без искусственных данных, 18. SUPPRESSION / DIAGNOSTICS (+28 more)
 
 ### Community 71 - "gulian-outbox.service.ts"
-Cohesion: 0.10
-Nodes (13): GulianModule, Module, GulianOutboxProcessorService, RETRY_DELAYS_SECONDS, Injectable, GulianOutboxService, OrderForOutbox, Injectable (+5 more)
+Cohesion: 0.13
+Nodes (11): GulianModule, Module, GulianOutboxProcessorService, RETRY_DELAYS_SECONDS, Injectable, OrderForOutbox, GulianOrderPayload, GulianResponse (+3 more)
 
 ### Community 72 - "growth-sections.tsx"
 Cohesion: 0.06
 Nodes (66): ChangeCard(), ChangeDetail(), ChangeForm(), EMPTY, errorMessage(), EvaluationView(), GrowthTab(), KEYS (+58 more)
 
-### Community 73 - "AnalyticsGrowthService"
-Cohesion: 0.12
-Nodes (12): AnalyticsGrowthService, AnalyticsChangeRecord, GrowthEvaluationSummary, GrowthDashboardController, Controller, Get, HttpCode, Inject (+4 more)
+### Community 73 - "GrowthDashboardController"
+Cohesion: 0.21
+Nodes (8): GrowthDashboardController, Controller, Get, HttpCode, Inject, Param, Post, UseGuards
 
 ### Community 74 - "React + TypeScript + Vite"
 Cohesion: 0.50
 Nodes (3): Expanding the ESLint configuration, React Compiler, React + TypeScript + Vite
 
-### Community 76 - "marketplace.module.ts"
-Cohesion: 0.06
-Nodes (30): MarketplaceModule, Module, DEFAULT_SIZE_DIMENSIONS, OzonCatalogTemplateService, Injectable, UpdateOzonCatalogTemplateInput, OzonImportPollService, Injectable (+22 more)
+### Community 76 - "partner.module.ts"
+Cohesion: 0.14
+Nodes (5): MetrikaOrdersModule, Module, NOW, PartnerTokenGuard, Injectable
 
 ### Community 77 - "08_ANALYTICS_METRICS.md"
 Cohesion: 0.04
 Nodes (55): 10. CRM lifecycle normalization, 11. CRM lead semantics, 12. Accepted order semantics, 13. Cancel semantics, 14. Paid semantics, 16. V1 conversion contract — Site funnel, 17. CRM funnel conversions, 18. Ratio rules (+47 more)
 
-### Community 79 - "LeadController"
-Cohesion: 0.07
-Nodes (23): isGreetingStatus(), DtoPhotosFolder, DtoPhotosOrderNumber, IsString, IsUUID, MaxLength, MinLength, LeadController (+15 more)
+### Community 79 - "telegram-contacts.service.ts"
+Cohesion: 0.24
+Nodes (6): contactNames(), PendingTgContact, TelegramContactsService, TG_CONTACT_STATUSES, TgContactStatus, Injectable
 
 ### Community 80 - "auth.controller.ts"
-Cohesion: 0.10
-Nodes (16): AuthController, Controller, Get, Post, Throttle, UseGuards, AuthModule, Module (+8 more)
+Cohesion: 0.14
+Nodes (13): AuthController, Controller, Get, Post, Throttle, UseGuards, AuthModule, Module (+5 more)
 
 ### Community 81 - "06_PRODUCTION_ROLLOUT_PHASE_I_J.md"
 Cohesion: 0.04
 Nodes (44): 10. PHASE K/L — естественные события, 11. EXECUTOR_REPORT_PHASE_J, 12. Decision Gate, 13. Предварительная сверка PHASE I — 12.09.2026 12:29 MSK (read-only GET), 14. EXECUTOR_REPORT_PHASE_I — 12.09.2026 12:58 MSK, 15. EXECUTOR_REPORT_PHASE_J — 12.09.2026, 1. PHASE I — действие владельца, 1. RESULT (+36 more)
 
-### Community 82 - "ImageCardTemplateController"
-Cohesion: 0.16
-Nodes (10): ImageCardTemplateController, Controller, Delete, Get, Param, Post, Res, UploadedFile (+2 more)
+### Community 82 - "ImageCardTemplateService"
+Cohesion: 0.07
+Nodes (26): DtoCreateImageCardTemplate, DtoRect, DtoUpdateImageCardTemplate, IsBoolean, IsInt, IsObject, IsOptional, IsString (+18 more)
 
 ### Community 83 - "ozonProductCatalog.ts"
-Cohesion: 0.06
-Nodes (57): baseCodeOf(), BulkStockHistoryRow, BulkStockInput, BulkStockItem, BulkStockMode, BulkStockOperation, BulkStockPreview, BulkStockWarehouseInput (+49 more)
+Cohesion: 0.05
+Nodes (61): baseCodeOf(), BulkStockHistoryRow, BulkStockInput, BulkStockItem, BulkStockMode, BulkStockOperation, BulkStockPreview, BulkStockWarehouseInput (+53 more)
 
 ### Community 84 - "04_EVENT_MODEL_FIX_01.md"
 Cohesion: 0.05
@@ -869,8 +840,8 @@ Cohesion: 0.27
 Nodes (14): DtoOzonArchive, DtoOzonPriceItem, DtoOzonStockItem, DtoOzonUpdatePrices, DtoOzonUpdateStocks, ArrayNotEmpty, IsArray, IsBoolean (+6 more)
 
 ### Community 87 - "OrderDetail.tsx"
-Cohesion: 0.04
-Nodes (59): ordersApi, ClientTextFallback(), DeleteOrderModal(), Props, DispatchToExecutorModal(), PayoutInfo, Props, rub() (+51 more)
+Cohesion: 0.05
+Nodes (52): ClientTextFallback(), DispatchToExecutorModal(), PayoutInfo, Props, rub(), GreetingCopyButton(), GulianSyncBlock(), Props (+44 more)
 
 ### Community 88 - "insights-sections.tsx"
 Cohesion: 0.07
@@ -880,21 +851,21 @@ Nodes (39): errorMessage(), InsightCard(), InsightsTab(), KEYS, SuppressedSummar
 Cohesion: 0.06
 Nodes (31): 10. Тесты, 11. Сверка (reconciliation), 11a. Поведение (этап 10) — `/analytics/dashboard/behavior/*`, 11b. Рост и изменения (этап 11) — `/analytics/dashboard/growth/*`, 11c. Инсайты (этап 12) — `/analytics/dashboard/insights/*`, 12. Чего в V1 нет (намеренно), 1. Принципы, 2. Маршруты (+23 more)
 
-### Community 90 - "OzonPrintService"
-Cohesion: 0.17
-Nodes (10): buildOfferId(), colorCodeFor(), normalizeSlug(), slugify(), stripUnsafe(), ColorGroupInput, CreatePrintInput, OzonPrintService (+2 more)
+### Community 90 - "CanvasMonthPricingService"
+Cohesion: 0.12
+Nodes (10): CanvasMonthPricingService, mskMonthBounds(), mskMonthKey(), Injectable, CanvasProductionController, Controller, Get, HttpCode (+2 more)
 
 ### Community 91 - "approval-delivery.service.ts"
-Cohesion: 0.08
-Nodes (27): ApprovalDeliveryController, Controller, Param, Post, Res, UseGuards, ApprovalDeliveryService, DeliveryChannel (+19 more)
+Cohesion: 0.09
+Nodes (22): ApprovalDeliveryController, Controller, Param, Post, Res, UseGuards, ApprovalDeliveryService, DeliveryChannel (+14 more)
 
 ### Community 92 - "05_YANDEX_METRIKA_API_LIVE_SMOKE.md"
 Cohesion: 0.05
 Nodes (38): 10. GIT, 10. Если Counter API вернул 403, 11. Если Reports API работает, а цели расходятся, 12. Формат дополнения к отчёту, 13. Decision Gate, 14. Команда исполнителю, 15. Состояние на 11.09.2026 (исполнитель), 1. RESULT (+30 more)
 
 ### Community 93 - "MarketplaceAccountService"
-Cohesion: 0.09
-Nodes (18): ACCOUNT_INCLUDE, AccountRow, CreateAccountInput, MarketplaceAccountService, MarketplaceAccountView, Injectable, UpdateAccountInput, makeService() (+10 more)
+Cohesion: 0.11
+Nodes (15): ACCOUNT_INCLUDE, AccountRow, CreateAccountInput, MarketplaceAccountService, MarketplaceAccountView, Injectable, UpdateAccountInput, makeService() (+7 more)
 
 ### Community 94 - "11_PRODUCTION_ROLLOUT.md"
 Cohesion: 0.05
@@ -902,19 +873,19 @@ Nodes (37): 10. CONTROLLED ENABLE (требование 6), 11. РЕГИСТРА
 
 ### Community 95 - "behavior-compute.ts"
 Cohesion: 0.05
-Nodes (92): baseNotes(), BehaviorInput, comparable(), computeDevices(), computeErrors(), computeFunnel(), computeIssues(), computePages() (+84 more)
+Nodes (89): baseNotes(), BehaviorInput, comparable(), computeDevices(), computeErrors(), computeFunnel(), computeIssues(), computePages() (+81 more)
 
 ### Community 96 - "12_AUTOMATED_INSIGHTS — автоматические выводы и приоритизация сигналов"
 Cohesion: 0.06
 Nodes (35): 0. STATUS, 11. POLARITY, 12_AUTOMATED_INSIGHTS — автоматические выводы и приоритизация сигналов, 12. CROSS-METRIC CONTEXT, 15. FORM ERRORS, 19. STAGE 11 CHANGE EVALUATIONS AS INSIGHTS, 1. ЦЕЛЬ ЭТАПА, 20. INSIGHT LIFECYCLE (+27 more)
 
 ### Community 97 - "ClientsPage.tsx"
-Cohesion: 0.15
-Nodes (14): ClientContact, ClientContactPatch, clientContactsApi, ClientContactsResponse, ClientsPage, ClientDelivery(), Delivery, none (+6 more)
+Cohesion: 0.16
+Nodes (12): ClientContact, clientContactsApi, ClientsPage, ClientDelivery(), Delivery, none, CATEGORY_WORDS, ClientsPage() (+4 more)
 
-### Community 98 - "DtoCreateOrder"
-Cohesion: 0.04
-Nodes (50): DtoCreateCanvasItem, IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, Min (+42 more)
+### Community 98 - "order-photo.controller.ts"
+Cohesion: 0.02
+Nodes (85): DtoCreateCanvasItem, IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, Min (+77 more)
 
 ### Community 99 - "behavior-sections.tsx"
 Cohesion: 0.06
@@ -922,18 +893,18 @@ Nodes (54): Warning, DevicesBlock(), FunnelCard(), IssuesBlock(), QualityNotices
 
 ### Community 100 - "tshirt-partner-telegram.service.ts"
 Cohesion: 0.08
-Nodes (46): calcGulianPayout(), PayoutResult, buildPartnerCaption(), calcSettlement(), esc(), PartnerOrderData, PartnerOrderItem, PRINT_LOCATION_LABELS (+38 more)
+Nodes (43): calcGulianPayout(), PayoutResult, buildPartnerCaption(), calcSettlement(), esc(), PartnerOrderData, PartnerOrderItem, PRINT_LOCATION_LABELS (+35 more)
 
-### Community 101 - "review-reminder.service.ts"
-Cohesion: 0.08
-Nodes (31): ClientReviewService, PendingReviewRequest, REVIEW_MANUAL_QUEUED, reviewTelegramContact(), delivered, Injectable, isFreshForAutoReview(), isReviewReminderEligible() (+23 more)
+### Community 101 - "review-reminder-rules.ts"
+Cohesion: 0.10
+Nodes (20): isFreshForAutoReview(), isReviewReminderEligible(), isTrackedDelivery(), REVIEW_AFTER_PICKUP_MS, REVIEW_AUTOSEND_FRESH_MS, REVIEW_AUTOSEND_GRACE_MS, REVIEW_REMINDER_DELAY_MS, REVIEW_REMINDER_PICKUP_DELAY_MS (+12 more)
 
-### Community 102 - "printer-task.service.ts"
-Cohesion: 0.07
-Nodes (27): GREETING_STATUSES, PrinterTaskController, PrinterTaskQueueController, Controller, Get, HttpCode, Param, Post (+19 more)
+### Community 102 - "PrinterTaskService"
+Cohesion: 0.11
+Nodes (16): PrinterTaskController, PrinterTaskQueueController, Controller, Get, HttpCode, Param, Post, Query (+8 more)
 
 ### Community 103 - "shipment-reminder-rules.ts"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (11): buildShipmentReminder(), DEADLINE_METHODS, dueReminderStage(), hasDeadline(), hoursLeft(), SHIPMENT_REMINDER_STAGES_MS, ShipmentOrder, START (+3 more)
 
 ### Community 104 - "8. EXECUTOR_REPORT_FIX_01 — 11.09.2026"
@@ -941,16 +912,16 @@ Cohesion: 0.05
 Nodes (36): 10. GIT, 10. GIT, 1.1. Текущая страница конверсии, 1.2. Настоящий landingUrl, 1. RESULT, 1. RESULT, 1. Решение, 2. FIELD DECISION (+28 more)
 
 ### Community 105 - "OrdersTab.tsx"
-Cohesion: 0.06
-Nodes (47): OzonCrmOrderLink, OzonOrder, OzonOrderGroup, OzonOrderItem, ozonOrdersApi, OzonOrdersPage, APPROVED, BEFORE_PRODUCTION (+39 more)
+Cohesion: 0.07
+Nodes (39): OzonCrmOrderLink, OzonOrder, OzonOrderGroup, OzonOrderItem, ozonOrdersApi, OzonOrdersPage, marketplaceStage, stageCounts() (+31 more)
 
 ### Community 106 - "07_METRIKA_TO_ANALYTICS.md"
 Cohesion: 0.06
 Nodes (34): 10. Traffic source dataset, 11. UTM dataset, 12. Landing pages, 13. Devices, 14. Pages, 15. Query catalog, 16. Sampling / accuracy, 17. Timezone (+26 more)
 
-### Community 107 - "reports.service.ts"
-Cohesion: 0.12
-Nodes (23): orderMargin(), CostSettings, CANVAS, PHOTO, SETTINGS, TSHIRT, addExpense(), addOrder() (+15 more)
+### Community 107 - "ReportsService"
+Cohesion: 0.13
+Nodes (16): orderMargin(), CANVAS, PHOTO, SETTINGS, TSHIRT, addExpense(), addOrder(), buildPnl() (+8 more)
 
 ### Community 112 - "dispatcher.mjs"
 Cohesion: 0.11
@@ -972,9 +943,9 @@ Nodes (32): 0. STATUS, 10. METRIKA CLIENT, 11. DATA CONSISTENCY, 12. IDEMPOTENCY
 Cohesion: 0.06
 Nodes (31): 10. PHASE E — analytics backfill apply, 11. PHASE F — OAuth/API health, 12. PHASE G — worker initially OFF, 13. Проверка production enqueue, 14. PHASE H — включение worker, 15. Первый production worker check, 16. Не делать historical CRM order mass sync, 17. PHASE I — обязательные goals (+23 more)
 
-### Community 117 - "sticker.service.ts"
-Cohesion: 0.14
-Nodes (16): actualBalanceDue(), computePrepayment(), DEFAULT_PREPAY_RATE, Prepayment, buildPhotoItemLines(), buildTshirtItemLines(), drawInstagramIcon(), drawTelegramIcon() (+8 more)
+### Community 117 - "CarouselTab.tsx"
+Cohesion: 0.11
+Nodes (18): CarouselApplyResult, CarouselGroupStat, CarouselItem, CarouselItemKind, CarouselOverview, CarouselPlan, CarouselSettings, CarouselSummary (+10 more)
 
 ### Community 118 - "tools/orders.ts"
 Cohesion: 0.13
@@ -988,13 +959,13 @@ Nodes (77): AdsTab(), Cells(), pct(), QualityCard(), SearchQueriesCard(), TONE, 
 Cohesion: 0.08
 Nodes (24): 10. AnalyticsMetricsService production verification, 11. Traffic reconciliation, 12. CRM reconciliation, 13. P&L reconciliation, 14. Data-quality checks, 15. current cancellation naming check, 16. Performance, 17. Re-enable scheduler (+16 more)
 
-### Community 121 - "analytics-insights.service.ts"
-Cohesion: 0.04
-Nodes (75): Confounder, DataQualityFlag, MetricEvaluation, Verdict, observationCutoffOf(), ACTIVE, AnalyticsInsightsService, compareForFeed() (+67 more)
+### Community 121 - "AnalyticsInsightsService"
+Cohesion: 0.12
+Nodes (13): AnalyticsInsightsService, compareForFeed(), summarize(), Injectable, InsightRecord, InsightRunKind, InsightRunRecord, InsightsFeed (+5 more)
 
 ### Community 122 - "messenger-intent.service.ts"
-Cohesion: 0.07
-Nodes (32): DtoLinkSiteCode, DtoMessengerIntent, IsIn, IsOptional, IsString, IsUrl, Matches, MaxLength (+24 more)
+Cohesion: 0.10
+Nodes (24): DtoLinkSiteCode, DtoMessengerIntent, IsIn, IsOptional, IsString, IsUrl, Matches, MaxLength (+16 more)
 
 ### Community 123 - "05_YANDEX_METRIKA_API.md"
 Cohesion: 0.06
@@ -1004,9 +975,9 @@ Nodes (29): 10. HTTP timeout, 11. Ошибки API, 12. Smoke test №1 — до
 Cohesion: 0.07
 Nodes (27): P10. Холст — `/interer/holst`, P1. Где распечатать фото в Москве — `/gde-raspechatat-foto-v-moskve`, P2. Цены — `/ceny`, P3. Размеры и форматы фото — `/formaty`, P4. Печать фото А4 — `/catalog/foto-a4`, P5. Печать фото на документы — `/dokumenty`, P6. Печать фото онлайн с доставкой — `/onlayn`, P7. Бумага и качество — `/bumaga` (+19 more)
 
-### Community 125 - "DtoDeleteOrder"
-Cohesion: 0.40
-Nodes (4): DtoDeleteOrder, IsString, MaxLength, MinLength
+### Community 125 - "scenario.registry.ts"
+Cohesion: 0.22
+Nodes (11): DELIVERY_STEPS, NOTE_STEP, OPTIONAL, PHOTO_SCENARIO, TSHIRT_SCENARIO, ScenarioModule, Module, PRODUCTS (+3 more)
 
 ### Community 126 - "11_GROWTH_AND_EXPERIMENTS.md"
 Cohesion: 0.07
@@ -1036,17 +1007,17 @@ Nodes (28): Exception, ApprovalQueue, AsyncClient, Send explicitly requested app
 Cohesion: 0.08
 Nodes (26): 10. DEVICE_GAP / EVENT_NOT_MEASURED / STAGE 11 INCOMPARABLE / QUALITY (§ 15), 11. LANGUAGE / CAUSALITY (§ 16), 12. LIFECYCLE / DEDUPE / VERSIONS (§ 17), 13. SUPPRESSION / DIAGNOSTICS (§ 18), 14. STALE / GATES (§ 19–20), 15. SCHEDULER (§ 21), 16. METRIKA CALLS (§ 22) / REGRESSION 06/09/10/11 (§ 25), 17. PERFORMANCE (§ 24, production-контейнер) (+18 more)
 
-### Community 133 - "analytics-growth.service.ts"
+### Community 133 - "growth-compute.ts"
 Cohesion: 0.03
-Nodes (110): ChangeInput, ChangePatch, ChangeRow, EvaluationRow, GrowthServiceDeps, AudienceDefinitionDto, CreateChangeDto, ArrayMaxSize (+102 more)
+Nodes (157): ChangeInput, ChangePatch, ChangeRow, EvaluationRow, AudienceDefinitionDto, CreateChangeDto, ArrayMaxSize, ArrayMinSize (+149 more)
 
 ### Community 134 - "32. EXECUTOR_REPORT_STAGE13_RELIABILITY_SECURITY — 17.09.2026"
 Cohesion: 0.08
 Nodes (25): 32. EXECUTOR_REPORT_STAGE13_RELIABILITY_SECURITY — 17.09.2026, AUDIT, AUTH / PRIVACY, AUTO-UPDATE SAFETY, BACKUP / RESTORE, BUILD IDENTITY, CI/CD SAFETY, DEVIATIONS (+17 more)
 
-### Community 135 - "metrics-contract.ts"
-Cohesion: 0.03
-Nodes (127): arg(), main(), parseDays(), WindowData, InsightContext, PeriodComputation, CategoryPnl, ComparisonKey (+119 more)
+### Community 135 - "report-build.ts"
+Cohesion: 0.06
+Nodes (62): FinancialMetrics, LandingRow, ProductRow, SalesChannelRow, TrendPoint, biggestDropOff(), buildAnomalies(), buildCrmFunnel() (+54 more)
 
 ### Community 136 - "scripts"
 Cohesion: 0.06
@@ -1057,8 +1028,8 @@ Cohesion: 0.29
 Nodes (6): Выкатка: репозиторий → сервер, Как это устроено на сервере, Команды, Откат, Почему именно так, Чего в цепочке пока нет
 
 ### Community 138 - "canvas.pricing.ts"
-Cohesion: 0.12
-Nodes (20): CanvasModule, Module, CanvasPricingController, Controller, Get, PartnerSettingsModule, Module, calcCanvasUnitPrice() (+12 more)
+Cohesion: 0.16
+Nodes (15): CanvasPricingController, Controller, Get, calcCanvasUnitPrice(), calcCanvasUrgencyFee(), CANVAS_FRAME_LABELS, CANVAS_MATERIAL_LABELS, CANVAS_SIZES (+7 more)
 
 ### Community 139 - "24. EXECUTOR_REPORT_PRODUCTION_ROLLOUT"
 Cohesion: 0.11
@@ -1081,8 +1052,8 @@ Cohesion: 0.22
 Nodes (4): FRONTEND, NGINX_CONF, SRC, VITE_CONF
 
 ### Community 144 - "approval-render.service.ts"
-Cohesion: 0.10
-Nodes (21): Layers, service, side, ApprovalRenderService, backdropLayer(), Box, clientItemBanner(), escapeXml() (+13 more)
+Cohesion: 0.07
+Nodes (38): Layers, service, side, DPI_ACCEPTABLE, DPI_GOOD, estimateDpi(), formatCm(), formatSizeCm() (+30 more)
 
 ### Community 145 - "client-contact.ts"
 Cohesion: 0.15
@@ -1104,13 +1075,13 @@ Nodes (9): acquire_lock(), container_build(), log(), main(), parse_build(), roll
 Cohesion: 0.18
 Nodes (10): Итоги попытки, Как работает, Настройка, О чём стоит помнить, Ответ клиента и счёт, Первое сообщение клиенту, Переменные окружения, Почему отдельный процесс, а не CRM (+2 more)
 
-### Community 151 - "OpsStatusService"
-Cohesion: 0.09
-Nodes (26): CONDITION_CODES, ConditionCode, ConditionSeverity, OpsCondition, OpsInput, OpsStatus, OpsSubsystem, SUBSYSTEM_KEYS (+18 more)
+### Community 151 - "ops-status.service.ts"
+Cohesion: 0.06
+Nodes (38): GROWTH_ENABLED_ENV, growthEnabledFromEnv(), growthOptionsFromEnv(), truthy(), CONDITION_CODES, ConditionCode, ConditionSeverity, OpsCondition (+30 more)
 
-### Community 152 - "PrismaService"
-Cohesion: 0.07
-Nodes (13): ClientMessageOrder, ClientMessageService, Injectable, ClientGreetingService, Injectable, ReviewAudienceService, Injectable, ELIGIBLE_ROLES (+5 more)
+### Community 152 - "scenario.mapping.ts"
+Cohesion: 0.32
+Nodes (13): PAPER_LABEL, photoToOrder(), tshirtToOrder(), bool(), date(), deliveryOf(), noteOf(), num() (+5 more)
 
 ### Community 153 - "35. EXECUTOR_REPORT_STAGE11_PRODUCTION_ROLLOUT — 15–16.09.2026"
 Cohesion: 0.08
@@ -1120,9 +1091,9 @@ Nodes (23): 10. VERDICTS (§ 15–16) — A, факт / ожидание, 11. IN
 Cohesion: 0.12
 Nodes (19): constantTimeEqual(), readBearerToken(), readHeader(), SignedRequest, SiteLeadTokenGuard, stripPrefix(), Injectable, DtoCheckPhone (+11 more)
 
-### Community 155 - "telegram-update.service.ts"
-Cohesion: 0.08
-Nodes (22): buildPartnerButtons(), StickerModule, Module, CHANNEL_POST_CB, TelegramStickerController, Controller, Get, Param (+14 more)
+### Community 155 - "sticker.service.ts"
+Cohesion: 0.09
+Nodes (20): buildPhotoItemLines(), buildTshirtItemLines(), drawInstagramIcon(), drawTelegramIcon(), FONT_DIR, formatRub(), PRINT_LOCATION_LABELS, req (+12 more)
 
 ### Community 156 - "04_EVENT_MODEL.md"
 Cohesion: 0.07
@@ -1140,33 +1111,33 @@ Nodes (12): canvas, data, photo, s(), AdCampaignRow, AdDataQuality, AdGroupRow, 
 Cohesion: 0.12
 Nodes (13): DraftQueue, AsyncClient, Положить текст в поле ввода чата клиента — не отправляя. Зачем отдельно от…, Положить черновик. Итог — из закрытого списка, который знает CRM., Очередь черновиков: спросить у CRM, положить, отчитаться., Взять один черновик и положить. True — что-то сделали., save_draft(), FakeClient (+5 more)
 
-### Community 160 - "OzonShipmentController"
+### Community 160 - "metrika-goal-registry.ts"
 Cohesion: 0.21
-Nodes (8): OzonShipmentController, Controller, Get, HttpCode, Param, Post, Res, UseGuards
+Nodes (9): CANONICAL_GOAL_RULES, CanonicalGoalKey, CanonicalGoalRule, EXPECTED_GOAL_IDS, goalEventIdentifier(), matches(), REGISTRY_FIELD, REQUIRED_FOR_DIMENSION_DATASETS (+1 more)
 
 ### Community 161 - "01_CURRENT_STATE.md"
 Cohesion: 0.06
 Nodes (31): 1. Репозитории и стек, 2.1. Счётчик Метрики, 2.2. События (цели) — `apps/web/src/lib/metrika.ts`, `METRIKA_GOALS`, 2.3. Электронная коммерция, 2.4. Атрибуция, собираемая на сайте, 2.5. Путь заявки, 2. Сайт: что собирается и куда уходит, 3.1. Модели (`crm-new/prisma/schema.prisma`) (+23 more)
 
 ### Community 162 - "OzonCatalogController"
-Cohesion: 0.16
-Nodes (9): OzonCatalogController, Controller, Delete, Get, Param, Post, Query, UseGuards (+1 more)
+Cohesion: 0.05
+Nodes (35): DtoUpdateOzonCatalogTemplate, ArrayMaxSize, IsArray, IsBoolean, IsInt, IsObject, IsOptional, IsString (+27 more)
 
 ### Community 163 - "quality.ts"
 Cohesion: 0.18
 Nodes (18): answer(), int(), money(), per(), share(), table(), adAttribution, adEconomics (+10 more)
 
 ### Community 164 - "approval-ozon-chat.service.ts"
-Cohesion: 0.21
+Cohesion: 0.23
 Nodes (6): ApprovalOzonChatService, OzonChatStartResponse, Injectable, ozonChatId(), ozonSheetFileName(), customerChat
 
 ### Community 165 - "59. EXECUTOR_REPORT — 12.09.2026"
 Cohesion: 0.12
 Nodes (17): 10. DATA QUALITY, 12. TESTS, 13. PERFORMANCE (копия, через SSH-туннель), 14. FILES_CHANGED, 15. NEW FACTS (для этапа 09), 16. DEVIATIONS, 17. OPEN ISSUES, 1. RESULT (+9 more)
 
-### Community 166 - "canvas-item.service.ts"
-Cohesion: 0.06
-Nodes (34): CanvasItemService, canvasMoney(), Injectable, DtoUpdateItemOrder, IsBoolean, IsEnum, IsInt, IsOptional (+26 more)
+### Community 166 - "prisma.service.ts"
+Cohesion: 0.05
+Nodes (38): isListedCanvasSize(), CanvasItemService, canvasMoney(), Injectable, assertListedCanvasSize(), DtoUpdateCanvasItem, IsBoolean, IsIn (+30 more)
 
 ### Community 167 - "05_YANDEX_METRIKA_OAUTH_REAL_APP.md"
 Cohesion: 0.07
@@ -1181,8 +1152,8 @@ Cohesion: 0.12
 Nodes (14): Воронка CRM (crm), Воронка сайта (site, сопоставленная), Границы данных (immutable), Деньги, Жизненный цикл заказа (crm) — `deriveOrderLifecycle(order, statusHistory)`, Заказы и средний чек (crm), Качество данных, Методы сервиса (+6 more)
 
 ### Community 170 - "report-delivery.spec.ts"
-Cohesion: 0.06
-Nodes (39): Get, Param, Query, Res, AnalyticsReportService, REPORT_RETENTION_DAYS, REPORT_RETENTION_KEEP, ReportRow (+31 more)
+Cohesion: 0.05
+Nodes (42): AnalyticsReportController, Controller, Get, Param, Query, Res, UseGuards, AnalyticsReportService (+34 more)
 
 ### Community 171 - "ReviewQueue"
 Cohesion: 0.10
@@ -1197,8 +1168,8 @@ Cohesion: 0.12
 Nodes (21): analyticsApi, behaviorApi, get(), growthApi, insightsApi, params(), periodKey(), reportsApi (+13 more)
 
 ### Community 174 - "TshirtPartnerTelegramService"
-Cohesion: 0.18
-Nodes (5): COMMON, Env, Injectable, TshirtPartnerTelegramService, TelegramSendResult
+Cohesion: 0.17
+Nodes (6): buildPartnerButtons(), COMMON, Env, Injectable, TshirtPartnerTelegramService, TelegramSendResult
 
 ### Community 175 - "registry.ts"
 Cohesion: 0.16
@@ -1226,7 +1197,7 @@ Nodes (17): 1. Ключевое решение метода (требует по
 
 ### Community 181 - "CreateOrderForm.tsx"
 Cohesion: 0.04
-Nodes (62): partnerSettingsApi, baseSchema, canvasItemSchema, clearOrderDraft(), CreateOrderForm(), EMPTY_ORDER_FORM, FormValues, freeItemSchema (+54 more)
+Nodes (64): partnerSettingsApi, baseSchema, canvasItemSchema, clearOrderDraft(), CreateOrderForm(), EMPTY_ORDER_FORM, FormValues, freeItemSchema (+56 more)
 
 ### Community 182 - "ApprovalController"
 Cohesion: 0.16
@@ -1249,8 +1220,8 @@ Cohesion: 0.17
 Nodes (14): clampMm(), DeclaredSize, DEFAULT_WIDTH_MM, PrintSizeMm, realPrintSize(), SavedSource, usable(), clamp() (+6 more)
 
 ### Community 187 - ".credentials"
-Cohesion: 0.20
-Nodes (7): OzonProductCatalogController, Controller, Get, Param, Post, Query, UseGuards
+Cohesion: 0.11
+Nodes (19): DtoBulkStock, DtoBulkStockWarehouse, ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsInt, IsString (+11 more)
 
 ### Community 188 - "21. EXECUTOR_REPORT_PRODUCTION_ROLLOUT — 15.09.2026"
 Cohesion: 0.10
@@ -1269,28 +1240,28 @@ Cohesion: 0.22
 Nodes (9): 34. FIX_01 — PARTIAL PERIOD FUNNEL DROPOFF (15.09.2026), BEFORE / AFTER (production-данные 15.09 ~10:57 MSK, read-only через туннель; before = сборка HEAD 4d5a027, after = f2db719), GIT, IMPLEMENTATION, PRODUCTION_UNTOUCHED, READY_FOR_REVIEW, REGRESSION, ROOT_CAUSE (+1 more)
 
 ### Community 192 - "order-photo/canvas-addons.ts"
-Cohesion: 0.20
+Cohesion: 0.19
 Nodes (15): ADDON_LABELS, addonsClientPrice(), addonsContractorPrice(), addonsSummary(), CanvasAddons, canvasPositionMoney(), NO_ADDONS, nonNegative() (+7 more)
 
 ### Community 193 - "partner-api.controller.ts"
-Cohesion: 0.13
-Nodes (14): DtoPartnerStatus, IsString, FLOW_RANK, FROM_PARTNER, fromPartnerStatus(), mapPartnerStage(), PARTNER_SETTABLE_STATUSES, PARTNER_STAGE_MAP (+6 more)
+Cohesion: 0.08
+Nodes (29): actualBalanceDue(), computePrepayment(), DEFAULT_PREPAY_RATE, Prepayment, hasProductionItems(), NO_PRODUCTION_ITEMS_MESSAGE, OrderWithProductionItems, DtoPartnerStatus (+21 more)
 
 ### Community 194 - "sql.ts"
 Cohesion: 0.15
 Nodes (16): FORBIDDEN_FUNCTIONS, FORBIDDEN_KEYWORDS, FORBIDDEN_TABLES, GuardedQuery, guardSelect(), hasWord(), isRedactedColumn(), MAX_ROWS (+8 more)
 
-### Community 197 - "constants.ts"
-Cohesion: 0.07
-Nodes (38): byStatus(), StatusStepper(), DELIVERY_STYLES, DeliveryBadge(), Props, NEUTRAL, PLATFORM, Props (+30 more)
+### Community 197 - "ItemsTable.tsx"
+Cohesion: 0.16
+Nodes (13): EditState, ItemsTable(), TYPE_LABELS, EnumTypePaper, ItemPhoto, CountedPaperItem, mattePhotoCount(), PAPER_TYPE_STYLES (+5 more)
 
-### Community 198 - "MetrikaOrderOutboxService"
-Cohesion: 0.08
-Nodes (18): send(), isUniqueViolation(), MetrikaOrderOutboxService, OutboxCounters, OutboxDb, StatusTransition, Injectable, UNRESOLVED_STATUSES (+10 more)
+### Community 198 - "scenario-draft.service.ts"
+Cohesion: 0.19
+Nodes (10): DraftState, ScenarioDraftService, Injectable, FakeOrder, metrikaOutboxStub, READY_PHOTO, READY_TSHIRT, findProduct() (+2 more)
 
 ### Community 199 - "OzonCredentials"
-Cohesion: 0.12
-Nodes (6): humanize(), OzonApiClient, OzonCredentials, Injectable, OzonProductCatalogService, Injectable
+Cohesion: 0.09
+Nodes (8): amount(), OzonImportPollService, Injectable, OzonImportService, Injectable, OzonCredentials, OzonProductCatalogService, Injectable
 
 ### Community 200 - "marking-service.ts"
 Cohesion: 0.14
@@ -1301,7 +1272,7 @@ Cohesion: 0.09
 Nodes (21): OzonActionView, OzonCatalogProduct, OzonContentRating, OzonDemand, OzonImportAttributeBody, OzonProductCard, RawActionsResponse, RawAnalyticsResponse (+13 more)
 
 ### Community 202 - "ImageCardStorageService"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (5): ImageCardProcessorService, parseSnapshot(), Injectable, ImageCardStorageService, Injectable
 
 ### Community 203 - "metrika-sync.ts"
@@ -1310,23 +1281,23 @@ Nodes (36): arg(), args(), coverageCmd(), datasetsFromArgs(), flag(), fmt(), mai
 
 ### Community 204 - "OzonCrmOrderService"
 Cohesion: 0.15
-Nodes (10): OzonCrmOrderService, Injectable, OzonOrdersController, Controller, Get, Param, Query, Res (+2 more)
+Nodes (11): OzonCrmOrderService, Injectable, OzonOrdersController, Controller, Get, Param, Post, Query (+3 more)
 
-### Community 205 - "client-max.service.ts"
-Cohesion: 0.10
-Nodes (22): ClientMessageKind, ARRIVAL_NOTICE_FRESH_MS, ClientMaxService, MAX_CONFIRMATION_FRESH_MS, MAX_CONFIRMATION_STATUSES, MAX_GREETING_MAX_AGE_MS, MAX_READY_FRESH_MS, MAX_SHIPPED_FRESH_MS (+14 more)
+### Community 205 - ".item"
+Cohesion: 0.12
+Nodes (16): ClientMessageKind, ClientMaxService, PendingMaxMessage, NOW, reviewRow, Injectable, isMaxLink(), isMaxMarkStatus() (+8 more)
 
-### Community 206 - "tshirtSizeLabel"
-Cohesion: 0.24
-Nodes (12): deliveryLine(), escapeMarkdown(), GreetingData, greetingFor(), GreetingFormat, GreetingItem, itemsList(), money() (+4 more)
+### Community 206 - "greeting-message.ts"
+Cohesion: 0.29
+Nodes (11): deliveryLine(), escapeMarkdown(), GreetingData, greetingFor(), GreetingFormat, GreetingItem, itemsList(), money() (+3 more)
 
 ### Community 207 - "28. Required executor report"
 Cohesion: 0.11
 Nodes (19): 28. Required executor report, A/B CAPABILITY, API / UI, AUDIT, CHANGE REGISTRY, COMPARISON ENGINE, CONFOUNDERS, DATA MODEL (+11 more)
 
-### Community 208 - "ImageCardBatchService"
-Cohesion: 0.20
-Nodes (3): ImageCardBatchService, summarize(), Injectable
+### Community 208 - "DtoCreateImageCardBatch"
+Cohesion: 0.13
+Nodes (12): CARD_MODES, CardMode, DtoCreateImageCardBatch, ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional (+4 more)
 
 ### Community 210 - "03_HISTORICAL_BACKFILL.md"
 Cohesion: 0.10
@@ -1428,9 +1399,9 @@ Nodes (15): 10. TESTS, 11. SECURITY, 12. GIT, 13. NEW FACTS, 14. OPEN ISSUES, 1.
 Cohesion: 0.08
 Nodes (22): behaviorDevices — `MetrikaDailyBehaviorDevice`, behaviorEngagement — `MetrikaDailyDeviceEngagement`, behaviorLandings — `MetrikaDailyBehaviorLanding`, behaviorParams — `MetrikaDailyVisitParam`, behaviorPaths — `MetrikaDailyPathPage`, devices — `MetrikaDailyDevice`, goals — `MetrikaDailyGoal`, landings — `MetrikaDailyLanding` (+14 more)
 
-### Community 235 - "DtoUpdateOzonCatalogTemplate"
-Cohesion: 0.17
-Nodes (11): DtoUpdateOzonCatalogTemplate, ArrayMaxSize, IsArray, IsBoolean, IsInt, IsObject, IsOptional, IsString (+3 more)
+### Community 235 - "MessengerIntentOrderController"
+Cohesion: 0.20
+Nodes (8): MessengerIntentOrderController, MessengerIntentSiteController, Controller, HttpCode, Post, SkipThrottle, UseGuards, UseInterceptors
 
 ### Community 237 - "EXECUTOR_REPORT"
 Cohesion: 0.14
@@ -1449,8 +1420,8 @@ Cohesion: 0.15
 Nodes (11): Acquisition / Communication, Configurator — футболки, Configurator — холст, Ecommerce, Form, Lead — конверсия сайта, Order / Payment / Completion — бизнес-события (CRM), Product (+3 more)
 
 ### Community 241 - "ImageCardBatchController"
-Cohesion: 0.14
-Nodes (10): ImageCardBatchController, Controller, Delete, Get, Param, Post, Res, UploadedFile (+2 more)
+Cohesion: 0.09
+Nodes (13): ImageCardBatchController, Controller, Delete, Get, Param, Post, Res, UploadedFile (+5 more)
 
 ### Community 242 - "14. EXECUTOR_REPORT_STAGE13_PRODUCTION_ROLLOUT — 22.09.2026"
 Cohesion: 0.14
@@ -1473,8 +1444,8 @@ Cohesion: 0.18
 Nodes (9): A. CONFIGURED — событие в коде, цель есть, B. MISSING — событие в коде, цели нет, C. EXTRA / STALE — цель есть, кодом как JS-событие не отправляется, Дополнение 12.09.2026 12:29 (после первой CDP-загрузки; read-only GET), Итог, Как создать недостающие цели (для владельца), Сверка с манифестом этапа 04, Фактический список целей счётчика (API, 11.09.2026) (+1 more)
 
 ### Community 248 - "ozon-points.service.ts"
-Cohesion: 0.12
-Nodes (13): main(), ADDRESS_NOISE, addressWords(), InfoPoint, ListResponse, OzonPointsService, PointSearch, PublicPoint (+5 more)
+Cohesion: 0.09
+Nodes (14): OzonDeliveryClient, Injectable, main(), ADDRESS_NOISE, addressWords(), InfoPoint, ListResponse, OzonPointsService (+6 more)
 
 ### Community 249 - "Правила «Требует внимания» поведенческого слоя (этап 10, разделы 10–13)"
 Cohesion: 0.13
@@ -1485,8 +1456,8 @@ Cohesion: 0.20
 Nodes (10): 22. Тесты API client, A. Authorization header, B. Counter request, C. Reports request, D. 401, E. 403, F. 429, G. timeout/network failure (+2 more)
 
 ### Community 251 - "canvas-production-price.ts"
-Cohesion: 0.07
-Nodes (35): CANVAS_PASSED_STATUSES, CanvasMonthPricingService, CanvasMonthRegime, mskMonthBounds(), mskMonthKey(), Injectable, CanvasProductionController, Controller (+27 more)
+Cohesion: 0.15
+Nodes (22): CANVAS_PASSED_STATUSES, CanvasMonthRegime, CANVAS_MATERIAL_KIND_LABELS, CANVAS_PRODUCTION_PRICES, CANVAS_REGIME_EFFECTIVE_FROM, CANVAS_REGIME_LABELS, CANVAS_RETAIL_DISCOUNT, CANVAS_SIZE_KEYS (+14 more)
 
 ### Community 252 - "3. Что система должна уметь в конечном виде"
 Cohesion: 0.22
@@ -1516,9 +1487,9 @@ Nodes (7): 10.1. Маркетинговые данные хранятся в с�
 Cohesion: 0.29
 Nodes (7): 30. Tests, Failure isolation, Idempotency, Lock, Parser, Replacement, Timezone
 
-### Community 259 - "prisma.service.ts"
-Cohesion: 0.05
-Nodes (35): ArrivalNoticeService, buildArrivalNoticeText(), PendingArrivalNotice, Injectable, ClientDraftService, DRAFT_MAX_LENGTH, DRAFT_STATUSES, DraftStatus (+27 more)
+### Community 259 - "order-photo.module.ts"
+Cohesion: 0.03
+Nodes (74): ClientMessageOrder, ClientMessageService, Injectable, ARRIVAL_NOTICE_FRESH_MS, ArrivalNoticeService, buildArrivalNoticeText(), PendingArrivalNotice, Injectable (+66 more)
 
 ### Community 260 - "15_AI_ANALYTICS_REPORT.md"
 Cohesion: 0.15
@@ -1544,9 +1515,9 @@ Nodes (5): 23. Тесты, first-touch, если реализован, lead_subm
 Cohesion: 0.40
 Nodes (5): 23. Попытка live write по команде владельца — 12.09.2026 (POST не выполнялся), Read-only перепроверка кандидата на бою (12.09.2026, повторно), RESULT, Что нужно от владельца (одно действие), Что проверено
 
-### Community 266 - "scenario.registry.ts"
-Cohesion: 0.07
-Nodes (53): calcOrderTotal(), PricedItem, DELIVERY_STEPS, NOTE_STEP, OPTIONAL, PAPER_LABEL, photoToOrder(), PHOTO_SCENARIO (+45 more)
+### Community 266 - "scenario.types.ts"
+Cohesion: 0.20
+Nodes (18): detectProduct(), evaluateCondition(), evaluateScenario(), isFilled(), isStepRequired(), isStepVisible(), normalize(), pickRelevantAnswers() (+10 more)
 
 ### Community 267 - "13. Потоки данных"
 Cohesion: 0.50
@@ -1632,9 +1603,9 @@ Nodes (11): 17_ORDER_ORIGIN.md — происхождение заказа, Ан
 Cohesion: 0.17
 Nodes (11): Backend, D1 — фактическая дата оплаты: реализация, Frontend, Аналитика не менялась, Валидация даты и часовой пояс, Два бизнес-правила, которые теперь закреплены кодом и тестами, Проверки, Статус (+3 more)
 
-### Community 295 - "DtoUpdateOzonPrint"
-Cohesion: 0.17
-Nodes (11): DtoUpdateOzonPrint, ArrayMaxSize, IsArray, IsEnum, IsInt, IsOptional, IsString, IsUrl (+3 more)
+### Community 295 - "PrinterTaskBlock.tsx"
+Cohesion: 0.27
+Nodes (9): PrinterTask, printerTaskApi, PrinterTaskOverview, byName(), fileKey(), mb(), PrinterTaskBlock(), PrinterTaskModal() (+1 more)
 
 ### Community 296 - "50. EXECUTOR_REPORT_STAGE12_FIX01 — 16.09.2026"
 Cohesion: 0.15
@@ -1680,21 +1651,21 @@ Nodes (13): 39. TEST MATRIX — ОБЯЗАТЕЛЬНО, A. Determinism, B. Small
 Cohesion: 0.15
 Nodes (11): 1. Допущения (конфигурация, не «доказательство»), 2. Методы по виду метрики, 3. Правила вердикта (`growth-compute.ts`), 4. Созревание (`growth-maturity.ts`), 5. Что статистика не делает, Доли (siteLeadRate, formStartRate, formErrorRate, matchedAcceptedRate, leadToAcceptedRate, leadToPaidRate), Средние по заказам (paidAov), Статистика оценки «до / после» (этап 11): формулы, допущения, MDE, вердикты (+3 more)
 
-### Community 307 - "order-origin-metrics.spec.ts"
-Cohesion: 0.09
-Nodes (30): emptyCounts(), OriginBackfillPlan, OriginBackfillRow, OriginChange, OriginConflict, planOriginBackfill(), snapshotOf(), summaryOf() (+22 more)
+### Community 307 - "order-origin.ts"
+Cohesion: 0.13
+Nodes (19): emptyCounts(), OriginBackfillPlan, OriginBackfillRow, OriginChange, OriginConflict, planOriginBackfill(), snapshotOf(), summaryOf() (+11 more)
 
 ### Community 308 - "BACKUP_RESTORE_RUNBOOK — резервные копии и восстановление CRM (этап 13, раздел 14)"
 Cohesion: 0.18
 Nodes (10): 1. Что и как бэкапится сейчас, 2. Restore drill 17.09.2026 — evidence (шаги спецификации 1–7), 3.1 Восстановление во временную БД (проверка / разбор инцидента) — без остановки CRM, 3.2 Полное восстановление production (только при потере/порче данных, решение владельца), 3.3 Uploads (ТЗ-фото), 3. Процедура восстановления (runbook), 4. Проверки, которые стоит автоматизировать (предложение), 5. RPO / RTO (фактические) (+2 more)
 
-### Community 310 - "TelegramService"
-Cohesion: 0.06
-Nodes (20): LOCAL_AGENT_TASK_INCLUDE, ChannelPostService, PendingChannelPost, previewText(), Injectable, logger, proxyDispatcher(), resetTelegramProxyCache() (+12 more)
+### Community 310 - "PrismaService"
+Cohesion: 0.02
+Nodes (53): JwtPayload, JwtStrategy, Injectable, GulianOutboxService, Injectable, HealthController, Controller, GREETING_STATUSES (+45 more)
 
-### Community 311 - "analytics-period.ts"
-Cohesion: 0.17
-Nodes (30): stub(), calendarMonth(), customPeriod(), describePeriod(), inPeriod(), isCalendarMonth(), isPeriodPreset(), monthOf() (+22 more)
+### Community 311 - "order-origin-metrics.spec.ts"
+Cohesion: 0.36
+Nodes (8): order(), originPnl(), paid(), PERIOD, pnlRow(), settings, site(), T()
 
 ### Community 312 - "tools/marketplace.ts"
 Cohesion: 0.18
@@ -1717,8 +1688,8 @@ Cohesion: 0.20
 Nodes (8): 1. Общее, 2. Пороги (`insights-rules.ts`), 3. Таблица детекторов, 4. Правила уровня CRITICAL (закрытый список), 5. Генератор гипотез V1 (rule-based, только из сопутствующих фактов), 6. Генератор рекомендаций V1, Детекторы V1 и пороги движка сигналов (этап 12), Статус
 
 ### Community 317 - "order-cogs.ts"
-Cohesion: 0.14
-Nodes (18): calcOrderProfit(), forecastSalary(), kopecksToRub(), OrderProfit, OrderProfitInput, SHEET, DECLARED_PRINTS_PER_SHEET, HALF_SHEET_WORDS (+10 more)
+Cohesion: 0.13
+Nodes (20): calcOrderProfit(), forecastSalary(), kopecksToRub(), OrderProfit, OrderProfitInput, SHEET, DECLARED_PRINTS_PER_SHEET, HALF_SHEET_WORDS (+12 more)
 
 ### Community 318 - "webpush.ts"
 Cohesion: 0.23
@@ -1753,12 +1724,12 @@ Cohesion: 0.22
 Nodes (8): 1. Как миграции применяются в production, 2. Проверки 17.09.2026, 3. Стратегия отката миграций, 4. Риск «образ старше базы», 5. Concurrent deploy + tick, 6. Drift `SalaryPayment.updatedAt` (R3), MIGRATION_SAFETY — миграции Prisma и drift (этап 13, раздел 17; R3), Статус
 
 ### Community 326 - "OrderPhoto"
-Cohesion: 0.07
-Nodes (37): DeliveryView, FoundPoint, openPdf(), ozonDeliveryApi, Parcel, Quote, ShipmentStatus, BulkShipBar() (+29 more)
+Cohesion: 0.06
+Nodes (43): ordersApi, DeliveryView, FoundPoint, openPdf(), ozonDeliveryApi, Parcel, Quote, ShipmentStatus (+35 more)
 
-### Community 327 - "DtoParcel"
-Cohesion: 0.14
-Nodes (17): DtoBulkLabels, DtoCreateShipment, DtoFindPoint, DtoParcel, DtoSetDelivery, ArrayMaxSize, ArrayMinSize, IsArray (+9 more)
+### Community 327 - "OzonShipmentController"
+Cohesion: 0.09
+Nodes (25): DtoBulkLabels, DtoCreateShipment, DtoFindPoint, DtoParcel, DtoSetDelivery, ArrayMaxSize, ArrayMinSize, IsArray (+17 more)
 
 ### Community 328 - "22. FIX_01 ROLLOUT (правило 11.1 — окна измерения шагов)"
 Cohesion: 0.33
@@ -1807,10 +1778,6 @@ Nodes (5): 7.1 По умолчанию, 7.2 День недели, 7.3 Исто�
 ### Community 339 - "SECRET_ROTATION_RUNBOOK — секреты аналитического контура (этап 13, раздел 15; R1)"
 Cohesion: 0.25
 Nodes (7): 1. Результаты скана (без значений), 2. Классы секретов (значения не приводятся), 3. Правила обращения с секретами (действуют), 4. Обнаружено при аудите сервера (не секреты, но hardening), 5. Предложения (не выполнялись), SECRET_ROTATION_RUNBOOK — секреты аналитического контура (этап 13, раздел 15; R1), Статус
-
-### Community 340 - "ClientContactService"
-Cohesion: 0.20
-Nodes (3): Param, ClientContactService, Injectable
 
 ### Community 341 - "Отправка согласований в Telegram"
 Cohesion: 0.33
@@ -1864,9 +1831,9 @@ Nodes (3): 18.1 Profit quality, 18.2 Revenue/profit causality, 18. MONEY INSIGHT
 Cohesion: 0.67
 Nodes (3): 29.1 Auth, 29.2 Feature flag, 29. API
 
-### Community 354 - "salary.controller.ts"
-Cohesion: 0.06
-Nodes (32): DtoCreateBonus, IsInt, IsString, IsUUID, MaxLength, Min, MinLength, Type (+24 more)
+### Community 354 - "SalaryService"
+Cohesion: 0.05
+Nodes (30): DtoCreateBonus, IsInt, IsString, IsUUID, MaxLength, Min, MinLength, Type (+22 more)
 
 ### Community 355 - "Оформление и получение заказов"
 Cohesion: 0.29
@@ -1914,7 +1881,7 @@ Nodes (6): 4. ИЗВЕСТНЫЕ РИСКИ, КОТОРЫЕ НУЖНО ПРОВ�
 
 ### Community 366 - "AvitoService"
 Cohesion: 0.08
-Nodes (15): AvitoMessengerService, Injectable, AvitoAccount, AvitoChat, AvitoChatUser, AvitoMessage, AvitoNotConfiguredError, AvitoRating (+7 more)
+Nodes (17): AvitoMessengerService, Injectable, AvitoModule, Module, AvitoAccount, AvitoChat, AvitoChatUser, AvitoMessage (+9 more)
 
 ### Community 367 - "Отправление Ozon → заказ CRM → макет"
 Cohesion: 0.15
@@ -1969,7 +1936,7 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, declaration, esModuleInterop, lib, module, moduleResolution, noUncheckedIndexedAccess, outDir (+10 more)
 
 ### Community 383 - "client-reply.ts"
-Cohesion: 0.32
+Cohesion: 0.47
 Nodes (4): CORE, FILLER, isAffirmativeReply(), normalize()
 
 ### Community 384 - "Target Architecture"
@@ -1980,9 +1947,9 @@ Nodes (12): AI Contract, Analytics, Backend Module Shape, Decision, Delivery Con
 Cohesion: 0.50
 Nodes (3): Push-уведомления о заявках с сайта, Отправка, Проверка после обновления
 
-### Community 388 - ".createLeadTx"
+### Community 388 - "useOrderAutoAdvance.ts"
 Cohesion: 0.31
-Nodes (7): LeadItemInput, LeadMoneyError, LeadMoneyInput, LeadMoneyResult, MAX_POSITION_TOTAL, resolveLeadItemsMoney(), resolveLeadMoney()
+Nodes (6): Harness(), HarnessProps, Args, OrderAutoAdvance, successor(), useOrderAutoAdvance()
 
 ### Community 389 - "ad-spend-import.ts"
 Cohesion: 0.23
@@ -1990,19 +1957,19 @@ Nodes (10): main(), COLUMN_ALIASES, detectDelimiter(), mergeDuplicates(), Parsed
 
 ### Community 390 - "ozon-shipment.service.ts"
 Cohesion: 0.14
-Nodes (22): humanOzonError(), OzonDeliveryError, deepFind(), findPosting(), labelFromJson(), labelUrl(), plannedDeliveryAt(), postingStatus() (+14 more)
+Nodes (23): humanOzonError(), OzonDeliveryError, deepFind(), findPosting(), labelFromJson(), labelUrl(), plannedDeliveryAt(), postingStatus() (+15 more)
 
 ### Community 391 - "MarkingService"
 Cohesion: 0.17
 Nodes (3): MarketplacePort, MarkingService, LabelItem
 
 ### Community 392 - "DtoClientContactQuery"
-Cohesion: 0.22
-Nodes (12): DtoClientContactExport, DtoClientContactQuery, DtoUpdateClientContact, IsBoolean, IsInt, IsOptional, IsString, Max (+4 more)
+Cohesion: 0.12
+Nodes (19): ClientContactController, Controller, Get, Param, Query, Res, UseGuards, DtoClientContactExport (+11 more)
 
-### Community 393 - "approval.module.ts"
-Cohesion: 0.14
-Nodes (11): ApprovalModule, Module, ALLOWED_IMAGE, ALLOWED_PRINT, SavedImage, UploadedImage, PdfRasterService, PdfRasterUnavailableError (+3 more)
+### Community 393 - "ApprovalStorageService"
+Cohesion: 0.13
+Nodes (9): ALLOWED_IMAGE, ALLOWED_PRINT, ApprovalStorageService, SavedImage, Injectable, PdfRasterService, PdfRasterUnavailableError, run (+1 more)
 
 ### Community 394 - "catalog-import.ts"
 Cohesion: 0.22
@@ -2010,11 +1977,11 @@ Nodes (11): config, saved, store, cellText(), entryFromName(), importNationalCat
 
 ### Community 395 - "App.tsx"
 Cohesion: 0.03
-Nodes (104): AiAnswer, aiApi, AiHealth, salaryApi, tasksApi, TasksQuery, usersApi, AdminRoute() (+96 more)
+Nodes (96): AiAnswer, aiApi, AiHealth, authApi, salaryApi, tasksApi, TasksQuery, usersApi (+88 more)
 
 ### Community 396 - "CanvasItemsTable.tsx"
 Cohesion: 0.11
-Nodes (21): CanvasMonthRegime, canvasProductionApi, CanvasProductionPricing, CanvasProductionSize, CanvasItemsTable(), EditState, EMPTY, money() (+13 more)
+Nodes (22): CanvasMonthRegime, canvasProductionApi, CanvasProductionPricing, CanvasProductionSize, CanvasItemsTable(), EditState, EMPTY, money() (+14 more)
 
 ### Community 397 - "DtoUpdatePartnerSettings"
 Cohesion: 0.22
@@ -2029,8 +1996,8 @@ Cohesion: 0.22
 Nodes (8): Где что лежит, Зачем, Защита от торговли в минус, Как считается долг производству, Переключение, Прайс производства на холст: две системы расчёта, Статус, Что не делалось
 
 ### Community 400 - "metrika-orders.ts"
-Cohesion: 0.09
-Nodes (43): arg(), counterTimeZone(), flag(), fmt(), main(), openPrisma(), ORDER_SELECT, preview() (+35 more)
+Cohesion: 0.05
+Nodes (57): arg(), counterTimeZone(), flag(), fmt(), main(), openPrisma(), ORDER_SELECT, preview() (+49 more)
 
 ### Community 401 - "Скидка клиенту в рублях"
 Cohesion: 0.25
@@ -2040,33 +2007,29 @@ Nodes (7): Где видно, Где лежит, Отчёты, Правила, �
 Cohesion: 0.29
 Nodes (6): Границы, Зачем, Как это выглядит в работе, Миграция, Номер заказа с маркетплейса, Правило выбора
 
-### Community 403 - "ApprovalsBlock.tsx"
-Cohesion: 0.14
-Nodes (21): approvalsApi, ApprovalsBlock(), DELIVERY_ERRORS, deliveryText(), Props, SENDABLE_PLATFORMS, STATUS_LABELS, STATUS_STYLES (+13 more)
-
-### Community 404 - "order-photo.controller.ts"
-Cohesion: 0.05
-Nodes (59): HeaderRoleGuard, Inject, DASHBOARD_OPTIONS, DashboardOptions, NOW, DASHBOARD_CACHE_TTL_MS, DashboardCache, Entry (+51 more)
+### Community 404 - "roles.decorator.ts"
+Cohesion: 0.06
+Nodes (41): VALID, ago(), ENV, fakePrisma(), NOW, RequestUser, SIDES, APPROVAL_MAX_BYTES (+33 more)
 
 ### Community 407 - "Достоверность значений аналитики — 28.09.2026"
 Cohesion: 0.40
 Nodes (4): Достоверность значений аналитики — 28.09.2026, Изменение, Проверка исходных пробелов, Проверки
 
 ### Community 408 - "OzonShipmentService"
-Cohesion: 0.20
+Cohesion: 0.21
 Nodes (8): normalizePhone(), defaultParcel(), Parcel, clean(), declaredValue(), OzonShipmentService, Injectable, shipmentBlocker()
 
 ### Community 409 - "image-card-placement.ts"
+Cohesion: 0.11
+Nodes (27): MODE_COLORS, ASPECT_ALERT, CardTransform, clamp(), containFit(), DEFAULT_FILL, DEFAULT_TRANSFORM, isOutside() (+19 more)
+
+### Community 410 - ".constructor"
 Cohesion: 0.10
-Nodes (25): ASPECT_ALERT, CardTransform, clamp(), containFit(), DEFAULT_FILL, DEFAULT_TRANSFORM, isOutside(), MAX_SCALE (+17 more)
+Nodes (17): BULK_SHIP_LIMIT, bulkShipBlocker(), BulkShipCandidate, BulkShipItemResult, BulkShipResult, BulkShipService, Injectable, summarizeBulkShip() (+9 more)
 
-### Community 410 - "bulk-ship.service.ts"
-Cohesion: 0.24
-Nodes (8): BULK_SHIP_LIMIT, bulkShipBlocker(), BulkShipCandidate, BulkShipItemResult, BulkShipResult, BulkShipService, Injectable, summarizeBulkShip()
-
-### Community 411 - "ApprovalStorageService"
-Cohesion: 0.15
-Nodes (4): ApprovalStorageService, Injectable, MockupService, Injectable
+### Community 411 - "printer-task-text.ts"
+Cohesion: 0.38
+Nodes (5): buildPrinterTaskText(), DELIVERY_LABELS, deliveryLabel(), PAPER_LABELS, PrinterTaskOrder
 
 ### Community 412 - "ozon-unit-economics.service.ts"
 Cohesion: 0.13
@@ -2076,53 +2039,29 @@ Nodes (16): OzonProductTariffs, calculateUnitEconomics(), OzonTariffs, realSetti
 Cohesion: 0.18
 Nodes (8): fetch_images(), publish(), Скачать картинки в JPEG: сайт отдаёт webp, а его Telegram шлёт файлом, не фото.…, Отправить пост в канал. Картинки — альбомом с подписью, иначе текст., FakeClient, Msg, PublishTest, Публикация постов в канал: картинки альбомом, длинный текст отдельно, ошибки не…
 
-### Community 414 - "order-photo.service.ts"
-Cohesion: 0.05
-Nodes (41): ClientTelegram, ClientTelegramError, normalizeClientTelegram(), deadlineOnAccept(), DeadlineStartOrder, DEFAULT_DEADLINE_MS, URGENT_DEADLINE_MS, DtoAssignExecutor (+33 more)
+### Community 414 - "src/main.ts"
+Cohesion: 0.50
+Nodes (4): AppModule, Module, allowedOrigins(), bootstrap()
 
-### Community 415 - "DtoBulkStock"
-Cohesion: 0.15
-Nodes (12): DtoBulkStock, DtoBulkStockWarehouse, ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsInt, IsString (+4 more)
+### Community 416 - "metrika-report-fetcher.ts"
+Cohesion: 0.17
+Nodes (15): QueryResult, ReportQuery, ACCURACY_DEFAULT, ACCURACY_FULL, API_ROW_LIMIT, FetchedQuery, FetchMeta, mergeMeta() (+7 more)
 
-### Community 416 - "metrika-analytics.module.ts"
-Cohesion: 0.10
-Nodes (24): directReportsConfig, DirectSearchQuerySync, FetchLike, parseSearchQueryTsv(), SEARCH_QUERY_FIELDS, SearchQueryRow, bareAdId(), DirectSpendDetailSync (+16 more)
-
-### Community 417 - "OrderArchiveService"
-Cohesion: 0.19
-Nodes (5): OrderArchivePurgeService, Injectable, purgeAfterFrom(), OrderArchiveService, Injectable
-
-### Community 418 - "greeting-stuck.ts"
-Cohesion: 0.20
-Nodes (7): GREETING_ALERT_REPEAT_MS, GREETING_STUCK_AFTER_MS, GreetingAlarmInput, greetingStuckMessage(), shouldAlertGreetingStuck(), GreetingWatchdogService, Injectable
+### Community 418 - "greeting-watchdog.service.ts"
+Cohesion: 0.23
+Nodes (8): GREETING_MAX_AGE_MS, GREETING_ALERT_REPEAT_MS, GREETING_STUCK_AFTER_MS, GreetingAlarmInput, greetingStuckMessage(), shouldAlertGreetingStuck(), GreetingWatchdogService, Injectable
 
 ### Community 419 - "ApprovalService"
-Cohesion: 0.17
-Nodes (6): date, ApprovalService, Injectable, ApprovalSides, filledSides(), parseSides()
+Cohesion: 0.14
+Nodes (10): ApprovalService, Injectable, BY_LOCATION, missingSides(), requiredApprovalSides(), RequiredSides, SIDE_NAME, ApprovalSides (+2 more)
 
 ### Community 420 - "ClientHistoryBanner.tsx"
 Cohesion: 0.33
 Nodes (6): ClientHistory, clientHistoryApi, ClientHistoryBanner(), day(), plural(), past
 
-### Community 422 - "insights-fixture.spec-helper.spec.ts"
-Cohesion: 0.14
-Nodes (22): CohortData, computeConfounders(), Fx, GrowthEvaluation, DROP, QUIET, Row, ChangeContext (+14 more)
-
 ### Community 424 - "client-identity.ts"
 Cohesion: 0.12
 Nodes (26): ClientHistory, ClientHistoryOrder, ClientHistoryService, Injectable, alreadyAskedIdentities(), avitoChatKey(), clientIdentity(), ClientIdentitySource (+18 more)
-
-### Community 425 - "metrika-period-snapshot.service.ts"
-Cohesion: 0.16
-Nodes (10): METRIKA_SCOPE_COUNTER, PERIOD_PRESETS, PeriodPreset, describe(), BehaviorGoal, MetrikaPeriodSnapshotService, SnapshotsClient, BEHAVIOR_GOALS (+2 more)
-
-### Community 426 - "task-reminder-rules.ts"
-Cohesion: 0.13
-Nodes (17): isWithinPlanWindow(), DIGEST_HOUR, DIGEST_LAST_HOUR, DigestAssignee, DigestGroup, DigestTask, isTaskDueForReminder(), isWithinDigestWindow() (+9 more)
-
-### Community 427 - "DtoUpdateImageCardTemplate"
-Cohesion: 0.17
-Nodes (12): DtoCreateImageCardTemplate, DtoRect, DtoUpdateImageCardTemplate, IsBoolean, IsInt, IsObject, IsOptional, IsString (+4 more)
 
 ### Community 428 - "frontend/package.json"
 Cohesion: 0.25
@@ -2136,9 +2075,9 @@ Nodes (5): DtoPublishOzonPrints, ArrayMinSize, ArrayNotEmpty, IsArray, IsUUID
 Cohesion: 0.33
 Nodes (5): DtoOzonUpdateCardText, IsOptional, IsString, MaxLength, MinLength
 
-### Community 431 - "image-card-batch.service.ts"
-Cohesion: 0.12
-Nodes (20): DtoCreateImageCardBatch, ArrayMaxSize, IsArray, IsBoolean, IsIn, IsOptional, IsString, IsUUID (+12 more)
+### Community 431 - "image-cards.module.ts"
+Cohesion: 0.24
+Nodes (10): SourceLike, cardFileName(), cleanBaseName(), sniffSourceType(), sourceTypeByMime(), TRANSLIT, uniqueBaseName(), ALLOWED_TEMPLATE (+2 more)
 
 ### Community 432 - "label.ts"
 Cohesion: 0.26
@@ -2152,89 +2091,73 @@ Nodes (11): BytesIO, PrinterQueue, AsyncClient, Задание фотопеча�
 Cohesion: 0.22
 Nodes (8): DtoUpdateOzonUnitEconomics, IsIn, IsInt, IsNumber, IsOptional, Max, Min, Type
 
-### Community 437 - "DtoArchiveQuery"
-Cohesion: 0.17
-Nodes (11): DtoArchiveQuery, IsBoolean, IsEnum, IsInt, IsOptional, IsString, Max, MaxLength (+3 more)
-
-### Community 438 - "partner.module.ts"
-Cohesion: 0.09
-Nodes (16): PartnerModule, Module, PartnerOzonController, Controller, Get, Param, Res, UseGuards (+8 more)
+### Community 438 - "PartnerOzonController"
+Cohesion: 0.30
+Nodes (6): PartnerOzonController, Controller, Get, Param, Res, UseGuards
 
 ### Community 439 - "Аудит для ТЗ «Сквозная маркетинговая аналитика через MCP» — этап 0"
 Cohesion: 0.18
 Nodes (10): 1. Где что лежит, 2. Источники: реальный инструмент → что отдаёт → права → ограничения, 3. Цели Метрики (перепроверено), 4. CRM: что уже есть, 5. Расхождения и проблемы (на 26.11), 6. ТЗ против факта, 7. Предлагаемое минимальное расширение (без новых MCP), 8. Поисковые запросы (26.11) (+2 more)
 
-### Community 440 - "order-archive.service.spec.ts"
-Cohesion: 0.29
-Nodes (4): AsyncMock, ORDER, Stub, WhereArg
-
-### Community 441 - "image-card-template.service.ts"
-Cohesion: 0.15
-Nodes (7): describe(), ImageCardGenerationService, Injectable, isUsableArea(), parseRect(), ImageCardTemplateService, Injectable
+### Community 441 - "ImageCardGenerationService"
+Cohesion: 0.12
+Nodes (10): CARD_MANUAL_STATUSES, CardManualStatus, DtoUpdateImageCard, IsBoolean, IsIn, IsObject, IsOptional, describe() (+2 more)
 
 ### Community 442 - "AvitoController"
-Cohesion: 0.08
-Nodes (21): AvitoController, Controller, Get, Param, Post, Query, UseGuards, AvitoModule (+13 more)
+Cohesion: 0.09
+Nodes (19): AvitoController, Controller, Get, Param, Post, Query, UseGuards, DtoAvitoChatQuery (+11 more)
 
 ### Community 444 - "ozon-orders.service.ts"
 Cohesion: 0.04
-Nodes (49): OrderEventsModule, Module, Handler, OrderEventsService, SentToProductionEvent, Injectable, LOOKALIKE, MARKETPLACE_ARTICLE_PREFIXES (+41 more)
+Nodes (45): Handler, OrderEventsService, SentToProductionEvent, Injectable, LOOKALIKE, MARKETPLACE_ARTICLE_PREFIXES, matchesLineup(), normalizeArticle() (+37 more)
 
-### Community 445 - "LocalAgentTasksController"
-Cohesion: 0.15
-Nodes (13): DtoLocalAgentTaskAction, DtoLocalAgentTaskQuery, DtoLocalAgentTaskReport, IsEnum, IsString, MaxLength, LocalAgentTasksController, Controller (+5 more)
+### Community 445 - "LocalAgentTaskService"
+Cohesion: 0.12
+Nodes (14): DtoLocalAgentTaskAction, DtoLocalAgentTaskQuery, DtoLocalAgentTaskReport, IsEnum, IsString, MaxLength, LocalAgentTaskService, Injectable (+6 more)
 
 ### Community 446 - "marking-service — инструкция для агента"
 Cohesion: 0.20
 Nodes (9): marking-service — инструкция для агента, Архитектура, Важно для автосборки, Как добавить вкладку «Маркировка» в админку, Как подключить в другой проект, Тесты, Что делает (этап 1 — готово), Этап 2 — готово: коды под заказ и печать (+1 more)
 
 ### Community 447 - "ScenarioController"
-Cohesion: 0.13
-Nodes (13): DtoDetectProduct, IsString, MaxLength, DtoScenarioAnswers, IsObject, IsOptional, ScenarioController, Controller (+5 more)
+Cohesion: 0.23
+Nodes (7): ScenarioController, Controller, Get, Param, Post, UseGuards, findScenario()
 
 ### Community 448 - "production.ts"
 Cohesion: 0.29
 Nodes (6): approvalsStatus, partnerDispatch, productionCycle, productionLoad, productionTools, tasksOpen
 
-### Community 450 - "PartnerSettingsService"
-Cohesion: 0.10
-Nodes (16): hasProductionItems(), NO_PRODUCTION_ITEMS_MESSAGE, OrderWithProductionItems, PartnerOutboundService, Injectable, Get, PartnerSettingsService, AnyMock (+8 more)
+### Community 450 - "partner-settings.service.spec.ts"
+Cohesion: 0.33
+Nodes (4): AnyMock, call(), items, JULY
 
 ### Community 451 - "src/datamatrix.ts"
 Cohesion: 0.53
 Nodes (5): dataMatrixPng(), dataMatrixSvg(), GS, normalizeCode(), parseCode()
 
-### Community 452 - "direct-ad-cost.ts"
-Cohesion: 0.17
-Nodes (14): AdSpendDayRow, DIRECT_AD_BONUSES, DIRECT_AD_SOURCE, DIRECT_ADS_BONUS_CATEGORY, DIRECT_ADS_CATEGORY, DIRECT_VAT_RATE, DirectAdBonus, DirectAdDay (+6 more)
-
-### Community 453 - "DtoUpdateMockupTemplate"
-Cohesion: 0.20
-Nodes (12): DtoCreateMockupTemplate, DtoUpdateMockupTemplate, IsBoolean, IsEnum, IsInt, IsOptional, IsString, Matches (+4 more)
-
-### Community 454 - "DtoOzonColorGroup"
+### Community 452 - "reports.service.ts"
 Cohesion: 0.14
-Nodes (13): DtoOzonColorGroup, ArrayMinSize, ArrayNotEmpty, IsArray, IsEnum, IsInt, IsOptional, IsString (+5 more)
+Nodes (19): AdSpendDayRow, DIRECT_AD_BONUSES, DIRECT_AD_SOURCE, DIRECT_ADS_BONUS_CATEGORY, DIRECT_ADS_CATEGORY, DIRECT_VAT_RATE, DirectAdBonus, DirectAdDay (+11 more)
+
+### Community 453 - "MockupService"
+Cohesion: 0.14
+Nodes (14): UploadedImage, DtoCreateMockupTemplate, DtoUpdateMockupTemplate, IsBoolean, IsEnum, IsInt, IsOptional, IsString (+6 more)
 
 ### Community 455 - "MockupController"
-Cohesion: 0.18
-Nodes (9): MockupController, Controller, Delete, Get, Param, Res, UploadedFile, UseGuards (+1 more)
+Cohesion: 0.15
+Nodes (10): MockupController, Controller, Delete, Get, Param, Post, Res, UploadedFile (+2 more)
 
 ### Community 456 - "OzonPhotoStorageService"
 Cohesion: 0.12
 Nodes (13): OzonPhotoStorageService, Injectable, OzonPhotoController, Controller, Get, Param, Post, Req (+5 more)
 
 ### Community 457 - ".createOrder"
+Cohesion: 0.06
+Nodes (40): buildCommunicationUrl(), buildMaxUrl(), DEFAULT_MAX_LINK_TEMPLATE, formatPhoneForDisplay(), normalizePhone(), validateCommunicationValue(), DtoUpdateOrder, IsBoolean (+32 more)
+
+### Community 460 - "metrika-order-outbox-processor.service.ts"
 Cohesion: 0.10
-Nodes (24): buildCommunicationUrl(), buildMaxUrl(), DEFAULT_MAX_LINK_TEMPLATE, formatPhoneForDisplay(), normalizePhone(), validateCommunicationValue(), DtoUpdateOrder, IsBoolean (+16 more)
-
-### Community 459 - "DtoPhotosShortfall"
-Cohesion: 0.16
-Nodes (10): DtoPhotosShortfall, IsInt, IsUUID, Max, Min, Type, NoteWithShortfall, photosShortfall (+2 more)
-
-### Community 460 - "metrika-order-outbox-processor.spec.ts"
-Cohesion: 0.20
-Nodes (10): ClaimedRow, at(), earlier(), harness(), HarnessOptions, HistoryRow, ORDER, Row (+2 more)
+Nodes (17): MetrikaApiError, ClaimedRow, MetrikaOrderOutboxProcessorService, ProcessorOptions, ProcessOutcome, RETRY_DELAYS_SECONDS, Injectable, at() (+9 more)
 
 ### Community 463 - "Маркировка «Честный знак» — простыми словами"
 Cohesion: 0.33
@@ -2244,9 +2167,9 @@ Nodes (5): Как этим пользоваться на складе, Марк�
 Cohesion: 0.12
 Nodes (17): CrptOptions, Json, csptestArgs(), CsptestOptions, CsptestSigner, QueueSigner, SignerPort, SignRequest (+9 more)
 
-### Community 466 - "image-card-generation.service.ts"
-Cohesion: 0.09
-Nodes (20): CARD_MODES, CardMode, BULK_ACTIONS, BulkAction, DtoBulkCards, ArrayMaxSize, ArrayNotEmpty, IsArray (+12 more)
+### Community 466 - "DtoBulkCards"
+Cohesion: 0.20
+Nodes (8): BULK_ACTIONS, BulkAction, DtoBulkCards, ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsUUID
 
 ### Community 467 - "login_steps.py"
 Cohesion: 0.36
@@ -2265,100 +2188,48 @@ Cohesion: 0.27
 Nodes (5): ReportsController, Controller, Get, Query, UseGuards
 
 ### Community 475 - "OzonCarouselController"
-Cohesion: 0.31
+Cohesion: 0.27
 Nodes (6): OzonCarouselController, Controller, Get, Param, Post, UseGuards
 
-### Community 476 - "PartnerApiController"
-Cohesion: 0.36
-Nodes (6): PartnerApiController, Controller, Get, Param, Res, UseGuards
-
-### Community 477 - "DtoUpdateCanvasItem"
-Cohesion: 0.20
-Nodes (9): DtoUpdateCanvasItem, IsBoolean, IsIn, IsInt, IsOptional, IsString, MaxLength, Min (+1 more)
-
-### Community 478 - "tasks.module.ts"
-Cohesion: 0.24
-Nodes (4): LocalAgentTokenGuard, Injectable, TasksModule, Module
-
 ### Community 479 - "order-lifecycle.ts"
-Cohesion: 0.36
-Nodes (7): ACCEPTED_STATUSES, deriveOrderLifecycle(), LifecycleOrder, h(), order(), T(), isRevenueRealized()
-
-### Community 480 - "ops-status.service.spec.ts"
-Cohesion: 0.25
-Nodes (6): DbState, evaluationQueries, EvaluationRow, fakePrisma(), NOW, service()
-
-### Community 481 - "ClientContactController"
-Cohesion: 0.28
-Nodes (6): ClientContactController, Controller, Get, Query, Res, UseGuards
+Cohesion: 0.33
+Nodes (8): ACCEPTED_STATUSES, deriveOrderLifecycle(), LifecycleOrder, h(), order(), T(), isRevenueRealized(), recognitionDate()
 
 ### Community 482 - "task-reminder.service.spec.ts"
 Cohesion: 0.25
 Nodes (7): AsyncMock, AT_TEN, BEFORE_TEN, createStub(), LATE_NIGHT, setup(), Stub
 
-### Community 483 - "AdPerformanceController"
-Cohesion: 0.29
-Nodes (6): AdPerformanceController, Controller, Inject, UseGuards, AdPerformanceService, Injectable
+### Community 483 - "analytics-dashboard.controller.ts"
+Cohesion: 0.06
+Nodes (41): AdPerformanceController, Controller, Inject, UseGuards, AdPerformanceService, Injectable, HeaderRoleGuard, Inject (+33 more)
 
-### Community 484 - "DtoUpdateApproval"
-Cohesion: 0.29
-Nodes (6): DtoUpdateApproval, IsEnum, IsObject, IsOptional, IsString, MaxLength
-
-### Community 485 - "DtoSaveDraft"
-Cohesion: 0.33
-Nodes (5): DtoSaveDraft, IsObject, IsOptional, IsString, MaxLength
+### Community 485 - "scenario.controller.ts"
+Cohesion: 0.13
+Nodes (14): DtoDetectProduct, IsString, MaxLength, DtoSaveDraft, IsObject, IsOptional, IsString, MaxLength (+6 more)
 
 ### Community 486 - "CreateReportDto"
 Cohesion: 0.40
 Nodes (4): CreateReportDto, IsIn, IsOptional, IsString
 
-### Community 487 - "DtoCreateOzonCrmOrder"
-Cohesion: 0.40
-Nodes (4): DtoCreateOzonCrmOrder, IsOptional, IsString, MaxLength
-
-### Community 488 - "DtoBulkShip"
-Cohesion: 0.40
-Nodes (5): DtoBulkShip, ArrayMaxSize, ArrayMinSize, IsArray, IsUUID
-
-### Community 489 - "DtoSetClientTelegram"
-Cohesion: 0.40
-Nodes (4): DtoSetClientTelegram, IsOptional, IsString, MaxLength
-
-### Community 490 - "DtoSetShipmentLead"
-Cohesion: 0.40
-Nodes (4): DtoSetShipmentLead, IsOptional, IsString, ValidateIf
-
-### Community 491 - "fullDate"
-Cohesion: 0.60
-Nodes (3): nextOrderNumber(), ORDER_NUMBER_LOCK, fullDate()
-
-### Community 492 - "local-agent-report.ts"
-Cohesion: 0.70
-Nodes (3): buildLocalAgentReportMessage(), escapeAndTruncateForTelegram(), localAgentName()
-
-### Community 494 - "SetClientPaidAt"
-Cohesion: 0.50
-Nodes (3): SetClientPaidAt, IsString, IsNotEmpty
-
 ## Knowledge Gaps
 - **3921 isolated node(s):** `name`, `version`, `private`, `type`, `description` (+3916 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **35 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `PrismaService` connect `PrismaService` to `metrics-compute.ts`, `DtoUpdateUser`, `approval.service.ts`, `order-archive.service.ts`, `DtoCreateExpense`, `ozon-carousel.service.ts`, `ozon-crm-order.service.ts`, `ozon-bulk-stock.service.ts`, `metrika-dates.ts`, `tasks.controller.ts`, `analytics-metrics.service.ts`, `PushService`, `DiskCleanupService`, `lead-alert.service.ts`, `ad-performance.service.ts`, `daily-plan-rules.ts`, `ozon-api.client.ts`, `SitePhotosService`, `gulian-outbox.service.ts`, `AnalyticsGrowthService`, `marketplace.module.ts`, `LeadController`, `auth.controller.ts`, `OzonPrintService`, `approval-delivery.service.ts`, `MarketplaceAccountService`, `behavior-compute.ts`, `DtoCreateOrder`, `tshirt-partner-telegram.service.ts`, `review-reminder.service.ts`, `printer-task.service.ts`, `shipment-reminder-rules.ts`, `reports.service.ts`, `sticker.service.ts`, `analytics-insights.service.ts`, `messenger-intent.service.ts`, `retention.spec.ts`, `analytics-growth.service.ts`, `metrics-contract.ts`, `approval-render.service.ts`, `client-contact.ts`, `OpsStatusService`, `telegram-update.service.ts`, `approval-ozon-chat.service.ts`, `canvas-item.service.ts`, `report-delivery.spec.ts`, `partner-api.controller.ts`, `MetrikaOrderOutboxService`, `OzonCredentials`, `ImageCardStorageService`, `metrika-sync.ts`, `OzonCrmOrderService`, `client-max.service.ts`, `ImageCardBatchService`, `ozon-points.service.ts`, `canvas-production-price.ts`, `prisma.service.ts`, `scenario.registry.ts`, `TelegramService`, `analytics-period.ts`, `ClientContactService`, `salary.controller.ts`, `salary-integrity.spec.ts`, `AvitoService`, `ozon-shipment.service.ts`, `metrika-orders.ts`, `order-photo.controller.ts`, `image-card-placement.ts`, `bulk-ship.service.ts`, `ApprovalStorageService`, `ozon-unit-economics.service.ts`, `order-photo.service.ts`, `metrika-analytics.module.ts`, `OrderArchiveService`, `greeting-stuck.ts`, `OzonDeliveryClient`, `insights-fixture.spec-helper.spec.ts`, `client-identity.ts`, `metrika-period-snapshot.service.ts`, `task-reminder-rules.ts`, `image-card-batch.service.ts`, `partner.module.ts`, `order-archive.service.spec.ts`, `image-card-template.service.ts`, `AvitoController`, `ImageCardRenderService`, `ozon-orders.service.ts`, `PartnerSettingsService`, `DtoUpdateMockupTemplate`, `metrika-order-outbox-processor.spec.ts`, `LocalAgentTaskService`, `TasksService`, `image-card-generation.service.ts`, `MetrikaOrderOutboxProcessorService`, `DailyPlanService`, `tasks.module.ts`, `ops-status.service.spec.ts`, `task-reminder.service.spec.ts`?**
+- **Why does `PrismaService` connect `PrismaService` to `metrics-compute.ts`, `DtoUpdateUser`, `approval.service.ts`, `order-archive.service.ts`, `expenses.controller.ts`, `ozon-carousel.service.ts`, `ozon-crm-order.service.ts`, `ozon-bulk-stock.service.ts`, `metrika-api.client.ts`, `analytics-period.ts`, `tasks.controller.ts`, `order-photo.service.ts`, `app.module.ts`, `PushService`, `insights-engine.ts`, `DiskCleanupService`, `marketplace.module.ts`, `ad-performance.service.ts`, `daily-plan-rules.ts`, `ozon-warehouse.service.ts`, `TechSpecStorageService`, `ozon-attributes.ts`, `metrika-analytics-sync.service.ts`, `SitePhotosService`, `AnalyticsGrowthService`, `gulian-outbox.service.ts`, `partner.module.ts`, `telegram-contacts.service.ts`, `auth.controller.ts`, `ImageCardTemplateService`, `CanvasMonthPricingService`, `approval-delivery.service.ts`, `MarketplaceAccountService`, `behavior-compute.ts`, `order-photo.controller.ts`, `tshirt-partner-telegram.service.ts`, `shipment-reminder-rules.ts`, `ReportsService`, `AnalyticsInsightsService`, `messenger-intent.service.ts`, `retention.spec.ts`, `growth-compute.ts`, `approval-render.service.ts`, `client-contact.ts`, `ops-status.service.ts`, `sticker.service.ts`, `OzonCatalogController`, `prisma.service.ts`, `report-delivery.spec.ts`, `partner-api.controller.ts`, `scenario-draft.service.ts`, `metrika-sync.ts`, `OzonCrmOrderService`, `ImageCardBatchController`, `ozon-points.service.ts`, `canvas-production-price.ts`, `order-photo.module.ts`, `ClientContactService`, `SalaryService`, `salary-integrity.spec.ts`, `AvitoService`, `ozon-shipment.service.ts`, `metrika-orders.ts`, `PartnerStatusPollService`, `roles.decorator.ts`, `image-card-placement.ts`, `.constructor`, `ozon-unit-economics.service.ts`, `greeting-watchdog.service.ts`, `client-identity.ts`, `image-cards.module.ts`, `PartnerOzonController`, `ImageCardGenerationService`, `ImageCardRenderService`, `ozon-orders.service.ts`, `partner-settings.service.spec.ts`, `reports.service.ts`, `MockupService`, `.createOrder`, `metrika-order-outbox-processor.service.ts`, `task-reminder.service.spec.ts`, `analytics-dashboard.controller.ts`?**
   _High betweenness centrality (0.106) - this node is a cross-community bridge._
-- **Why does `Header()` connect `OzonCrmOrderService` to `MarketplacePage.tsx`, `report-delivery.spec.ts`?**
-  _High betweenness centrality (0.095) - this node is a cross-community bridge._
-- **Why does `Roles()` connect `Roles` to `DtoUpdateUser`, `DtoCreateExpense`, `PeriodQuery`, `order-photo.controller.ts`, `OpsStatusService`, `MarketplaceController`, `OzonShipmentController`, `tasks.controller.ts`, `OzonCatalogController`, `PushService`, `DtoUpdateImageCardTemplate`, `ApprovalController`, `AvitoController`, `.credentials`, `PartnerAdminController`, `ScenarioController`, `DtoUpdateMockupTemplate`, `MockupController`, `OzonPhotoStorageService`, `AnalyticsGrowthService`, `OzonCrmOrderService`, `ImageCardTemplateController`, `AiService`, `ReportsController`, `OzonCarouselController`, `ClientContactController`, `salary.controller.ts`, `AdPerformanceController`, `printer-task.service.ts`, `ImageCardBatchController`, `messenger-intent.service.ts`, `canvas-production-price.ts`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `Header()` connect `OzonCrmOrderService` to `report-delivery.spec.ts`, `CarouselTab.tsx`?**
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **Why does `Roles()` connect `Roles` to `DtoUpdateUser`, `DtoClientContactQuery`, `expenses.controller.ts`, `PeriodQuery`, `roles.decorator.ts`, `ops-status.service.ts`, `MarketplaceController`, `tasks.controller.ts`, `OzonCatalogController`, `report-delivery.spec.ts`, `ApprovalController`, `AvitoController`, `.credentials`, `TechSpecStorageService`, `ScenarioController`, `MockupController`, `OzonPhotoStorageService`, `GrowthDashboardController`, `OzonShipmentController`, `OzonCrmOrderService`, `ImageCardTemplateService`, `AiService`, `ReportsController`, `CanvasMonthPricingService`, `OzonCarouselController`, `order-photo.controller.ts`, `analytics-dashboard.controller.ts`, `SalaryService`, `scenario.controller.ts`, `PrinterTaskService`, `MessengerIntentOrderController`, `ImageCardBatchController`, `canvas-production-price.ts`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _3921 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `metrics-compute.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.0493221131369799 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.034716281722269746 - nodes in this community are weakly interconnected._
 - **Should `types/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.030888491353607633 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.028338342636324603 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.03508771929824561 - nodes in this community are weakly interconnected._

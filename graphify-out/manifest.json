@@ -6330,8 +6330,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task-text.spec.ts": {
-    "mtime": 1796921054.9421637,
-    "ast_hash": "c9f05267f358b216f598ead1d456d6b5",
+    "mtime": 1796922104.6489985,
+    "ast_hash": "804d79b8d15776ca989b77d3812127bb",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task-text.ts": {
@@ -6350,8 +6350,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.ts": {
-    "mtime": 1796920917.9712162,
-    "ast_hash": "5e7c5b17695b23730437cdcc6f3ed8d6",
+    "mtime": 1796922176.5126293,
+    "ast_hash": "92e4961345cfceca8b5396bd80e1176d",
     "semantic_hash": ""
   },
   "frontend/src/api/printerTask.ts": {
@@ -6360,8 +6360,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/PrinterTaskBlock.tsx": {
-    "mtime": 1796921026.6028335,
-    "ast_hash": "b384ba8bde8d7aa2eb1441cf6744b8d7",
+    "mtime": 1796922064.017391,
+    "ast_hash": "3d3a9fc7831335c39586685b20932160",
     "semantic_hash": ""
   },
   "greeter/printer_queue.py": {
@@ -6372,6 +6372,11 @@
   "greeter/test_printer_queue.py": {
     "mtime": 1796920985.433658,
     "ast_hash": "4cd10fdb47f62df983350351cbdef5d5",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/printer-task.service.spec.ts": {
+    "mtime": 1796922152.6523812,
+    "ast_hash": "38177d5e6bab48d25f46959177510060",
     "semantic_hash": ""
   }
 }

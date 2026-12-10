@@ -7,7 +7,11 @@ describe('buildPrinterTaskText', () => {
       isUrgent: false,
       deliveryMethod: 'OZON_PVZ',
       items: [
-        { formatPaper: 'Печать фото в стиле Polaroid', typePaper: 'GLOSS', quantity: 33 },
+        {
+          formatPaper: 'Печать фото в стиле Polaroid',
+          typePaper: 'GLOSS',
+          quantity: 33,
+        },
       ],
     });
     expect(text).toBe(

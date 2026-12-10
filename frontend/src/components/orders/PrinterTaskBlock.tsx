@@ -32,6 +32,17 @@ function byName(a: File, b: File) {
   return a.name.localeCompare(b.name, "ru", { numeric: true });
 }
 
+/** Папка из того же выбора: путь внутри неё, иначе имя и размер. */
+function fileKey(f: File) {
+  return `${f.webkitRelativePath || f.name}|${f.size}`;
+}
+
+/**
+ * Предел одного файла. Сервер принимает 30 МБ на запрос вместе с обвязкой
+ * формы — оставляем запас, чтобы nginx не отказал непонятной ошибкой.
+ */
+const MAX_FILE_BYTES = 29 * 1024 * 1024;
+
 export function PrinterTaskBlock({ orderId }: { orderId: string }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -114,6 +125,9 @@ function PrinterTaskModal({
   const [progress, setProgress] = useState<string | null>(null);
   const filesRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
+  // Состояние обновляется не сразу: быстрый двойной клик успел бы создать
+  // два задания, и подрядчик получил бы заказ дважды.
+  const sendingRef = useRef(false);
   const busy = progress !== null;
   const total = files.reduce((s, f) => s + f.size, 0);
 
@@ -121,10 +135,26 @@ function PrinterTaskModal({
     if (!list) return;
     // Из папки берём только картинки и PDF: служебные файлы (Thumbs.db,
     // desktop.ini) подрядчику не нужны.
-    const picked = Array.from(list).filter((f) =>
+    const images = Array.from(list).filter((f) =>
       /\.(jpe?g|png|tiff?|pdf|psd|webp|heic)$/i.test(f.name),
     );
-    setFiles((prev) => [...prev, ...picked].sort(byName));
+    // Слишком большой файл сервер не примет — говорим сразу, а не после
+    // того, как половина заказа уже загрузилась.
+    const tooBig = images.filter((f) => f.size > MAX_FILE_BYTES);
+    if (tooBig.length > 0) {
+      toast.error(
+        `Больше ${mb(MAX_FILE_BYTES)} не отправить: ${tooBig
+          .slice(0, 3)
+          .map((f) => f.name)
+          .join(", ")}${tooBig.length > 3 ? ` и ещё ${tooBig.length - 3}` : ""}`,
+      );
+    }
+    const picked = images.filter((f) => f.size <= MAX_FILE_BYTES);
+    setFiles((prev) => {
+      // Одну и ту же папку выбрали дважды — дубли подрядчику не нужны.
+      const seen = new Set(prev.map(fileKey));
+      return [...prev, ...picked.filter((f) => !seen.has(fileKey(f)))].sort(byName);
+    });
   };
 
   const copy = async () => {
@@ -137,7 +167,8 @@ function PrinterTaskModal({
   };
 
   const send = async () => {
-    if (!text.trim()) return;
+    if (!text.trim() || sendingRef.current) return;
+    sendingRef.current = true;
     try {
       setProgress("Создаю задание…");
       const { id } = await printerTaskApi.create(orderId, text);
@@ -152,6 +183,7 @@ function PrinterTaskModal({
     } catch (error) {
       toast.error(getErrorMessage(error, "Не удалось отправить задание"));
       setProgress(null);
+      sendingRef.current = false;
     }
   };
 
