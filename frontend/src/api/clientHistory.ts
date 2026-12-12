@@ -1,7 +1,6 @@
 import { api } from './client';
 
-export interface ClientHistory {
-  orders: {
+export interface ClientHistoryOrder {
     id: string;
     numberOrder: string;
     createdAt: string;
@@ -11,7 +10,13 @@ export interface ClientHistory {
     totalOrder: number;
     reviewLeft: boolean;
     reviewAskedAt: string | null;
-  }[];
+}
+
+export interface ClientHistory {
+  /** Прошлые заказы (с прошлых дней) — «клиент уже заказывал». */
+  orders: ClientHistoryOrder[];
+  /** Заказы того же дня и более поздние — не история, просто рядом. */
+  nearby?: ClientHistoryOrder[];
   reviewLeftOn: string | null;
   reviewAskedOn: { numberOrder: string; at: string } | null;
 }

@@ -5960,8 +5960,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-history.service.ts": {
-    "mtime": 1795977352.8089705,
-    "ast_hash": "2578f586d3c0aa43bcee64433fe5b14e",
+    "mtime": 1797075780.908506,
+    "ast_hash": "a16b63aaf58a7699fbcfa1b07718f027",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/ClientHistoryBanner.test.tsx": {
@@ -5970,13 +5970,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/ClientHistoryBanner.tsx": {
-    "mtime": 1795977308.363913,
-    "ast_hash": "b522588bb503967e184352897298c38a",
+    "mtime": 1797075796.694414,
+    "ast_hash": "d1f9f4377a0320d74ce60dcde1fd1795",
     "semantic_hash": ""
   },
   "frontend/src/api/clientHistory.ts": {
-    "mtime": 1795977308.363913,
-    "ast_hash": "7fdb15a9772a94bde04355bb689a106f",
+    "mtime": 1797075796.694414,
+    "ast_hash": "83256a8673bb06143a8a7048f98af829",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/arrival-notice.service.spec.ts": {
@@ -6377,6 +6377,16 @@
   "crm-new/src/printer-task/printer-task.service.spec.ts": {
     "mtime": 1796933350.3138342,
     "ast_hash": "ed1ef7383cd649c4d4dbffa14136d6ef",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/client-history-split.spec.ts": {
+    "mtime": 1797075769.2932117,
+    "ast_hash": "f4cc8592952744f2342df5b0e7aa55cf",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/client-history-split.ts": {
+    "mtime": 1797075763.5964363,
+    "ast_hash": "35ed69176092f6d3c5590a8810a29b74",
     "semantic_hash": ""
   }
 }
