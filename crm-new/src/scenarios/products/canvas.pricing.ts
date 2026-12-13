@@ -7,8 +7,10 @@
  *
  * Холст продаётся поштучно: тиражной сетки, как у фотопечати, здесь нет.
  *
- * Цены — розничный прайс-лист РАСПЕЧАТКИ (синтетика, подрамник 2 см),
- * получен от заказчика 02.09.2026. Прежние цифры были заглушками по
+ * Цены — розничный прайс-лист производства (синтетика, подрамник 2 см,
+ * получен 02.09.2026) плюс наценка CANVAS_MARKUP (+30 % с 13.12.2026,
+ * решение владельца: по рознице производства с холста оставалось слишком
+ * мало, чтобы окупить рекламу; у конкурентов 30×40 стоит 2 200–3 700 ₽). Прежние цифры были заглушками по
  * рыночному коридору и оказались втрое выше реальных.
  *
  * Себестоимости здесь нет намеренно. Сколько мы должны производству,
@@ -47,13 +49,16 @@ export interface CanvasSize {
  * Размер записан как в прайсе: меньшая сторона первой. Цена от
  * поворота не зависит — ориентацию задаёт фотография, а не заказ.
  */
+/** Наценка к рознице производства: цена клиента = розница × 1,3, до десятков. */
+export const CANVAS_MARKUP = 1.3;
+
 export const CANVAS_SIZES: CanvasSize[] = [
   {
     key: '20x30',
     label: '20×30 см',
     widthCm: 20,
     heightCm: 30,
-    price: 630,
+    price: 820,
     minPixels: { width: 1181, height: 1772 },
   },
   {
@@ -61,7 +66,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '20×40 см',
     widthCm: 20,
     heightCm: 40,
-    price: 770,
+    price: 1000,
     minPixels: { width: 1181, height: 2362 },
   },
   {
@@ -69,7 +74,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '30×30 см',
     widthCm: 30,
     heightCm: 30,
-    price: 790,
+    price: 1030,
     minPixels: { width: 1772, height: 1772 },
   },
   {
@@ -77,7 +82,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '30×40 см',
     widthCm: 30,
     heightCm: 40,
-    price: 940,
+    price: 1220,
     minPixels: { width: 1772, height: 2362 },
   },
   {
@@ -85,7 +90,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '30×50 см',
     widthCm: 30,
     heightCm: 50,
-    price: 1090,
+    price: 1420,
     minPixels: { width: 1772, height: 2953 },
   },
   {
@@ -93,7 +98,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '30×60 см',
     widthCm: 30,
     heightCm: 60,
-    price: 1240,
+    price: 1610,
     minPixels: { width: 1772, height: 3543 },
   },
   {
@@ -101,7 +106,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '40×40 см',
     widthCm: 40,
     heightCm: 40,
-    price: 1110,
+    price: 1440,
     minPixels: { width: 2362, height: 2362 },
   },
   {
@@ -109,7 +114,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '40×50 см',
     widthCm: 40,
     heightCm: 50,
-    price: 1270,
+    price: 1650,
     minPixels: { width: 2362, height: 2953 },
   },
   {
@@ -117,7 +122,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '40×60 см',
     widthCm: 40,
     heightCm: 60,
-    price: 1450,
+    price: 1890,
     minPixels: { width: 2362, height: 3543 },
   },
   {
@@ -125,7 +130,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '40×70 см',
     widthCm: 40,
     heightCm: 70,
-    price: 1610,
+    price: 2090,
     minPixels: { width: 2362, height: 4134 },
   },
   {
@@ -133,7 +138,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '40×80 см',
     widthCm: 40,
     heightCm: 80,
-    price: 1780,
+    price: 2310,
     minPixels: { width: 2362, height: 4724 },
   },
   {
@@ -141,7 +146,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '50×50 см',
     widthCm: 50,
     heightCm: 50,
-    price: 1470,
+    price: 1910,
     minPixels: { width: 2953, height: 2953 },
   },
   {
@@ -149,7 +154,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '50×60 см',
     widthCm: 50,
     heightCm: 60,
-    price: 1650,
+    price: 2150,
     minPixels: { width: 2953, height: 3543 },
   },
   {
@@ -157,7 +162,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '50×70 см',
     widthCm: 50,
     heightCm: 70,
-    price: 1830,
+    price: 2380,
     minPixels: { width: 2953, height: 4134 },
   },
   {
@@ -165,7 +170,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '50×80 см',
     widthCm: 50,
     heightCm: 80,
-    price: 2030,
+    price: 2640,
     minPixels: { width: 2953, height: 4724 },
   },
   {
@@ -173,7 +178,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '50×90 см',
     widthCm: 50,
     heightCm: 90,
-    price: 2210,
+    price: 2870,
     minPixels: { width: 2953, height: 5315 },
   },
   {
@@ -181,7 +186,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×60 см',
     widthCm: 60,
     heightCm: 60,
-    price: 1850,
+    price: 2410,
     minPixels: { width: 3543, height: 3543 },
   },
   {
@@ -189,7 +194,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×70 см',
     widthCm: 60,
     heightCm: 70,
-    price: 2060,
+    price: 2680,
     minPixels: { width: 3543, height: 4134 },
   },
   {
@@ -197,7 +202,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×80 см',
     widthCm: 60,
     heightCm: 80,
-    price: 2260,
+    price: 2940,
     minPixels: { width: 3543, height: 4724 },
   },
   {
@@ -205,7 +210,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×90 см',
     widthCm: 60,
     heightCm: 90,
-    price: 2460,
+    price: 3200,
     minPixels: { width: 3543, height: 5315 },
   },
   {
@@ -213,7 +218,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×100 см',
     widthCm: 60,
     heightCm: 100,
-    price: 2670,
+    price: 3470,
     minPixels: { width: 3543, height: 5906 },
   },
   {
@@ -221,7 +226,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×120 см',
     widthCm: 60,
     heightCm: 120,
-    price: 3070,
+    price: 3990,
     minPixels: { width: 3543, height: 7087 },
   },
   {
@@ -229,7 +234,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '60×150 см',
     widthCm: 60,
     heightCm: 150,
-    price: 3680,
+    price: 4780,
     minPixels: { width: 3543, height: 8858 },
   },
   {
@@ -237,7 +242,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×70 см',
     widthCm: 70,
     heightCm: 70,
-    price: 2280,
+    price: 2960,
     minPixels: { width: 4134, height: 4134 },
   },
   {
@@ -245,7 +250,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×80 см',
     widthCm: 70,
     heightCm: 80,
-    price: 2500,
+    price: 3250,
     minPixels: { width: 4134, height: 4724 },
   },
   {
@@ -253,7 +258,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×90 см',
     widthCm: 70,
     heightCm: 90,
-    price: 2720,
+    price: 3540,
     minPixels: { width: 4134, height: 5315 },
   },
   {
@@ -261,7 +266,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×100 см',
     widthCm: 70,
     heightCm: 100,
-    price: 2940,
+    price: 3820,
     minPixels: { width: 4134, height: 5906 },
   },
   {
@@ -269,7 +274,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×120 см',
     widthCm: 70,
     heightCm: 120,
-    price: 3380,
+    price: 4390,
     minPixels: { width: 4134, height: 7087 },
   },
   {
@@ -277,7 +282,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '70×150 см',
     widthCm: 70,
     heightCm: 150,
-    price: 4050,
+    price: 5270,
     minPixels: { width: 4134, height: 8858 },
   },
   {
@@ -285,7 +290,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '80×80 см',
     widthCm: 80,
     heightCm: 80,
-    price: 2740,
+    price: 3560,
     minPixels: { width: 4724, height: 4724 },
   },
   {
@@ -293,7 +298,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '80×90 см',
     widthCm: 80,
     heightCm: 90,
-    price: 2970,
+    price: 3860,
     minPixels: { width: 4724, height: 5315 },
   },
   {
@@ -301,7 +306,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '80×100 см',
     widthCm: 80,
     heightCm: 100,
-    price: 3110,
+    price: 4040,
     minPixels: { width: 4724, height: 5906 },
   },
   {
@@ -309,7 +314,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '80×120 см',
     widthCm: 80,
     heightCm: 120,
-    price: 3690,
+    price: 4800,
     minPixels: { width: 4724, height: 7087 },
   },
   {
@@ -317,7 +322,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '80×150 см',
     widthCm: 80,
     heightCm: 150,
-    price: 4400,
+    price: 5720,
     minPixels: { width: 4724, height: 8858 },
   },
   {
@@ -325,7 +330,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '90×90 см',
     widthCm: 90,
     heightCm: 90,
-    price: 3230,
+    price: 4200,
     minPixels: { width: 5315, height: 5315 },
   },
   {
@@ -333,7 +338,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '90×100 см',
     widthCm: 90,
     heightCm: 100,
-    price: 3490,
+    price: 4540,
     minPixels: { width: 5315, height: 5906 },
   },
   {
@@ -341,7 +346,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '90×120 см',
     widthCm: 90,
     heightCm: 120,
-    price: 3990,
+    price: 5190,
     minPixels: { width: 5315, height: 7087 },
   },
   {
@@ -349,7 +354,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '90×150 см',
     widthCm: 90,
     heightCm: 150,
-    price: 4750,
+    price: 6180,
     minPixels: { width: 5315, height: 8858 },
   },
   {
@@ -357,7 +362,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×100 см',
     widthCm: 100,
     heightCm: 100,
-    price: 3760,
+    price: 4890,
     minPixels: { width: 5906, height: 5906 },
   },
   {
@@ -365,7 +370,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×120 см',
     widthCm: 100,
     heightCm: 120,
-    price: 4300,
+    price: 5590,
     minPixels: { width: 5906, height: 7087 },
   },
   {
@@ -373,7 +378,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×140 см',
     widthCm: 100,
     heightCm: 140,
-    price: 4840,
+    price: 6290,
     minPixels: { width: 5906, height: 8268 },
   },
   {
@@ -381,7 +386,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×150 см',
     widthCm: 100,
     heightCm: 150,
-    price: 5120,
+    price: 6660,
     minPixels: { width: 5906, height: 8858 },
   },
   {
@@ -389,7 +394,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×170 см',
     widthCm: 100,
     heightCm: 170,
-    price: 5650,
+    price: 7350,
     minPixels: { width: 5906, height: 10039 },
   },
   {
@@ -397,7 +402,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×180 см',
     widthCm: 100,
     heightCm: 180,
-    price: 5930,
+    price: 7710,
     minPixels: { width: 5906, height: 10630 },
   },
   {
@@ -405,7 +410,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×190 см',
     widthCm: 100,
     heightCm: 190,
-    price: 6200,
+    price: 8060,
     minPixels: { width: 5906, height: 11220 },
   },
   {
@@ -413,7 +418,7 @@ export const CANVAS_SIZES: CanvasSize[] = [
     label: '100×200 см',
     widthCm: 100,
     heightCm: 200,
-    price: 6470,
+    price: 8410,
     minPixels: { width: 5906, height: 11811 },
   },
 ];

@@ -1,5 +1,6 @@
 import { CANVAS_PRODUCTION_PRICES } from './canvas-production-price';
 import {
+  CANVAS_MARKUP,
   CANVAS_SIZES,
   findCanvasSize,
 } from '../scenarios/products/canvas.pricing';
@@ -35,16 +36,19 @@ describe('витринная цена холста рядом с произво�
     expect(missing).toEqual([]);
   });
 
-  it('витринная цена равна розничной колонке прайса', () => {
+  it('витринная цена = розница производства × наценка, до десятков', () => {
     /*
-      На этом держится весь расчёт: клиенту мы называем розницу
-      производства, себе платим опт, и разница — заработок. Если витрина
+      На этом держится весь расчёт: клиенту называем розницу производства
+      с нашей наценкой, себе платим опт (или розницу −20 %), и разница —
+      заработок. Если витрина
       разойдётся с розничной колонкой, сайт и CRM назовут за один холст
       разные суммы, а «розница минус опт» перестанет быть заработком:
       в одном месте будет своя розница, в другом — своя.
     */
     const mismatched = CANVAS_PRODUCTION_PRICES.filter(
-      (row) => findCanvasSize(row.key)?.price !== row.synthetic,
+      (row) =>
+        findCanvasSize(row.key)?.price !==
+        Math.round((row.synthetic * CANVAS_MARKUP) / 10) * 10,
     ).map((row) => row.key);
     expect(mismatched).toEqual([]);
   });
