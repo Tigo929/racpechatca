@@ -61,6 +61,15 @@ export class TelegramService {
   private readonly logger = new Logger(TelegramService.name);
   private readonly token: string;
   private readonly groupChatId: string;
+  /**
+   * Писать ли в общую рабочую беседу.
+   *
+   * С 14.12.2026 по решению владельца бот в беседу не пишет ничего: ни план
+   * дня, ни напоминания об отгрузках и отзывах, ни задачи. Назначение
+   * заказа исполнителю приходит ему лично (User.telegramChatId) — это не
+   * трогаем. Вернуть беседу — TELEGRAM_GROUP_ENABLED=true.
+   */
+  private readonly groupPostingEnabled: boolean;
   // Отдельный чат/тема для напоминаний об отзывах. Если не задан — падаем
   // обратно в общую рабочую группу (см. sendReviewReminder).
   private readonly reviewChatId: string;
@@ -96,6 +105,8 @@ export class TelegramService {
   constructor(private config: ConfigService) {
     this.token = config.get<string>('TELEGRAM_BOT_TOKEN') ?? '';
     this.groupChatId = config.get<string>('TELEGRAM_GROUP_CHAT_ID') ?? '';
+    this.groupPostingEnabled =
+      (config.get<string>('TELEGRAM_GROUP_ENABLED') ?? '').trim() === 'true';
     this.reviewChatId = config.get<string>('TELEGRAM_REVIEW_CHAT_ID') ?? '';
     this.reviewThreadId = config.get<string>('TELEGRAM_REVIEW_THREAD_ID') ?? '';
     this.executorChatId = config.get<string>('TELEGRAM_EXECUTOR_CHAT_ID') ?? '';
@@ -127,6 +138,15 @@ export class TelegramService {
     if (!this.token) {
       this.logger.warn('TELEGRAM_BOT_TOKEN not set — notification skipped');
       return false;
+    }
+    /*
+      Беседа выключена — сообщение не уходит, но считается доставленным:
+      иначе сторожа (напоминания, план дня) пытались бы отправить его
+      снова на каждом проходе.
+    */
+    if (!this.groupPostingEnabled && this.groupChatId && String(chatId) === this.groupChatId) {
+      this.logger.log(`Беседа выключена (TELEGRAM_GROUP_ENABLED) — пропущено: ${text.slice(0, 60)}`);
+      return true;
     }
     const url = `https://api.telegram.org/bot${this.token}/sendMessage`;
     try {
