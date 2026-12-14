@@ -153,7 +153,11 @@ export function CanvasItemsTable({ order }: Props) {
     material: EnumCanvasMaterial,
   ): number | null =>
     (sizeKey
-      ? pricing?.sizes.find((x) => x.key === sizeKey)?.retail[material]
+      ? (() => {
+          const row = pricing?.sizes.find((x) => x.key === sizeKey);
+          // Цена сайта (с наценкой), а не розница производства.
+          return row?.client?.[material] ?? row?.retail[material];
+        })()
       : null) ?? null;
 
   /*

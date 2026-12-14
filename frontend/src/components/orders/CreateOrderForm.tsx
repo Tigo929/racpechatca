@@ -499,9 +499,12 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
     sizeKey?: string,
     material?: 'SYNTHETIC' | 'COTTON',
   ): number | null =>
-    canvasPricing?.sizes.find((x) => x.key === sizeKey)?.retail[
-      material ?? 'SYNTHETIC'
-    ] ?? null;
+    (() => {
+      const row = canvasPricing?.sizes.find((x) => x.key === sizeKey);
+      const m = material ?? 'SYNTHETIC';
+      // Цена сайта (с наценкой), а не розница производства.
+      return row?.client?.[m] ?? row?.retail[m];
+    })() ?? null;
 
   /** Поставить в строку цену её размера и материала. */
   const applyCanvasPrice = (

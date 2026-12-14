@@ -11,7 +11,7 @@ import {
   canvasContractorCost,
 } from './canvas-production-price';
 import { CanvasMonthPricingService, mskMonthKey } from './canvas-month-pricing.service';
-import { findCanvasSize } from '../scenarios/products/canvas.pricing';
+import { CANVAS_MARKUP, findCanvasSize } from '../scenarios/products/canvas.pricing';
 
 /**
  * Прайс производства для расчёта внутри CRM.
@@ -84,6 +84,18 @@ export class CanvasProductionController {
           нечего — и ноль был бы хуже пустого поля.
         */
         clientPrice: findCanvasSize(row.key)?.price ?? null,
+        /*
+          Цена клиенту по материалам — её подставляет форма заявки в CRM.
+
+          Раньше форма брала розницу производства (retail) без наценки, и
+          после +30 % с 13.12.2026 ручная заявка выходила дешевле сайта.
+          Синтетика — ровно витринная цена; хлопка на сайте нет, ему та же
+          наценка к рознице производства, до десятков.
+        */
+        client: {
+          SYNTHETIC: findCanvasSize(row.key)?.price ?? Math.round((row.synthetic * CANVAS_MARKUP) / 10) * 10,
+          COTTON: Math.round((row.cotton * CANVAS_MARKUP) / 10) * 10,
+        },
         retail: { SYNTHETIC: row.synthetic, COTTON: row.cotton },
         wholesale: {
           SYNTHETIC: row.wholesaleSynthetic,
