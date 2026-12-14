@@ -77,7 +77,8 @@ export function formatPaymentPhoneForClient(order: {
 }
 
 const izmailovskySevenPickupAddress = 'Измайловский проезд, 7к2, подъезд 1';
-const sirenevyPickupAddress = 'Сиреневый бульвар, 4/1, подъезд 1';
+const pervomayskayaPickupAddress =
+  'ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера';
 
 /**
  * Персональные адреса самовывоза исполнителей.
@@ -95,14 +96,14 @@ const executorPickupRules: readonly {
   { parts: ['максим', 'кузьмин'], address: izmailovskySevenPickupAddress },
   { parts: ['maxim', 'kuzmin'], address: izmailovskySevenPickupAddress },
   { parts: ['maksim', 'kuzmin'], address: izmailovskySevenPickupAddress },
-  { parts: ['гулян', 'тигран'], address: sirenevyPickupAddress },
-  { parts: ['gulyan', 'tigran'], address: sirenevyPickupAddress },
-  { parts: ['gulian', 'tigran'], address: sirenevyPickupAddress },
+  { parts: ['гулян', 'тигран'], address: pervomayskayaPickupAddress },
+  { parts: ['gulyan', 'tigran'], address: pervomayskayaPickupAddress },
+  { parts: ['gulian', 'tigran'], address: pervomayskayaPickupAddress },
   { parts: ['самогов'], address: izmailovskySevenPickupAddress },
   { parts: ['samogov'], address: izmailovskySevenPickupAddress },
   // В базе исполнитель заведён одним словом — «Tigran».
-  { parts: ['тигран'], address: sirenevyPickupAddress },
-  { parts: ['tigran'], address: sirenevyPickupAddress },
+  { parts: ['тигран'], address: pervomayskayaPickupAddress },
+  { parts: ['tigran'], address: pervomayskayaPickupAddress },
 ];
 
 /** Логины целиком (в нормализованном виде) → персональный адрес. */

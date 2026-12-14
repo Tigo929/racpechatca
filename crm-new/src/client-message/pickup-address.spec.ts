@@ -20,9 +20,9 @@ const photo = (username?: string) => ({
 });
 
 describe('адрес самовывоза по исполнителю', () => {
-  it('у Тиграна Гуляна — Сиреневый бульвар', () => {
+  it('у Тиграна Гуляна — Верхняя Первомайская по записи', () => {
     // В базе исполнитель заведён одним словом — «Tigran».
-    const address = 'Сиреневый бульвар, 4/1, подъезд 1';
+    const address = 'ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера';
     expect(resolvePickupAddress(photo('Tigran'))).toBe(address);
     expect(resolvePickupAddress(photo('tigran'))).toBe(address);
     expect(resolvePickupAddress(photo('Гулян Тигран Саакович'))).toBe(address);
@@ -63,7 +63,7 @@ describe('адрес самовывоза по исполнителю', () => {
         productCategory: 'TSHIRT',
         executor: { username: 'Tigran' },
       }),
-    ).toBe('Сиреневый бульвар, 4/1, подъезд 1');
+    ).toBe('ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера');
   });
 });
 
