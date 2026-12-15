@@ -114,6 +114,7 @@ export class ClientGreetingService {
         numberOrder: true,
         urlCommunication: true,
         note: true,
+        recipientPhone: true,
         createdAt: true,
         productCategory: true,
         totalOrder: true,
@@ -167,6 +168,8 @@ export class ClientGreetingService {
         items,
         deliveryCost: row.deliveryCost ?? 0,
         deliveryMethod: row.deliveryMethod,
+        note: row.note,
+        recipientPhone: row.recipientPhone,
         total: row.totalOrder ?? 0,
       };
 
@@ -197,6 +200,7 @@ export class ClientGreetingService {
       select: {
         numberOrder: true,
         note: true,
+        recipientPhone: true,
         productCategory: true,
         totalOrder: true,
         deliveryCost: true,
@@ -229,6 +233,8 @@ export class ClientGreetingService {
       items,
       deliveryCost: row.deliveryCost ?? 0,
       deliveryMethod: row.deliveryMethod,
+      note: row.note,
+      recipientPhone: row.recipientPhone,
       total: row.totalOrder ?? 0,
     });
   }

@@ -14,6 +14,8 @@
  * вместо списка, то есть явная поломка.
  */
 
+import { missingCourierInfo } from './courier-info';
+
 export interface GreetingItem {
   title: string;
   quantity: number;
@@ -36,6 +38,9 @@ export interface GreetingData {
   total: number;
   deliveryMethod: string;
   deliveryCost: number;
+  /** Примечание и телефон: по ним видно, что для курьера уже известно. */
+  note?: string | null;
+  recipientPhone?: string | null;
 }
 
 /**
@@ -105,7 +110,7 @@ const TEMPLATES: Record<string, string> = {
 
 Всё верно? 🙂
 
-📎 Если да, отправьте фотографию для печати прямо сюда — файлом или ссылкой на облако.
+📎 Если да, отправьте фотографию для печати прямо сюда — файлом или ссылкой на облако.{{КУРЬЕР}}
 
 🔍 Согласуем кадрирование и проверим разрешение до печати.
 
@@ -276,7 +281,12 @@ export function renderGreeting(
   const telegram = format === 'telegram';
   const safe = (value: string) => (telegram ? escapeMarkdown(value) : value);
   const number = telegram ? `\`${data.numberOrder}\`` : data.numberOrder;
+  const courier = missingCourierInfo(data);
   return template
+    .replace(
+      '{{КУРЬЕР}}',
+      courier ? `\n\n📍 И сразу напишите, пожалуйста, ${courier}.` : '',
+    )
     .replace('{greeting}', safe(greetingFor(data.name)))
     .replace('{{СПИСОК_ТОВАРОВ}}', safe(itemsList(data.items)))
     .replace(

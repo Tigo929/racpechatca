@@ -19,6 +19,7 @@
  * в интерфейсе менеджера, а не в сообщении клиенту.
  */
 
+import { missingCourierInfo } from '../order-photo/courier-info';
 import { computePrepayment } from 'src/order-photo/prepayment';
 import {
   businessConfig,
@@ -380,6 +381,12 @@ function pvzLines(
   kind: ClientMessageKind,
 ): string[] {
   const method = order.deliveryMethod;
+  // Холст до двери: адрес и телефон спрашиваем сразу, в подтверждении.
+  // В счёте на остаток не повторяем — клиент уже ответил в переписке.
+  const courier = kind === 'CONFIRMATION' ? missingCourierInfo(order) : null;
+  if (courier) {
+    return ['', `📦 Важно: напишите, пожалуйста, ${courier} — оформим доставку.`];
+  }
   if (method !== 'YANDEX_PVZ' && method !== 'OZON_PVZ') return [];
   const point = method === 'YANDEX_PVZ' ? 'Яндекс ПВЗ' : 'Ozon ПВЗ';
   // Оплаченному заказу про чек не напоминаем — только что сообщить.
