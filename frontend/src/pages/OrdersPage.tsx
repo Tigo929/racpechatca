@@ -25,8 +25,10 @@ import { canvasProductionApi } from '../api/canvasProduction';
 import { SortableHeader } from '../components/orders/SortableHeader';
 import { nextSort, type OrdersSortField } from '../utils/orders-sort';
 import { DeliveryBadge } from '../components/ui/DeliveryBadge';
+import { BulkAssignBar } from '../components/orders/BulkAssignBar';
 import { BulkShipBar } from '../components/orders/BulkShipBar';
-import { BULK_SHIP_LIMIT, bulkShipBlocker, isAwaitingShipment } from '../utils/bulk-ship';
+import { BULK_SHIP_LIMIT, bulkShipBlocker } from '../utils/bulk-ship';
+import { bulkAssignBlocker } from '../utils/bulk-assign';
 import {
   CANVAS_STATUS_FLOW,
   CANVAS_STATUS_LABELS,
@@ -197,7 +199,8 @@ export function OrdersPage({ section }: Props) {
   });
 
   /*
-   * Пачка «Отправлен» — у фотозаказов из «Отгрузка создана».
+   * Пачка «Отправлен» — у фотозаказов из «Отгрузка создана»,
+   * пачка «Назначить исполнителя» — у фотозаказов без исполнителя.
    *
    * Посылки сдают в пункт выдачи разом, и отмечать их по одной через
    * карточку было долго. Галочки видит тот, кто может создавать отгрузки:
@@ -217,9 +220,31 @@ export function OrdersPage({ section }: Props) {
       const base = prev.key === queryKey ? prev.ids : new Set<string>();
       return { key: queryKey, ids: typeof update === 'function' ? update(base) : update };
     });
-  const shippable = bulkEnabled ? orders.filter(o => bulkShipBlocker(o) === null) : [];
-  const pickedOrders = shippable.filter(o => picked.has(o.id));
-  const allPicked = shippable.length > 0 && pickedOrders.length === shippable.length;
+  // Заказ подходит только под одно действие: назначают тех, у кого
+  // исполнителя нет, отправляют — у кого он есть. Выбрали первый — второй
+  // вид галочек ждёт: у пачки одна кнопка, и она относится ко всем выбранным.
+  const pickKind = (o: (typeof orders)[number]): 'assign' | 'ship' | null =>
+    !bulkEnabled
+      ? null
+      : bulkAssignBlocker(o) === null
+        ? 'assign'
+        : bulkShipBlocker(o) === null
+          ? 'ship'
+          : null;
+  const firstPicked = orders.find(o => picked.has(o.id) && pickKind(o) !== null);
+  const activeKind = firstPicked ? pickKind(firstPicked) : null;
+  const pickTitle = (kind: 'assign' | 'ship') =>
+    activeKind && activeKind !== kind
+      ? 'Выбраны заказы для другого действия — сначала снимите их'
+      : kind === 'assign'
+        ? 'Выбрать, чтобы назначить исполнителя'
+        : 'Выбрать для отметки «Отправлен»';
+  // «Выбрать все» — все заказы того же вида; пока не выбран ни один —
+  // сначала неназначенные.
+  const allKind = activeKind ?? (orders.some(o => pickKind(o) === 'assign') ? 'assign' : 'ship');
+  const pickableOrders = orders.filter(o => pickKind(o) === allKind);
+  const pickedOrders = pickableOrders.filter(o => picked.has(o.id));
+  const allPicked = pickableOrders.length > 0 && pickedOrders.length === pickableOrders.length;
   const togglePick = (id: string) =>
     setPicked(prev => {
       const next = new Set(prev);
@@ -228,9 +253,13 @@ export function OrdersPage({ section }: Props) {
       return next;
     });
   const toggleAll = () =>
-    setPicked(allPicked ? new Set() : new Set(shippable.map(o => o.id)));
+    setPicked(allPicked ? new Set() : new Set(pickableOrders.map(o => o.id)));
   const pageSize = query.limit ?? PAGE_SIZE;
 
+  const bulkLimit = (status?: EnumStatus, executorId?: string) =>
+    bulkEnabled && (status === 'SHIPMENT_CREATED' || executorId === 'none')
+      ? BULK_SHIP_LIMIT
+      : PAGE_SIZE;
   const setStatus = (status: EnumStatus | undefined) =>
     setQuery(q => ({
       ...q,
@@ -238,7 +267,7 @@ export function OrdersPage({ section }: Props) {
       page: 1,
       // Все ждущие отправки — на одной странице: их отмечают пачкой,
       // и листать ради этого по десять было бы тем же хождением по одному.
-      limit: bulkEnabled && status === 'SHIPMENT_CREATED' ? BULK_SHIP_LIMIT : PAGE_SIZE,
+      limit: bulkLimit(status, q.executorId),
     }));
 
   const setProductCategory = (productCategory: EnumProductCategory | undefined) =>
@@ -248,7 +277,7 @@ export function OrdersPage({ section }: Props) {
     setQuery(q => ({ ...q, reviewLeft, page: 1 }));
 
   const setExecutor = (executorId: string | undefined) =>
-    setQuery(q => ({ ...q, executorId, page: 1 }));
+    setQuery(q => ({ ...q, executorId, page: 1, limit: bulkLimit(q.status, executorId) }));
 
   const setDelivery = (delivery: 'pickup' | 'delivery' | undefined) =>
     setQuery(q => ({ ...q, delivery, page: 1 }));
@@ -530,22 +559,22 @@ export function OrdersPage({ section }: Props) {
                 const stalledDays = getStalledDays(order);
                 // Что с макетом: вопрос отдельный от статуса заказа.
                 const approval = approvalChip(order.approvals);
-                const pickable = bulkEnabled && isAwaitingShipment(order);
-                const pickBlocker = pickable ? bulkShipBlocker(order) : null;
+                const kind = pickKind(order);
+                const pickLocked = !!activeKind && activeKind !== kind;
                 return (
                   <div key={order.id} className="flex items-stretch">
-                  {pickable && (
+                  {kind && (
                     // Галочка вне кнопки карточки: вложенный элемент управления
                     // внутри кнопки — неверная разметка, и нажатие уходило бы в обе.
                     <label
-                      className={`flex items-center pl-3 pr-1 ${pickBlocker ? 'opacity-40' : 'cursor-pointer'}`}
-                      title={pickBlocker ?? 'Выбрать для отметки «Отправлен»'}
+                      className={`flex items-center pl-3 pr-1 ${pickLocked ? 'opacity-40' : 'cursor-pointer'}`}
+                      title={pickTitle(kind)}
                     >
                       <input
                         type="checkbox"
                         className="h-5 w-5 accent-emerald-600"
                         checked={picked.has(order.id)}
-                        disabled={!!pickBlocker}
+                        disabled={pickLocked}
                         onChange={() => togglePick(order.id)}
                         aria-label={`Выбрать заказ ${displayOrderNumber(order)}`}
                       />
@@ -646,14 +675,14 @@ export function OrdersPage({ section }: Props) {
                   <tr style={{ background: '#F8FAFC', borderBottom: '1px solid #F1F5F9' }}>
                     {bulkEnabled && (
                       <th scope="col" className="pl-4 py-3 w-8">
-                        {shippable.length > 0 && (
+                        {pickableOrders.length > 0 && (
                           <input
                             type="checkbox"
                             className="h-4 w-4 accent-emerald-600 cursor-pointer"
                             checked={allPicked}
                             onChange={toggleAll}
-                            aria-label="Выбрать все заказы, готовые к отметке «Отправлен»"
-                            title="Выбрать все готовые к отправке на этой странице"
+                            aria-label={allKind === 'assign' ? 'Выбрать все заказы без исполнителя' : 'Выбрать все заказы, готовые к отметке «Отправлен»'}
+                            title={allKind === 'assign' ? 'Выбрать все без исполнителя на этой странице' : 'Выбрать все готовые к отправке на этой странице'}
                           />
                         )}
                       </th>
@@ -706,6 +735,7 @@ export function OrdersPage({ section }: Props) {
                     const showUrgent = order.isUrgent && !isClosed;
                     const stalledDays = getStalledDays(order);
                     const approval = approvalChip(order.approvals);
+                    const kind = pickKind(order);
                     const rowBg = isPaid
                       ? 'opacity-50'
                       : showUrgent
@@ -724,15 +754,15 @@ export function OrdersPage({ section }: Props) {
                           // Клик по ячейке с галочкой не открывает карточку.
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {isAwaitingShipment(order) && (
+                          {kind && (
                             <input
                               type="checkbox"
                               className="h-4 w-4 accent-emerald-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
                               checked={picked.has(order.id)}
-                              disabled={bulkShipBlocker(order) !== null}
+                              disabled={!!activeKind && activeKind !== kind}
                               onChange={() => togglePick(order.id)}
                               aria-label={`Выбрать заказ ${displayOrderNumber(order)}`}
-                              title={bulkShipBlocker(order) ?? 'Выбрать для отметки «Отправлен»'}
+                              title={pickTitle(kind)}
                             />
                           )}
                         </td>
@@ -849,12 +879,21 @@ export function OrdersPage({ section }: Props) {
           )}
         </div>
 
+        {/* Обе полосы держим в разметке всегда: в них живёт окно
+            «не прошли», и оно не должно пропасть вместе с выбором. */}
         {bulkEnabled && (
-          <BulkShipBar
-            selected={pickedOrders}
-            onClear={() => setPicked(new Set())}
-            onFinished={(failedIds) => setPicked(new Set(failedIds))}
-          />
+          <>
+            <BulkAssignBar
+              selected={activeKind === 'assign' ? pickedOrders : []}
+              onClear={() => setPicked(new Set())}
+              onFinished={(failedIds) => setPicked(new Set(failedIds))}
+            />
+            <BulkShipBar
+              selected={activeKind === 'ship' ? pickedOrders : []}
+              onClear={() => setPicked(new Set())}
+              onFinished={(failedIds) => setPicked(new Set(failedIds))}
+            />
+          </>
         )}
 
         {/* Пагинация */}

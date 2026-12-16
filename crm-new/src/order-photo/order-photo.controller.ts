@@ -34,9 +34,11 @@ import { ReviewReminderService } from './review-reminder.service';
 import { ClientHistoryService } from './client-history.service';
 import { ShipmentLeadService } from './shipment-lead.service';
 import { DtoSetShipmentLead } from './dto/set-shipment-lead.dto';
+import { BulkAssignService } from './bulk-assign.service';
 import { BulkShipService } from './bulk-ship.service';
 import { OzonShipmentService } from 'src/ozon-delivery/ozon-shipment.service';
 import { appendPdf } from 'src/ozon-delivery/append-pdf';
+import { DtoBulkAssign } from './dto/bulk-assign.dto';
 import { DtoBulkShip } from './dto/bulk-ship.dto';
 import { TshirtPartnerTelegramService } from './tshirt-partner-telegram.service';
 import { DtoDeleteOrder } from './dto/delete-order.dto';
@@ -95,6 +97,7 @@ export class OrderPhotoController {
     private readonly clientMessage: ClientMessageService,
     private readonly archive: OrderArchiveService,
     private readonly bulkShip: BulkShipService,
+    private readonly bulkAssign: BulkAssignService,
     private readonly ozonShipments: OzonShipmentService,
     private readonly clientHistory: ClientHistoryService,
   ) {}
@@ -109,6 +112,13 @@ export class OrderPhotoController {
   @Roles(EnumRole.ADMIN, EnumRole.ORDER_MANAGER)
   shipMany(@Body() dto: DtoBulkShip, @CurrentUser() me: RequestUser) {
     return this.bulkShip.ship(dto.ids, me.id, me.role);
+  }
+
+  /** Назначить одного исполнителя нескольким фотозаказам. Правила — в bulk-assign.ts. */
+  @Post('bulk/assign')
+  @Roles(EnumRole.ADMIN, EnumRole.ORDER_MANAGER)
+  assignMany(@Body() dto: DtoBulkAssign, @CurrentUser() me: RequestUser) {
+    return this.bulkAssign.assign(dto.ids, dto.executorId, me.id);
   }
 
   // ── Admin: отправить «план дня» в рабочий чат прямо сейчас ──────────────────

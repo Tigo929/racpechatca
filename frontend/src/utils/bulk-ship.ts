@@ -14,11 +14,6 @@ export interface BulkShipCandidate {
   executorId?: string | null;
 }
 
-/** Заказ вообще стоит на этом шаге — у такого показываем галочку. */
-export function isAwaitingShipment(order: BulkShipCandidate): boolean {
-  return order.productCategory === 'PHOTO' && order.status === 'SHIPMENT_CREATED';
-}
-
 /** Почему галочку поставить нельзя; null — можно. */
 export function bulkShipBlocker(order: BulkShipCandidate): string | null {
   if (order.productCategory !== 'PHOTO') return 'Пачкой отмечаются только заказы фотопечати.';

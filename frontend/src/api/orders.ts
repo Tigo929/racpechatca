@@ -15,7 +15,7 @@ import type {
   UpdateTshirtItemDto,
   CreateCanvasItemDto,
   UpdateCanvasItemDto,
-  BulkShipResult,
+  BulkAssignResult, BulkShipResult,
 } from '../types/index';
 import { api } from './client';
 
@@ -286,6 +286,12 @@ export const ordersApi = {
    */
   bulkShip: async (ids: string[]): Promise<BulkShipResult> => {
     const { data } = await api.post<BulkShipResult>('/order-photo/bulk/ship', { ids });
+    return data;
+  },
+
+  /** Назначить одного исполнителя нескольким фотозаказам без исполнителя. */
+  bulkAssign: async (ids: string[], executorId: string): Promise<BulkAssignResult> => {
+    const { data } = await api.post<BulkAssignResult>('/order-photo/bulk/assign', { ids, executorId });
     return data;
   },
 

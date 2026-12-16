@@ -39,6 +39,7 @@ import { PartnerSettingsModule } from 'src/partner/partner-settings.module';
 import { TshirtPartnerTelegramService } from './tshirt-partner-telegram.service';
 import { SitePhotosService } from './site-photos.service';
 import { SiteLeadTokenGuard } from './site-lead-token.guard';
+import { BulkAssignService } from './bulk-assign.service';
 import { BulkShipService } from './bulk-ship.service';
 import { ClientContactService } from './client-contact.service';
 import { ClientContactController } from './client-contact.controller';
@@ -108,6 +109,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     SitePhotosService,
     SiteLeadTokenGuard,
     BulkShipService,
+    BulkAssignService,
     // Контакты клиентов — остаются после удаления заказа.
     ClientContactService,
     // Ozon Доставка для бизнеса: отправления, этикетки, статусы.

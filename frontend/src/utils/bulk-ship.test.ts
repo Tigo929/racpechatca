@@ -1,13 +1,7 @@
-import { bulkShipBlocker, isAwaitingShipment, ordersWord } from './bulk-ship';
+import { bulkShipBlocker, ordersWord } from './bulk-ship';
 
 describe('пачка «Отправлен»', () => {
   const ok = { productCategory: 'PHOTO', status: 'SHIPMENT_CREATED', executorId: 'u1' };
-
-  it('галочка есть у фотозаказа в «Отгрузка создана»', () => {
-    expect(isAwaitingShipment(ok)).toBe(true);
-    expect(isAwaitingShipment({ ...ok, status: 'READY' })).toBe(false);
-    expect(isAwaitingShipment({ ...ok, productCategory: 'CANVAS' })).toBe(false);
-  });
 
   it('без исполнителя галочку не поставить — зарплата не начислилась бы', () => {
     expect(bulkShipBlocker(ok)).toBeNull();

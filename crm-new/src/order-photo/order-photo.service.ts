@@ -57,6 +57,7 @@ import { CANVAS_FRAME_LABELS } from '../scenarios/products/canvas.pricing';
 import { leadCanvasPosition } from './lead-canvas-position';
 import { assertListedCanvasSize } from './canvas-size-guard';
 import { DtoAssignExecutor } from './dto/assign-executor.dto';
+import { buildBulkAssignmentMessages } from './bulk-assign-message';
 import {
   EnumCommunication,
   EnumDeliveryMethod,
@@ -1649,6 +1650,7 @@ export class OrderPhotoService {
     orderId: string,
     dto: DtoAssignExecutor,
     adminId: string,
+    options: { notify?: boolean } = {},
   ) {
     const order = await this.prisma.orderPhoto.findUnique({
       where: { id: orderId },
@@ -1670,9 +1672,6 @@ export class OrderPhotoService {
       username: string;
       rateBasisPoints: number | null;
       isActive: boolean;
-      telegramUsername: string | null;
-      telegramTopicId: number | null;
-      telegramChatId: string | null;
     } | null = null;
     if (!isUnassign) {
       executor = await this.prisma.user.findUnique({
@@ -1755,39 +1754,107 @@ export class OrderPhotoService {
       });
     });
 
-    if (!isUnassign && result) {
-      if (
-        executor?.telegramUsername ||
-        executor?.telegramTopicId != null ||
-        executor?.telegramChatId
-      ) {
-        const text = this.buildAssignmentMessage(
-          result,
-          executor.telegramUsername ?? '',
-        );
-        // Если у исполнителя задана тема — задача уходит прямо в его тему
-        // («задачи Лёхи»), иначе в начало чата с упоминанием по нику.
-        const threadId =
-          executor.telegramTopicId != null
-            ? String(executor.telegramTopicId)
-            : undefined;
-        this.telegram
-          .sendToExecutor(
-            text,
-            threadId,
-            executor.username,
-            executor.telegramUsername ?? undefined,
-            executor.telegramChatId,
-          )
-          .catch(() => {});
-      } else {
-        this.logger.warn(
-          `Заказ ${result.numberOrder}: у исполнителя нет ни Telegram-ника, ни темы — уведомление пропущено`,
-        );
-      }
+    if (!isUnassign && result && options.notify !== false) {
+      void this.notifyAssigned([orderId], dto.executorId!).catch(() => {});
     }
 
     return result;
+  }
+
+  /**
+   * Сказать исполнителю о назначенных заказах. Один заказ — привычное
+   * сообщение; несколько — общий список: десять сообщений подряд Telegram
+   * притормаживает, и часть задач могла бы не дойти.
+   */
+  async notifyAssigned(orderIds: string[], executorId: string): Promise<void> {
+    if (orderIds.length === 0) return;
+    const executor = await this.prisma.user.findUnique({
+      where: { id: executorId },
+      select: {
+        username: true,
+        telegramUsername: true,
+        telegramTopicId: true,
+        telegramChatId: true,
+      },
+    });
+    if (!executor) return;
+    if (
+      !executor.telegramUsername &&
+      executor.telegramTopicId == null &&
+      !executor.telegramChatId
+    ) {
+      this.logger.warn(
+        `Исполнитель ${executor.username}: нет ни Telegram-ника, ни темы — уведомление пропущено`,
+      );
+      return;
+    }
+    const orders = await this.prisma.orderPhoto.findMany({
+      where: { id: { in: orderIds } },
+      include: { items: true, tshirtItems: true, canvasItems: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (orders.length === 0) return;
+    const nick = executor.telegramUsername ?? '';
+    const texts =
+      orders.length === 1
+        ? [this.buildAssignmentMessage(orders[0], nick)]
+        : buildBulkAssignmentMessages(
+            orders.map((order) => ({
+              ...order,
+              lines: this.assignmentItemLines(order),
+            })),
+            nick,
+          );
+    // Если у исполнителя задана тема — задача уходит прямо в его тему
+    // («задачи Лёхи»), иначе в начало чата с упоминанием по нику.
+    const threadId =
+      executor.telegramTopicId != null
+        ? String(executor.telegramTopicId)
+        : undefined;
+    for (const text of texts) {
+      await this.telegram.sendToExecutor(
+        text,
+        threadId,
+        executor.username,
+        executor.telegramUsername ?? undefined,
+        executor.telegramChatId,
+      );
+    }
+  }
+
+  /** Состав заказа строками — общий для одиночного и общего сообщения. */
+  private assignmentItemLines(order: {
+    isFreePrice: boolean | null;
+    items: {
+      formatPaper: string;
+      typePaper: string;
+      quantity: number;
+      isFreePrice?: boolean | null;
+    }[];
+    tshirtItems: { color: string; size: string; quantity: number }[];
+    canvasItems?: { formatCanvas: string; quantity: number }[];
+  }): string[] {
+    const lines: string[] = [];
+    for (const i of order.items) {
+      if (order.isFreePrice || i.isFreePrice) {
+        lines.push(`• ${escapeHtml(i.formatPaper)} × ${i.quantity} шт`);
+      } else {
+        const type = i.typePaper === 'GLOSS' ? 'Глянец' : 'Матт';
+        lines.push(
+          `• ${escapeHtml(i.formatPaper)} (${type}) × ${i.quantity} шт`,
+        );
+      }
+    }
+    for (const i of order.tshirtItems) {
+      lines.push(
+        `• Футболка ${escapeHtml(i.color)}, р-р ${tshirtSizeLabel(i.size)} × ${i.quantity} шт`,
+      );
+    }
+    for (const i of order.canvasItems ?? []) {
+      lines.push(`• Холст ${escapeHtml(i.formatCanvas)} × ${i.quantity} шт`);
+    }
+    if (lines.length === 0) lines.push('• (позиции не добавлены)');
+    return lines;
   }
 
   /** Текст уведомления в общую группу при назначении исполнителя на заказ. */
@@ -1818,26 +1885,7 @@ export class OrderPhotoService {
       ? `🔔 @${username.replace(/^@/, '')}, вам назначена задача!`
       : '🔔 Вам назначена задача!';
 
-    const lines: string[] = [];
-    for (const i of order.items) {
-      if (order.isFreePrice || i.isFreePrice) {
-        lines.push(`• ${escapeHtml(i.formatPaper)} × ${i.quantity} шт`);
-      } else {
-        const type = i.typePaper === 'GLOSS' ? 'Глянец' : 'Матт';
-        lines.push(
-          `• ${escapeHtml(i.formatPaper)} (${type}) × ${i.quantity} шт`,
-        );
-      }
-    }
-    for (const i of order.tshirtItems) {
-      lines.push(
-        `• Футболка ${escapeHtml(i.color)}, р-р ${tshirtSizeLabel(i.size)} × ${i.quantity} шт`,
-      );
-    }
-    for (const i of order.canvasItems ?? []) {
-      lines.push(`• Холст ${escapeHtml(i.formatCanvas)} × ${i.quantity} шт`);
-    }
-    if (lines.length === 0) lines.push('• (позиции не добавлены)');
+    const lines = this.assignmentItemLines(order);
 
     const deadlineStr = order.deadline
       ? `до ${formatRuDate(order.deadline)}`

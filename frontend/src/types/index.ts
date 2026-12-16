@@ -483,6 +483,13 @@ export interface BulkShipResult {
   failed: number;
 }
 
+/** Итог пачки «Назначить исполнителя». */
+export interface BulkAssignResult {
+  results: BulkShipResult['results'];
+  assigned: number;
+  failed: number;
+}
+
 export interface OrdersQuery {
   /**
    * Заказы с маркетплейсов: только они, без них или все подряд.
