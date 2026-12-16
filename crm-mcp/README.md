@@ -199,6 +199,10 @@ chmod 600 /opt/raspechatka/crm-mcp/.env.mcp
 После обновления кода образ надо пересобрать: агент запускает образ, а не
 рабочую копию.
 
+Расход Директа в базе лежит без НДС, цены в ответах — с НДС 22 %. Ставка здесь
+(`DIRECT_VAT` в `src/tools/ads.ts`) и в CRM (`DIRECT_VAT_RATE` в
+`crm-new/src/reports/direct-ad-cost.ts`) должна быть одной и той же.
+
 ## Проверка
 
 ```bash
