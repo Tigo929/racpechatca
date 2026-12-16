@@ -18,8 +18,8 @@ const row = (
 });
 
 describe('расход Директа в P&L', () => {
-  it('Метрика без НДС → ×1,2; ручная выгрузка уже с НДС', () => {
-    expect(spendWithVat(1000, 'EXCLUDED')).toBe(1200);
+  it('Метрика без НДС → ×1,22; ручная выгрузка уже с НДС', () => {
+    expect(spendWithVat(1000, 'EXCLUDED')).toBe(1220);
     expect(spendWithVat(1000, 'INCLUDED')).toBe(1000);
     expect(spendWithVat(1000, 'UNKNOWN')).toBe(1000);
   });
@@ -30,16 +30,16 @@ describe('расход Директа в P&L', () => {
       [],
     );
     expect(days).toEqual([
-      { day: '2026-11-02', gross: 900, bonus: 0, cost: 900 },
+      { day: '2026-11-02', gross: 915, bonus: 0, cost: 915 },
     ]);
   });
 
   it('итог дня из ручной выгрузки не удваивает день с кампаниями', () => {
     const days = directAdDays(
-      [row('2026-11-02', 500, '1'), row('2026-11-02', 600, '', 'INCLUDED')],
+      [row('2026-11-02', 500, '1'), row('2026-11-02', 610, '', 'INCLUDED')],
       [],
     );
-    expect(days[0].gross).toBe(600);
+    expect(days[0].gross).toBe(610);
     const onlyTotal = directAdDays(
       [row('2026-11-03', 700, '', 'INCLUDED')],
       [],
@@ -51,16 +51,16 @@ describe('расход Директа в P&L', () => {
     const bonus = [{ from: '2026-08-01', amount: 2000, note: 't' }];
     const days = directAdDays(
       [
-        row('2026-09-02', 1000), // 1200 с НДС
-        row('2026-09-01', 1000), // 1200 с НДС
+        row('2026-09-02', 1000), // 1220 с НДС
+        row('2026-09-01', 1000), // 1220 с НДС
         row('2026-09-03', 1000),
       ],
       bonus,
     );
     expect(days).toEqual([
-      { day: '2026-09-01', gross: 1200, bonus: 1200, cost: 0 },
-      { day: '2026-09-02', gross: 1200, bonus: 800, cost: 400 },
-      { day: '2026-09-03', gross: 1200, bonus: 0, cost: 1200 },
+      { day: '2026-09-01', gross: 1220, bonus: 1220, cost: 0 },
+      { day: '2026-09-02', gross: 1220, bonus: 780, cost: 440 },
+      { day: '2026-09-03', gross: 1220, bonus: 0, cost: 1220 },
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('расход Директа в P&L', () => {
       [row('2026-09-01', 1000), row('2026-11-01', 1000)],
       [{ from: '2026-10-15', amount: 5000, note: 't' }],
     );
-    expect(days.map((d) => d.bonus)).toEqual([0, 1200]);
+    expect(days.map((d) => d.bonus)).toEqual([0, 1220]);
   });
 
   it('день встаёт в отчёт полуднем — в свой день и по UTC, и по Москве', () => {

@@ -174,8 +174,8 @@ describe('computeSearchQueries', () => {
       queries: 3,
       impressions: 35,
       clicks: 3,
-      spend: 132,
-      spendUnderKeywordsWithoutLeads: 60,
+      spend: 134,
+      spendUnderKeywordsWithoutLeads: 61,
     });
     expect(block.rows.map((r) => r.query)).toEqual([
       'печать фото рядом',
@@ -184,7 +184,7 @@ describe('computeSearchQueries', () => {
     expect(block.rows[0]).toMatchObject({
       groupName: 'Фотки',
       keyword: 'печать фото -москва',
-      spend: 72,
+      spend: 73,
       ctr: 10,
       keywordLeads: 1,
       keywordPaid: 1,

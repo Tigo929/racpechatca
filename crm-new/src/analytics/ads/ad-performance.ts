@@ -26,9 +26,11 @@
  * (paidWithoutCogs), чтобы экран сказал «без учёта N заказов».
  */
 
+import { DIRECT_VAT_RATE } from '../../reports/direct-ad-cost';
 import { isRevenueRealized } from '../../reports/reports.service';
 
-export const VAT_RATE = 0.2;
+/** Та же ставка, что у P&L: экран «Реклама» и прибыль не расходятся. */
+export const VAT_RATE = DIRECT_VAT_RATE;
 
 export interface SpendDetailInput {
   campaignId: string;

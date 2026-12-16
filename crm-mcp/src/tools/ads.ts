@@ -26,10 +26,13 @@ const AD_LIKE = `(o.yclid IS NULL OR o.yclid = '') AND o."utmMedium" IS NOT NULL
 /** Заявка с рекламы Директа: метка клика или utm cpc от Яндекса (как на экране «Реклама»). */
 const AD_LEAD = `(COALESCE(o.yclid, '') <> '' OR (lower(COALESCE(o."utmSource", '')) LIKE 'ya%' AND lower(COALESCE(o."utmMedium", '')) IN ('cpc','ppc')))`;
 
+/** НДС в счёте Директа, 22 % с 01.01.2026. Тот же, что в CRM: crm-new/src/reports/direct-ad-cost.ts. */
+const DIRECT_VAT = 1.22;
+
 /**
  * НДС. Расход в CRM приходит из двух мест: API Метрики отдаёт суммы БЕЗ НДС
  * (vatBasis = EXCLUDED), ручные выгрузки кабинета — как в кабинете, то есть
- * с НДС (UNKNOWN). Разница — 20 %, и ровно настолько разъезжается цена
+ * с НДС (UNKNOWN). Разница — 22 %, и ровно настолько разъезжается цена
  * заявки, если сложить одно с другим и промолчать.
  *
  * Складывать всё равно приходится: разделить задним числом нельзя, у старых
@@ -38,9 +41,9 @@ const AD_LEAD = `(COALESCE(o.yclid, '') <> '' OR (lower(COALESCE(o."utmSource", 
  */
 function vatNote(excluded: boolean, unknown: boolean): string {
   if (excluded && unknown) {
-    return 'Внимание: расход собран из двух источников — часть без НДС (API Метрики), часть как в кабинете, с НДС (ручная выгрузка). Итог на 20 % неточен в той доле, что пришла с НДС; цена заявки и ДРР ниже настоящих.';
+    return 'Внимание: расход собран из двух источников — часть без НДС (API Метрики), часть как в кабинете, с НДС (ручная выгрузка). Итог на 22 % неточен в той доле, что пришла с НДС; цена заявки и ДРР ниже настоящих.';
   }
-  if (excluded) return 'Расход без НДС — так его отдаёт API Метрики. В кабинете те же дни выглядят на 20 % дороже.';
+  if (excluded) return 'Расход без НДС — так его отдаёт API Метрики. В кабинете те же дни выглядят на 22 % дороже.';
   if (unknown) return 'Расход как в ручной выгрузке кабинета, то есть с НДС.';
   return 'Основание по НДС у этих строк не записано.';
 }
@@ -159,7 +162,7 @@ export const adEconomics: Tool = {
     const clicks = spendRows[0]?.clicks ?? 0;
     const vat = (spendRows[0]?.vat ?? '').split(',').filter(Boolean);
     /** API Метрики отдаёт без НДС; ручные выгрузки — уже с НДС. */
-    const spendVat = vat.length === 1 && vat[0] === 'EXCLUDED' ? Math.round(spend * 1.2) : spend;
+    const spendVat = vat.length === 1 && vat[0] === 'EXCLUDED' ? Math.round(spend * DIRECT_VAT) : spend;
 
     /** Заявки по цели Метрики — только визиты «по рекламе», не все источники. */
     const goalRows = await read<{ leads: number }>(

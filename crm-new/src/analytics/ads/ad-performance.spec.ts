@@ -89,20 +89,20 @@ describe('computeAdPerformance', () => {
         lead({ hasYclid: false, utmSource: null, utmMedium: null }),
       ],
     );
-    expect(r.totals.spend).toBe(1800);
+    expect(r.totals.spend).toBe(1830);
     expect(r.totals.spendWithoutVat).toBe(1500);
     expect(r.totals.leads).toBe(3);
     expect(r.totals.paidOrders).toBe(1);
     expect(r.totals.revenue).toBe(1500);
-    expect(r.totals.costPerLead).toBe(600);
-    expect(r.totals.costPerOrder).toBe(1800);
+    expect(r.totals.costPerLead).toBe(610);
+    expect(r.totals.costPerOrder).toBe(1830);
     expect(r.totals.nonAdLeads).toBe(1);
     expect(r.totals.siteLeads).toBe(4);
     const [photo, canvas] = r.campaigns[0].groups;
     expect(photo.name).toBe('Фото');
     expect(photo.leads).toBe(3);
     expect(photo.keywords[0].label).toBe('печать фото москва -холст');
-    expect(photo.keywords[0].costPerLead).toBe(400);
+    expect(photo.keywords[0].costPerLead).toBe(407);
     expect(canvas.leads).toBe(0);
     expect(canvas.costPerLead).toBeNull();
     expect(canvas.keywords[0].label).toBe('Автотаргетинг');
@@ -213,7 +213,7 @@ describe('оплата и маржа как в P&L', () => {
     );
     expect(r.totals.paidOrders).toBe(2);
     expect(r.totals.marginBeforeAds).toBe(2300);
-    expect(r.totals.marginAfterAds).toBe(2300 - 1200);
+    expect(r.totals.marginAfterAds).toBe(2300 - 1220);
   });
   it('заказ без себестоимости в маржу не входит, но число таких заказов видно', () => {
     const r = computeAdPerformance(
@@ -222,7 +222,7 @@ describe('оплата и маржа как в P&L', () => {
     );
     expect(r.totals.paidOrders).toBe(2);
     expect(r.totals.marginBeforeAds).toBe(700);
-    expect(r.totals.marginAfterAds).toBe(700 - 1200);
+    expect(r.totals.marginAfterAds).toBe(700 - 1220);
     expect(r.totals.paidWithoutCogs).toBe(1);
   });
 });
