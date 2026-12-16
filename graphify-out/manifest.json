@@ -15,8 +15,8 @@
     "semantic_hash": ""
   },
   "crm-new/package.json": {
-    "mtime": 1795679095.8123991,
-    "ast_hash": "e37697bf0db48dd088a675137f906db3",
+    "mtime": 1797452658.0685909,
+    "ast_hash": "a7a5fbfc490468e03389669f8cac3207",
     "semantic_hash": ""
   },
   "crm-new/prisma.config.ts": {
@@ -4525,8 +4525,8 @@
     "semantic_hash": ""
   },
   "crm-mcp/src/tools/ads.ts": {
-    "mtime": 1795640902.442284,
-    "ast_hash": "d2b9f5f20bb4e811d3e2c338922a0108",
+    "mtime": 1797452574.6441977,
+    "ast_hash": "430e9798744aaea0782ba621d61797b3",
     "semantic_hash": ""
   },
   "crm-mcp/src/tools/channels.ts": {
@@ -5825,13 +5825,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/analytics/ads/ad-performance.spec.ts": {
-    "mtime": 1795647303.8273635,
-    "ast_hash": "e2ed6ea0dff33c04de60d19cc39f4782",
+    "mtime": 1797452626.9888759,
+    "ast_hash": "19e3bab8b4e39eda13e375b8102c1750",
     "semantic_hash": ""
   },
   "crm-new/src/analytics/ads/ad-performance.ts": {
-    "mtime": 1795647303.7903652,
-    "ast_hash": "c0e56fc8e722312cc8473c4fcd311eab",
+    "mtime": 1797452546.683311,
+    "ast_hash": "82f85584825e56fcd7833f73210bfda9",
     "semantic_hash": ""
   },
   "crm-new/src/analytics/ads/direct-spend-detail-sync.ts": {
@@ -5840,8 +5840,8 @@
     "semantic_hash": ""
   },
   "frontend/src/features/analytics/ads-sections.tsx": {
-    "mtime": 1795680536.5673263,
-    "ast_hash": "35b23feafc7c08f63480b51754a974f8",
+    "mtime": 1797452546.683311,
+    "ast_hash": "192654543fe51db57f2d08122ad39e9f",
     "semantic_hash": ""
   },
   "frontend/src/types/ads.ts": {
@@ -5875,8 +5875,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/analytics/ads/direct-search-query-sync.spec.ts": {
-    "mtime": 1795679104.2322907,
-    "ast_hash": "fceca723ca825c74f41d9c3d2eaff59f",
+    "mtime": 1797452626.9898765,
+    "ast_hash": "e9a955b15cede7481b2e44fb9b3e3442",
     "semantic_hash": ""
   },
   "crm-new/src/analytics/ads/direct-search-query-sync.ts": {
@@ -6050,13 +6050,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/reports/direct-ad-cost.spec.ts": {
-    "mtime": 1796335627.6236756,
-    "ast_hash": "f54b9597547f50275c117551f9848bcd",
+    "mtime": 1797452626.9888759,
+    "ast_hash": "39eeb3296f1e940ad3360802dd87a414",
     "semantic_hash": ""
   },
   "crm-new/src/reports/direct-ad-cost.ts": {
-    "mtime": 1796335623.7988725,
-    "ast_hash": "094581234adcf66f676af4fe0167e1c4",
+    "mtime": 1797452546.682307,
+    "ast_hash": "f7f4ff8f3f398efead571ebd54e9d541",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/disk-cleanup.service.ts": {
@@ -6437,6 +6437,21 @@
   "frontend/src/utils/bulk-assign.ts": {
     "mtime": 1797431641.1805925,
     "ast_hash": "82506184f6f412e0ad6d77b60f1bbc6f",
+    "semantic_hash": ""
+  },
+  "crm-new/src/analytics/ads-weekly-cli.ts": {
+    "mtime": 1797452659.7786863,
+    "ast_hash": "642fc359e5ea242ea8a464ae882379a0",
+    "semantic_hash": ""
+  },
+  "crm-new/src/analytics/ads/ad-weekly.spec.ts": {
+    "mtime": 1797452657.9059432,
+    "ast_hash": "6dbde50e4898d08183d5fdeae908306c",
+    "semantic_hash": ""
+  },
+  "crm-new/src/analytics/ads/ad-weekly.ts": {
+    "mtime": 1797452657.883904,
+    "ast_hash": "e568b2ec9cb9ece6ef81ea1991783740",
     "semantic_hash": ""
   }
 }
