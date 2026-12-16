@@ -3,6 +3,7 @@ import { EnumExpenseCategory, EnumProductCategory, EnumStatus } from 'src/genera
 import { PrismaService } from 'src/prisma/prisma.service';
 import { canvasPositionMoney } from 'src/order-photo/canvas-addons';
 import {
+  CANVAS_FIXED_REGIMES,
   CANVAS_REGIME_EFFECTIVE_FROM,
   CANVAS_WHOLESALE_MONTHLY_THRESHOLD,
   canvasContractorCost,
@@ -18,7 +19,8 @@ import {
  * Производство даёт опт, только если за календарный месяц ему передано
  * 10 заказов холстов и больше; иначе платим «розницу минус 20 %». Набрали
  * 10 в середине месяца — весь месяц пересчитывается по опту (так решил
- * владелец: поставщики считают по итогам месяца).
+ * владелец: поставщики считают по итогам месяца). Исключение — месяцы из
+ * CANVAS_FIXED_REGIMES: там цену назначил подрядчик, порог не действует.
  *
  * «Передан подрядчику» — заказ хоть раз встал в «У подрядчика» или дальше
  * по пути (в работе, готов, отгрузка, оплачен). Месяц — по дате первого
@@ -65,6 +67,8 @@ export interface CanvasMonthRegime {
   passedOrders: number;
   threshold: number;
   regime: CanvasPriceRegime;
+  /** Режим назначен подрядчиком: счётчик заказов на цену не влияет. */
+  fixed: boolean;
 }
 
 @Injectable()
@@ -134,7 +138,8 @@ export class CanvasMonthPricingService implements OnModuleInit, OnModuleDestroy 
       month,
       passedOrders: passed.length,
       threshold: CANVAS_WHOLESALE_MONTHLY_THRESHOLD,
-      regime: canvasRegimeFor(passed.length),
+      regime: canvasRegimeFor(passed.length, month),
+      fixed: month in CANVAS_FIXED_REGIMES,
     };
   }
 
@@ -145,12 +150,13 @@ export class CanvasMonthPricingService implements OnModuleInit, OnModuleDestroy 
    */
   async recalcMonth(month: string): Promise<CanvasMonthRegime & { changedOrders: number }> {
     const passed = await this.passedOrders(month);
-    const regime = canvasRegimeFor(passed.length);
+    const regime = canvasRegimeFor(passed.length, month);
     const info = {
       month,
       passedOrders: passed.length,
       threshold: CANVAS_WHOLESALE_MONTHLY_THRESHOLD,
       regime,
+      fixed: month in CANVAS_FIXED_REGIMES,
     };
     if (month < CANVAS_REGIME_EFFECTIVE_FROM || passed.length === 0) {
       return { ...info, changedOrders: 0 };

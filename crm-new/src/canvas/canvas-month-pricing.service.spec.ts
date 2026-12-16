@@ -6,8 +6,7 @@ const item = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function build(orders: number, items = [item()]) {
-  const passedAt = new Date('2026-12-05T10:00:00Z');
+function build(orders: number, items = [item()], passedAt = new Date('2027-01-05T10:00:00Z')) {
   const rows = Array.from({ length: orders }, (_, i) => ({
     id: `o${i}`, numberOrder: `N${i}`, createdAt: passedAt, statusHistory: [{ createdAt: passedAt }],
   }));
@@ -31,18 +30,29 @@ describe('рубильник цены холстов на месяц', () => {
 
   it('9 заказов — розница −20 %, цены не трогаем', async () => {
     const { service, updates } = build(9);
-    const r = await service.recalcMonth('2026-12');
+    const r = await service.recalcMonth('2027-01');
     expect(r.regime).toBe('RETAIL_MINUS_20');
     expect(updates).toHaveLength(0);
   });
 
   it('10 заказов — весь месяц по опту', async () => {
     const { service, updates } = build(10);
-    const r = await service.recalcMonth('2026-12');
+    const r = await service.recalcMonth('2027-01');
     expect(r.regime).toBe('WHOLESALE');
     expect(r.changedOrders).toBe(10);
     expect(updates[0]).toEqual(
       expect.objectContaining({ data: expect.objectContaining({ contractorPrice: 470, profitPosition: 470 }) }),
+    );
+  });
+
+  it('декабрь 2026: 10 заказов, но подрядчик оставил розницу −20 % — опт откатывается', async () => {
+    const { service, updates } = build(10, [item({ contractorPrice: 470 })], new Date('2026-12-05T10:00:00Z'));
+    const r = await service.recalcMonth('2026-12');
+    expect(r.regime).toBe('RETAIL_MINUS_20');
+    expect(r.fixed).toBe(true);
+    expect(r.changedOrders).toBe(10);
+    expect(updates[0]).toEqual(
+      expect.objectContaining({ data: expect.objectContaining({ contractorPrice: 752, profitPosition: 188 }) }),
     );
   });
 
@@ -54,7 +64,7 @@ describe('рубильник цены холстов на месяц', () => {
 
   it('ручная цена (нестандартный размер) не меняется', async () => {
     const { service, updates } = build(10, [item({ sizeKey: null, material: null, contractorPrice: 999 })]);
-    await service.recalcMonth('2026-12');
+    await service.recalcMonth('2027-01');
     expect(updates).toHaveLength(0);
   });
 });

@@ -1005,11 +1005,13 @@ function CanvasRegimeBanner() {
       }`}
     >
       <span className="font-semibold">
-        В {monthName} передано подрядчику {data.passedOrders} из {data.threshold}
+        В {monthName} передано подрядчику {data.passedOrders}{data.fixed ? '' : ` из ${data.threshold}`}
       </span>
       {' — себестоимость: '}
       <span className="font-semibold">{data.label}</span>
-      {wholesale
+      {data.fixed
+        ? '. Так решил подрядчик: до конца месяца число заказов на цену не влияет.'
+        : wholesale
         ? '. Порог набран: все заказы месяца считаются по опту.'
         : `. До опта осталось ${left} — тогда весь месяц пересчитается по оптовому прайсу.`}
     </div>

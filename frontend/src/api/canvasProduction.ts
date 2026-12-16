@@ -48,6 +48,8 @@ export interface CanvasMonthRegime {
   threshold: number;
   regime: 'WHOLESALE' | 'RETAIL_MINUS_20';
   label: string;
+  /** Цену на месяц назначил подрядчик: счётчик заказов на неё не влияет. */
+  fixed?: boolean;
 }
 
 export interface CanvasProductionPricing {

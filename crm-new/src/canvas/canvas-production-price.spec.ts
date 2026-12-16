@@ -108,9 +108,14 @@ describe('сколько должны производству', () => {
   });
 
   it('порог опта — 10 заказов в месяц', () => {
-    expect(canvasRegimeFor(9)).toBe('RETAIL_MINUS_20');
-    expect(canvasRegimeFor(10)).toBe('WHOLESALE');
-    expect(canvasRegimeFor(25)).toBe('WHOLESALE');
+    expect(canvasRegimeFor(9, '2027-01')).toBe('RETAIL_MINUS_20');
+    expect(canvasRegimeFor(10, '2027-01')).toBe('WHOLESALE');
+    expect(canvasRegimeFor(25, '2027-01')).toBe('WHOLESALE');
+  });
+
+  it('декабрь 2026 — розница −20 % при любом числе заказов', () => {
+    expect(canvasRegimeFor(10, '2026-12')).toBe('RETAIL_MINUS_20');
+    expect(canvasRegimeFor(40, '2026-12')).toBe('RETAIL_MINUS_20');
   });
 
   it('размера нет в прайсе — ноль, себестоимость вводят руками', () => {

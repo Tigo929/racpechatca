@@ -57,8 +57,23 @@ export const CANVAS_REGIME_LABELS: Record<CanvasPriceRegime, string> = {
   RETAIL_MINUS_20: 'розница −20 %',
 };
 
-/** Режим месяца по числу заказов, переданных подрядчику. */
-export function canvasRegimeFor(passedOrders: number): CanvasPriceRegime {
+/**
+ * Месяцы, по которым цену назначил сам подрядчик, а не счётчик заказов.
+ *
+ * Декабрь 2026: 16.12 набралось 10 заказов и месяц ушёл на опт, но подрядчик
+ * решил до конца месяца считать «розницу минус 20 %». С января снова порог.
+ */
+export const CANVAS_FIXED_REGIMES: Readonly<Record<string, CanvasPriceRegime>> = {
+  '2026-12': 'RETAIL_MINUS_20',
+};
+
+/**
+ * Режим месяца («2026-12»): назначенный подрядчиком, а если такого нет —
+ * по числу переданных ему заказов.
+ */
+export function canvasRegimeFor(passedOrders: number, month: string): CanvasPriceRegime {
+  const fixed = CANVAS_FIXED_REGIMES[month];
+  if (fixed) return fixed;
   return passedOrders >= CANVAS_WHOLESALE_MONTHLY_THRESHOLD
     ? 'WHOLESALE'
     : 'RETAIL_MINUS_20';
