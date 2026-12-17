@@ -256,16 +256,23 @@ export function deliveryLine(
 export type GreetingFormat = 'telegram' | 'plain';
 
 /**
- * Экранирование markdown в подставляемых значениях.
+ * Обезвредить разметку в подставляемых значениях.
  *
  * Разметку разбирает Telethon по всему сообщению, а в значения попадает
- * то, что ввёл человек: имя клиента, название позиции. Звёздочка или
- * подчёркивание в них съели бы кусок текста или склеили две строки в одну
- * жирную — молча, без ошибки. Шаблон трогать не нужно: в нём специальных
- * знаков нет, и это проверяется тестом.
+ * то, что ввёл человек: имя клиента, название позиции. Парные звёздочки или
+ * подчёркивания в них съели бы кусок текста — молча, без ошибки.
+ *
+ * Обратный слеш Telethon НЕ понимает: он не экранирует, а доходит до
+ * клиента как есть. Так 17.12.2026 пришло «размер XXL\(54\)» (заказ
+ * 20261217-162). Поэтому пару разрываем невидимым знаком U+2060. Одиночные
+ * скобки, звёздочка и подчёркивание для Telethon обычный текст, их не
+ * трогаем: особые у него только ** __ ~~ ` и ссылка вида [текст](адрес).
  */
-function escapeMarkdown(value: string): string {
-  return value.replace(/([*_`[\]()~])/g, '\\$1');
+function neutralizeMarkdown(value: string): string {
+  return value
+    .replace(/`/g, '’')
+    .replace(/([*_~])(?=\1)/g, '$1\u2060')
+    .replace(/\]\(/g, ']\u2060(');
 }
 
 /** Готовый текст сообщения. Неизвестные метки остаются как есть. */
@@ -284,7 +291,8 @@ export function renderGreeting(
       : data.category;
   const template = TEMPLATES[key] ?? TEMPLATES[''];
   const telegram = format === 'telegram';
-  const safe = (value: string) => (telegram ? escapeMarkdown(value) : value);
+  const safe = (value: string) =>
+    telegram ? neutralizeMarkdown(value) : value;
   const number = telegram ? `\`${data.numberOrder}\`` : data.numberOrder;
   const courier = missingCourierInfo(data);
   if (data.urgentOptions) {

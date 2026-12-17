@@ -48,7 +48,7 @@ function ozonPrice(order: UrgentDeliveryOrder, price: number): number {
     yandexPvz: true,
     positionsTotal: positions,
     price,
-    ...(order.productCategory === 'TSHIRT' ? { freeFrom: 0 } : {}),
+    productCategory: order.productCategory,
   });
 }
 

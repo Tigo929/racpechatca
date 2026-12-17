@@ -1015,6 +1015,7 @@ export class OrderPhotoService {
         : deliveryCostForLead({
             yandexPvz: isYandexPvz || isOzonPvz,
             positionsTotal: total,
+            productCategory: dto.productCategory,
             // Клиенту — фиксированная цена из настроек; сколько взял Ozon,
             // видно в отправлении (OzonShipment), разница — наш заработок.
             price: isOzonPvz

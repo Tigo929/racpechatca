@@ -27,6 +27,20 @@ export const CANVAS_COURIER_MSK_PRICE = 700;
 export const FREE_DELIVERY_FROM = 1200;
 
 /**
+ * Порог для товара. 0 — порога нет, доставка в пункт выдачи всегда платная.
+ *
+ * Футболка стоит ровно 1 200 ₽, и порог «доставка в подарок» срабатывал бы
+ * на каждом заказе. Сайт убрал его 14.12.2026, а CRM нет — и 17.12 клиенту,
+ * который видел на сайте 1 500 ₽, пришло «Доставка Ozon ПВЗ — бесплатно»
+ * (заказ 20261217-162). Правило в одном месте, чтобы это не повторилось.
+ */
+export function freeDeliveryFrom(
+  productCategory: string | null | undefined,
+): number {
+  return productCategory === 'TSHIRT' ? 0 : FREE_DELIVERY_FROM;
+}
+
+/**
  * Сколько стоит доставка этому заказу.
  *
  * Считается от суммы позиций, а не от итога с доставкой: иначе доплата
@@ -38,10 +52,11 @@ export function leadDeliveryCost(params: {
   positionsTotal: number;
   /** Цена доставки из настроек CRM. */
   price: number;
-  freeFrom?: number;
+  /** Товар заказа: у футболок порога бесплатной доставки нет. */
+  productCategory: string | null | undefined;
 }): number {
   if (!params.yandexPvz) return 0;
-  const freeFrom = params.freeFrom ?? FREE_DELIVERY_FROM;
+  const freeFrom = freeDeliveryFrom(params.productCategory);
   if (freeFrom > 0 && params.positionsTotal >= freeFrom) return 0;
   return Math.max(0, Math.trunc(params.price));
 }

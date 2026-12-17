@@ -155,17 +155,44 @@ describe('первое сообщение: разметка', () => {
     expect(renderGreeting(base)).not.toContain('`');
   });
 
-  it('звёздочка в имени не съедает текст: значения экранируются', () => {
-    const text = renderGreeting({ ...base, name: '*Эрик*' }, 'telegram');
-    expect(text).toContain('\\*Эрик\\*');
-  });
-
-  it('подчёркивание в названии позиции тоже экранируется', () => {
+  /*
+   * Telethon обратный слеш не разбирает: 17.12.2026 клиенту пришло
+   * «размер XXL\\(54\\)». Слешей в тексте не должно быть никогда.
+   */
+  it('размер футболки со скобками доходит без слешей', () => {
     const text = renderGreeting(
-      { ...base, items: [{ title: 'фото_10х15', quantity: 2 }] },
+      {
+        ...base,
+        category: 'TSHIRT',
+        items: [{ title: 'Футболка Чёрная, размер XXL(54)', quantity: 1 }],
+      },
       'telegram',
     );
-    expect(text).toContain('фото\\_10х15');
+    expect(text).toContain('• Футболка Чёрная, размер XXL(54) — 1 шт.');
+    expect(text).not.toContain('\\');
+  });
+
+  it('одиночные звёздочка и подчёркивание остаются как есть', () => {
+    const text = renderGreeting(
+      {
+        ...base,
+        name: '*Эрик*',
+        items: [{ title: 'фото_10х15', quantity: 2 }],
+      },
+      'telegram',
+    );
+    expect(text).toContain('*Эрик*');
+    expect(text).toContain('фото_10х15');
+  });
+
+  it('парные знаки и ссылка в значениях не превращаются в разметку', () => {
+    const text = renderGreeting(
+      { ...base, name: '**Эрик** `x` __y__ ~~z~~ [тык](http://a.b)' },
+      'telegram',
+    );
+    expect(text).not.toMatch(/\*\*|__|~~|\]\(/u);
+    // Обратные кавычки — только у номера заказа.
+    expect(text.match(/`/g)).toHaveLength(2);
   });
 
   it('в самих шаблонах специальных знаков нет — иначе экранировать пришлось бы и их', () => {
