@@ -25,6 +25,13 @@ import {
   type ShipmentStatus,
 } from './ozon-shipment';
 import {
+  dropoffFor,
+  LEGACY_DROPOFF_ADDRESS,
+  methodFor,
+  type Dropoff,
+  type ShipmentMethod,
+} from './dropoff';
+import {
   deepFind,
   findPosting,
   labelFromJson,
@@ -74,7 +81,8 @@ export const PICKUP_REMIND_AFTER_DAYS = 4;
 @Injectable()
 export class OzonShipmentService {
   private readonly logger = new Logger(OzonShipmentService.name);
-  private shipmentMethodId: number | null = null;
+  /** Пункт сдачи → метод доставки Ozon. */
+  private readonly methodIds = new Map<number, number>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -95,28 +103,22 @@ export class OzonShipmentService {
     );
   }
 
-  /**
-   * Метод доставки в кабинете («Сдаю в ПВЗ — Сиреневый бульвар»).
-   *
-   * В API он виден только как shipment_method_ids у пунктов выдачи. Можно
-   * задать явно (OZON_DELIVERY_SHIPMENT_METHOD_ID), иначе берём из списка.
-   */
-  private async methodId(): Promise<number> {
-    const fromEnv = Number(process.env.OZON_DELIVERY_SHIPMENT_METHOD_ID);
-    if (Number.isFinite(fromEnv) && fromEnv > 0) return fromEnv;
-    if (this.shipmentMethodId) return this.shipmentMethodId;
-    const res = await this.ozon.post<{
-      delivery_points?: { shipment_method_ids?: number[] }[];
-    }>('/v1/delivery-point/list', { pagination: { limit: 5 } });
-    const id = res.delivery_points?.find((p) => p.shipment_method_ids?.length)
-      ?.shipment_method_ids?.[0];
+  /** Метод доставки в кабинете Ozon, по которому сдаём в этот пункт. */
+  private async methodId(dropoff: Dropoff): Promise<number> {
+    const known = this.methodIds.get(dropoff.pointId);
+    if (known) return known;
+    const res = await this.ozon.post<{ shipment_methods?: ShipmentMethod[] }>(
+      '/v1/shipment-method/search',
+      { filters: {}, pagination: { limit: 100 } },
+    );
+    const id = methodFor(res.shipment_methods, dropoff);
     if (!id) {
       throw new OzonDeliveryError(
-        'В кабинете Ozon Доставки нет метода доставки. Добавьте его в разделе «Методы доставки».',
+        `В кабинете Ozon Доставки нет действующего метода со сдачей в пункт «${dropoff.address}». Добавьте его в разделе «Методы доставки».`,
         400,
       );
     }
-    this.shipmentMethodId = id;
+    this.methodIds.set(dropoff.pointId, id);
     return id;
   }
 
@@ -269,7 +271,7 @@ export class OzonShipmentService {
         postings: [
           this.postingPayload(
             1,
-            await this.methodId(),
+            await this.methodId(dropoffFor(order.productCategory)),
             parcel,
             declaredValue(order.totalOrder),
           ),
@@ -339,7 +341,8 @@ export class OzonShipmentService {
         );
       }
       const quote = await this.quote(orderId, parcel);
-      const methodId = await this.methodId();
+      const dropoff = dropoffFor(order.productCategory);
+      const methodId = await this.methodId(dropoff);
 
       // Строку заводим ДО запроса: requestId — наш ключ к ответу Ozon.
       const base = {
@@ -348,6 +351,7 @@ export class OzonShipmentService {
         widthMm: parcel.widthMm,
         heightMm: parcel.heightMm,
         declaredValue: declared,
+        dropoffAddress: dropoff.address,
         estimatedCost: quote.deliveryCost,
         estimatedInsurance: quote.insuranceCost,
         estimatedDays: quote.days,
@@ -742,6 +746,11 @@ export class OzonShipmentService {
       recipientPhone: order.recipientPhone,
       blocker: shipmentBlocker(order),
       defaultParcel: defaultParcel(order.productCategory),
+      // Отменённую и несозданную посылку заведут заново — по нынешним правилам.
+      dropoffAddress:
+        s && !['CANCELLED', 'ERROR'].includes(s.status)
+          ? (s.dropoffAddress ?? LEGACY_DROPOFF_ADDRESS)
+          : dropoffFor(order.productCategory).address,
       money: {
         clientPaid: order.deliveryCost ?? 0,
         ozonCost,

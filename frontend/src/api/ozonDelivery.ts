@@ -27,6 +27,8 @@ export interface DeliveryView {
   /** Почему отправление создать нельзя; null — можно. */
   blocker: string | null;
   defaultParcel: Parcel;
+  /** Пункт Ozon, куда мы сдаём посылку: у футболок и фото он разный. */
+  dropoffAddress: string;
   money: {
     clientPaid: number;
     ozonCost: number | null;

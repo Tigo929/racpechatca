@@ -14,6 +14,7 @@ const lead: DeliveryView = {
   recipientPhone: '+79161234567',
   blocker: 'Это ещё заявка — сначала переведите её в заказ.',
   defaultParcel: { weightG: 300, lengthMm: 250, widthMm: 180, heightMm: 30 },
+  dropoffAddress: 'Сиреневый бульвар, 4/1',
   money: { clientPaid: 300, ozonCost: null, ozonCostIsEstimate: true, earned: null },
   shipment: null,
 };
@@ -48,6 +49,11 @@ describe('блок «Доставка Ozon»', () => {
     show(lead);
     fireEvent.click(await screen.findByRole('button', { name: 'Изменить получателя' }));
     expect(screen.getByPlaceholderText('Имя и фамилия')).toHaveValue('Виктория Смирнова');
+  });
+
+  it('видно, в какой пункт нести посылку', async () => {
+    show({ ...lead, dropoffAddress: 'Верхняя Первомайская улица, 47' });
+    expect(await screen.findByText('Верхняя Первомайская улица, 47')).toBeInTheDocument();
   });
 
   it('после отправки виден заработок', async () => {

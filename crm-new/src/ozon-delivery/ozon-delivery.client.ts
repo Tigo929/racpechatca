@@ -19,7 +19,7 @@ import { Injectable, Logger } from '@nestjs/common';
 const TOKEN_URL = 'https://xapi.ozon.ru/oauth/token';
 const API = 'https://api-delivery.ozon.ru';
 const SCOPE =
-  'delivery-api.delivery delivery-api.delivery-point delivery-api.order delivery-api.posting';
+  'delivery-api.delivery delivery-api.delivery-point delivery-api.order delivery-api.posting delivery-api.shipment-method';
 const TIMEOUT_MS = 30_000;
 
 export class OzonDeliveryError extends Error {

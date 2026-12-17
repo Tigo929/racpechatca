@@ -179,7 +179,7 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
     mutationFn: () => ozonDeliveryApi.create(orderId, parcel),
     onSuccess: (v) => {
       put(v);
-      toast.success('Отправление создано. Печатайте этикетку и несите в ПВЗ.');
+      toast.success(`Отправление создано. Печатайте этикетку и несите в ПВЗ: ${v.dropoffAddress}.`);
     },
     onError: (e) => {
       toast.error(getErrorMessage(e), { duration: 10_000 });
@@ -384,6 +384,11 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
                     <Pencil size={14} />
                   </button>
                 )}
+              </div>
+            )}
+            {(editable || s?.status === 'APPROVED') && (
+              <div className="mt-1 text-sm text-gray-600">
+                Сдать в ПВЗ: <span className="font-medium text-gray-900">{data.dropoffAddress}</span>
               </div>
             )}
           </div>

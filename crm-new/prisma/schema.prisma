@@ -2918,6 +2918,9 @@ model OzonShipment {
   heightMm      Int
   /// Объявленная стоимость, ₽ — от неё страховка.
   declaredValue Int
+  /// В какой пункт Ozon мы её сдаём (см. dropoff.ts). Пусто — посылка
+  /// создана до 18.12.2026, когда пункт был один: Сиреневый бульвар, 4/1.
+  dropoffAddress String?
 
   /// Оценка Ozon при создании, ₽.
   estimatedCost      Int?

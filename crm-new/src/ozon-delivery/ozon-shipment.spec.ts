@@ -62,7 +62,10 @@ describe('можно ли создать отправление Ozon', () => {
   });
 
   it('у футболки свой размер посылки', () => {
-    expect(defaultParcel('TSHIRT')).not.toEqual(defaultParcel('PHOTO'));
+    expect(defaultParcel('TSHIRT')).toMatchObject({
+      lengthMm: 300,
+      widthMm: 210,
+    });
     expect(defaultParcel('UNKNOWN')).toEqual(defaultParcel('PHOTO'));
   });
 });
