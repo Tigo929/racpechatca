@@ -310,8 +310,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.controller.ts": {
-    "mtime": 1797431641.1855996,
-    "ast_hash": "5ae5316184d469ad41b21922825c3ac7",
+    "mtime": 1797502977.4530106,
+    "ast_hash": "f2b27f5eacd0c34e9fd8e2722fb16cf3",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
@@ -630,8 +630,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/orders.ts": {
-    "mtime": 1797431707.5189395,
-    "ast_hash": "251214f824a9b90aa74fde783ddccb73",
+    "mtime": 1797502977.4540155,
+    "ast_hash": "a3cc42804321d127002ac831cd9611ca",
     "semantic_hash": ""
   },
   "frontend/src/api/partnerSettings.ts": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1796933374.3793924,
-    "ast_hash": "b363ed27b1af921d14b8c13fde051551",
+    "mtime": 1797502998.8731606,
+    "ast_hash": "e7824dca9edf170652d88bbd5b797b00",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -1435,8 +1435,8 @@
     "semantic_hash": ""
   },
   ".github/workflows/build-images.yml": {
-    "mtime": 1793952525.893857,
-    "ast_hash": "509ac671acfcc4d0d5c4200fed3bde36",
+    "mtime": 1797455377.8378322,
+    "ast_hash": "d7b4f5d8945d74d7546869d92d8a78dd",
     "semantic_hash": ""
   },
   "deploy/README.md": {
@@ -4785,8 +4785,8 @@
     "semantic_hash": ""
   },
   "crm-mcp/README.md": {
-    "mtime": 1790841339.83964,
-    "ast_hash": "abb623e8166a0e0e17d69151d54439e5",
+    "mtime": 1797454936.5333388,
+    "ast_hash": "efd34a0d91c2ab84453f916a93d26873",
     "semantic_hash": ""
   },
   "docs/AI_AGENT_ARCHITECTURE.md": {
@@ -5450,13 +5450,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/business.ts": {
-    "mtime": 1797271881.103802,
-    "ast_hash": "b7239c0c64bed0e5c4ebe198e8b96a9b",
+    "mtime": 1797502977.4525056,
+    "ast_hash": "859a225057b3081d5aa21637005bb298",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.service.ts": {
-    "mtime": 1796566595.121629,
-    "ast_hash": "19eda378235752deaaea92479d411009",
+    "mtime": 1797502977.4525056,
+    "ast_hash": "517cf549418cd929c193f0eadbe6717a",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.spec.ts": {
@@ -6452,6 +6452,26 @@
   "crm-new/src/analytics/ads/ad-weekly.ts": {
     "mtime": 1797452657.883904,
     "ast_hash": "e568b2ec9cb9ece6ef81ea1991783740",
+    "semantic_hash": ""
+  },
+  "crm-new/src/client-message/urgent-delivery-ask.spec.ts": {
+    "mtime": 1797502977.4846597,
+    "ast_hash": "b4de421d2bfffdd311f675d75e76aaa0",
+    "semantic_hash": ""
+  },
+  "crm-new/src/client-message/urgent-delivery-ask.ts": {
+    "mtime": 1797502977.2859187,
+    "ast_hash": "a44097fa11be19771f7d397ac222719f",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/UrgentDeliveryButton.test.tsx": {
+    "mtime": 1797502998.7283518,
+    "ast_hash": "026767d65c16862180f66ef9f58458fa",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/UrgentDeliveryButton.tsx": {
+    "mtime": 1797502998.7079449,
+    "ast_hash": "a495aa06ed5269a0675d037fe51909cc",
     "semantic_hash": ""
   }
 }

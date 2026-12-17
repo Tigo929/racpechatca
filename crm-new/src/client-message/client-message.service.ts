@@ -5,6 +5,7 @@ import {
   type ClientMessageKind,
   type ClientMessageOrder,
 } from './client-message';
+import { buildUrgentDeliveryAsk } from './urgent-delivery-ask';
 
 /**
  * Текст сообщения клиенту по заказу из базы.
@@ -25,6 +26,17 @@ export class ClientMessageService {
   ): Promise<string | null> {
     const order = await this.load(orderId);
     return order ? buildClientMessage(order, kind) : null;
+  }
+
+  /** Вопрос срочному клиенту, как он заберёт заказ. null — заказа нет. */
+  async urgentDeliveryAsk(orderId: string): Promise<string | null> {
+    const order = await this.load(orderId);
+    if (!order) return null;
+    const settings = await this.prisma.partnerSettings.findUnique({
+      where: { id: 'default' },
+      select: { deliveryPriceOzonPvz: true },
+    });
+    return buildUrgentDeliveryAsk(order, settings?.deliveryPriceOzonPvz ?? 300);
   }
 
   /**

@@ -31,6 +31,7 @@ import { DispatchToExecutorModal } from './DispatchToExecutorModal';
 import { DeleteOrderModal } from './DeleteOrderModal';
 import { PrinterTaskBlock } from './PrinterTaskBlock';
 import { GreetingCopyButton } from './GreetingCopyButton';
+import { UrgentDeliveryButton } from './UrgentDeliveryButton';
 import { OrderContact } from './OrderContact';
 import { ApprovalsBlock } from '../approval/ApprovalsBlock';
 import { approvalsApi } from '../../api/approvals';
@@ -838,6 +839,13 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                   </>
                 );
               })()}
+              {/* Срочный заказ: спросить клиента, как он его заберёт. */}
+              {!marketplace && (
+                <UrgentDeliveryButton
+                  order={order}
+                  className={`${actionBtn} border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 focus-visible:ring-emerald-500`}
+                />
+              )}
               {/* Ярлык площадки: тот самый, который клеят на посылку.
                   Печатаем его, а не свой стикер, — по нему посылку
                   принимает Ozon, и второй наклейки на коробке быть не должно. */}

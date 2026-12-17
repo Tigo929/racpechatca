@@ -260,7 +260,8 @@ export class OrderPhotoController {
   }
 
   /**
-   * Текст сообщения клиенту: подтверждение заказа или сообщение о готовности.
+   * Текст сообщения клиенту: подтверждение заказа, сообщение о готовности
+   * или вопрос о доставке срочного заказа (kind=URGENT_DELIVERY).
    *
    * Собирает сервер, а не браузер. Тот же текст уходит клиенту сам, когда он
    * отвечает «да» на приветствие, — и две сборки одного письма разошлись бы
@@ -275,7 +276,10 @@ export class OrderPhotoController {
   ): Promise<{ text: string }> {
     const requested: ClientMessageKind =
       kind === 'READY' ? 'READY' : 'CONFIRMATION';
-    const text = await this.clientMessage.textFor(idOrder, requested);
+    const text =
+      kind === 'URGENT_DELIVERY'
+        ? await this.clientMessage.urgentDeliveryAsk(idOrder)
+        : await this.clientMessage.textFor(idOrder, requested);
     if (text === null) {
       throw new NotFoundException('Заказ не найден');
     }

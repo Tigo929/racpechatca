@@ -30,6 +30,12 @@ export const businessConfig = {
     hours: 'будни 10:00–19:00, выходные — выходной',
     leadTime: '1–2 дня',
   },
+  /**
+   * Сколько едет посылка до пункта Ozon. По нашим 45 отправлениям в Москву
+   * и область (декабрь 2026): три дня — 32, два — 12, один — 1. «1–2 дня»
+   * обещать нельзя: срочному клиенту это важнее всего.
+   */
+  ozonDeliveryTerm: 'по Москве обычно 2–3 дня',
   /** Срок изготовления по умолчанию, если дедлайн не задан. */
   defaultLeadTime: '3 рабочих дня',
   /**
@@ -160,4 +166,21 @@ export function resolvePickupAddress(order: {
   }
   // Фото без исполнителя: адреса ещё нет, и выдумывать его нельзя.
   return null;
+}
+
+/**
+ * Адрес самовывоза срочного заказа — один на всех исполнителей (решение
+ * владельца 17.12.2026): срочный отдаём с Верхней Первомайской, даже если
+ * исполнитель ещё не назначен. У холста и футболки адреса свои.
+ */
+export function urgentPickupAddress(order: {
+  productCategory?: string | null;
+}): string {
+  if (order.productCategory === 'CANVAS') {
+    return businessConfig.canvasPickup.address;
+  }
+  if (order.productCategory === 'TSHIRT') {
+    return businessConfig.tshirtPickupAddress;
+  }
+  return 'Ул. Верхняя Первомайская, 47, корп. 11';
 }

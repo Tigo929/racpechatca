@@ -149,7 +149,8 @@ export const ordersApi = {
   },
 
   /**
-   * Сообщение клиенту: подтверждение заказа или готовность.
+   * Сообщение клиенту: подтверждение заказа, готовность или вопрос, как
+   * забрать срочный заказ.
    *
    * Собирает сервер. Тот же текст уходит клиенту сам, когда он отвечает
    * «да» на приветствие, — и две сборки одного письма (в браузере и на
@@ -157,7 +158,7 @@ export const ordersApi = {
    */
   getClientMessage: async (
     orderId: string,
-    kind: 'CONFIRMATION' | 'READY',
+    kind: 'CONFIRMATION' | 'READY' | 'URGENT_DELIVERY',
   ): Promise<string> => {
     const { data } = await api.get<{ text: string }>(
       `/order-photo/${orderId}/client-message`,
