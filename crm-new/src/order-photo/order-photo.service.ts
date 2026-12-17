@@ -22,6 +22,7 @@ import { clampOrderDiscount, orderTotal } from './order-total';
 import { tshirtSizeLabel } from './tshirt-size';
 import { deadlineOnAccept, DEFAULT_DEADLINE_MS } from './deadline-start';
 import { URGENT_LEAD_PERCENT, urgentLeadFee } from './urgent-lead';
+import { URGENT_RECEIVE_UNKNOWN } from './urgent-delivery-choice';
 import {
   canvasPositionMoney,
   normalizeAddons,
@@ -1048,7 +1049,7 @@ export class OrderPhotoService {
         dto.unitPrice ? `Цена за шт: ${dto.unitPrice} ₽` : null,
         money.pricePosition ? `Итого: ${money.pricePosition} ₽` : null,
         isUrgentLead
-          ? 'Получение: согласовать с клиентом (срочный заказ)'
+          ? URGENT_RECEIVE_UNKNOWN
           : dto.delivery
             ? `Получение: ${
                 dto.delivery === 'yandex_pvz'

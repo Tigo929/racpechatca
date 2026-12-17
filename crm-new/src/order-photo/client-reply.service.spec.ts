@@ -135,3 +135,51 @@ describe('ответ клиента на приветствие', () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 });
+
+/**
+ * Срочная заявка с сайта: приветствие предлагает три способа получения,
+ * клиент отвечает цифрой.
+ */
+describe('срочный заказ: выбор получения цифрой', () => {
+  const urgent = {
+    ...lead,
+    isUrgent: true,
+    deliveryMethod: 'PICKUP',
+    note: 'Имя: Анна\nПолучение: согласовать с клиентом (срочный заказ)\nФото: 50 шт',
+  };
+
+  it('«1» — самовывоз и согласие: счёт уйдёт сам, выбор в примечании', async () => {
+    const { service, update, sendToOwner } = build(urgent);
+    expect((await service.accept('o1', '1')).confirmed).toBe(true);
+    const { data } = argOf<UpdateCall>(update);
+    expect(data.clientConfirmedAt).toBeInstanceOf(Date);
+    expect(data.note).toContain('Получение: самовывоз — клиент выбрал сам');
+    expect(data.note).toContain('Фото: 50 шт');
+    expect(sendToOwner).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['2', 'ПВЗ Ozon'],
+    ['3️⃣', 'курьер'],
+  ])('«%s» — ведёт человек: счёт не уходит', async (text, label) => {
+    const { service, update, sendToOwner } = build(urgent);
+    expect((await service.accept('o1', text)).confirmed).toBe(false);
+    const { data } = argOf<UpdateCall>(update);
+    expect(data.clientConfirmedAt).toBeUndefined();
+    expect(data.note).toContain(`Получение: ${label}`);
+    expect(argOf<string>(sendToOwner)).toContain(label);
+  });
+
+  it('«да» без цифры — счёт уходит, человеку напоминаем спросить', async () => {
+    const { service, update, sendToOwner } = build(urgent);
+    expect((await service.accept('o1', 'да')).confirmed).toBe(true);
+    expect(argOf<UpdateCall>(update).data.note).toBeUndefined();
+    expect(argOf<string>(sendToOwner)).toContain('Уточнить доставку');
+  });
+
+  it('обычному заказу цифра — не согласие', async () => {
+    const { service, update } = build();
+    expect((await service.accept('o1', '1')).confirmed).toBe(false);
+    expect(argOf<UpdateCall>(update).data.note).toBeUndefined();
+  });
+});

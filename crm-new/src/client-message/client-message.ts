@@ -26,6 +26,7 @@ import {
   formatOrderNumberForClient,
   formatPaymentPhoneForClient,
   resolvePickupAddress,
+  urgentPickupAddress,
 } from './business';
 
 /** Какое из двух сообщений собираем. */
@@ -498,7 +499,11 @@ function pickupLines(
   kind: ClientMessageKind,
 ): string[] {
   if (order.deliveryMethod !== 'PICKUP') return [];
-  const address = resolvePickupAddress(order);
+  // Срочный отдаём с Верхней Первомайской, даже пока исполнитель не назначен:
+  // этот адрес клиент уже видел в первом сообщении.
+  const address =
+    resolvePickupAddress(order) ??
+    (order.isUrgent ? urgentPickupAddress(order) : null);
   if (!address) {
     return ['', '📍 Самовывоз: адрес пришлём, когда заказ возьмут в работу'];
   }

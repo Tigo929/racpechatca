@@ -8,6 +8,11 @@ import {
   type GreetingStatus,
 } from './client-greeting';
 import { renderGreeting } from './greeting-message';
+import { urgentDeliveryUnknown } from './urgent-delivery-choice';
+import {
+  urgentDeliveryOptions,
+  type UrgentDeliveryOrder,
+} from 'src/client-message/urgent-delivery-ask';
 
 /**
  * Очередь первых сообщений клиентам с сайта.
@@ -100,7 +105,9 @@ export class ClientGreetingService {
           { clientGreetedAt: null },
           {
             clientGreetStatus: 'flood',
-            clientGreetedAt: { lte: new Date(Date.now() - GREETING_FLOOD_RETRY_MS) },
+            clientGreetedAt: {
+              lte: new Date(Date.now() - GREETING_FLOOD_RETRY_MS),
+            },
           },
         ],
         communicationPlatform: EnumCommunication.TELEGRAM,
@@ -128,8 +135,19 @@ export class ClientGreetingService {
         // действие, а «вы оставили заявку» — как рассылку.
         // Все позиции, а не первая: в заказе может быть несколько форматов,
         // и человек должен узнать в сообщении именно то, что заказывал.
-        items: { select: { formatPaper: true, quantity: true } },
-        tshirtItems: { select: { color: true, size: true, quantity: true } },
+        isUrgent: true,
+        pickupPointAddress: true,
+        items: {
+          select: { formatPaper: true, quantity: true, pricePosition: true },
+        },
+        tshirtItems: {
+          select: {
+            color: true,
+            size: true,
+            quantity: true,
+            pricePosition: true,
+          },
+        },
         canvasItems: { select: { formatCanvas: true, quantity: true } },
       },
     });
@@ -170,6 +188,7 @@ export class ClientGreetingService {
         deliveryMethod: row.deliveryMethod,
         note: row.note,
         recipientPhone: row.recipientPhone,
+        urgentOptions: await this.urgentOptions(row),
         total: row.totalOrder ?? 0,
       };
 
@@ -206,15 +225,29 @@ export class ClientGreetingService {
         deliveryCost: true,
         deliveryMethod: true,
         photosArchiveUrl: true,
-        items: { select: { formatPaper: true, quantity: true } },
-        tshirtItems: { select: { color: true, size: true, quantity: true } },
+        isUrgent: true,
+        pickupPointAddress: true,
+        items: {
+          select: { formatPaper: true, quantity: true, pricePosition: true },
+        },
+        tshirtItems: {
+          select: {
+            color: true,
+            size: true,
+            quantity: true,
+            pricePosition: true,
+          },
+        },
         canvasItems: { select: { formatCanvas: true, quantity: true } },
       },
     });
     if (!row) return null;
 
     const items = [
-      ...row.items.map((i) => ({ title: i.formatPaper.trim(), quantity: i.quantity })),
+      ...row.items.map((i) => ({
+        title: i.formatPaper.trim(),
+        quantity: i.quantity,
+      })),
       ...row.canvasItems.map((i) => ({
         title: i.formatCanvas.trim(),
         quantity: i.quantity,
@@ -235,8 +268,24 @@ export class ClientGreetingService {
       deliveryMethod: row.deliveryMethod,
       note: row.note,
       recipientPhone: row.recipientPhone,
+      urgentOptions: await this.urgentOptions(row),
       total: row.totalOrder ?? 0,
     });
+  }
+
+  /** Варианты получения для срочного заказа; null — спрашивать нечего. */
+  private async urgentOptions(
+    row: UrgentDeliveryOrder & {
+      isUrgent?: boolean | null;
+      deliveryMethod?: string | null;
+    },
+  ): Promise<string | null> {
+    if (!urgentDeliveryUnknown(row)) return null;
+    const settings = await this.prisma.partnerSettings.findUnique({
+      where: { id: 'default' },
+      select: { deliveryPriceOzonPvz: true },
+    });
+    return urgentDeliveryOptions(row, settings?.deliveryPriceOzonPvz ?? 300);
   }
 
   /**

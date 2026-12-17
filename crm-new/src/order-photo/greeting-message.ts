@@ -41,6 +41,11 @@ export interface GreetingData {
   /** Примечание и телефон: по ним видно, что для курьера уже известно. */
   note?: string | null;
   recipientPhone?: string | null;
+  /**
+   * Варианты получения срочного заказа (urgentDeliveryOptions), если способ
+   * ещё не выбран. Тогда вместо строки доставки сообщение задаёт вопрос.
+   */
+  urgentOptions?: string | null;
 }
 
 /**
@@ -282,6 +287,9 @@ export function renderGreeting(
   const safe = (value: string) => (telegram ? escapeMarkdown(value) : value);
   const number = telegram ? `\`${data.numberOrder}\`` : data.numberOrder;
   const courier = missingCourierInfo(data);
+  if (data.urgentOptions) {
+    return renderUrgentGreeting(data, safe, number);
+  }
   return template
     .replace(
       '{{КУРЬЕР}}',
@@ -295,4 +303,41 @@ export function renderGreeting(
     )
     .replace('{{СУММА}}', money(data.total))
     .replace('{{НОМЕР}}', number);
+}
+
+/**
+ * Срочный заказ с сайта, способ получения не выбран.
+ *
+ * Свой текст, а не метка в общем: просьба здесь другая — не «да», а цифра.
+ * Раньше такому клиенту уходило «Самовывоз — бесплатно», хотя он ничего
+ * не выбирал (решение владельца 17.12.2026).
+ */
+function renderUrgentGreeting(
+  data: GreetingData,
+  safe: (value: string) => string,
+  number: string,
+): string {
+  return [
+    `👋 ${safe(greetingFor(data.name))}`,
+    '',
+    'Получили вашу заявку на срочную печать.',
+    `📌 Ваш заказ №${number}`,
+    '',
+    data.photosUploaded
+      ? '📷 Фотографии мы получили — всё на месте.'
+      : '📎 Если фотографии ещё не передали, пришлите их сюда файлами или ссылкой на папку.',
+    '',
+    '🖼 Печатаем:',
+    safe(itemsList(data.items)),
+    '',
+    data.total > 0
+      ? `💳 Сумма заказа со срочностью: ${money(data.total)} ₽, без доставки`
+      : '💳 Сумму посчитаем по фотографиям и напишем',
+    '',
+    '⚡ Как вам удобнее получить заказ?',
+    '',
+    safe(data.urgentOptions ?? ''),
+    '',
+    'Если всё верно, ответьте цифрой 1, 2 или 3 — и передадим заказ в работу 🙂',
+  ].join('\n');
 }

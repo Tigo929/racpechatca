@@ -18,8 +18,17 @@ import {
 } from './business';
 import type { ClientMessageOrder } from './client-message';
 
+/** Что нужно знать о заказе, чтобы назвать варианты. */
+export type UrgentDeliveryOrder = Pick<
+  ClientMessageOrder,
+  'productCategory' | 'recipientPhone' | 'note' | 'pickupPointAddress'
+> & {
+  items?: { pricePosition?: number | null }[];
+  tshirtItems?: { pricePosition?: number | null }[];
+};
+
 /** Телефон получателя уже есть: в карточке или в заявке с сайта. */
-function hasPhone(order: ClientMessageOrder): boolean {
+function hasPhone(order: UrgentDeliveryOrder): boolean {
   if (order.recipientPhone?.trim()) return true;
   return /^\s*Телефон\s*:\s*\S/im.test(order.note ?? '');
 }
@@ -30,7 +39,7 @@ function hasPhone(order: ClientMessageOrder): boolean {
  * Фото — по правилу сайта: от порога доставка в подарок, срочность в порог
  * не входит. У футболок порога нет.
  */
-function ozonPrice(order: ClientMessageOrder, price: number): number {
+function ozonPrice(order: UrgentDeliveryOrder, price: number): number {
   const positions = [
     ...(order.items ?? []),
     ...(order.tshirtItems ?? []),
@@ -43,8 +52,12 @@ function ozonPrice(order: ClientMessageOrder, price: number): number {
   });
 }
 
-export function buildUrgentDeliveryAsk(
-  order: ClientMessageOrder,
+/**
+ * Три варианта — одни и те же в кнопке «Уточнить доставку» и в первом
+ * сообщении клиенту: две копии разошлись бы при первой правке.
+ */
+export function urgentDeliveryOptions(
+  order: UrgentDeliveryOrder,
   ozonPvzPrice: number,
 ): string {
   const price = ozonPrice(order, ozonPvzPrice);
@@ -56,8 +69,6 @@ export function buildUrgentDeliveryAsk(
       : 'Напишите адрес удобного пункта и номер телефона, на который у вас аккаунт Ozon.';
 
   return [
-    `⚡ Ваш заказ ${formatOrderNumberForClient(order)} срочный. Подскажите, как вам удобнее его получить? Ответьте, пожалуйста, цифрой:`,
-    '',
     '1️⃣ Самовывоз — бесплатно',
     `${urgentPickupAddress(order)}. Забрать можно, как только заказ будет готов: мы напишем.`,
     '',
@@ -66,5 +77,17 @@ export function buildUrgentDeliveryAsk(
     '',
     '3️⃣ Курьер — самый быстрый вариант',
     'Яндекс Курьер или Достависта, оплата за ваш счёт по тарифу службы. Когда заказ будет готов, пришлём адрес, откуда его забрать.',
+  ].join('\n');
+}
+
+/** Текст кнопки «Уточнить доставку» в карточке заказа. */
+export function buildUrgentDeliveryAsk(
+  order: ClientMessageOrder,
+  ozonPvzPrice: number,
+): string {
+  return [
+    `⚡ Ваш заказ ${formatOrderNumberForClient(order)} срочный. Подскажите, как вам удобнее его получить? Ответьте, пожалуйста, цифрой:`,
+    '',
+    urgentDeliveryOptions(order, ozonPvzPrice),
   ].join('\n');
 }

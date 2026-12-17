@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1797431641.184599,
-    "ast_hash": "8fb0d4413c17a238ab789a6d18dad6ee",
+    "mtime": 1797504099.4632888,
+    "ast_hash": "36cfeb52ad341a458701534741fdb47f",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -2150,13 +2150,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-greeting.service.spec.ts": {
-    "mtime": 1796320251.9773998,
-    "ast_hash": "db6ab91d07db4b947aa428ccabed2e33",
+    "mtime": 1797504145.143242,
+    "ast_hash": "1ec3e24a5cf409cdb853b172e0d070e7",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-greeting.service.ts": {
-    "mtime": 1797345671.0329957,
-    "ast_hash": "2139f8e13bea4e72c0a58a1994df499c",
+    "mtime": 1797504217.4300356,
+    "ast_hash": "2f6c593e9f48c565f3d8badec2d016c3",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-greeting.spec.ts": {
@@ -2270,8 +2270,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/greeting-message.ts": {
-    "mtime": 1797345671.031995,
-    "ast_hash": "4471060e92ed493b0b8c8e14908f59b0",
+    "mtime": 1797504145.1422412,
+    "ast_hash": "70dd9c308a6c27d18ce5000362af7a5b",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/GreetingCopyButton.tsx": {
@@ -5465,8 +5465,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1797345671.0549965,
-    "ast_hash": "3af2b3e8a0b542561815c97c3ab2f26c",
+    "mtime": 1797504099.4652872,
+    "ast_hash": "8f6c6adca76c37b0ca85481d1d7113d4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {
@@ -5480,13 +5480,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-reply.service.spec.ts": {
-    "mtime": 1796149387.6097655,
-    "ast_hash": "b8ace311b8802c5930bc4d1b55bfb27a",
+    "mtime": 1797504145.143242,
+    "ast_hash": "dea566865465ca7d116a53d5839d314c",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-reply.service.ts": {
-    "mtime": 1796149387.6097655,
-    "ast_hash": "9ad0de04a67c5492db1763fbe8a87282",
+    "mtime": 1797504099.464287,
+    "ast_hash": "fe9dc7d4b1f66cace2e09119e549afaa",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-reply.spec.ts": {
@@ -6460,8 +6460,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/urgent-delivery-ask.ts": {
-    "mtime": 1797502977.2859187,
-    "ast_hash": "a44097fa11be19771f7d397ac222719f",
+    "mtime": 1797504099.4602864,
+    "ast_hash": "6a6ce6a4bc568b2edd104fb53f4c2ca2",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/UrgentDeliveryButton.test.tsx": {
@@ -6472,6 +6472,16 @@
   "frontend/src/components/orders/UrgentDeliveryButton.tsx": {
     "mtime": 1797502998.7079449,
     "ast_hash": "a495aa06ed5269a0675d037fe51909cc",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/urgent-delivery-choice.spec.ts": {
+    "mtime": 1797504146.8593793,
+    "ast_hash": "18bd1f9311ceb9c2b1a47bd54bf59f9c",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/urgent-delivery-choice.ts": {
+    "mtime": 1797504146.8469346,
+    "ast_hash": "d2b632b8e2d1967dee768f5bcc27467a",
     "semantic_hash": ""
   }
 }

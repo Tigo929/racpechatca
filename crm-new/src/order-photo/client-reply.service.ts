@@ -5,6 +5,13 @@ import { TelegramService } from 'src/telegram/telegram.service';
 import { telegramUsernameFromUrl } from './client-greeting';
 import { SITE_LEAD_PREFIX } from './client-greeting.service';
 import { isAffirmativeReply } from './client-reply';
+import {
+  choiceLabel,
+  choiceNextStep,
+  noteWithChoice,
+  parseDeliveryChoice,
+  urgentDeliveryUnknown,
+} from './urgent-delivery-choice';
 
 /**
  * Ответ клиента на приветствие: кто ещё молчит и что делать с ответом.
@@ -116,6 +123,9 @@ export class ClientReplyService {
         clientConfirmedAt: true,
         urlCommunication: true,
         totalOrder: true,
+        isUrgent: true,
+        deliveryMethod: true,
+        note: true,
       },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
@@ -125,7 +135,14 @@ export class ClientReplyService {
     }
 
     const clean = (text ?? '').trim().slice(0, 1000);
-    const confirmed = isAffirmativeReply(clean);
+    /*
+     * Срочному клиенту приветствие предлагает три способа получения цифрой.
+     * «1» — самовывоз: состав и сумма прежние, это то же согласие, что «да»,
+     * и счёт уходит сам. «2» и «3» меняют доставку — их ведёт человек.
+     */
+    const asked = urgentDeliveryUnknown(order);
+    const choice = asked ? parseDeliveryChoice(clean) : null;
+    const confirmed = choice === 1 || isAffirmativeReply(clean);
     const now = new Date();
 
     /*
@@ -142,6 +159,7 @@ export class ClientReplyService {
         clientReplyText: clean,
         clientReplyAt: now,
         ...(confirmed ? { clientConfirmedAt: now } : {}),
+        ...(choice ? { note: noteWithChoice(order.note, choice) } : {}),
       },
     });
 
@@ -162,12 +180,27 @@ export class ClientReplyService {
           order.urlCommunication,
           'Клиент согласился, но суммы в заявке нет — счёт автоматом не уйдёт. Посчитайте и отправьте подтверждение из карточки.',
         );
+      } else if (asked && !choice) {
+        // «Да» без цифры: счёт уйдёт, но как отдавать заказ — неизвестно.
+        await this.notifyOwner(
+          order.numberOrder,
+          clean,
+          order.urlCommunication,
+          'Клиент согласился, но не выбрал, как забрать срочный заказ. Спросите кнопкой «Уточнить доставку».',
+        );
       }
     } else {
       this.logger.log(
         `Заказ ${order.numberOrder}: клиент ответил не согласием — отдаём человеку`,
       );
-      await this.notifyOwner(order.numberOrder, clean, order.urlCommunication);
+      await this.notifyOwner(
+        order.numberOrder,
+        clean,
+        order.urlCommunication,
+        choice
+          ? `⚡ Срочный заказ, получение: ${choiceLabel(choice)}. ${choiceNextStep(choice)}`
+          : undefined,
+      );
     }
 
     return { confirmed, duplicate: false };

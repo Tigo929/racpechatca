@@ -151,4 +151,33 @@ describe('ClientGreetingService', () => {
     expect(data.clientGreetStatus).toBe('privacy');
     expect(data.clientGreetedAt).toBeInstanceOf(Date);
   });
+
+  it('срочному без выбранной доставки задаёт вопрос с тремя вариантами', async () => {
+    const urgent = row({
+      isUrgent: true,
+      deliveryMethod: 'PICKUP',
+      deliveryCost: 0,
+      totalOrder: 1027,
+      photosArchiveUrl: 'https://example.com/a.zip',
+      note: 'Имя: Пётр\nПолучение: согласовать с клиентом (срочный заказ)',
+      items: [{ formatPaper: 'Фото 10×15', quantity: 79, pricePosition: 790 }],
+    });
+    const prisma = {
+      orderPhoto: { findMany: jest.fn().mockResolvedValue([urgent]) },
+      partnerSettings: {
+        findUnique: jest.fn().mockResolvedValue({ deliveryPriceOzonPvz: 300 }),
+      },
+    };
+    const service = new ClientGreetingService(prisma as never);
+    const [item] = await service.pending(20);
+
+    // По этой фразе рассылка и сторож узнают наше первое сообщение.
+    expect(item.text).toContain('Получили вашу заявку');
+    expect(item.text).toContain('1️⃣ Самовывоз');
+    expect(item.text).toContain('2️⃣ Пункт выдачи Ozon — 300 ₽');
+    expect(item.text).toContain('3️⃣ Курьер');
+    expect(item.text).toContain('ответьте цифрой 1, 2 или 3');
+    expect(item.text).not.toContain('🏠 Самовывоз — бесплатно');
+    expect(item.text).not.toMatch(/\{\{/u);
+  });
 });
