@@ -172,3 +172,14 @@ export function TableWrap({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/** Плитка «подпись — число — пояснение» без сравнения с прошлым периодом. */
+export function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
+  return (
+    <div className="bg-white border border-gray-200 rounded-xl px-4 py-3">
+      <div className="text-xs text-gray-500">{label}</div>
+      <div className="text-xl font-semibold text-gray-900 mt-1 tabular-nums">{value}</div>
+      {note && <div className="text-[11px] text-gray-400 mt-0.5">{note}</div>}
+    </div>
+  );
+}

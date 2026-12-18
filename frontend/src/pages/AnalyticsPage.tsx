@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { analyticsApi, behaviorApi, periodKey } from '../api/analytics';
@@ -45,6 +46,7 @@ import { GrowthTab } from '../features/analytics/growth-sections';
 import { InsightsTab } from '../features/analytics/insights-sections';
 import { ReportsTab } from '../features/analytics/reports-sections';
 import { AdsTab } from '../features/analytics/ads-sections';
+import { ThreeProductsTab } from '../features/analytics/three-products-sections';
 
 /**
  * Дашборд руководителя (этап 09). Все числа — из `AnalyticsMetricsService`
@@ -52,10 +54,11 @@ import { AdsTab } from '../features/analytics/ads-sections';
  * показывает, подписывает и предупреждает о неполных данных.
  */
 
-type Tab = 'overview' | 'ads' | 'insights' | 'behavior' | 'growth' | 'sources' | 'products' | 'pages' | 'quality' | 'reports';
+type Tab = 'overview' | 'three' | 'ads' | 'insights' | 'behavior' | 'growth' | 'sources' | 'products' | 'pages' | 'quality' | 'reports';
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'overview', label: 'Обзор' },
+  { key: 'three', label: 'Три товара' },
   { key: 'ads', label: 'Реклама' },
   { key: 'insights', label: 'Инсайты' },
   { key: 'behavior', label: 'Поведение' },
@@ -103,6 +106,8 @@ export function AnalyticsPage() {
   const [params, setParams] = useSearchParams();
   const tab = (TABS.find((t) => t.key === params.get('tab'))?.key ?? 'overview') as Tab;
   const [period, setPeriod] = usePersistentState<PeriodQuery>('analytics-period', { preset: 'last_7_days' });
+  /** День изменения на вкладке «Три товара»; null — последнее изменение рекламы из реестра. */
+  const [since, setSince] = useState<string | null>(null);
   const qc = useQueryClient();
   const key = periodKey(period);
 
@@ -116,6 +121,7 @@ export function AnalyticsPage() {
   const products = useQuery({ queryKey: ['analytics', 'products', key], queryFn: () => analyticsApi.products(period), enabled: enabled && tab === 'products', staleTime: 45_000 });
   const channels = useQuery({ queryKey: ['analytics', 'sales-channels', key], queryFn: () => analyticsApi.salesChannels(period), enabled: enabled && tab === 'products', staleTime: 45_000 });
   const ads = useQuery({ queryKey: ['analytics', 'ads', key], queryFn: () => analyticsApi.ads(period), enabled: enabled && tab === 'ads', staleTime: 45_000 });
+  const three = useQuery({ queryKey: ['analytics', 'three-products', key, since], queryFn: () => analyticsApi.threeProducts(period, since), enabled: enabled && tab === 'three', staleTime: 45_000, placeholderData: keepPreviousData });
   const landings = useQuery({ queryKey: ['analytics', 'landings', key], queryFn: () => analyticsApi.landings(period), enabled: enabled && tab === 'pages', staleTime: 45_000 });
   const devices = useQuery({ queryKey: ['analytics', 'devices', key], queryFn: () => analyticsApi.devices(period), enabled: enabled && tab === 'pages', staleTime: 45_000 });
   // Поведение (этап 10): сводка первой, остальное — параллельно, страница не блокируется.
@@ -165,7 +171,7 @@ export function AnalyticsPage() {
                     type="button"
                     aria-current={tab === t.key ? 'page' : undefined}
                     onClick={() => setTab(t.key)}
-                    className={`px-3 py-2 text-sm whitespace-nowrap border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-t ${
+                    className={`px-2 py-2 text-sm whitespace-nowrap border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-t ${
                       tab === t.key ? 'border-indigo-600 text-indigo-700 font-semibold' : 'border-transparent text-gray-500 hover:text-gray-800'
                     }`}
                   >
@@ -231,6 +237,14 @@ export function AnalyticsPage() {
                     )}
                   </div>
                 )}
+                {tab === 'three' &&
+                  (three.isLoading ? (
+                    <StateBlock kind="loading" />
+                  ) : three.isError || !three.data ? (
+                    <StateBlock kind="error" message={getErrorMessage(three.error)} onRetry={() => void three.refetch()} />
+                  ) : (
+                    <ThreeProductsTab data={three.data} onSinceChange={setSince} updating={three.isPlaceholderData} />
+                  ))}
                 {tab === 'ads' && (ads.isLoading ? <StateBlock kind="loading" /> : ads.isError || !ads.data ? <StateBlock kind="error" message={getErrorMessage(ads.error)} onRetry={() => void ads.refetch()} /> : <AdsTab data={ads.data} />)}
                 {tab === 'insights' && <InsightsTab />}
                 {tab === 'growth' && <GrowthTab />}

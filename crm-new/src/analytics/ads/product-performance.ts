@@ -196,7 +196,8 @@ function pace(byDay: Map<IsoDate, DayAcc>, range: DateRange): ProductPace {
     clicksPerDay: tenth(clicks / days.length),
     leadsPerDay: tenth(leads / days.length),
     spendPerDay: Math.round(withVat(net) / days.length),
-    costPerClick: per(withVat(net), clicks),
+    // Расход 0 при переходах — оплата за заявку или расход ещё не пришёл, а не «бесплатный клик».
+    costPerClick: net ? per(withVat(net), clicks) : null,
     leads,
   };
 }
@@ -227,7 +228,7 @@ function totalsOf(
   return {
     spend,
     clicks,
-    costPerClick: per(spend, clicks),
+    costPerClick: spend ? per(spend, clicks) : null,
     leads: leads.length,
     deletedLeads,
     costPerLead: spend ? per(spend, leads.length) : null,

@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { AdDataQuality, AdPerformance, AdSearchQueries, AdStats } from '../../types/ads';
 import { formatCount, formatMoney, formatPeriod } from './analytics-view';
-import { Card, Notice } from './ui';
+import { Card, Notice, Tile } from './ui';
 
 /**
  * Экран «Реклама»: сколько стоит заявка и оплаченный заказ по кампании,
@@ -43,16 +43,6 @@ const TONE: Record<Verdict['tone'], string> = {
 
 function Badge({ v }: { v: Verdict }) {
   return <span className={`inline-block whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] ${TONE[v.tone]}`}>{v.text}</span>;
-}
-
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="bg-white border border-gray-200 rounded-xl px-4 py-3">
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className="text-xl font-semibold text-gray-900 mt-1 tabular-nums">{value}</div>
-      {note && <div className="text-[11px] text-gray-400 mt-0.5">{note}</div>}
-    </div>
-  );
 }
 
 const pct = (v: number | null) => (v === null ? '—' : `${v.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} %`);

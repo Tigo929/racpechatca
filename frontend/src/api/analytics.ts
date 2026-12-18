@@ -43,6 +43,7 @@ import type {
   InsightsStatus,
 } from '../types/insights';
 import type { AdPerformance } from '../types/ads';
+import type { ThreeProducts } from '../types/three-products';
 import { api } from './client';
 
 /**
@@ -53,9 +54,9 @@ function params(q: PeriodQuery): Record<string, string> {
   return 'preset' in q ? { preset: q.preset } : { from: q.from, to: q.to };
 }
 
-async function get<T>(path: string, q?: PeriodQuery): Promise<T> {
+async function get<T>(path: string, q?: PeriodQuery, extra?: Record<string, string>): Promise<T> {
   const { data } = await api.get<T>(`/analytics/dashboard/${path}`, {
-    params: q ? params(q) : undefined,
+    params: q ? { ...params(q), ...extra } : undefined,
   });
   return data;
 }
@@ -71,6 +72,8 @@ export const analyticsApi = {
   products: (q: PeriodQuery) => get<CrmSlice<ProductRow>>('products', q),
   salesChannels: (q: PeriodQuery) => get<CrmSlice<SalesChannelRow>>('sales-channels', q),
   ads: (q: PeriodQuery) => get<AdPerformance>('ads', q),
+  /** since — день изменения для сравнения «неделя до / неделя после»; null — последнее из реестра. */
+  threeProducts: (q: PeriodQuery, since: string | null) => get<ThreeProducts>('three-products', q, since ? { since } : undefined),
 };
 
 /** Поведение и воронки (этап 10): тот же префикс, флаг и правила доступа. */

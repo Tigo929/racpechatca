@@ -158,6 +158,22 @@ describe('computeProductPerformance', () => {
     ]);
   });
 
+  it('does not call clicks free while their spend is zero', () => {
+    const r = computeProductPerformance({
+      period,
+      compare,
+      spend: [
+        spend({ date: '2026-12-16', spend: 0, clicks: 12 }),
+        spend({ date: '2026-12-18', spend: 0, clicks: 19 }),
+      ],
+      leads: [lead({})],
+      deleted: [],
+    });
+    expect(r.products[0].totals.costPerClick).toBeNull();
+    expect(r.products[0].totals.costPerLead).toBeNull();
+    expect(r.products[0].after?.costPerClick).toBeNull();
+  });
+
   it('compares pace per day and never counts the change day', () => {
     const r = computeProductPerformance({
       period,
