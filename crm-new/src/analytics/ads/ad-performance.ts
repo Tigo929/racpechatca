@@ -135,7 +135,9 @@ export function normalizeKeyword(raw: string | null | undefined): string {
   return s;
 }
 
-export function isAdLead(l: LeadInput): boolean {
+export function isAdLead(
+  l: Pick<LeadInput, 'hasYclid' | 'utmSource' | 'utmMedium'>,
+): boolean {
   if (l.hasYclid) return true;
   const src = (l.utmSource ?? '').toLowerCase();
   const med = (l.utmMedium ?? '').toLowerCase();

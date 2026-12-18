@@ -8,6 +8,7 @@ import {
 import { DashboardCache } from './dashboard-cache';
 import { AdPerformanceController } from '../ads/ad-performance.controller';
 import { AdPerformanceService } from '../ads/ad-performance.service';
+import { ProductPerformanceService } from '../ads/product-performance.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 
 /**
@@ -27,6 +28,12 @@ import { PrismaService } from 'src/prisma/prisma.service';
       provide: AdPerformanceService,
       inject: [PrismaService],
       useFactory: (prisma: PrismaService) => new AdPerformanceService(prisma),
+    },
+    {
+      provide: ProductPerformanceService,
+      inject: [PrismaService],
+      useFactory: (prisma: PrismaService) =>
+        new ProductPerformanceService(prisma),
     },
   ],
 })

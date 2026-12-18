@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { Prisma } from 'src/generated/prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { isoToUtcDate } from '../../metrika/analytics/metrika-dates';
 import {
@@ -67,6 +68,63 @@ export function orderMargin(order: OrderRow, s: CostSettings): number | null {
   return b.photoProfit + b.tshirtProfit + b.canvasProfit;
 }
 
+/** Поля заказа для рекламной экономики: метки клика + ровно то, что берёт P&L. */
+export const AD_ORDER_SELECT = {
+  status: true,
+  yclid: true,
+  yandexClientId: true,
+  utmSource: true,
+  utmMedium: true,
+  utmCampaign: true,
+  utmContent: true,
+  utmTerm: true,
+  // поля OrderRow — ровно то, что берёт P&L для прибыли заказа
+  sourceOrder: true,
+  sentAt: true,
+  completedAt: true,
+  statusChangedAt: true,
+  createdAt: true,
+  clientPaidAt: true,
+  totalOrder: true,
+  deliveryCost: true,
+  deliveryMethod: true,
+  ozonShipment: {
+    select: {
+      actualCost: true,
+      estimatedCost: true,
+      estimatedInsurance: true,
+      status: true,
+    },
+  },
+  productCategory: true,
+  items: {
+    select: {
+      formatPaper: true,
+      quantity: true,
+      pricePosition: true,
+      printOnClientItem: true,
+      thermalCost: true,
+      partnerPayout: true,
+      partnerRateBasisPoints: true,
+    },
+  },
+  tshirtItems: {
+    select: {
+      pricePosition: true,
+      quantity: true,
+      designCost: true,
+      thermalCost: true,
+      blankCost: true,
+      clientItem: true,
+    },
+  },
+  canvasItems: { select: { contractorCostPosition: true } },
+  accruals: {
+    where: { status: { not: 'REVERSED' } },
+    select: { salaryAmount: true },
+  },
+} as const satisfies Prisma.OrderPhotoSelect;
+
 /**
  * Данные экрана «Реклама»: расход из AdSpendDetail, заявки — заказы
  * происхождения WEBSITE, созданные в периоде (по московскому дню).
@@ -90,61 +148,7 @@ export class AdPerformanceService {
             sourceOrder: 'WEBSITE',
             createdAt: { gte: start, lt: endExclusive },
           },
-          select: {
-            status: true,
-            yclid: true,
-            yandexClientId: true,
-            utmSource: true,
-            utmMedium: true,
-            utmCampaign: true,
-            utmContent: true,
-            utmTerm: true,
-            // поля OrderRow — ровно то, что берёт P&L для прибыли заказа
-            sourceOrder: true,
-            sentAt: true,
-            completedAt: true,
-            statusChangedAt: true,
-            createdAt: true,
-            clientPaidAt: true,
-            totalOrder: true,
-            deliveryCost: true,
-            deliveryMethod: true,
-            ozonShipment: {
-              select: {
-                actualCost: true,
-                estimatedCost: true,
-                estimatedInsurance: true,
-                status: true,
-              },
-            },
-            productCategory: true,
-            items: {
-              select: {
-                formatPaper: true,
-                quantity: true,
-                pricePosition: true,
-                printOnClientItem: true,
-                thermalCost: true,
-                partnerPayout: true,
-                partnerRateBasisPoints: true,
-              },
-            },
-            tshirtItems: {
-              select: {
-                pricePosition: true,
-                quantity: true,
-                designCost: true,
-                thermalCost: true,
-                blankCost: true,
-                clientItem: true,
-              },
-            },
-            canvasItems: { select: { contractorCostPosition: true } },
-            accruals: {
-              where: { status: { not: 'REVERSED' } },
-              select: { salaryAmount: true },
-            },
-          },
+          select: AD_ORDER_SELECT,
         }),
         this.prisma.adSpendDetail.findFirst({
           orderBy: { date: 'desc' },
