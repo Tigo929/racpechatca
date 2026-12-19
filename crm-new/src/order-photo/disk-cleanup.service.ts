@@ -8,12 +8,13 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { canCleanUp, cleanupRoots, orderNumberOfFolder } from './disk-cleanup';
 
 /**
- * Убирает с Яндекс.Диска папки заказов, отданных клиенту (правила —
+ * Убирает с Яндекс.Диска папки готовых заказов (правила —
  * в disk-cleanup.ts).
  *
- * Раз в 10 минут смотрит корневые папки из YANDEX_DISK_CLEANUP_FOLDERS
+ * Раз в 5 минут смотрит корневые папки из YANDEX_DISK_CLEANUP_FOLDERS
  * («1Входные фотки», «2Выходные фотки»), находит по имени папки заказ и,
- * если он отправлен или выдан больше часа назад, удаляет папку.
+ * если он готов, удаляет папку. Папку перепечатки, появившуюся после
+ * «Готов», не трогает сутки.
  *
  * Удаление — в Корзину Диска, не насовсем: Диск хранит её там 30 дней,
  * папку можно вернуть. Синхронизация убирает её и с рабочего компьютера.
@@ -25,7 +26,7 @@ import { canCleanUp, cleanupRoots, orderNumberOfFolder } from './disk-cleanup';
 const API = 'https://cloud-api.yandex.net/v1/disk';
 const TIMEOUT_MS = 20_000;
 const STARTUP_DELAY_MS = 60_000;
-const RUN_EVERY_MS = 10 * 60 * 1000;
+const RUN_EVERY_MS = 5 * 60 * 1000;
 const PAGE = 500;
 /** Предохранитель: за проход не больше стольких папок. */
 const MAX_PER_RUN = 100;
@@ -33,6 +34,7 @@ const MAX_PER_RUN = 100;
 interface DiskItem {
   name: string;
   type: string;
+  created?: string;
 }
 
 export interface DiskCleanupResult {
@@ -98,11 +100,11 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
 
     for (const root of this.roots()) {
       const folders = (await this.list(root)).filter((i) => i.type === 'dir');
-      const byNumber = new Map<string, string[]>();
+      const byNumber = new Map<string, DiskItem[]>();
       for (const f of folders) {
         const number = orderNumberOfFolder(f.name);
         if (!number) continue;
-        byNumber.set(number, [...(byNumber.get(number) ?? []), f.name]);
+        byNumber.set(number, [...(byNumber.get(number) ?? []), f]);
       }
       if (byNumber.size === 0) continue;
 
@@ -119,11 +121,11 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
       });
 
       for (const order of orders) {
-        if (!canCleanUp(order, now)) {
-          result.skipped += 1;
-          continue;
-        }
-        for (const name of byNumber.get(order.numberOrder) ?? []) {
+        for (const { name, created } of byNumber.get(order.numberOrder) ?? []) {
+          if (!canCleanUp(order, created ? new Date(created) : null, now)) {
+            result.skipped += 1;
+            continue;
+          }
           if (result.deleted.length >= MAX_PER_RUN) return result;
           const path = `${root}/${name}`;
           try {
@@ -153,7 +155,8 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
       const url =
         `${API}/resources?path=${encodeURIComponent(root)}` +
         `&limit=${PAGE}&offset=${offset}` +
-        '&fields=_embedded.items.name,_embedded.items.type,_embedded.total';
+        '&fields=_embedded.items.name,_embedded.items.type,' +
+        '_embedded.items.created,_embedded.total';
       const res = await fetch(url, {
         headers: this.headers(),
         signal: AbortSignal.timeout(TIMEOUT_MS),

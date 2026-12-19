@@ -2,12 +2,13 @@
 import {
   canCleanUp,
   cleanupRoots,
-  isHandedToClient,
+  isOrderDone,
   orderNumberOfFolder,
 } from './disk-cleanup';
 import { DiskCleanupService } from './disk-cleanup.service';
 
-const HOUR = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const now = new Date('2026-12-04T15:00:00.000Z');
 
 describe('уборка папок заказов на Диске — правила', () => {
@@ -22,50 +23,63 @@ describe('уборка папок заказов на Диске — прави�
     expect(orderNumberOfFolder('2026120-026')).toBeNull();
   });
 
-  it('фото: отправлен / выдан / оплачен и дальше — отдано клиенту', () => {
-    for (const s of ['SENT', 'PAID', 'DONE', 'READY_FOR_REVIEW', 'COMPLETED']) {
-      expect(isHandedToClient('PHOTO', s)).toBe(true);
+  it('фото: «Готов» и всё, что дальше, — файлы больше не нужны', () => {
+    for (const s of [
+      'READY',
+      'SHIPMENT_CREATED',
+      'SENT',
+      'PAID',
+      'DONE',
+      'READY_FOR_REVIEW',
+      'COMPLETED',
+    ]) {
+      expect(isOrderDone('PHOTO', s)).toBe(true);
     }
     for (const s of [
+      'LEAD',
       'NEW',
       'FOLDER_STRUCTURE_CREATED',
+      'IN_PROGRESS',
       'PRINTED',
-      'READY',
       'CANCELLED',
       'PROBLEM',
     ]) {
-      expect(isHandedToClient('PHOTO', s)).toBe(false);
+      expect(isOrderDone('PHOTO', s)).toBe(false);
     }
   });
 
-  it('футболки и холсты: «передан в производство» — ещё не отдано', () => {
-    expect(isHandedToClient('TSHIRT', 'SENT')).toBe(false);
-    expect(isHandedToClient('CANVAS', 'SENT')).toBe(false);
-    expect(isHandedToClient('TSHIRT', 'PAID')).toBe(false);
-    expect(isHandedToClient('CANVAS', 'SHIPMENT_CREATED')).toBe(true);
-    expect(isHandedToClient('CANVAS', 'PAID')).toBe(true);
-    expect(isHandedToClient('TSHIRT', 'COMPLETED')).toBe(true);
+  it('футболки и холсты: «передан в производство» — файлы ещё нужны', () => {
+    expect(isOrderDone('TSHIRT', 'SENT')).toBe(false);
+    expect(isOrderDone('CANVAS', 'SENT')).toBe(false);
+    expect(isOrderDone('TSHIRT', 'PAID')).toBe(false);
+    expect(isOrderDone('TSHIRT', 'READY')).toBe(true);
+    expect(isOrderDone('CANVAS', 'READY')).toBe(true);
+    expect(isOrderDone('CANVAS', 'PAID')).toBe(true);
+    expect(isOrderDone('TSHIRT', 'COMPLETED')).toBe(true);
   });
 
-  it('час на передумать после смены статуса', () => {
-    const order = {
-      numberOrder: '20261203-026',
-      productCategory: 'PHOTO',
-      status: 'SENT',
-      updatedAt: now,
-    };
-    expect(
-      canCleanUp(
-        { ...order, statusChangedAt: new Date(now.getTime() - 59 * 60 * 1000) },
-        now,
-      ),
-    ).toBe(false);
-    expect(
-      canCleanUp(
-        { ...order, statusChangedAt: new Date(now.getTime() - HOUR) },
-        now,
-      ),
-    ).toBe(true);
+  const ready = (minutesAgo: number) => ({
+    numberOrder: '20261203-026',
+    productCategory: 'PHOTO',
+    status: 'READY',
+    updatedAt: now,
+    statusChangedAt: new Date(now.getTime() - minutesAgo * MINUTE),
+  });
+
+  it('пять минут на передумать после смены статуса', () => {
+    const before = new Date(now.getTime() - 30 * HOUR);
+    expect(canCleanUp(ready(4), before, now)).toBe(false);
+    expect(canCleanUp(ready(5), before, now)).toBe(true);
+    expect(canCleanUp(ready(5), null, now)).toBe(true);
+  });
+
+  it('перепечатка: папка появилась после «Готов» — сутки не трогаем', () => {
+    const order = ready(48 * 60);
+    const hoursAgo = (h: number) => new Date(now.getTime() - h * HOUR);
+    expect(canCleanUp(order, hoursAgo(1), now)).toBe(false);
+    expect(canCleanUp(order, hoursAgo(23), now)).toBe(false);
+    expect(canCleanUp(order, hoursAgo(24), now)).toBe(true);
+    expect(canCleanUp(order, hoursAgo(49), now)).toBe(true);
   });
 
   it('папки из настройки — через запятую, без хвостового слэша', () => {
@@ -90,17 +104,32 @@ describe('уборка папок заказов на Диске — прохо�
   let calls: { method: string; url: string }[];
   let notes: Record<string, string | null>;
 
-  const listing: Record<string, { name: string; type: string }[]> = {
+  const listing: Record<
+    string,
+    { name: string; type: string; created?: string }[]
+  > = {
     [IN]: [
-      { name: '20261203-020', type: 'dir' }, // отправлен 2 часа назад — убрать
+      { name: '20261203-020', type: 'dir' }, // готов 2 часа назад — убрать
       { name: '20261203-026', type: 'dir' }, // выдан, + вторая папка заказа
       { name: '20261203-026-3 копии каждой фотки', type: 'dir' },
       { name: '20261204-029', type: 'dir' }, // ещё печатается
-      { name: '20261204-030', type: 'dir' }, // отправлен 10 минут назад
+      { name: '20261204-030', type: 'dir' }, // готов 2 минуты назад
       { name: 'Новая папка', type: 'dir' }, // не заказ
       { name: '20261203-024', type: 'file' }, // файл, не папка
     ],
-    [OUT]: [{ name: '20261203-020', type: 'dir' }],
+    [OUT]: [
+      {
+        name: '20261203-020',
+        type: 'dir',
+        created: '2026-12-03T10:00:00+00:00',
+      },
+      {
+        // сделана через час после «Готов» — её ещё печатать
+        name: '20261203-020 (перепечатка)',
+        type: 'dir',
+        created: '2026-12-04T14:00:00+00:00',
+      },
+    ],
   };
 
   const orders = [
@@ -108,7 +137,7 @@ describe('уборка папок заказов на Диске — прохо�
       id: 'o20',
       numberOrder: '20261203-020',
       productCategory: 'PHOTO',
-      status: 'SENT',
+      status: 'READY',
       statusChangedAt: old,
       updatedAt: old,
     },
@@ -132,8 +161,8 @@ describe('уборка папок заказов на Диске — прохо�
       id: 'o30',
       numberOrder: '20261204-030',
       productCategory: 'PHOTO',
-      status: 'SENT',
-      statusChangedAt: new Date(now.getTime() - 10 * 60 * 1000),
+      status: 'READY',
+      statusChangedAt: new Date(now.getTime() - 2 * MINUTE),
       updatedAt: now,
     },
   ];
@@ -193,7 +222,7 @@ describe('уборка папок заказов на Диске — прохо�
     return { svc: new DiskCleanupService(prisma as never), prisma };
   }
 
-  it('убирает в Корзину папки отданных заказов и только их', async () => {
+  it('убирает в Корзину папки готовых заказов и только их', async () => {
     const { svc } = service();
     const res = await svc.run(now);
     expect(res.deleted).toEqual([
@@ -202,6 +231,8 @@ describe('уборка папок заказов на Диске — прохо�
       `${IN}/20261203-026-3 копии каждой фотки`,
       `${OUT}/20261203-020`,
     ]);
+    // 029 печатается, 030 только что готов, перепечатка 020 свежая
+    expect(res.skipped).toBe(3);
     const deletes = calls.filter((c) => c.method === 'DELETE');
     expect(deletes).toHaveLength(4);
     expect(deletes.every((c) => c.url.includes('permanently=false'))).toBe(

@@ -5,19 +5,23 @@ import { EnumProductCategory, EnumStatus } from 'src/generated/prisma/enums';
  *
  * Сайт кладёт фото заказа в «1Входные фотки/<номер заказа>», обработанные
  * лежат в «2Выходные фотки». Диск синхронизируется на рабочий компьютер,
- * и папки копятся. Когда заказ отдан клиенту, его папки больше не нужны —
- * CRM убирает их сама.
+ * и папки копятся. Когда заказ готов, его папки больше не нужны — CRM
+ * убирает их сама.
+ *
+ * До 19.12.2026 папка ждала отправки клиенту. Владелец: «делай сразу,
+ * когда статус готов».
  *
  * Правила здесь — чистые функции, без сети и базы, чтобы их можно было
  * проверить тестами.
  */
 
 /**
- * Фото: «Отправлен» у доставки и «Выдан клиенту» у самовывоза — это один
- * статус SENT; самовывоз иногда сразу ставят «Оплачен». Всё, что дальше
- * по пути, — тоже отдано.
+ * Фото: «Готов» — напечатано и проверено. Всё, что дальше по пути
+ * («Отгрузка создана», «Отправлен», «Оплачен»), — тоже.
  */
-const PHOTO_HANDED: EnumStatus[] = [
+const PHOTO_DONE: EnumStatus[] = [
+  EnumStatus.READY,
+  EnumStatus.SHIPMENT_CREATED,
   EnumStatus.SENT,
   EnumStatus.PAID,
   EnumStatus.DONE,
@@ -27,11 +31,12 @@ const PHOTO_HANDED: EnumStatus[] = [
 
 /**
  * Футболки и холсты: SENT у них — «передан в производство», фото ещё
- * нужны. Отдан клиенту — отгрузка создана и дальше. «Оплачен» сюда не
- * входит: оплатить могут и до печати. Кроме холста: его закрывают только
- * после передачи подрядчику, а отгрузки у него теперь нет (fulfillment.ts).
+ * нужны. «Оплачен» сюда не входит: оплатить могут и до печати. Кроме
+ * холста: его закрывают только после передачи подрядчику, а отгрузки
+ * у него теперь нет (fulfillment.ts).
  */
-const PRODUCTION_HANDED: EnumStatus[] = [
+const PRODUCTION_DONE: EnumStatus[] = [
+  EnumStatus.READY,
   EnumStatus.SHIPMENT_CREATED,
   EnumStatus.DONE,
   EnumStatus.READY_FOR_REVIEW,
@@ -39,22 +44,27 @@ const PRODUCTION_HANDED: EnumStatus[] = [
 ];
 
 /**
- * Час на передумать: статус поставили по ошибке и вернули — папка цела.
+ * Пять минут на передумать: статус поставили по ошибке и вернули — папка
+ * цела.
  */
-export const DISK_CLEANUP_GRACE_MS = 60 * 60 * 1000;
+export const DISK_CLEANUP_GRACE_MS = 5 * 60 * 1000;
 
-export function isHandedToClient(
-  category: string | null,
-  status: string,
-): boolean {
-  const handed =
-    category === EnumProductCategory.TSHIRT ||
-    category === EnumProductCategory.CANVAS
-      ? PRODUCTION_HANDED
-      : PHOTO_HANDED;
+/**
+ * Папка появилась уже после «Готов» — это перепечатка: брак находят,
+ * когда раскладывают заказ. Даём сутки напечатать.
+ */
+export const DISK_CLEANUP_REPRINT_MS = 24 * 60 * 60 * 1000;
+
+/** Заказ напечатан — его файлы больше не нужны. */
+export function isOrderDone(category: string | null, status: string): boolean {
   if (category === EnumProductCategory.CANVAS && status === EnumStatus.PAID)
     return true;
-  return handed.includes(status as EnumStatus);
+  const done =
+    category === EnumProductCategory.TSHIRT ||
+    category === EnumProductCategory.CANVAS
+      ? PRODUCTION_DONE
+      : PHOTO_DONE;
+  return done.includes(status as EnumStatus);
 }
 
 export interface CleanupOrder {
@@ -65,11 +75,22 @@ export interface CleanupOrder {
   updatedAt: Date;
 }
 
-/** Можно ли убирать папку заказа прямо сейчас. */
-export function canCleanUp(order: CleanupOrder, now: Date): boolean {
-  if (!isHandedToClient(order.productCategory, order.status)) return false;
+/**
+ * Можно ли убирать папку заказа прямо сейчас. folderCreatedAt — когда
+ * папка появилась на Диске; null — неизвестно, тогда решает только статус.
+ */
+export function canCleanUp(
+  order: CleanupOrder,
+  folderCreatedAt: Date | null,
+  now: Date,
+): boolean {
+  if (!isOrderDone(order.productCategory, order.status)) return false;
   const since = order.statusChangedAt ?? order.updatedAt;
-  return now.getTime() - since.getTime() >= DISK_CLEANUP_GRACE_MS;
+  if (now.getTime() - since.getTime() < DISK_CLEANUP_GRACE_MS) return false;
+  if (folderCreatedAt && folderCreatedAt > since) {
+    return now.getTime() - folderCreatedAt.getTime() >= DISK_CLEANUP_REPRINT_MS;
+  }
+  return true;
 }
 
 /**
