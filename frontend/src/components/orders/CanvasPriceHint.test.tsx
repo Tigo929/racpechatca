@@ -92,20 +92,6 @@ function show(row: OrderPhoto) {
 
 beforeEach(() => vi.clearAllMocks());
 
-it('заказ ниже себестоимости назван словами, а не только красной цифрой', async () => {
-  // Ровно случай владельца: клиенту названо 1 500, должны производству 1 700.
-  show(order(1500, 1700));
-  const warning = await screen.findByText(/Заказ в минус: отдадите на/);
-  // Ровно та цифра, которую владелец должен увидеть до того, как назовёт цену.
-  expect(warning.textContent).toMatch(/200\s?₽ больше/);
-});
-
-it('прибыльный заказ предупреждения не показывает', async () => {
-  show(order(2500, 1700));
-  expect(await screen.findByText('Моя прибыль')).toBeInTheDocument();
-  expect(screen.queryByText(/Заказ в минус/)).not.toBeInTheDocument();
-});
-
 it('цена производства подписана оптовым прайсом, а не розницей со скидкой', async () => {
   show(order(2500, 470));
   // Строку правим — в ней и видно, откуда взялся долг производству.
@@ -115,20 +101,4 @@ it('цена производства подписана оптовым прай
   expect(screen.queryByText(/розница/)).not.toBeInTheDocument();
   expect(screen.queryByText(/− 20%/)).not.toBeInTheDocument();
   expect(screen.queryByText(/504/)).not.toBeInTheDocument();
-});
-
-it('скидка клиенту вычитается из моего заработка', async () => {
-  // 2 500 клиенту, 470 производству, скидка 300 → заработок 1 730 ₽.
-  show(order(2500, 470, 300));
-  expect(await screen.findByText('Скидка клиенту')).toBeInTheDocument();
-  const profitRow = (await screen.findByText('Моя прибыль')).closest('div')!;
-  expect(profitRow.textContent).toMatch(/1\s?730/);
-});
-
-it('скидка может увести заказ в минус, и это видно', async () => {
-  // 600 клиенту при долге 470 — прибыль 130 ₽; скидка 300 уводит в −170 ₽.
-  show(order(600, 470, 300));
-  expect(
-    await screen.findByText(/Заказ в минус: отдадите на/),
-  ).toBeInTheDocument();
 });

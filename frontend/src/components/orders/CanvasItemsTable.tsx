@@ -12,7 +12,6 @@ import { ordersApi } from '../../api/orders';
 import { canvasProductionApi } from '../../api/canvasProduction';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/useAuth';
-import { useCanvasMoney } from '../../hooks/useCanvasMoney';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import type { EnumCanvasMaterial, ItemCanvas, OrderPhoto } from '../../types/index';
 import {
@@ -20,7 +19,6 @@ import {
   addonsContractorPrice,
   addonsSummary,
 } from '../../utils/canvas-addons';
-import { CanvasMoneyReport } from './CanvasMoney';
 
 interface Props {
   order: OrderPhoto;
@@ -190,9 +188,6 @@ export function CanvasItemsTable({ order }: Props) {
     },
     { revenue: 0, cost: 0, profit: 0 },
   );
-
-  // Весь расчёт по заказу: холсты, дизайн, срочность, доставка, скидка.
-  const orderMoney = useCanvasMoney(order);
 
   const invalidate = (updated: OrderPhoto) => {
     qc.setQueryData(['order', order.id], updated);
@@ -730,24 +725,6 @@ export function CanvasItemsTable({ order }: Props) {
         </table>
       </div>
 
-      {/* Итог по заказу: клиент платит → отдаю → остаётся мне. */}
-      {orderMoney && (
-        <div className="mt-3">
-          <CanvasMoneyReport
-            money={orderMoney}
-            footnote={
-              /* Минус называем словами: красная цифра со знаком читается
-                 как заработок, и заказ уходит ниже себестоимости. */
-              orderMoney.profit < 0 && (
-                <p className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
-                  Заказ в минус: отдадите на {money(Math.abs(orderMoney.profit))} больше,
-                  чем получите с клиента.
-                </p>
-              )
-            }
-          />
-        </div>
-      )}
     </div>
   );
 }

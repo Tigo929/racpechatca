@@ -17,6 +17,7 @@ import type {
   UpdateCanvasItemDto,
   BulkAssignResult, BulkShipResult,
 } from '../types/index';
+import type { OrderMoney } from '../utils/order-money';
 import { api } from './client';
 
 /** Фильтры своего направления — одинаково для списка и для счётчиков. */
@@ -181,6 +182,12 @@ export const ordersApi = {
   getById: async (id: string): Promise<OrderPhoto> => {
     const { data } = await api.get<OrderPhoto>(`/order-photo/${id}`);
     return data;
+  },
+
+  /** Расчёт «клиент платит → отдаю → остаётся мне». Только владельцу. */
+  money: async (id: string): Promise<OrderMoney | null> => {
+    const { data } = await api.get<{ money: OrderMoney | null }>(`/order-photo/${id}/money`);
+    return data.money;
   },
 
   assignExecutor: async (

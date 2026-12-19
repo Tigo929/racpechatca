@@ -16,6 +16,8 @@ import { CanvasItemService } from './canvas-item.service';
 import { StickerModule } from './sticker.module';
 import { OrderPhotoController } from './order-photo.controller';
 import { LeadController } from './lead.controller';
+import { OrderMoneyController } from './order-money.controller';
+import { OrderMoneyService } from './order-money.service';
 import {
   MessengerIntentOrderController,
   MessengerIntentSiteController,
@@ -70,6 +72,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     // Раньше OrderPhotoController: его ':idOrder' не должен перехватить bulk/ozon-labels.
     OzonSiteController,
     OzonShipmentController,
+    OrderMoneyController,
     OrderPhotoController,
     ClientContactController,
   ],
@@ -91,6 +94,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     TshirtItemService,
     CanvasItemService,
     OrderFinancialIntegrityService,
+    OrderMoneyService,
     // Корзина удалённых заказов и очистка снимков по сроку.
     OrderArchiveService,
     OrderArchivePurgeService,

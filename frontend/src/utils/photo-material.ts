@@ -1,9 +1,8 @@
 /**
- * Расход бумаги для ОТОБРАЖЕНИЯ в карточке заказа.
+ * Сколько снимков выходит из листа — для формы заявки.
  *
- * Повторяет серверную формулу (crm-new/src/order-photo/photo-material.ts) —
- * ровно как computeSettlement повторяет расчёт с партнёром. Авторитетные
- * суммы считает сервер, здесь только показ.
+ * Повторяет серверную формулу (crm-new/src/order-photo/photo-material.ts).
+ * Себестоимость бумаги считает сервер, здесь только подсказка.
  *
  * Печатаем на листах 10×15, мелкие форматы режутся из одного листа: десять
  * снимков Polaroid — это пять листов, а не десять.
@@ -67,27 +66,4 @@ export function printsPerSheet(format: string): number {
     return fits > 0 ? fits : 1;
   }
   return 1;
-}
-
-export interface PhotoPaperUsage {
-  /** Сколько листов уйдёт на заказ. */
-  sheets: number;
-  /** Себестоимость бумаги в рублях, округление вверх. */
-  cost: number;
-}
-
-/** Расход бумаги по позициям заказа. */
-export function computePaperUsage(
-  items: { formatPaper: string; quantity: number }[],
-  boxCost: number,
-  sheetsPerBox: number,
-): PhotoPaperUsage {
-  const sheets = items.reduce((sum, item) => {
-    const perSheet = printsPerSheet(item.formatPaper);
-    // Вверх по позиции: половину листа обратно в пачку не положишь.
-    return sum + Math.ceil(Math.max(0, item.quantity) / perSheet);
-  }, 0);
-  const kopecksPerSheet =
-    sheetsPerBox > 0 ? Math.round((boxCost * 100) / sheetsPerBox) : 0;
-  return { sheets, cost: Math.ceil((sheets * kopecksPerSheet) / 100) };
 }

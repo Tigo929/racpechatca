@@ -4,8 +4,8 @@ import {
   addonsClientPrice,
   addonsContractorPrice,
 } from '../../utils/canvas-addons';
-import { canvasDeliveryPaid, canvasMoney } from '../../utils/canvas-money';
-import { CanvasMoneyReport } from './CanvasMoney';
+import { canvasDraftMoney } from '../../utils/order-money';
+import { OrderMoneyReport } from './OrderMoney';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -550,7 +550,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
     setValue('deliveryCost', deliveryMethodWatch === 'OZON_PVZ' ? (settings.deliveryPriceOzonPvz ?? 300) : settings.deliveryPriceYandexPvz);
   }, [deliveryMethodWatch, settings, getValues, setValue]);
 
-  const canvasTotals = (() => {
+  const { canvasRevenue, ...canvasTotals } = (() => {
     let revenue = 0;
     let cost = 0;
     for (const row of canvasItemsWatch ?? []) {
@@ -585,7 +585,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
       Math.max(0, discountWatch),
       revenue + extra + design,
     );
-    return canvasMoney({
+    const draft = canvasDraftMoney({
       canvases: revenue,
       canvasesCost: cost,
       extra,
@@ -593,13 +593,17 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
       urgency,
       discount,
       deliveryCharged,
-      deliveryPaid: canvasDeliveryPaid(deliveryMethodWatch, {
-        production: canvasPricing?.delivery.cost ?? 0,
-        yandexPvz: settings?.deliveryCostYandexPvz ?? 0,
-        ozonPvz: settings?.deliveryCostOzonPvz ?? 0,
-      }),
+      deliveryPaid:
+        deliveryMethodWatch === 'PRODUCTION_MSK'
+          ? (canvasPricing?.delivery.cost ?? 0)
+          : deliveryMethodWatch === 'YANDEX_PVZ'
+            ? (settings?.deliveryCostYandexPvz ?? 0)
+            : deliveryMethodWatch === 'OZON_PVZ'
+              ? (settings?.deliveryCostOzonPvz ?? 0)
+              : 0,
       byContractor: deliveryMethodWatch === 'PRODUCTION_MSK',
     });
+    return { ...draft, canvasRevenue: revenue };
   })();
   const freeFields = useFieldArray({ control, name: 'freeItems' });
 
@@ -1582,7 +1586,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
               этого не нужно: считают ровно тогда, когда заводят заявку. */}
           {canvasPricing && (
             <div className="mt-3">
-              <CanvasMoneyReport
+              <OrderMoneyReport
                 money={canvasTotals}
                 footnote={
                   <>
@@ -1605,7 +1609,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
                         Заказ в минус: отдадите на{' '}
                         {Math.abs(canvasTotals.profit).toLocaleString('ru-RU')} ₽ больше,
                         чем получите с клиента. Клиенту нужно называть от{' '}
-                        {(canvasTotals.canvases - canvasTotals.profit).toLocaleString('ru-RU')} ₽
+                        {(canvasRevenue - canvasTotals.profit).toLocaleString('ru-RU')} ₽
                         за холсты, чтобы выйти в ноль.
                       </p>
                     )}

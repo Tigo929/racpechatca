@@ -131,7 +131,6 @@ import { ozonOrdersApi } from "../../api/ozonOrders";
 import { partnerSettingsApi } from "../../api/partnerSettings";
 import { computeSettlement } from "../../utils/settlement";
 import { OrderPaymentBlock } from "./OrderPaymentBlock";
-import { computePaperUsage } from "../../utils/photo-material";
 import { StatusStepper } from "./StatusStepper";
 import { PaidAtBlock } from "./PaidAtBlock";
 import { ItemsTable } from "./ItemsTable";
@@ -142,7 +141,7 @@ import { InfoRow } from "../ui/InfoRow";
 import { OrderEditForm } from "./OrderEditForm";
 import { TshirtItemsTable } from "./TshirtItemsTable";
 import { CanvasItemsTable } from "./CanvasItemsTable";
-import { CanvasMoneySummary } from "./CanvasMoney";
+import { OrderMoneyDetails, OrderMoneySummary } from "./OrderMoney";
 import { useAuth } from "../../context/useAuth";
 import type { AppUser, UpdateOrderDto, OrderPhoto } from "../../types/index";
 import { getErrorMessage } from "../../utils/get-error-message";
@@ -932,118 +931,6 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
         <PrinterTaskBlock orderId={order.id} />
       )}
 
-      {/* ТЗ исполнителю-партнёру — только TSHIRT-заказы, только админ */}
-      {/* Заработок по фотозаказу — то же, что по футболкам и холстам:
-          оборот сам по себе ничего не говорит, пока из него не вычтены
-          бумага и зарплата исполнителя. */}
-      {isAdmin &&
-        order.productCategory === "PHOTO" &&
-        partnerSettings &&
-        (order.items?.length ?? 0) > 0 && (
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-            <p className="text-xs font-medium text-gray-500">
-              Себестоимость и заработок
-            </p>
-            {(() => {
-              const paper = computePaperUsage(
-                order.items ?? [],
-                partnerSettings.photoBoxCost,
-                partnerSettings.photoSheetsPerBox,
-              );
-              const photoRevenue = (order.items ?? []).reduce(
-                (sum, i) => sum + (i.pricePosition ?? 0),
-                0,
-              );
-              const designRub = order.designDevelopmentCost ?? 0;
-              const salary = (order.accruals ?? []).reduce(
-                (sum, a) => sum + (a.salaryAmount ?? 0),
-                0,
-              );
-              // Доставка не транзит: клиенту называем одно, перевозчику платим
-              // меньше — разница тоже заработок.
-              const charged = order.deliveryCost ?? 0;
-              const carrier =
-                charged > 0
-                  ? order.deliveryMethod === "YANDEX_PVZ"
-                    ? partnerSettings.deliveryCostYandexPvz
-                    : order.deliveryMethod === "OZON_PVZ"
-                      ? partnerSettings.deliveryCostOzonPvz
-                      : 0
-                  : 0;
-              const deliveryProfit = charged - carrier;
-              // Скидку клиенту вычитаем здесь же: она уменьшила чек, а
-              // зарплата уже посчитана от суммы со скидкой — значит остаток
-              // скидки лежит на мне.
-              const discountRub = order.discountAmount ?? 0;
-              // Плата за скорость целиком моя: в базу зарплаты не входит.
-              const urgencyRub = order.urgencyFee ?? 0;
-              const profit =
-                photoRevenue +
-                designRub +
-                urgencyRub -
-                paper.cost -
-                salary +
-                deliveryProfit -
-                discountRub;
-              const money = (v: number) => `${v.toLocaleString("ru-RU")} ₽`;
-              const Row = ({
-                l,
-                v,
-                strong,
-              }: {
-                l: string;
-                v: string;
-                strong?: boolean;
-              }) => (
-                <div
-                  className={`flex justify-between ${strong ? "font-semibold text-gray-900" : "text-gray-500"}`}
-                >
-                  <span>{l}</span>
-                  <span className="tabular-nums">{v}</span>
-                </div>
-              );
-              return (
-                <div className="rounded-lg bg-white border border-gray-200 p-3 text-sm space-y-1">
-                  <Row l="Сумма фото" v={money(photoRevenue)} />
-                  {designRub > 0 && (
-                    <Row l="+ Разработка дизайна" v={money(designRub)} />
-                  )}
-                  {urgencyRub > 0 && (
-                    <Row l="+ Срочность" v={money(urgencyRub)} />
-                  )}
-                  {discountRub > 0 && (
-                    <Row l="Скидка клиенту" v={`− ${money(discountRub)}`} />
-                  )}
-                  <Row
-                    l={`Бумага (${paper.sheets} ${paper.sheets === 1 ? "лист" : "листов"})`}
-                    v={`− ${money(paper.cost)}`}
-                  />
-                  {salary > 0 ? (
-                    <Row l="Зарплата исполнителя" v={`− ${money(salary)}`} />
-                  ) : (
-                    <Row l="Зарплата исполнителя" v="начислится при отправке" />
-                  )}
-                  {charged > 0 && (
-                    <Row
-                      l={`Доставка (взял ${money(charged)}, отдал ${money(carrier)})`}
-                      v={`+ ${money(deliveryProfit)}`}
-                    />
-                  )}
-                  <div className="pt-1.5 mt-1 border-t border-gray-100">
-                    <Row l="Моя прибыль" v={money(profit)} strong />
-                  </div>
-                  <p className="text-[11px] text-gray-400 pt-1">
-                    Бумага считается по формату: 10×15 — лист, Polaroid, Instax
-                    и 7,5×10 — половина, 4×4 — шестая часть. Цена листа — из
-                    настроек ({partnerSettings.photoBoxCost} ₽ за{" "}
-                    {partnerSettings.photoSheetsPerBox} шт).
-                  </p>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-
       {/*
         Какой макет печатаем — выше согласования и выше всего остального.
 
@@ -1093,83 +980,6 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
               ? 'Задание исполнителю'
               : 'Исполнитель-партнёр (печать футболок)'}
           </p>
-
-          {/* Разбивка расчёта с партнёром — сколько он зарабатывает и моя
-              прибыль. У заказа с площадки её нет: деньги считает площадка,
-              и своя «прибыль» здесь всегда уходила бы в минус. Остаются
-              ТЗ-файлы и отправка исполнителю — работа, которая есть. */}
-          {partnerSettings &&
-            !marketplace &&
-            (order.tshirtItems?.length ?? 0) > 0 &&
-            (() => {
-              const s = computeSettlement(
-                order.tshirtItems ?? [],
-                partnerSettings.partnerRateBasisPoints,
-              );
-              // Партнёр делит только печать футболок. Разработка дизайна и
-              // свободные позиции (кружки, баннеры, доп. услуги) — полностью
-              // ваши: они в чеке клиента, но в делёж с партнёром не входят.
-              // Без них «Моя прибыль» была занижена ровно на эти суммы.
-              const designRub = order.designDevelopmentCost ?? 0;
-              const extraRub = (order.items ?? []).reduce(
-                (sum, i) => sum + (i.pricePosition ?? 0),
-                0,
-              );
-              const ownerTotal = s.ownerProfit + designRub + extraRub;
-              const money = (v: number) => `${v.toLocaleString("ru-RU")} ₽`;
-              const Row = ({
-                l,
-                v,
-                strong,
-              }: {
-                l: string;
-                v: string;
-                strong?: boolean;
-              }) => (
-                <div
-                  className={`flex justify-between ${strong ? "font-semibold text-gray-900" : "text-gray-500"}`}
-                >
-                  <span>{l}</span>
-                  <span className="tabular-nums">{v}</span>
-                </div>
-              );
-              return (
-                <div className="rounded-lg bg-white border border-gray-200 p-3 text-sm space-y-1">
-                  <Row l="Сумма футболок" v={money(s.tshirtRevenue)} />
-                  <Row
-                    l="Материалы (термо + футболка)"
-                    v={money(s.materials)}
-                  />
-                  <Row l="Делимая маржа" v={money(s.margin)} />
-                  <Row
-                    l={`Заработок партнёра (${partnerSettings.partnerRateBasisPoints / 100}%)`}
-                    v={money(s.partnerProfit)}
-                  />
-                  <Row
-                    l={`Плачу ${partnerSettings.partnerName}`}
-                    v={money(s.reward)}
-                    strong
-                  />
-
-                  <div className="pt-1.5 mt-1 border-t border-gray-100 space-y-1">
-                    <Row l="Прибыль с футболок" v={money(s.ownerProfit)} />
-                    {designRub > 0 && (
-                      <Row l="+ Разработка дизайна" v={money(designRub)} />
-                    )}
-                    {extraRub > 0 && (
-                      <Row l="+ Доп. позиции" v={money(extraRub)} />
-                    )}
-                    <Row l="Моя прибыль" v={money(ownerTotal)} strong />
-                  </div>
-
-                  <p className="text-[11px] text-gray-400 pt-1">
-                    Расход «Вознаграждение партнёру» на {money(s.reward)}{" "}
-                    создаётся при статусе «Оплачен». Доставка сюда не входит —
-                    она транзитная.
-                  </p>
-                </div>
-              );
-            })()}
 
           {/* ТЗ-файлы (согласованный макет и уточнения).
               Зона принимает файл и кликом по кнопке, и перетаскиванием мышкой. */}
@@ -1453,9 +1263,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                 </div>
               )}
               {order.note && <LeadNoteBlock note={order.note} isAdmin />}
-              {order.productCategory === "CANVAS" && (
-                <CanvasMoneySummary order={order} />
-              )}
+              <OrderMoneySummary order={order} />
               {/* Деньги по заказу с площадки считает она сама: в CRM выручки
                   нет, и «сумма заказа» тут означала бы ноль или чужое число. */}
               {!marketplace && (
@@ -1500,6 +1308,9 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       ) : order.productCategory === "PHOTO" ? (
         <ItemsTable order={order} />
       ) : null}
+
+      {/* Расчёт по заказу — один и тот же блок для всех товаров. */}
+      <OrderMoneyDetails order={order} />
     </div>
   );
 }
