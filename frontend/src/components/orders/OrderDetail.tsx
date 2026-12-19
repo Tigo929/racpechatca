@@ -142,6 +142,7 @@ import { InfoRow } from "../ui/InfoRow";
 import { OrderEditForm } from "./OrderEditForm";
 import { TshirtItemsTable } from "./TshirtItemsTable";
 import { CanvasItemsTable } from "./CanvasItemsTable";
+import { CanvasMoneySummary } from "./CanvasMoney";
 import { useAuth } from "../../context/useAuth";
 import type { AppUser, UpdateOrderDto, OrderPhoto } from "../../types/index";
 import { getErrorMessage } from "../../utils/get-error-message";
@@ -974,9 +975,12 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
               // зарплата уже посчитана от суммы со скидкой — значит остаток
               // скидки лежит на мне.
               const discountRub = order.discountAmount ?? 0;
+              // Плата за скорость целиком моя: в базу зарплаты не входит.
+              const urgencyRub = order.urgencyFee ?? 0;
               const profit =
                 photoRevenue +
-                designRub -
+                designRub +
+                urgencyRub -
                 paper.cost -
                 salary +
                 deliveryProfit -
@@ -1003,6 +1007,9 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                   <Row l="Сумма фото" v={money(photoRevenue)} />
                   {designRub > 0 && (
                     <Row l="+ Разработка дизайна" v={money(designRub)} />
+                  )}
+                  {urgencyRub > 0 && (
+                    <Row l="+ Срочность" v={money(urgencyRub)} />
                   )}
                   {discountRub > 0 && (
                     <Row l="Скидка клиенту" v={`− ${money(discountRub)}`} />
@@ -1447,39 +1454,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
               )}
               {order.note && <LeadNoteBlock note={order.note} isAdmin />}
               {order.productCategory === "CANVAS" && (
-                <div className="sm:col-span-2 lg:col-span-3 rounded-xl border border-cyan-100 bg-cyan-50/50 p-3 grid grid-cols-3 gap-3 text-sm">
-                  {(() => {
-                    const totals = (order.canvasItems ?? []).reduce(
-                      (acc, item) => {
-                        acc.revenue += item.pricePosition ?? 0;
-                        acc.cost += item.contractorCostPosition ?? 0;
-                        acc.profit += item.profitPosition ?? 0;
-                        return acc;
-                      },
-                      { revenue: 0, cost: 0, profit: 0 },
-                    );
-                    const money = (value: number) =>
-                      `${value.toLocaleString("ru-RU")} ₽`;
-                    return (
-                      <>
-                        <div>
-                          <p className="text-xs text-gray-500">Холсты клиенту</p>
-                          <p className="font-semibold text-gray-900">{money(totals.revenue)}</p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-500">Подрядчик</p>
-                          <p className="font-semibold text-gray-900">{money(totals.cost)}</p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-gray-500">Маржа</p>
-                          <p className={`font-semibold ${totals.profit >= 0 ? "text-emerald-700" : "text-red-600"}`}>
-                            {money(totals.profit)}
-                          </p>
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
+                <CanvasMoneySummary order={order} />
               )}
               {/* Деньги по заказу с площадки считает она сама: в CRM выручки
                   нет, и «сумма заказа» тут означала бы ноль или чужое число. */}

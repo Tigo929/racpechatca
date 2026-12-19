@@ -4,6 +4,8 @@ import {
   addonsClientPrice,
   addonsContractorPrice,
 } from '../../utils/canvas-addons';
+import { canvasDeliveryPaid, canvasMoney } from '../../utils/canvas-money';
+import { CanvasMoneyReport } from './CanvasMoney';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useEffect, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -367,6 +369,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
   const productCategory = useWatch({ control, name: 'productCategory' });
   const communicationPlatform = useWatch({ control, name: 'communicationPlatform' });
   const isUrgent = useWatch({ control, name: 'isUrgent' }) ?? false;
+  const urgencyFeeWatch = useWatch({ control, name: 'urgencyFee' });
   // Скидка клиенту: вычитается из чека и из заработка сразу, пока форму
   // заполняют, — цену клиенту называют в этот же момент.
   const discountWatch = Number(useWatch({ control, name: 'discountAmount' }) ?? 0) || 0;
@@ -565,8 +568,6 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
           addonsContractorPrice(row ?? {})) *
         qty;
     }
-    const isProductionDelivery = deliveryMethodWatch === 'PRODUCTION_MSK';
-    const deliveryOwn = isProductionDelivery ? (canvasPricing?.delivery.cost ?? 0) : 0;
     const deliveryCharged = Number(deliveryCostWatch ?? 0) || 0;
     // Свободные позиции (багет, упаковка) — договорная цена без себестоимости:
     // подрядчику за них не платят, значит вся сумма в прибыль.
@@ -576,28 +577,29 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
     // Разработка дизайна — тоже 100% прибыль владельца.
     const design = needsDesign ? Number(designCostWatch ?? 0) || 0 : 0;
 
+    const urgency = isUrgent ? Number(urgencyFeeWatch ?? 0) || 0 : 0;
+
     // Скидка уменьшает и то, что платит клиент, и заработок: она не может
     // съесть доставку и срочность, поэтому потолок — товар с дизайном.
     const discount = Math.min(
       Math.max(0, discountWatch),
       revenue + extra + design,
     );
-    const clientTotal = revenue + deliveryCharged + extra + design - discount;
-    const owed = cost + deliveryOwn;
-    return {
-      revenue,
-      cost,
-      deliveryOwn,
-      deliveryCharged,
+    return canvasMoney({
+      canvases: revenue,
+      canvasesCost: cost,
       extra,
       design,
+      urgency,
       discount,
-      clientTotal,
-      owed,
-      // Свободные позиции и дизайн идут в прибыль целиком — себестоимости
-      // у них нет.
-      profit: clientTotal - owed,
-    };
+      deliveryCharged,
+      deliveryPaid: canvasDeliveryPaid(deliveryMethodWatch, {
+        production: canvasPricing?.delivery.cost ?? 0,
+        yandexPvz: settings?.deliveryCostYandexPvz ?? 0,
+        ozonPvz: settings?.deliveryCostOzonPvz ?? 0,
+      }),
+      byContractor: deliveryMethodWatch === 'PRODUCTION_MSK',
+    });
   })();
   const freeFields = useFieldArray({ control, name: 'freeItems' });
 
@@ -1579,77 +1581,37 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
               оформлять и называть цену клиенту. Отдельного калькулятора для
               этого не нужно: считают ровно тогда, когда заводят заявку. */}
           {canvasPricing && (
-            <div className="mt-3 rounded-xl border border-cyan-200 bg-white p-4 text-sm">
-              <div className="flex justify-between text-gray-500">
-                <span>Клиент платит за холсты</span>
-                <span className="tabular-nums">{canvasTotals.revenue.toLocaleString('ru-RU')} ₽</span>
-              </div>
-              {canvasTotals.deliveryCharged > 0 && (
-                <div className="flex justify-between text-gray-500">
-                  <span>+ доставка клиенту</span>
-                  <span className="tabular-nums">{canvasTotals.deliveryCharged.toLocaleString('ru-RU')} ₽</span>
-                </div>
-              )}
-              {canvasTotals.discount > 0 && (
-                <div className="flex justify-between text-gray-500">
-                  <span>− скидка клиенту</span>
-                  <span className="tabular-nums">−{canvasTotals.discount.toLocaleString('ru-RU')} ₽</span>
-                </div>
-              )}
-              <div className="mt-1 flex justify-between font-semibold text-gray-900">
-                <span>Итого клиенту</span>
-                <span className="tabular-nums">{canvasTotals.clientTotal.toLocaleString('ru-RU')} ₽</span>
-              </div>
-
-              <div className="mt-2 space-y-1 border-t border-gray-100 pt-2">
-                <div className="flex justify-between text-gray-500">
-                  <span>Должен производству за холсты</span>
-                  <span className="tabular-nums">{canvasTotals.cost.toLocaleString('ru-RU')} ₽</span>
-                </div>
-                {canvasTotals.deliveryOwn > 0 && (
-                  <div className="flex justify-between text-gray-500">
-                    <span>Должен производству за доставку</span>
-                    <span className="tabular-nums">{canvasTotals.deliveryOwn.toLocaleString('ru-RU')} ₽</span>
-                  </div>
-                )}
-                <div className="flex justify-between font-semibold text-gray-900">
-                  <span>Должен производству всего</span>
-                  <span className="tabular-nums">{canvasTotals.owed.toLocaleString('ru-RU')} ₽</span>
-                </div>
-              </div>
-
-              <div className="mt-2 border-t border-gray-100 pt-2">
-                <div className={`flex justify-between text-base font-bold ${
-                  canvasTotals.profit >= 0 ? 'text-emerald-700' : 'text-red-600'
-                }`}>
-                  <span>Моя прибыль</span>
-                  <span className="tabular-nums">{canvasTotals.profit.toLocaleString('ru-RU')} ₽</span>
-                </div>
-                <p className="mt-0.5 text-[11px] text-gray-500">
-                  {canvasTotals.clientTotal > 0
-                    ? `${Math.round((canvasTotals.profit / canvasTotals.clientTotal) * 100)}% от того, что платит клиент`
-                    : 'Укажите цену клиенту'}
-                  {' · '}
-                  оптовый прайс производства
-                </p>
-              </div>
-
-              {/*
-                Заказ в минус. Отдельной полосой, а не красной цифрой:
-                владелец называет цену клиенту в этот же момент, и «минус
-                200 ₽» он должен увидеть до того, как назовёт, а не в отчёте
-                через месяц. Оформление не блокируем: бывает осознанная
-                уступка — но тогда она осознанная.
-              */}
-              {canvasTotals.profit < 0 && canvasTotals.clientTotal > 0 && (
-                <p className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
-                  Заказ в минус: производству отдадите на{' '}
-                  {Math.abs(canvasTotals.profit).toLocaleString('ru-RU')} ₽ больше,
-                  чем получите с клиента. Клиенту нужно называть от{' '}
-                  {(canvasTotals.owed - canvasTotals.deliveryCharged - canvasTotals.extra - canvasTotals.design + canvasTotals.discount).toLocaleString('ru-RU')} ₽
-                  за холсты, чтобы выйти в ноль.
-                </p>
-              )}
+            <div className="mt-3">
+              <CanvasMoneyReport
+                money={canvasTotals}
+                footnote={
+                  <>
+                    <p className="mt-0.5 text-[11px] text-gray-500">
+                      {canvasTotals.clientTotal > 0
+                        ? `${Math.round((canvasTotals.profit / canvasTotals.clientTotal) * 100)}% от того, что платит клиент`
+                        : 'Укажите цену клиенту'}
+                      {' · '}
+                      оптовый прайс производства
+                    </p>
+                    {/*
+                      Заказ в минус. Отдельной полосой, а не красной цифрой:
+                      владелец называет цену клиенту в этот же момент, и «минус
+                      200 ₽» он должен увидеть до того, как назовёт, а не в отчёте
+                      через месяц. Оформление не блокируем: бывает осознанная
+                      уступка — но тогда она осознанная.
+                    */}
+                    {canvasTotals.profit < 0 && canvasTotals.clientTotal > 0 && (
+                      <p className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                        Заказ в минус: отдадите на{' '}
+                        {Math.abs(canvasTotals.profit).toLocaleString('ru-RU')} ₽ больше,
+                        чем получите с клиента. Клиенту нужно называть от{' '}
+                        {(canvasTotals.canvases - canvasTotals.profit).toLocaleString('ru-RU')} ₽
+                        за холсты, чтобы выйти в ноль.
+                      </p>
+                    )}
+                  </>
+                }
+              />
             </div>
           )}
         </div>

@@ -12,6 +12,7 @@ import { ordersApi } from '../../api/orders';
 import { canvasProductionApi } from '../../api/canvasProduction';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../context/useAuth';
+import { useCanvasMoney } from '../../hooks/useCanvasMoney';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import type { EnumCanvasMaterial, ItemCanvas, OrderPhoto } from '../../types/index';
 import {
@@ -19,6 +20,7 @@ import {
   addonsContractorPrice,
   addonsSummary,
 } from '../../utils/canvas-addons';
+import { CanvasMoneyReport } from './CanvasMoney';
 
 interface Props {
   order: OrderPhoto;
@@ -80,7 +82,8 @@ const EMPTY: EditState = {
 const inputCls =
   'w-full rounded border border-gray-200 px-2 py-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500';
 
-const money = (value: number) => `${value.toLocaleString('ru-RU')} ₽`;
+/** Пробел неразрывный: иначе «₽» в узкой колонке уезжает на новую строку. */
+const money = (value: number) => `${value.toLocaleString('ru-RU')}\u00A0₽`;
 
 const num = (value: string) => Math.max(0, Number(value) || 0);
 
@@ -188,31 +191,8 @@ export function CanvasItemsTable({ order }: Props) {
     { revenue: 0, cost: 0, profit: 0 },
   );
 
-  /*
-   * Доставка производства: платим мы, клиенту называем больше. Разница —
-   * заработок, а не транзит, поэтому она в прибыли, а не в себестоимости
-   * позиций. У самовывоза обе величины нулевые.
-   */
-  const deliveryOwnCost =
-    order.deliveryMethod === 'PRODUCTION_MSK' ? (pricing?.delivery.cost ?? 0) : 0;
-  const deliveryCharged =
-    order.deliveryMethod === 'PRODUCTION_MSK' ? (order.deliveryCost ?? 0) : 0;
-  /*
-   * Разработка дизайна — 100% в прибыль владельца.
-   *
-   * Это его собственная работа, а не позиция производства: подрядчику
-   * за неё ничего не платят, себестоимости у неё нет. Раньше сумма входила
-   * в чек клиента (в «Сумму заказа»), но в «Мою прибыль» не попадала —
-   * заработок занижался ровно на неё.
-   */
-  const designCost = order.designDevelopmentCost ?? 0;
-  /*
-   * Скидка клиенту: её мы делим с исполнителем, но на карточке холста
-   * зарплаты нет — значит здесь она целиком уменьшает мой заработок.
-   */
-  const discount = order.discountAmount ?? 0;
-  const myProfit =
-    totals.profit + deliveryCharged - deliveryOwnCost + designCost - discount;
+  // Весь расчёт по заказу: холсты, дизайн, срочность, доставка, скидка.
+  const orderMoney = useCanvasMoney(order);
 
   const invalidate = (updated: OrderPhoto) => {
     qc.setQueryData(['order', order.id], updated);
@@ -729,7 +709,7 @@ export function CanvasItemsTable({ order }: Props) {
           <tfoot className="bg-gray-50 border-t border-gray-100 text-sm">
             <tr>
               <td colSpan={4} className="px-4 py-3 text-right font-semibold text-gray-600">
-                Итого
+                Итого за холсты
               </td>
               <td className="px-4 py-3 text-right font-bold">
                 {money(totals.revenue)}
@@ -750,69 +730,22 @@ export function CanvasItemsTable({ order }: Props) {
         </table>
       </div>
 
-      {/* Итог по заказу словами денег: сколько я должен производству и что
-          остаётся мне. Доставку считаем отдельной строкой — на ней тоже
-          зарабатываем, и в марже позиций её быть не должно. */}
-      {isAdmin && pricing && items.length > 0 && (
-        <div className="mt-3 rounded-xl border border-gray-200 bg-white p-4 text-sm">
-          <div className="flex justify-between text-gray-500">
-            <span>Клиент платит за холсты</span>
-            <span className="tabular-nums">{money(totals.revenue)}</span>
-          </div>
-          {deliveryOwnCost > 0 && (
-            <div className="flex justify-between text-gray-500">
-              <span>+ доставка клиенту</span>
-              <span className="tabular-nums">{money(order.deliveryCost ?? 0)}</span>
-            </div>
-          )}
-
-          <div className="mt-2 border-t border-gray-100 pt-2 space-y-1">
-            <div className="flex justify-between text-gray-500">
-              <span>Должен производству за холсты</span>
-              <span className="tabular-nums">{money(totals.cost)}</span>
-            </div>
-            {deliveryOwnCost > 0 && (
-              <div className="flex justify-between text-gray-500">
-                <span>Должен производству за доставку</span>
-                <span className="tabular-nums">{money(deliveryOwnCost)}</span>
-              </div>
-            )}
-            <div className="flex justify-between font-semibold text-gray-900">
-              <span>Должен производству всего</span>
-              <span className="tabular-nums">{money(totals.cost + deliveryOwnCost)}</span>
-            </div>
-          </div>
-
-          <div className="mt-2 border-t border-gray-100 pt-2 space-y-1">
-            {designCost > 0 && (
-              <div className="flex justify-between text-gray-500">
-                <span>Разработка дизайна (100% ваши)</span>
-                <span className="tabular-nums">{money(designCost)}</span>
-              </div>
-            )}
-            {discount > 0 && (
-              <div className="flex justify-between text-gray-500">
-                <span>Скидка клиенту</span>
-                <span className="tabular-nums">−{money(discount)}</span>
-              </div>
-            )}
-            <div
-              className={`flex justify-between font-semibold ${
-                myProfit >= 0 ? 'text-emerald-700' : 'text-red-600'
-              }`}
-            >
-              <span>Моя прибыль</span>
-              <span className="tabular-nums">{money(myProfit)}</span>
-            </div>
-            {/* Минус называем словами: красная цифра со знаком читается
-                как заработок, и заказ уходит ниже себестоимости. */}
-            {myProfit < 0 && (
-              <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
-                Заказ в минус: производству отдадите на {money(Math.abs(myProfit))} больше,
-                чем получите с клиента.
-              </p>
-            )}
-          </div>
+      {/* Итог по заказу: клиент платит → отдаю → остаётся мне. */}
+      {orderMoney && (
+        <div className="mt-3">
+          <CanvasMoneyReport
+            money={orderMoney}
+            footnote={
+              /* Минус называем словами: красная цифра со знаком читается
+                 как заработок, и заказ уходит ниже себестоимости. */
+              orderMoney.profit < 0 && (
+                <p className="mt-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
+                  Заказ в минус: отдадите на {money(Math.abs(orderMoney.profit))} больше,
+                  чем получите с клиента.
+                </p>
+              )
+            }
+          />
         </div>
       )}
     </div>
