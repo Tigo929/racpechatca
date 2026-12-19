@@ -12,11 +12,30 @@ export interface PrinterTask {
   text: string;
 }
 
+/** Что передать подрядчику вместе с холстом. */
+export interface ContractorDetails {
+  name: string;
+  phone: string;
+  address: string;
+  /** Когда удобно клиенту — словами. */
+  wish: string;
+  /** Сколько подрядчик берёт с клиента при получении, ₽. */
+  collect: number;
+}
+
 export interface PrinterTaskOverview {
   recipient: string;
-  /** Способ получения заказа: при PRODUCTION_MSK окно просит вписать адрес. */
+  /** Способ получения заказа: от него зависят поля окна. */
   deliveryMethod: string | null;
+  /** Что печатать: номер, холсты, материал, допы. */
   draftText: string;
+  /** Поля окна: сохранённые или найденные в заявке. */
+  details: ContractorDetails;
+  totalOrder: number;
+  /** null — предоплату в заказе не записали. */
+  prepaidAmount: number | null;
+  /** Сколько велели взять с клиента. null — задание ещё не отправляли. */
+  contractorCollect: number | null;
   tasks: PrinterTask[];
 }
 
@@ -27,10 +46,14 @@ export const printerTaskApi = {
     );
     return data;
   },
-  create: async (orderId: string, text: string): Promise<{ id: string }> => {
+  create: async (
+    orderId: string,
+    text: string,
+    details?: ContractorDetails,
+  ): Promise<{ id: string }> => {
     const { data } = await api.post<{ id: string }>(
       `/order-photo/printer-task/order/${orderId}`,
-      { text },
+      { text, ...(details ? { details } : {}) },
     );
     return data;
   },

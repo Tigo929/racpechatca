@@ -28,7 +28,8 @@ const PHOTO_HANDED: EnumStatus[] = [
 /**
  * Футболки и холсты: SENT у них — «передан в производство», фото ещё
  * нужны. Отдан клиенту — отгрузка создана и дальше. «Оплачен» сюда не
- * входит: оплатить могут и до печати.
+ * входит: оплатить могут и до печати. Кроме холста: его закрывают только
+ * после передачи подрядчику, а отгрузки у него теперь нет (fulfillment.ts).
  */
 const PRODUCTION_HANDED: EnumStatus[] = [
   EnumStatus.SHIPMENT_CREATED,
@@ -51,6 +52,8 @@ export function isHandedToClient(
     category === EnumProductCategory.CANVAS
       ? PRODUCTION_HANDED
       : PHOTO_HANDED;
+  if (category === EnumProductCategory.CANVAS && status === EnumStatus.PAID)
+    return true;
   return handed.includes(status as EnumStatus);
 }
 

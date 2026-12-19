@@ -3,6 +3,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from 'src/prisma/prisma.service';
+import type { OrderPhotoService } from 'src/order-photo/order-photo.service';
 import type { TelegramService } from 'src/telegram/telegram.service';
 import { DRAFT_TTL_MS, PrinterTaskService } from './printer-task.service';
 
@@ -56,7 +57,12 @@ describe('PrinterTaskService.createDraft', () => {
             ? '@daoartshop'
             : undefined,
     } as unknown as ConfigService;
-    return new PrinterTaskService(prisma, {} as TelegramService, config);
+    return new PrinterTaskService(
+      prisma,
+      {} as TelegramService,
+      {} as OrderPhotoService,
+      config,
+    );
   }
 
   it('убирает брошенные черновики вместе с файлами, свежие не трогает', async () => {
@@ -114,4 +120,91 @@ describe('PrinterTaskService.createDraft', () => {
       expect(printerTask.create).not.toHaveBeenCalled();
     },
   );
+});
+
+describe('PrinterTaskService: статус заказа', () => {
+  function build(orderStatus: string, delivered = 0) {
+    const task = {
+      id: 't1',
+      orderId: 'o1',
+      status: 'draft',
+      text: 'Заказ 1',
+      files: [],
+      recipient: 'daoartshop',
+      createdAt: new Date(),
+      sentAt: null,
+      order: { numberOrder: '1', status: orderStatus },
+    };
+    const updateStatusOrder = jest.fn(() => Promise.resolve({}));
+    const sendToOwner = jest.fn((text: string) => Promise.resolve(text));
+    const prisma = {
+      printerTask: {
+        findUnique: jest.fn(() => Promise.resolve(task)),
+        update: jest.fn(({ data }: { data: object }) =>
+          Promise.resolve({ ...task, ...data }),
+        ),
+        count: jest.fn(() => Promise.resolve(delivered)),
+      },
+    } as unknown as PrismaService;
+    const service = new PrinterTaskService(
+      prisma,
+      { sendToOwner } as unknown as TelegramService,
+      { updateStatusOrder } as unknown as OrderPhotoService,
+      { get: () => undefined } as unknown as ConfigService,
+    );
+    return { service, updateStatusOrder, sendToOwner };
+  }
+  const me = { id: 'admin', role: 'ADMIN' };
+
+  it.each(['LEAD', 'NEW', 'APPROVAL_SENT'])(
+    'отправка переводит заказ %s в «У подрядчика»',
+    async (status) => {
+      const { service, updateStatusOrder } = build(status);
+      await service.submit('t1', me);
+      expect(updateStatusOrder).toHaveBeenCalledWith(
+        'o1',
+        { status: 'SENT' },
+        'admin',
+        'ADMIN',
+        { automatic: true },
+      );
+    },
+  );
+
+  it.each(['SENT', 'READY', 'PAID'])(
+    'повторная отправка заказа %s статус не трогает',
+    async (status) => {
+      const { service, updateStatusOrder } = build(status);
+      await service.submit('t1', me);
+      expect(updateStatusOrder).not.toHaveBeenCalled();
+    },
+  );
+
+  it('статус не сменился — задание всё равно в очереди', async () => {
+    const { service, updateStatusOrder } = build('NEW');
+    updateStatusOrder.mockRejectedValueOnce(new Error('занято'));
+    await expect(service.submit('t1', me)).resolves.toMatchObject({
+      status: 'queued',
+    });
+  });
+
+  it('задание не дошло — заказ возвращается на согласование', async () => {
+    const { service, updateStatusOrder, sendToOwner } = build('SENT');
+    await service.mark('t1', 'privacy');
+    expect(updateStatusOrder).toHaveBeenCalledWith(
+      'o1',
+      { status: 'NEW' },
+      'system',
+      'ADMIN',
+      { automatic: true },
+    );
+    expect(sendToOwner.mock.calls[0][0]).toContain('Статус вернули');
+  });
+
+  it('не дошло повторное задание — статус остаётся', async () => {
+    const { service, updateStatusOrder, sendToOwner } = build('SENT', 1);
+    await service.mark('t1', 'error');
+    expect(updateStatusOrder).not.toHaveBeenCalled();
+    expect(sendToOwner.mock.calls[0][0]).not.toContain('Статус вернули');
+  });
 });

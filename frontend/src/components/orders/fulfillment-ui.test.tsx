@@ -23,10 +23,32 @@ it('photo pickup requires handover before financial closure', () => {
   expect(screen.getByRole('button', { name: 'Выдан клиенту' })).toBeEnabled();
   expect(screen.getByRole('button', { name: 'Оплачен' })).toBeDisabled();
 });
-it('canvas courier can create shipment after readiness', () => {
-  wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PRODUCTION_MSK', status: 'READY' } as OrderPhoto} />);
-  expect(screen.getByRole('button', { name: 'Отгрузка создана' })).toBeEnabled();
-  expect(screen.getByRole('button', { name: 'Оплачен' })).toBeDisabled();
+const steps = () => screen.getAllByRole('button').map((b) => b.textContent).filter((t) => !t?.startsWith('Клиенту ответили'));
+it('холст до двери проходит четыре этапа без отгрузки', () => {
+  wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PRODUCTION_MSK', status: 'SENT' } as OrderPhoto} />);
+  expect(steps()).toEqual(['На согласовании', 'У подрядчика', 'Готов', 'Оплачен']);
+  expect(screen.getByRole('button', { name: 'Оплачен' })).toBeEnabled();
+});
+it.each([
+  ['LEAD', 'На согласовании'], ['NEW', 'На согласовании'], ['APPROVAL_SENT', 'На согласовании'],
+  ['IN_PROGRESS', 'У подрядчика'], ['SHIPMENT_CREATED', 'Готов'],
+] as const)('холст в статусе %s стоит на этапе «%s»', (status, label) => {
+  wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PRODUCTION_MSK', status } as OrderPhoto} />);
+  expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-current', 'step');
+});
+it('холст с самовывозом — «Готов к выдаче», в пункт выдачи — с отгрузкой', () => {
+  const { unmount } = wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PICKUP', status: 'NEW' } as OrderPhoto} />);
+  expect(steps()).toEqual(['На согласовании', 'У подрядчика', 'Готов к выдаче', 'Оплачен']);
+  unmount();
+  wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'OZON_PVZ', status: 'NEW' } as OrderPhoto} />);
+  expect(steps()).toEqual(['На согласовании', 'У подрядчика', 'Готов', 'Отгрузка создана', 'Оплачен']);
+});
+it('обращение на холст можно убрать из «Обращений», у нового заказа кнопки нет', () => {
+  const { unmount } = wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PICKUP', status: 'LEAD' } as OrderPhoto} />);
+  expect(screen.getByRole('button', { name: /убрать из «Обращений»/ })).toBeEnabled();
+  unmount();
+  wrap(<StatusStepper order={{ id: 'order', productCategory: 'CANVAS', deliveryMethod: 'PICKUP', status: 'NEW' } as OrderPhoto} />);
+  expect(screen.queryByRole('button', { name: /убрать из «Обращений»/ })).not.toBeInTheDocument();
 });
 it('editing a canvas preserves the production courier option and clears pickup charges', () => {
   function Form() {

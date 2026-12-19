@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { fulfillmentError } from '../../utils/fulfillment';
+import { fulfillmentError, needsShipmentStatus } from '../../utils/fulfillment';
+import { canvasFlowStatus } from '../../utils/canvas-flow';
 import { automaticStatusError } from '../../utils/status-automatic';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
@@ -38,7 +39,8 @@ export function StatusStepper({ order }: Props) {
   const isMarketplace = isMarketplaceTshirt(order);
   const isCanvas = order.productCategory === 'CANVAS';
   const isExternalProduction = isTshirt || isCanvas;
-  const needsShipment = order.deliveryMethod !== 'PICKUP';
+  const needsShipment = needsShipmentStatus(order);
+  const isPickup = order.deliveryMethod === 'PICKUP';
   const baseFlow = isMarketplace
     ? MARKETPLACE_TSHIRT_FLOW
     : isTshirt
@@ -57,12 +59,19 @@ export function StatusStepper({ order }: Props) {
       ? CANVAS_STATUS_LABELS
       : STATUS_LABELS;
   const labels = { ...baseLabels,
-    READY: needsShipment ? baseLabels.READY : 'Готов к выдаче',
-    SENT: !isExternalProduction && !needsShipment ? 'Выдан клиенту' : baseLabels.SENT,
+    READY: isPickup ? 'Готов к выдаче' : baseLabels.READY,
+    SENT: !isExternalProduction && isPickup ? 'Выдан клиенту' : baseLabels.SENT,
   };
-  const currentIdx = flow.indexOf(
-    isMarketplace ? marketplaceFlowStatus(order.status) : order.status,
-  );
+  const canvasStage = canvasFlowStatus(order.status);
+  const flowStatus = isMarketplace
+    ? marketplaceFlowStatus(order.status)
+    : isCanvas
+      ? // Старый заказ с «Отгрузкой», хотя теперь её на этом пути нет.
+        canvasStage === 'SHIPMENT_CREATED' && !needsShipment
+        ? 'READY'
+        : canvasStage
+      : order.status;
+  const currentIdx = flow.indexOf(flowStatus);
 
   const isTerminal = TERMINAL_STATUSES.includes(order.status);
 
@@ -235,6 +244,17 @@ export function StatusStepper({ order }: Props) {
         );
       })}
       </div>
+      {/* Обращение и новый заказ у холста — один этап. Но из раздела
+          «Обращения» заявку иногда нужно убрать ещё до подрядчика. */}
+      {isCanvas && order.status === 'LEAD' && canManageShipment && (
+        <button
+          disabled={mutation.isPending}
+          onClick={() => mutation.mutate({ status: 'NEW' })}
+          className="text-xs text-gray-500 underline decoration-dotted hover:text-gray-700 disabled:opacity-60"
+        >
+          Клиенту ответили — убрать из «Обращений»
+        </button>
+      )}
     </div>
   );
 }

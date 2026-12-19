@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { Search, ChevronLeft, ChevronRight, Flame, Clock, Camera, Shirt, Image, Star, AlarmClock, Plus } from 'lucide-react';
 import { getDeadlineInfo, tracksDeadline } from '../utils/deadline';
 import { getStalledDays } from '../utils/stalled';
+import { isHandedOff, shownStatus } from '../utils/canvas-flow';
 import { WaitingBadge } from '../components/orders/WaitingBadge';
 import { ordersApi } from '../api/orders';
 import { StatusBadge, statusStripe } from '../components/ui/StatusBadge';
@@ -300,7 +301,8 @@ export function OrdersPage({ section }: Props) {
       : section === 'CANVAS'
         ? CANVAS_STATUS_FLOW
         : STATUS_FLOW
-  ).filter(s => s !== 'LEAD');
+    // Холст в «Отгрузке» виден в «Готов»: отдельный этап ему не нужен.
+  ).filter(s => s !== 'LEAD' && !(section === 'CANVAS' && s === 'SHIPMENT_CREATED'));
   const statusLabels =
     section === 'TSHIRT'
       ? TSHIRT_STATUS_LABELS
@@ -547,13 +549,7 @@ export function OrdersPage({ section }: Props) {
                 const dl = tracked
                   ? getDeadlineInfo(order.deadline, order.createdAt)
                   : { rowClass: '', badgeClass: '', label: '' };
-                const isClosed = (
-                  order.status === 'PAID' ||
-                  order.status === 'SENT' ||
-                  order.status === 'DONE' ||
-                  order.status === 'COMPLETED' ||
-                  order.status === 'CANCELLED'
-                );
+                const isClosed = isHandedOff(order);
                 const isPaid = order.status === 'PAID';
                 const showUrgent = order.isUrgent && !isClosed;
                 const stalledDays = getStalledDays(order);
@@ -588,7 +584,7 @@ export function OrdersPage({ section }: Props) {
                       а не полосой: иначе два разных смысла дрались бы за
                       одно место, и этап у срочного заказа пропадал бы.
                     */
-                    className={`flex-1 min-w-0 text-left px-4 py-3.5 active:bg-indigo-50 transition-colors border-l-[3px] ${statusStripe(order.status)} ${
+                    className={`flex-1 min-w-0 text-left px-4 py-3.5 active:bg-indigo-50 transition-colors border-l-[3px] ${statusStripe(shownStatus(order))} ${
                       isPaid ? 'opacity-50' : showUrgent ? 'bg-red-50' : ''
                     }`}
                   >
@@ -724,13 +720,7 @@ export function OrdersPage({ section }: Props) {
                       : { rowClass: '', badgeClass: '', label: '' };
                     // Статусы, при которых заказ уже закрыт/выполнен —
                     // срочность и дедлайн-предупреждения больше не нужны.
-                    const isClosed = (
-                      order.status === 'PAID' ||
-                      order.status === 'SENT' ||
-                      order.status === 'DONE' ||
-                      order.status === 'COMPLETED' ||
-                      order.status === 'CANCELLED'
-                    );
+                    const isClosed = isHandedOff(order);
                     const isPaid = order.status === 'PAID';
                     const showUrgent = order.isUrgent && !isClosed;
                     const stalledDays = getStalledDays(order);
@@ -745,7 +735,7 @@ export function OrdersPage({ section }: Props) {
                     <tr
                       key={order.id}
                       onClick={() => setSelectedId(order.id)}
-                      className={`cursor-pointer group border-l-[3px] ${statusStripe(order.status)} ${rowBg} ${showUrgent ? 'bg-red-50' : ''}`}
+                      className={`cursor-pointer group border-l-[3px] ${statusStripe(shownStatus(order))} ${rowBg} ${showUrgent ? 'bg-red-50' : ''}`}
                       style={{ borderBottom: '1px solid #F8FAFC' }}
                     >
                       {bulkEnabled && (

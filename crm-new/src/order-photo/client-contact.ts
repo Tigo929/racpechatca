@@ -37,7 +37,7 @@ export interface ExtractedContact {
 }
 
 /** «Имя: Анна» → «Анна». Берётся первая такая строка. */
-function noteField(note: string, label: string): string | null {
+export function noteField(note: string, label: string): string | null {
   const re = new RegExp(`^\\s*${label}\\s*:\\s*(.+?)\\s*$`, 'im');
   const value = re.exec(note)?.[1]?.trim();
   return value ? value.slice(0, 200) : null;

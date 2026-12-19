@@ -5,6 +5,7 @@ import {
   TSHIRT_STATUS_LABELS,
 } from '../../constants';
 import type { EnumProductCategory, EnumStatus } from '../../types/index';
+import { shownStatus } from '../../utils/canvas-flow';
 
 interface Props {
   status: EnumStatus;
@@ -92,7 +93,7 @@ export function StatusBadge({ status, productCategory, deliveryMethod, marketpla
       : productCategory === 'CANVAS'
         ? CANVAS_STATUS_LABELS
         : STATUS_LABELS;
-  const s = statusStyle(status);
+  const s = statusStyle(shownStatus({ status, productCategory }));
   const base = size === 'sm' ? 'px-2 py-0.5 text-xs gap-1.5' : 'px-2.5 py-1 text-xs gap-1.5';
   return (
     <span className={`inline-flex items-center rounded-lg font-semibold ${base} ${s.bg} ${s.text}`}>

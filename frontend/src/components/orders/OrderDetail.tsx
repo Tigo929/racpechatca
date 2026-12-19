@@ -125,6 +125,7 @@ function LeadNoteBlock({ note, isAdmin }: { note: string; isAdmin: boolean }) {
 
 import { getDeadlineInfo, tracksDeadline } from "../../utils/deadline";
 import { getStalledDays } from "../../utils/stalled";
+import { isHandedOff, shownStatus } from "../../utils/canvas-flow";
 import { ordersApi } from "../../api/orders";
 import { ozonOrdersApi } from "../../api/ozonOrders";
 import { partnerSettingsApi } from "../../api/partnerSettings";
@@ -650,7 +651,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
         янтарным, а внутри никаким, связь теряется. Источник цвета общий —
         statusStripe, та же функция, что красит строку.
       */}
-      <div className={`flex flex-col gap-3 border-l-[3px] pl-3 ${statusStripe(order.status)}`}>
+      <div className={`flex flex-col gap-3 border-l-[3px] pl-3 ${statusStripe(shownStatus(order))}`}>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {/* Заказ с площадки называется её номером: именно он открыт
@@ -677,14 +678,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
             />
             {/* Дедлайн — для фото, срочность — для любого незакрытого заказа */}
             {(() => {
-              const isClosed = [
-                "PAID",
-                "SENT",
-                "DONE",
-                "COMPLETED",
-                "CANCELLED",
-              ].includes(order.status);
-              if (isClosed) return null;
+              if (isHandedOff(order)) return null;
               const tracked = tracksDeadline(order);
               const dl = tracked
                 ? getDeadlineInfo(order.deadline, order.createdAt)
@@ -727,9 +721,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
           {/* Кнопка Срочно — только для незакрытых заказов. У заказа
               с площадки срочности нет: срок отгрузки ставит Ozon. */}
           {!marketplace &&
-            !["PAID", "SENT", "DONE", "COMPLETED", "CANCELLED"].includes(
-              order.status,
-            ) && (
+            !isHandedOff(order) && (
             <button
               onClick={toggleUrgent}
               disabled={updateMutation.isPending}

@@ -1,12 +1,13 @@
 /**
  * Текст задания подрядчику по холстам (@daoartshop).
  *
- * Только то, что нужно для производства: номер заказа, какой холст и
- * сколько, материал, допы (лак, багет) и как заказ уходит дальше. Ни имени,
- * ни телефона, ни адреса клиента — это чужие личные данные; если везёт
- * производство, адрес владелец впишет в окне сам.
+ * Здесь — производственная часть: номер заказа, какой холст и сколько,
+ * материал, допы (лак, багет). Вторую часть — куда везти, кому и сколько
+ * взять с клиента — окно собирает из полей (frontend/src/utils/
+ * contractor-task.ts): с 19.12.2026 владелец заполняет их, а не дописывает
+ * руками в текст.
  *
- * Владелец видит текст в окне перед отправкой и может его поправить.
+ * Весь текст владелец видит в окне перед отправкой.
  */
 
 export interface PrinterTaskCanvasItem {
@@ -20,7 +21,6 @@ export interface PrinterTaskCanvasItem {
 export interface PrinterTaskOrder {
   numberOrder: string;
   isUrgent: boolean;
-  deliveryMethod: string | null;
   canvasItems: PrinterTaskCanvasItem[];
 }
 
@@ -28,21 +28,6 @@ const MATERIAL_LABELS: Record<string, string> = {
   SYNTHETIC: 'синтетика',
   COTTON: 'хлопок',
 };
-
-/** Как заказ уходит от производства: забираем сами или везут они. */
-const DELIVERY_LABELS: Record<string, string> = {
-  PICKUP: 'самовывоз',
-  PRODUCTION_MSK: 'доставка по Москве (в пределах МКАД)',
-  YANDEX_PVZ: 'доставка (ПВЗ Яндекс)',
-  OZON_PVZ: 'доставка (ПВЗ Ozon)',
-  OZON_SELLER: 'доставка (Ozon)',
-  WB_SELLER: 'доставка (WB)',
-};
-
-export function deliveryLabel(method: string | null): string {
-  if (!method) return 'уточню';
-  return DELIVERY_LABELS[method] ?? method;
-}
 
 /** «Холст 50 × 70 см, синтетика — 1 шт, лак, багет». */
 function canvasLine(item: PrinterTaskCanvasItem): string {
@@ -60,10 +45,7 @@ function canvasLine(item: PrinterTaskCanvasItem): string {
   return `• ${name} — ${item.quantity} шт${tail}`;
 }
 
-export function buildPrinterTaskText(
-  order: PrinterTaskOrder,
-  fileCount = 0,
-): string {
+export function buildPrinterTaskText(order: PrinterTaskOrder): string {
   const lines: string[] = [];
   if (order.isUrgent) lines.push('🔥 СРОЧНО');
   lines.push(`Заказ ${order.numberOrder}`);
@@ -73,8 +55,5 @@ export function buildPrinterTaskText(
     const total = order.canvasItems.reduce((s, i) => s + i.quantity, 0);
     lines.push(`Всего: ${total} шт`);
   }
-  lines.push('');
-  lines.push(`Получение: ${deliveryLabel(order.deliveryMethod)}`);
-  if (fileCount > 0) lines.push(`Файлы для печати: ${fileCount} шт — ниже`);
   return lines.join('\n');
 }

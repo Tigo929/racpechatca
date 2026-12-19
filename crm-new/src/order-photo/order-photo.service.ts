@@ -1,5 +1,6 @@
 import { fillDeliveryFromHistory } from './delivery-memory';
 import { categoryFilterWhere } from './category-filters';
+import { CANVAS_STAGE_STATUSES } from './canvas-flow';
 import { fulfillmentError } from './fulfillment';
 import { automaticStatusError } from './status-automatic';
 import { withShortfallLine } from './photos-shortfall';
@@ -137,6 +138,23 @@ const TSHIRT_LIST_HIDDEN_STATUSES: EnumStatus[] = [
   EnumStatus.PAID,
   EnumStatus.LEAD,
 ];
+
+/**
+ * Холсты: скрываем только закрытые. Обращение здесь — тот же этап
+ * «На согласовании», что и новый заказ (canvas-flow.ts).
+ */
+const CANVAS_LIST_HIDDEN_STATUSES: EnumStatus[] = [EnumStatus.PAID];
+
+/** SENT у холста — «У подрядчика»: заказ в работе, а не отдан клиенту. */
+function canvasAtContractor(order: {
+  productCategory: EnumProductCategory;
+  status: EnumStatus;
+}): boolean {
+  return (
+    order.productCategory === EnumProductCategory.CANVAS &&
+    order.status === EnumStatus.SENT
+  );
+}
 
 const CONTROL_CLOSED_STATUSES: EnumStatus[] = [
   EnumStatus.PAID,
@@ -1286,6 +1304,7 @@ export class OrderPhotoService {
     let urgentCount = 0;
     let alertCount = 0;
     let readyCount = 0;
+    let sentUnpaidCount = 0;
     let sentUnpaidAmount = 0;
     let reviewPendingCount = 0;
     let reviewRemindedCount = 0;
@@ -1294,7 +1313,8 @@ export class OrderPhotoService {
       byStatus[order.status] += 1;
       byProduct[order.productCategory] += 1;
 
-      if (!NOT_ACTIVE_STATUSES.includes(order.status)) {
+      const atContractor = canvasAtContractor(order);
+      if (!NOT_ACTIVE_STATUSES.includes(order.status) || atContractor) {
         activeCount += 1;
       }
 
@@ -1302,16 +1322,13 @@ export class OrderPhotoService {
         readyCount += 1;
       }
 
-      if (order.status === EnumStatus.SENT) {
+      if (order.status === EnumStatus.SENT && !atContractor) {
+        sentUnpaidCount += 1;
         sentUnpaidAmount += order.totalOrder ?? 0;
       }
 
       const waitsForReview =
-        REVIEW_WAITING_STATUSES.includes(order.status) &&
-        !(
-          order.productCategory === EnumProductCategory.CANVAS &&
-          order.status === EnumStatus.SENT
-        );
+        REVIEW_WAITING_STATUSES.includes(order.status) && !atContractor;
       if (waitsForReview && !order.clientReviewLeft) {
         reviewPendingCount += 1;
         // Уже напомнили в TG, отзыв ещё не отмечен — по этим стоит пройтись.
@@ -1322,7 +1339,7 @@ export class OrderPhotoService {
       // в рабочем списке: LEAD/SENT/PAID и закрытые не пугают счётчиком,
       // указывающим на невидимые строки.
       const isControlClosed =
-        CONTROL_CLOSED_STATUSES.includes(order.status) ||
+        (CONTROL_CLOSED_STATUSES.includes(order.status) && !atContractor) ||
         order.status === EnumStatus.LEAD;
       const tracksDeadline =
         order.productCategory !== EnumProductCategory.TSHIRT;
@@ -1354,7 +1371,7 @@ export class OrderPhotoService {
         byStatus.IN_PROGRESS +
         byStatus.PRINTED,
       readyCount,
-      sentUnpaidCount: byStatus.SENT,
+      sentUnpaidCount,
       sentUnpaidAmount: isAdmin ? sentUnpaidAmount : null,
       paidCount: byStatus.PAID,
       reviewPendingCount: isAdmin ? reviewPendingCount : null,
@@ -1478,11 +1495,18 @@ export class OrderPhotoService {
   ): Prisma.OrderPhotoWhereInput {
     // Strip leading @ so "@username" matches "https://t.me/username".
     const searchTerm = query.search?.replace(/^@/, '').trim() || undefined;
-    const defaultHiddenStatuses =
-      query.productCategory &&
-      isExternalProductionCategory(query.productCategory)
+    const isCanvas = query.productCategory === EnumProductCategory.CANVAS;
+    const defaultHiddenStatuses = isCanvas
+      ? CANVAS_LIST_HIDDEN_STATUSES
+      : query.productCategory &&
+          isExternalProductionCategory(query.productCategory)
         ? TSHIRT_LIST_HIDDEN_STATUSES
         : DEFAULT_LIST_HIDDEN_STATUSES;
+    // Этап холста — это несколько статусов базы (canvas-flow.ts).
+    const canvasStage =
+      isCanvas && query.status
+        ? CANVAS_STAGE_STATUSES[query.status]
+        : undefined;
 
     return {
       // Search should still find leads/paid orders by contact or number, but
@@ -1493,7 +1517,9 @@ export class OrderPhotoService {
       ...(options.applyListStatusDefaults
         ? {
             status: query.status
-              ? query.status
+              ? canvasStage
+                ? { in: canvasStage }
+                : query.status
               : searchTerm
                 ? // У футболок и холстов SENT — «передан в производство»,
                   // рабочая стадия: при поиске по номеру его прятать нельзя
@@ -2393,6 +2419,8 @@ export class OrderPhotoService {
      */
     if (
       PHOTOS_RELEASED_STATUSES.includes(newStatus) &&
+      // Холст только передан подрядчику: фото клиента ещё могут понадобиться.
+      !canvasAtContractor({ ...order, status: newStatus }) &&
       order.photosArchiveUrl
     ) {
       void this.sitePhotos

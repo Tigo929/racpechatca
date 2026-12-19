@@ -352,3 +352,33 @@ describe('номер заказа Ozon вместо номера CRM (04.12.2026
     expect(text).toContain('📌 Номер заказа: 20260920-001');
   });
 });
+
+describe('остаток берёт подрядчик по холстам', () => {
+  const canvas = (patch: Partial<ClientMessageOrder> = {}) =>
+    order({
+      productCategory: 'CANVAS',
+      deliveryMethod: 'PRODUCTION_MSK',
+      contractorCollect: 1570,
+      ...patch,
+    });
+
+  it('в сообщении о готовности нет просьбы перевести деньги нам', () => {
+    const text = buildClientMessage(canvas(), 'READY');
+    expect(text).toMatch(/При получении — остаток: 1\s570/);
+    expect(text).not.toContain('Реквизиты');
+    expect(text).not.toContain('доплатите');
+  });
+
+  it('подтверждение и оплаченный заказ не меняются', () => {
+    expect(buildClientMessage(canvas(), 'CONFIRMATION')).toContain('Реквизиты');
+    expect(
+      buildClientMessage(canvas({ prepaidAmount: 3000 }), 'READY'),
+    ).toContain('Заказ оплачен полностью');
+  });
+
+  it('подрядчик ничего не берёт — просим доплатить нам, как раньше', () => {
+    expect(
+      buildClientMessage(canvas({ contractorCollect: 0 }), 'READY'),
+    ).toContain('Реквизиты');
+  });
+});

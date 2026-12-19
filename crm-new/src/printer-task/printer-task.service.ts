@@ -14,6 +14,14 @@ import {
   GREETING_STATUSES,
   type GreetingStatus,
 } from 'src/order-photo/client-greeting';
+import { beforeContractor } from 'src/order-photo/canvas-flow';
+import { OrderPhotoService } from 'src/order-photo/order-photo.service';
+import { EnumRole, EnumStatus } from 'src/generated/prisma/enums';
+import {
+  contractorDetails,
+  contractorPatch,
+  type ContractorDetails,
+} from './contractor-details';
 import { buildPrinterTaskText } from './printer-task-text';
 
 /**
@@ -25,7 +33,8 @@ import { buildPrinterTaskText } from './printer-task-text';
  *  2. «Отправить» — создаётся черновик с текстом, файлы грузятся по одному
  *     (каждый своим запросом: nginx пропускает до 30 МБ за раз, а заказ
  *     на 70 полароидов весит больше).
- *  3. Черновик ставится в очередь, greeter забирает его и отправляет с
+ *  3. Черновик ставится в очередь, и заказ сразу становится «У подрядчика»
+ *     (решение владельца, 19.12.2026); greeter забирает задание и отправляет с
  *     живого аккаунта в личку подрядчика: сначала текст, следом файлы
  *     документами — без сжатия Telegram, иначе печатать будет нечего.
  *  4. Итог возвращается сюда; файлы после удачной отправки стираем —
@@ -87,6 +96,7 @@ export class PrinterTaskService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly telegram: TelegramService,
+    private readonly orders: OrderPhotoService,
     config: ConfigService,
   ) {
     this.recipient = (
@@ -107,6 +117,16 @@ export class PrinterTaskService {
         numberOrder: true,
         isUrgent: true,
         deliveryMethod: true,
+        status: true,
+        totalOrder: true,
+        prepaidAmount: true,
+        recipientName: true,
+        recipientPhone: true,
+        recipientAddress: true,
+        deliveryWish: true,
+        contractorCollect: true,
+        note: true,
+        urlCommunication: true,
         canvasItems: {
           select: {
             formatCanvas: true,
@@ -125,13 +145,21 @@ export class PrinterTaskService {
       recipient: this.recipient,
       deliveryMethod: order.deliveryMethod,
       draftText: buildPrinterTaskText(order),
+      details: contractorDetails(order),
+      totalOrder: order.totalOrder,
+      prepaidAmount: order.prepaidAmount,
+      contractorCollect: order.contractorCollect,
       tasks: order.printerTasks
         .filter((t) => t.status !== 'draft')
         .map((t) => this.view(t)),
     };
   }
 
-  async createDraft(orderId: string, text: string) {
+  async createDraft(
+    orderId: string,
+    text: string,
+    details?: Partial<ContractorDetails>,
+  ) {
     const clean = (text ?? '').trim();
     if (!clean) throw new BadRequestException('Пустой текст задания');
     if (clean.length > 3500) {
@@ -150,6 +178,14 @@ export class PrinterTaskService {
       );
     }
     await this.dropStaleDrafts();
+    // Поля окна остаются в заказе: повторная отправка и сообщение клиенту
+    // о готовности берут их отсюда.
+    if (details) {
+      await this.prisma.orderPhoto.update({
+        where: { id: orderId },
+        data: contractorPatch(details),
+      });
+    }
     const task = await this.prisma.printerTask.create({
       data: { orderId, recipient: this.recipient, text: clean },
     });
@@ -207,10 +243,15 @@ export class PrinterTaskService {
     return { count: files.length };
   }
 
-  /** Всё загружено — отдаём greeter. Число файлов дописываем в текст сами. */
-  async submit(taskId: string) {
+  /**
+   * Всё загружено — отдаём greeter. Число файлов дописываем в текст сами.
+   * Заказ в ту же минуту становится «У подрядчика»: отдельно переключать
+   * статус владельцу не нужно.
+   */
+  async submit(taskId: string, user: { id: string; role: string }) {
     const task = await this.prisma.printerTask.findUnique({
       where: { id: taskId },
+      include: { order: { select: { status: true } } },
     });
     if (!task) throw new NotFoundException('Задание не найдено');
     if (task.status !== 'draft') {
@@ -225,6 +266,23 @@ export class PrinterTaskService {
       where: { id: taskId },
       data: { status: 'queued', text },
     });
+    // Повторная отправка готового заказа назад его не возвращает.
+    if (beforeContractor(task.order.status)) {
+      try {
+        await this.orders.updateStatusOrder(
+          task.orderId,
+          { status: EnumStatus.SENT },
+          user.id,
+          user.role,
+          { automatic: true },
+        );
+      } catch (error) {
+        // Задание уже в очереди: из-за статуса его не отменяем.
+        this.logger.warn(
+          `Задание ${taskId} в очереди, но статус не сменился: ${(error as Error).message}`,
+        );
+      }
+    }
     return this.view(updated);
   }
 
@@ -272,7 +330,7 @@ export class PrinterTaskService {
     const task = await this.prisma.printerTask.update({
       where: { id: taskId },
       data: { status, ...(sent ? { sentAt: new Date() } : {}) },
-      include: { order: { select: { numberOrder: true } } },
+      include: { order: { select: { numberOrder: true, status: true } } },
     });
     if (sent) {
       // Файлы уже у подрядчика; перепечатка — новое задание с новой загрузкой.
@@ -285,6 +343,10 @@ export class PrinterTaskService {
       return;
     }
     if (status === 'flood') return; // повторим сами, человеку пока нечего делать
+    const returned = await this.returnFromContractor(
+      task.orderId,
+      task.order.status,
+    );
     try {
       await this.telegram.sendToOwner(
         [
@@ -293,11 +355,39 @@ export class PrinterTaskService {
           `Заказ: <code>${task.order.numberOrder}</code>`,
           `Кому: @${task.recipient}`,
           `Причина: ${FAILURE_REASONS[status] ?? status}.`,
+          ...(returned ? ['Статус вернули в «На согласовании».'] : []),
           'Отправьте заново из карточки заказа или руками.',
         ].join('\n'),
       );
     } catch {
       /* уведомление — не повод терять отметку */
+    }
+  }
+
+  /**
+   * Задание не дошло — «У подрядчика» было бы неправдой. Возвращаем, если
+   * раньше по этому заказу ничего не уходило и дальше он не продвинулся.
+   */
+  private async returnFromContractor(orderId: string, status: string) {
+    if (status !== EnumStatus.SENT) return false;
+    const delivered = await this.prisma.printerTask.count({
+      where: { orderId, status: 'sent' },
+    });
+    if (delivered > 0) return false;
+    try {
+      await this.orders.updateStatusOrder(
+        orderId,
+        { status: EnumStatus.NEW },
+        'system',
+        EnumRole.ADMIN,
+        { automatic: true },
+      );
+      return true;
+    } catch (error) {
+      this.logger.warn(
+        `Не удалось вернуть статус после отказа: ${(error as Error).message}`,
+      );
+      return false;
     }
   }
 

@@ -17,11 +17,17 @@ describe('delivery and production workflow', () => {
     expect(fulfillmentError(order, 'PAID')).not.toBeNull();
     expect(fulfillmentError({ ...order, status: 'SENT' }, 'PAID')).toBeNull();
   });
-  it('production courier uses a client shipment after canvas production', () => {
-    const order = { productCategory: 'CANVAS', deliveryMethod: 'PRODUCTION_MSK', status: 'READY' };
+  it('холст везёт подрядчик: отгрузки нет, закрыть можно сразу после передачи', () => {
+    const order = { productCategory: 'CANVAS', deliveryMethod: 'PRODUCTION_MSK', status: 'SENT' };
+    for (const status of ['SENT', 'IN_PROGRESS', 'READY', 'SHIPMENT_CREATED'])
+      expect(fulfillmentError({ ...order, status }, 'PAID')).toBeNull();
+    expect(fulfillmentError({ ...order, status: 'NEW' }, 'PAID')).toContain('передайте заказ подрядчику');
+    expect(fulfillmentError({ ...order, status: 'READY' }, 'SHIPMENT_CREATED')).toContain('везёт подрядчик');
+  });
+  it('холст в пункт выдачи отправляем сами — отгрузка остаётся', () => {
+    const order = { productCategory: 'CANVAS', deliveryMethod: 'OZON_PVZ', status: 'READY' };
     expect(fulfillmentError(order, 'SHIPMENT_CREATED')).toBeNull();
     expect(fulfillmentError(order, 'PAID')).not.toBeNull();
-    expect(fulfillmentError({ ...order, status: 'SHIPMENT_CREATED' }, 'PAID')).toBeNull();
   });
   it('does not reopen financial closure or reject an idempotent status', () => {
     const order = { productCategory: 'PHOTO', deliveryMethod: 'PICKUP', status: 'PAID' };

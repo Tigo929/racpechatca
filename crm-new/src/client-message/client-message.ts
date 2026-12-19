@@ -69,6 +69,8 @@ export interface ClientMessageOrder {
   urgencyFee?: number | null;
   totalOrder?: number | null;
   prepaidAmount?: number | null;
+  /** Сколько с клиента возьмёт подрядчик по холстам при получении. */
+  contractorCollect?: number | null;
   isUrgent?: boolean | null;
   isFreePrice?: boolean | null;
   createdAt?: Date | string | null;
@@ -277,6 +279,23 @@ export function paidInFull(order: ClientMessageOrder): boolean {
   return recorded && (order.totalOrder ?? 0) > 0 && balanceDue <= 0;
 }
 
+/**
+ * Остаток берёт подрядчик при получении холста (19.12.2026). Тогда в
+ * сообщении о готовности не просим перевести деньги нам: иначе клиент
+ * заплатит дважды или не поймёт, кому платить.
+ */
+function paysContractor(
+  order: ClientMessageOrder,
+  kind: ClientMessageKind,
+): boolean {
+  return (
+    kind === 'READY' &&
+    order.productCategory === 'CANVAS' &&
+    (order.contractorCollect ?? 0) > 0 &&
+    !paidInFull(order)
+  );
+}
+
 /** Блок оплаты. Единственное место, где сообщения расходятся по смыслу. */
 function paymentLines(
   order: ClientMessageOrder,
@@ -290,6 +309,13 @@ function paymentLines(
   // показываем дальше как есть — там важна сумма к возврату.
   if (paidInFull(order) && balanceDue >= 0) {
     return ['💳 Оплата:', '✅ Заказ оплачен полностью'];
+  }
+
+  if (paysContractor(order, kind)) {
+    return [
+      '💳 Оплата:',
+      `👉 При получении — остаток: ${money(order.contractorCollect ?? 0)}`,
+    ];
   }
 
   // Как называем первый платёж: записанную сумму — как внесённую, ориентир —
@@ -528,6 +554,7 @@ function callToActionLines(
 ): string[] {
   // Платить больше нечего — и просить не о чем.
   if (paidInFull(order)) return [];
+  if (paysContractor(order, kind)) return [];
   if (kind === 'CONFIRMATION') {
     return ['👉 Как только внесёте предоплату, пришлите, пожалуйста, чек.'];
   }
@@ -574,7 +601,9 @@ export function buildClientMessage(
     ...deliveryLines(order, kind),
     ...(kind === 'CONFIRMATION' ? productionTermLines(order) : []),
     // Реквизиты — только когда есть что платить.
-    ...(paidInFull(order) ? [] : ['', ...requisiteLines(order)]),
+    ...(paidInFull(order) || paysContractor(order, kind)
+      ? []
+      : ['', ...requisiteLines(order)]),
     ...withBlankBefore(callToActionLines(order, kind)),
     ...pvzLines(order, kind),
     '',

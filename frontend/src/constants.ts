@@ -81,13 +81,12 @@ export const MARKETPLACE_TSHIRT_STATUS_LABELS: Record<EnumStatus, string> = {
   COMPLETED: 'Отгружен',
 };
 
-// Поток для холстов: SENT означает «передан подрядчику», клиентская отгрузка
-// создаётся уже после READY.
+// Поток для холстов — четыре этапа (utils/canvas-flow.ts). «У подрядчика»
+// ставит кнопка «Отправить подрядчику». Отгрузка — только если отправляем
+// сами в пункт выдачи: до двери холст везёт подрядчик.
 export const CANVAS_STATUS_FLOW: EnumStatus[] = [
-  'LEAD',
   'NEW',
   'SENT',
-  'IN_PROGRESS',
   'READY',
   'SHIPMENT_CREATED',
   'PAID',
@@ -95,9 +94,15 @@ export const CANVAS_STATUS_FLOW: EnumStatus[] = [
 
 export const CANVAS_STATUS_LABELS: Record<EnumStatus, string> = {
   ...TSHIRT_STATUS_LABELS,
+  LEAD: 'На согласовании',
+  NEW: 'На согласовании',
+  FOLDER_STRUCTURE_CREATED: 'На согласовании',
+  PRINTED: 'На согласовании',
   SENT: 'У подрядчика',
-  IN_PROGRESS: 'В работе',
+  IN_PROGRESS: 'У подрядчика',
   READY: 'Готов',
+  DONE: 'Готов',
+  READY_FOR_REVIEW: 'Готов',
   SHIPMENT_CREATED: 'Отгрузка создана',
   PAID: 'Оплачен',
 };

@@ -43,6 +43,7 @@ describe('уборка папок заказов на Диске — прави�
     expect(isHandedToClient('CANVAS', 'SENT')).toBe(false);
     expect(isHandedToClient('TSHIRT', 'PAID')).toBe(false);
     expect(isHandedToClient('CANVAS', 'SHIPMENT_CREATED')).toBe(true);
+    expect(isHandedToClient('CANVAS', 'PAID')).toBe(true);
     expect(isHandedToClient('TSHIRT', 'COMPLETED')).toBe(true);
   });
 

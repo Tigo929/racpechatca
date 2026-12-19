@@ -18,8 +18,10 @@ import { EnumRole } from 'src/generated/prisma/enums';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
+import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { SiteLeadTokenGuard } from 'src/order-photo/site-lead-token.guard';
 import { isGreetingStatus } from 'src/order-photo/client-greeting';
+import { DtoCreatePrinterTask } from './dto';
 import {
   PRINTER_FILE_MAX_BYTES,
   PrinterTaskService,
@@ -45,8 +47,8 @@ export class PrinterTaskController {
   }
 
   @Post('printer-task/order/:idOrder')
-  create(@Param('idOrder') idOrder: string, @Body() body: { text?: string }) {
-    return this.tasks.createDraft(idOrder, body?.text ?? '');
+  create(@Param('idOrder') idOrder: string, @Body() dto: DtoCreatePrinterTask) {
+    return this.tasks.createDraft(idOrder, dto.text ?? '', dto.details);
   }
 
   @Post('printer-task/:taskId/file')
@@ -63,8 +65,11 @@ export class PrinterTaskController {
 
   @Post('printer-task/:taskId/submit')
   @HttpCode(200)
-  submit(@Param('taskId') taskId: string) {
-    return this.tasks.submit(taskId);
+  submit(
+    @Param('taskId') taskId: string,
+    @CurrentUser() me: { id: string; role: EnumRole },
+  ) {
+    return this.tasks.submit(taskId, me);
   }
 }
 

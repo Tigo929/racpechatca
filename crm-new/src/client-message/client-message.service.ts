@@ -68,6 +68,7 @@ export class ClientMessageService {
         urgencyFee: true,
         totalOrder: true,
         prepaidAmount: true,
+        contractorCollect: true,
         isUrgent: true,
         isFreePrice: true,
         createdAt: true,
