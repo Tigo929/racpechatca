@@ -7,26 +7,44 @@
  *
  * Ищем метод по номеру пункта, а не берём первый из списка: пока метод был
  * один, этого хватало, а со вторым фото уехали бы на этикетке футболок.
+ *
+ * Пункт по товару — только умолчание: в карточке владелец может выбрать
+ * другой для конкретной посылки (19.12.2026).
  */
+export const DROPOFF_CODES = ['PERVOMAYSKAYA', 'SIRENEVY'] as const;
+export type DropoffCode = (typeof DROPOFF_CODES)[number];
+
 export interface Dropoff {
+  code: DropoffCode;
   /** dropoff_point_id в Ozon — не путать с номером пункта выдачи клиента. */
   pointId: number;
   address: string;
 }
 
 const SIRENEVY: Dropoff = {
+  code: 'SIRENEVY',
   pointId: 1020005037892380,
   address: 'Сиреневый бульвар, 4/1',
 };
 
 const PERVOMAYSKAYA: Dropoff = {
+  code: 'PERVOMAYSKAYA',
   pointId: 1020005000235224,
   address: 'Верхняя Первомайская улица, 47',
 };
 
-/** Куда нести новую посылку с этим товаром. */
-export function dropoffFor(category: string | null | undefined): Dropoff {
-  return category === 'TSHIRT' ? PERVOMAYSKAYA : SIRENEVY;
+/** Все пункты — для списка в карточке. */
+export const DROPOFFS: readonly Dropoff[] = [PERVOMAYSKAYA, SIRENEVY];
+
+/** Куда нести новую посылку: выбранный пункт, иначе обычный для товара. */
+export function dropoffFor(
+  category: string | null | undefined,
+  chosen?: string | null,
+): Dropoff {
+  return (
+    DROPOFFS.find((d) => d.code === chosen) ??
+    (category === 'TSHIRT' ? PERVOMAYSKAYA : SIRENEVY)
+  );
 }
 
 /** Посылки, созданные до второго пункта: адрес в них не записан. */

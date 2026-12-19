@@ -81,6 +81,7 @@ export class OzonShipmentController {
         dto.pickupPoint === undefined ? undefined : dto.pickupPoint || null,
       recipientName: dto.recipientName,
       recipientPhone: dto.recipientPhone,
+      dropoff: dto.dropoff,
     });
   }
 

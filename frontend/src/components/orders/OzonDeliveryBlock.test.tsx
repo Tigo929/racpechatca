@@ -56,6 +56,32 @@ describe('блок «Доставка Ozon»', () => {
     expect(await screen.findByText('Верхняя Первомайская улица, 47')).toBeInTheDocument();
   });
 
+  it('пункт сдачи выбирается из списка и сохраняется сразу', async () => {
+    const options = [
+      { code: 'PERVOMAYSKAYA', address: 'Верхняя Первомайская улица, 47', isDefault: false },
+      { code: 'SIRENEVY', address: 'Сиреневый бульвар, 4/1', isDefault: true },
+    ];
+    show({ ...lead, dropoff: 'SIRENEVY', dropoffOptions: options });
+    const set = vi.spyOn(ozonDeliveryApi, 'setDelivery').mockResolvedValue({
+      ...lead,
+      dropoff: 'PERVOMAYSKAYA',
+      dropoffAddress: 'Верхняя Первомайская улица, 47',
+      dropoffOptions: options,
+    });
+    const select = await screen.findByLabelText(/Сдать в ПВЗ/);
+    expect(select).toHaveValue('SIRENEVY');
+    expect(screen.getByRole('option', { name: 'Сиреневый бульвар, 4/1 (по умолчанию)' })).toBeInTheDocument();
+    fireEvent.change(select, { target: { value: 'PERVOMAYSKAYA' } });
+    await vi.waitFor(() => expect(set).toHaveBeenCalledWith('o1', { dropoff: 'PERVOMAYSKAYA' }));
+    await vi.waitFor(() => expect(screen.getByLabelText(/Сдать в ПВЗ/)).toHaveValue('PERVOMAYSKAYA'));
+  });
+
+  it('этикетка выписана — пункт показан, но не меняется', async () => {
+    show({ ...lead, dropoffOptions: [], shipment: { status: 'APPROVED', parcel: lead.defaultParcel } as DeliveryView['shipment'] });
+    expect(await screen.findByText('Сиреневый бульвар, 4/1')).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Сдать в ПВЗ/)).toBeNull();
+  });
+
   it('после отправки виден заработок', async () => {
     show({
       ...lead,

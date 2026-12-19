@@ -342,6 +342,9 @@ model OrderPhoto {
   pickupPointNumber   String?
   pickupPointAddress  String?
   pickupPointSchedule String?
+  // Куда мы сами сдаём посылку Ozon: SIRENEVY | PERVOMAYSKAYA (dropoff.ts).
+  // Пусто — обычный пункт товара: футболки на Первомайской, фото на Сиреневом.
+  ozonDropoff         String?
   // Кому вручать посылку. Отдельно от способа связи: телефон получателя
   // Ozon сверяет со своим аккаунтом покупателя, ник в Telegram ему не нужен.
   recipientName  String?

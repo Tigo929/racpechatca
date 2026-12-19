@@ -29,6 +29,9 @@ export interface DeliveryView {
   defaultParcel: Parcel;
   /** Пункт Ozon, куда мы сдаём посылку: у футболок и фото он разный. */
   dropoffAddress: string;
+  /** Выбранный пункт сдачи и из чего выбирать; пусто — этикетка уже выписана. */
+  dropoff?: string;
+  dropoffOptions?: { code: string; address: string; isDefault: boolean }[];
   money: {
     clientPaid: number;
     ozonCost: number | null;
@@ -83,7 +86,7 @@ export const ozonDeliveryApi = {
   view: async (id: string) => (await api.get<DeliveryView>(`${base(id)}/delivery`)).data,
   setDelivery: async (
     id: string,
-    patch: { pickupPoint?: string; recipientName?: string; recipientPhone?: string },
+    patch: { pickupPoint?: string; recipientName?: string; recipientPhone?: string; dropoff?: string },
   ) => (await api.patch<DeliveryView>(`${base(id)}/delivery`, patch)).data,
   /** exact=false — точного совпадения нет, это пункты на той же улице. */
   findPoints: async (q: string) =>

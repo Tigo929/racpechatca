@@ -26,9 +26,11 @@ import {
 } from './ozon-shipment';
 import {
   dropoffFor,
+  DROPOFFS,
   LEGACY_DROPOFF_ADDRESS,
   methodFor,
   type Dropoff,
+  type DropoffCode,
   type ShipmentMethod,
 } from './dropoff';
 import {
@@ -73,6 +75,7 @@ const ORDER_SELECT = {
   pickupPointId: true,
   recipientPhone: true,
   recipientName: true,
+  ozonDropoff: true,
 } as const;
 
 /** Сколько ждать пункт выдачи до напоминания владельцу. */
@@ -162,11 +165,16 @@ export class OzonShipmentService {
       pickupPoint?: string | null;
       recipientName?: string | null;
       recipientPhone?: string | null;
+      dropoff?: DropoffCode;
     },
   ) {
     const order = await this.prisma.orderPhoto.findUnique({
       where: { id: orderId },
-      select: { id: true, ozonShipment: { select: { status: true } } },
+      select: {
+        id: true,
+        productCategory: true,
+        ozonShipment: { select: { status: true, postingNumber: true } },
+      },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
     const active =
@@ -192,6 +200,18 @@ export class OzonShipmentService {
         data.pickupPointAddress = null;
         data.pickupPointSchedule = null;
       }
+    }
+    if (patch.dropoff !== undefined) {
+      if (dropoffLocked(order.ozonShipment)) {
+        throw new ConflictException(
+          'Этикетка уже выписана на другой пункт сдачи. Отмените отправление и создайте его заново.',
+        );
+      }
+      // Обычный пункт не записываем: пусто и значит «как принято для товара».
+      data.ozonDropoff =
+        patch.dropoff === dropoffFor(order.productCategory).code
+          ? null
+          : patch.dropoff;
     }
     if (patch.recipientName !== undefined)
       data.recipientName = patch.recipientName?.trim() || null;
@@ -271,7 +291,9 @@ export class OzonShipmentService {
         postings: [
           this.postingPayload(
             1,
-            await this.methodId(dropoffFor(order.productCategory)),
+            await this.methodId(
+              dropoffFor(order.productCategory, order.ozonDropoff),
+            ),
             parcel,
             declaredValue(order.totalOrder),
           ),
@@ -341,7 +363,7 @@ export class OzonShipmentService {
         );
       }
       const quote = await this.quote(orderId, parcel);
-      const dropoff = dropoffFor(order.productCategory);
+      const dropoff = dropoffFor(order.productCategory, order.ozonDropoff);
       const methodId = await this.methodId(dropoff);
 
       // Строку заводим ДО запроса: requestId — наш ключ к ответу Ozon.
@@ -729,6 +751,8 @@ export class OzonShipmentService {
     });
     if (!order) throw new NotFoundException('Заказ не найден');
     const s = order.ozonShipment;
+    const dropoff = dropoffFor(order.productCategory, order.ozonDropoff);
+    const locked = dropoffLocked(s);
     const ozonCost = s
       ? (s.actualCost ?? sum(s.estimatedCost, s.estimatedInsurance))
       : null;
@@ -746,11 +770,19 @@ export class OzonShipmentService {
       recipientPhone: order.recipientPhone,
       blocker: shipmentBlocker(order),
       defaultParcel: defaultParcel(order.productCategory),
-      // Отменённую и несозданную посылку заведут заново — по нынешним правилам.
-      dropoffAddress:
-        s && !['CANCELLED', 'ERROR'].includes(s.status)
-          ? (s.dropoffAddress ?? LEGACY_DROPOFF_ADDRESS)
-          : dropoffFor(order.productCategory).address,
+      // Этикетка выписана — пункт тот, что в ней; иначе — выбранный в заказе.
+      dropoffAddress: locked
+        ? (s?.dropoffAddress ?? LEGACY_DROPOFF_ADDRESS)
+        : dropoff.address,
+      dropoff: dropoff.code,
+      // Пусто — выбирать поздно: отправление в Ozon уже создано.
+      dropoffOptions: locked
+        ? []
+        : DROPOFFS.map((d) => ({
+            code: d.code,
+            address: d.address,
+            isDefault: d.code === dropoffFor(order.productCategory).code,
+          })),
       money: {
         clientPaid: order.deliveryCost ?? 0,
         ozonCost,
@@ -786,6 +818,17 @@ export class OzonShipmentService {
         : null,
     };
   }
+}
+
+/**
+ * Отправление в Ozon уже есть, и этикетка действует только для его пункта.
+ * CREATED без номера — до Ozon не дошло, такое создадут заново.
+ */
+function dropoffLocked(
+  s: { status: string; postingNumber: string | null } | null | undefined,
+): boolean {
+  if (!s || ['CANCELLED', 'ERROR'].includes(s.status)) return false;
+  return s.status !== 'CREATED' || Boolean(s.postingNumber);
 }
 
 function sum(a: number | null, b: number | null): number | null {

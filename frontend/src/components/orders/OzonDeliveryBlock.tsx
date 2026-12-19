@@ -166,6 +166,18 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
     onError: (e) => toast.error(getErrorMessage(e)),
   });
 
+  // Куда сдаём сами. Сохраняется сразу; цену Ozon считает от пункта заново.
+  const chooseDropoff = useMutation({
+    mutationFn: (dropoff: string) => ozonDeliveryApi.setDelivery(orderId, { dropoff }),
+    onSuccess: (v) => {
+      put(v);
+      setQuote(null);
+      toast.success(`Сдаём в ПВЗ: ${v.dropoffAddress}`);
+    },
+    onError: (e) => toast.error(getErrorMessage(e)),
+  });
+  const dropoffOptions = data.dropoffOptions ?? [];
+
   const calc = useMutation({
     mutationFn: () => ozonDeliveryApi.quote(orderId, parcel),
     onSuccess: (q) =>
@@ -386,10 +398,29 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
                 )}
               </div>
             )}
-            {(editable || s?.status === 'APPROVED') && (
-              <div className="mt-1 text-sm text-gray-600">
-                Сдать в ПВЗ: <span className="font-medium text-gray-900">{data.dropoffAddress}</span>
-              </div>
+            {editable && dropoffOptions.length > 0 ? (
+              <label className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600">
+                Сдать в ПВЗ:
+                <select
+                  className={`${input} min-w-56 flex-1 font-medium text-gray-900`}
+                  value={chooseDropoff.isPending ? chooseDropoff.variables : data.dropoff}
+                  disabled={chooseDropoff.isPending}
+                  onChange={(e) => chooseDropoff.mutate(e.target.value)}
+                >
+                  {dropoffOptions.map((o) => (
+                    <option key={o.code} value={o.code}>
+                      {o.address}
+                      {o.isDefault ? ' (по умолчанию)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              (editable || s?.status === 'APPROVED') && (
+                <div className="mt-1 text-sm text-gray-600">
+                  Сдать в ПВЗ: <span className="font-medium text-gray-900">{data.dropoffAddress}</span>
+                </div>
+              )
             )}
           </div>
         </div>
@@ -444,7 +475,7 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
             <button
               type="button"
               className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}
-              disabled={create.isPending || dirty || Boolean(data.blocker)}
+              disabled={create.isPending || chooseDropoff.isPending || dirty || Boolean(data.blocker)}
               title={data.blocker ?? undefined}
               onClick={() => create.mutate()}
             >
@@ -458,7 +489,7 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
             <button
               type="button"
               className={`${btn} bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50`}
-              disabled={calc.isPending || dirty || !data.pickupPoint || !data.recipientPhone}
+              disabled={calc.isPending || chooseDropoff.isPending || dirty || !data.pickupPoint || !data.recipientPhone}
               onClick={() => calc.mutate()}
             >
               <Calculator size={14} aria-hidden="true" /> {calc.isPending ? 'Считаю…' : 'Сколько возьмёт Ozon'}

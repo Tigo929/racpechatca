@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -12,6 +13,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
+import { DROPOFF_CODES, type DropoffCode } from './dropoff';
 
 export class DtoParcel {
   @IsOptional()
@@ -49,6 +51,8 @@ export class DtoSetDelivery {
   @IsOptional() @IsString() @MaxLength(40) pickupPoint?: string;
   @IsOptional() @IsString() @MaxLength(200) recipientName?: string;
   @IsOptional() @IsString() @MaxLength(40) recipientPhone?: string;
+  /** Куда мы сдаём посылку. */
+  @IsOptional() @IsIn(DROPOFF_CODES) dropoff?: DropoffCode;
 }
 
 export class DtoBulkLabels {

@@ -21,6 +21,14 @@ describe('куда сдаём посылку Ozon', () => {
     expect(dropoffFor(null)).toEqual(photo);
   });
 
+  it('выбранный в карточке пункт важнее обычного — для любого товара', () => {
+    expect(dropoffFor('TSHIRT', 'SIRENEVY')).toEqual(photo);
+    expect(dropoffFor('PHOTO', 'PERVOMAYSKAYA')).toEqual(tshirt);
+    expect(dropoffFor('PHOTO', null)).toEqual(photo);
+    // Неизвестный код не должен увести посылку в никуда.
+    expect(dropoffFor('TSHIRT', 'НЕТ')).toEqual(tshirt);
+  });
+
   it('метод берётся по пункту, а не первый в списке', () => {
     const methods = [method(2, tshirt.pointId), method(1, photo.pointId)];
     expect(methodFor(methods, photo)).toBe(1);
