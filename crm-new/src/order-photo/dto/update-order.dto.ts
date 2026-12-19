@@ -96,4 +96,12 @@ export class DtoUpdateOrder {
   @Type(() => Number)
   @Min(0)
   prepaidAmount?: number;
+
+  /**
+   * Клиент по старому счёту не платил: предоплата — снова половина от
+   * нынешней суммы. Сама по себе сумма из счёта не меняется.
+   */
+  @IsBoolean()
+  @IsOptional()
+  recalcPrepay?: boolean;
 }

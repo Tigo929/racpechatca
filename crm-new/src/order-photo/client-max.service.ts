@@ -443,7 +443,10 @@ export class ClientMaxService {
       // Те же поля, что у счёта, который в Telegram уходит сам после «да»:
       // по ним видно, что подтверждение с суммой клиент получил.
       data.invoiceStatus = status;
-      if (sent) data.invoiceSentAt = now;
+      if (sent) {
+        await this.messages.rememberAsked(id);
+        data.invoiceSentAt = now;
+      }
     } else if (kind === 'READY') {
       data.clientReadyNotifiedAt = now;
       data.clientReadyStatus = status;

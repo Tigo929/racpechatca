@@ -130,7 +130,7 @@ import { ordersApi } from "../../api/orders";
 import { ozonOrdersApi } from "../../api/ozonOrders";
 import { partnerSettingsApi } from "../../api/partnerSettings";
 import { computeSettlement } from "../../utils/settlement";
-import { computePrepayment } from "../../utils/prepayment";
+import { OrderPaymentBlock } from "./OrderPaymentBlock";
 import { computePaperUsage } from "../../utils/photo-material";
 import { StatusStepper } from "./StatusStepper";
 import { PaidAtBlock } from "./PaidAtBlock";
@@ -440,10 +440,12 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
    */
   const draftMutation = useMutation({
     mutationFn: (text: string) => ordersApi.requestTelegramDraft(orderId, text),
-    onSuccess: () =>
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["order", orderId] });
       toast.success(
         "Текст кладётся в чат клиента — откройте Telegram и нажмите «Отправить»",
-      ),
+      );
+    },
     onError: (error) =>
       toast.error(getErrorMessage(error, "Не удалось положить текст в чат")),
   });
@@ -793,6 +795,9 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                       return;
                     }
                     toast.success("Текст скопирован!");
+                    // Предоплата из подтверждения зафиксирована — показать её.
+                    if (isNew)
+                      void qc.invalidateQueries({ queryKey: ["order", orderId] });
                     // Предупреждение о непроставленной предоплате — менеджеру
                     // и только здесь: в сообщении клиенту стоит ориентир 50%,
                     // обещанный при оформлении, и служебным репликам там
@@ -1325,6 +1330,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
           isPending={updateMutation.isPending}
           productCategory={order.productCategory}
           orderTotal={order.totalOrder ?? 0}
+          prepayAsked={order.prepayAsked}
           marketplacePrint={order.isMarketplacePrint ?? false}
           marketplacePostingNumber={order.marketplacePostingNumber}
         />
@@ -1475,78 +1481,17 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                   })()}
                 </div>
               )}
-              {/* Оплата: сумма, внесённая предоплата и остаток. Показываем прямо
-                  в карточке, чтобы фичу было видно без входа в «Изменить».
-                  Остаток считается от реальной предоплаты (см. computePrepayment):
-                  при правках заказа он не «уезжает» на 50% от новой суммы. */}
-              {(() => {
-                // Деньги по заказу с площадки считает она сама: в CRM выручки
-                // нет, и «сумма заказа» тут означала бы ноль или чужое число.
-                if (marketplace) return null;
-                const total = order.totalOrder ?? 0;
-                const { prepaid, balanceDue, recorded } = computePrepayment(
-                  total,
-                  order.prepaidAmount,
-                );
-                return (
-                  <div className="sm:col-span-2 lg:col-span-3 pt-3 border-t border-gray-100">
-                    <div className="rounded-xl border border-gray-200 bg-gray-50/60 p-3 space-y-1.5 text-sm">
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-500">Сумма заказа</span>
-                        <span className="text-xl font-bold text-gray-900">
-                          {total.toLocaleString("ru-RU")} ₽
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-500">
-                          {recorded ? "Предоплата внесена" : "Предоплата (ориентир 50%)"}
-                        </span>
-                        <span className={`font-semibold ${recorded ? "text-emerald-700" : "text-gray-400"}`}>
-                          {prepaid.toLocaleString("ru-RU")} ₽
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-gray-500">
-                          {balanceDue < 0 ? "К возврату клиенту" : "Остаток к доплате"}
-                        </span>
-                        <span
-                          className={`font-semibold ${
-                            balanceDue < 0
-                              ? "text-red-600"
-                              : balanceDue === 0
-                                ? "text-emerald-700"
-                                : "text-gray-900"
-                          }`}
-                        >
-                          {balanceDue === 0
-                            ? "оплачен полностью"
-                            : `${Math.abs(balanceDue).toLocaleString("ru-RU")} ₽`}
-                        </span>
-                      </div>
-                      {!recorded && (
-                        /* Заказ готов, а фактическая предоплата не записана —
-                           это надо проверить до выдачи. Раньше предупреждение
-                           попадало в текст, который копируют клиенту; теперь
-                           оно здесь, а клиент получает ориентир 50%, который
-                           ему и обещали при оформлении. */
-                        order.status === "READY" ? (
-                          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1">
-                            Фактическая предоплата не записана. В сообщении клиенту стоит
-                            ориентир 50% — {prepaid.toLocaleString("ru-RU")} ₽. Проверьте
-                            поступление до выдачи и запишите реальную сумму:
-                            «Изменить» → «Клиент внёс предоплату».
-                          </p>
-                        ) : (
-                          <p className="text-xs text-gray-400 pt-1">
-                            Нажмите «Изменить» → «Клиент внёс предоплату», чтобы записать
-                            реальную сумму. Тогда остаток перестанет пересчитываться на 50%.
-                          </p>
-                        )
-                      )}
-                    </div>
-                  </div>
-                );
-              })()}
+              {/* Деньги по заказу с площадки считает она сама: в CRM выручки
+                  нет, и «сумма заказа» тут означала бы ноль или чужое число. */}
+              {!marketplace && (
+                <div className="sm:col-span-2 lg:col-span-3 pt-3 border-t border-gray-100">
+                  <OrderPaymentBlock
+                    order={order}
+                    pending={updateMutation.isPending}
+                    onUpdate={(dto) => updateMutation.mutate(dto)}
+                  />
+                </div>
+              )}
             </>
           )}
           {!isAdmin && archiveUrl && (

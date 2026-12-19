@@ -11,6 +11,11 @@
 /** Доля предоплаты по умолчанию, пока клиент не внёс конкретную сумму. */
 export const DEFAULT_PREPAY_RATE = 0.5;
 
+/** Половина суммы, округление вверх. */
+export function halfOf(total: number): number {
+  return Math.ceil(Math.max(0, Math.round(total)) * DEFAULT_PREPAY_RATE);
+}
+
 export interface Prepayment {
   /** Сколько внести/внесено предоплатой. */
   prepaid: number;
@@ -23,10 +28,13 @@ export interface Prepayment {
 export function computePrepayment(
   total: number,
   prepaidAmount: number | null | undefined,
+  /** Предоплата из счёта клиенту: без записи считаем от неё, допы её не меняют. */
+  asked?: number | null,
 ): Prepayment {
   const safeTotal = Math.max(0, Math.round(total));
   if (prepaidAmount === null || prepaidAmount === undefined) {
-    const prepaid = Math.ceil(safeTotal * DEFAULT_PREPAY_RATE);
+    // Заказ уменьшили до суммы счёта и ниже — снова половина: деньги не проверены.
+    const prepaid = asked && asked < safeTotal ? asked : halfOf(safeTotal);
     return { prepaid, balanceDue: safeTotal - prepaid, recorded: false };
   }
   const prepaid = Math.max(0, Math.round(prepaidAmount));

@@ -212,3 +212,51 @@ describe('order editing and payment integrity', () => {
     ).toEqual([EnumRole.ADMIN]);
   });
 });
+
+describe('предоплата из счёта и допы', () => {
+  const base = {
+    status: 'LEAD',
+    deliveryMethod: 'PICKUP',
+    deliveryCost: 0,
+    totalOrder: 1000,
+    prepaidAmount: null,
+    prepayAsked: null,
+  };
+
+  it.each(['PHOTO', 'CANVAS', 'TSHIRT'])(
+    '%s: «Новый» запоминает 500 из 1000, допы на 500 её не меняют',
+    async (productCategory) => {
+      const { service } = setup({ ...base, productCategory });
+      const accepted = await service.updateStatusOrder(
+        'order',
+        { status: EnumStatus.NEW },
+        'admin',
+        EnumRole.ADMIN,
+      );
+      expect(accepted).toMatchObject({ status: 'NEW', prepayAsked: 500 });
+
+      const edited = setup({
+        ...base,
+        productCategory,
+        status: 'NEW',
+        prepayAsked: 500,
+      });
+      const updated = await edited.service.updateOrder('order', {
+        designDevelopmentCost: 500,
+      });
+      expect(updated).toMatchObject({ totalOrder: 1500, prepayAsked: 500 });
+    },
+  );
+
+  it('«ещё не платил» — предоплата снова половина нынешней суммы', async () => {
+    const { service } = setup({
+      ...base,
+      status: 'NEW',
+      items: [{ pricePosition: 1500 }],
+      totalOrder: 1500,
+      prepayAsked: 500,
+    });
+    const updated = await service.updateOrder('order', { recalcPrepay: true });
+    expect(updated).toMatchObject({ totalOrder: 1500, prepayAsked: 750 });
+  });
+});

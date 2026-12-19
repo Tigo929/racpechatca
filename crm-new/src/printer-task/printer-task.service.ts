@@ -120,6 +120,7 @@ export class PrinterTaskService {
         status: true,
         totalOrder: true,
         prepaidAmount: true,
+        prepayAsked: true,
         recipientName: true,
         recipientPhone: true,
         recipientAddress: true,
@@ -148,6 +149,7 @@ export class PrinterTaskService {
       details: contractorDetails(order),
       totalOrder: order.totalOrder,
       prepaidAmount: order.prepaidAmount,
+      prepayAsked: order.prepayAsked,
       contractorCollect: order.contractorCollect,
       tasks: order.printerTasks
         .filter((t) => t.status !== 'draft')

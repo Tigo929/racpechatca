@@ -153,8 +153,10 @@ function Field({
 }
 
 /** Откуда взялась сумма — чтобы её можно было проверить, не закрывая окно. */
-function collectHint({ totalOrder, prepaidAmount }: PrinterTaskOverview) {
+function collectHint({ totalOrder, prepaidAmount, prepayAsked }: PrinterTaskOverview) {
   const total = `Заказ ${money(totalOrder)}`;
+  if (prepaidAmount === null && prepayAsked && prepayAsked < totalOrder)
+    return `${total}, предоплата по счёту ${money(prepayAsked)} — проверьте, что она пришла. Оплачено всё — поставьте 0.`;
   return prepaidAmount === null
     ? `${total}. Предоплата в заказе не записана — посчитали половину. Оплачено всё — поставьте 0.`
     : `${total}, вам клиент внёс ${money(prepaidAmount)}.`;

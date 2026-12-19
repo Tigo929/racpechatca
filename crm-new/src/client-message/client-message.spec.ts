@@ -382,3 +382,48 @@ describe('остаток берёт подрядчик по холстам', () 
     ).toContain('Реквизиты');
   });
 });
+
+describe('сумма счёта не растёт от допов', () => {
+  // Пример владельца: заказ 1000, в счёте 500, добавили допы — стало 1500.
+  const grown = (patch: Partial<ClientMessageOrder> = {}) =>
+    order({
+      status: 'NEW',
+      totalOrder: 1500,
+      prepaidAmount: null,
+      prepayAsked: 500,
+      prepayAskedAt: new Date('2026-12-19T10:00:00Z'),
+      ...patch,
+    });
+
+  it('готовность: внесено 500, осталось 1000', () => {
+    const text = buildClientMessage(grown({ status: 'READY' }), 'READY');
+    expect(text).toMatch(/Предоплата: 500/);
+    expect(text).toMatch(/Осталось доплатить: 1\s000/);
+    expect(text).not.toContain('750');
+  });
+
+  it('повторное подтверждение называет прежнюю предоплату, без «50%»', () => {
+    const text = buildClientMessage(grown(), 'CONFIRMATION');
+    expect(text).toMatch(/Предоплата: 500/);
+    expect(text).not.toContain('50%');
+  });
+
+  it('счёт ещё не уходил — в подтверждении половина нынешней суммы', () => {
+    for (const patch of [{ prepayAskedAt: null }, { status: 'LEAD' }])
+      expect(buildClientMessage(grown(patch), 'CONFIRMATION')).toMatch(
+        /предоплата 50%: 750/,
+      );
+  });
+
+  it('записанная сумма важнее суммы счёта', () => {
+    expect(buildClientMessage(grown({ prepaidAmount: 700 }), 'READY')).toMatch(
+      /Осталось доплатить: 800/,
+    );
+  });
+
+  it('заказ стал дешевле счёта — не пишем «оплачен» и «к возврату»', () => {
+    const text = buildClientMessage(grown({ totalOrder: 400 }), 'READY');
+    expect(text).toMatch(/Осталось доплатить: 200/);
+    expect(text).not.toContain('возврату');
+  });
+});

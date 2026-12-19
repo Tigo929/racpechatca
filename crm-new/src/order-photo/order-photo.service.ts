@@ -1,6 +1,7 @@
 import { fillDeliveryFromHistory } from './delivery-memory';
 import { categoryFilterWhere } from './category-filters';
 import { CANVAS_STAGE_STATUSES } from './canvas-flow';
+import { askedByStatus, halfOf } from './prepayment';
 import { fulfillmentError } from './fulfillment';
 import { automaticStatusError } from './status-automatic';
 import { withShortfallLine } from './photos-shortfall';
@@ -2355,6 +2356,8 @@ export class OrderPhotoService {
           status: dto.status,
           // Отсчёт «зависания» начинается заново с каждой сменой статуса.
           statusChangedAt: new Date(),
+          // Заказ взяли в работу: предоплата больше не растёт от допов.
+          ...askedByStatus(lockedOrder, newStatus),
           // Срок начинает идти, когда обращение стало заказом
           // (правило и почему — в deadline-start.ts).
           ...deadlineOnAccept(lockedOrder, newStatus),
@@ -2797,6 +2800,16 @@ export class OrderPhotoService {
       );
       const maxLinkTemplate = (await this.partnerSettings.get(tx))
         .maxLinkTemplate;
+      // Сумма = позиции + доставка + дизайн + срочность − скидка.
+      // Считаем от позиций, а не «правкой прежнего итога»: со скидкой
+      // разностная формула разъезжается, если позиции меняли отдельно.
+      const totalOrder = orderTotal({
+        positionsTotal,
+        deliveryCost,
+        designDevelopmentCost,
+        urgencyFee,
+        discountAmount,
+      });
       const updated = await tx.orderPhoto.update({
         where: { id: idOrder },
         include: {
@@ -2827,16 +2840,11 @@ export class OrderPhotoService {
           deliveryCost,
           designDevelopmentCost,
           urgencyFee,
-          // Сумма = позиции + доставка + дизайн + срочность − скидка.
-          // Считаем от позиций, а не «правкой прежнего итога»: со скидкой
-          // разностная формула разъезжается, если позиции меняли отдельно.
-          totalOrder: orderTotal({
-            positionsTotal,
-            deliveryCost,
-            designDevelopmentCost,
-            urgencyFee,
-            discountAmount,
-          }),
+          totalOrder,
+          // «Не платил — пересчитать»: следующий счёт уйдёт с новой суммой.
+          ...(dto.recalcPrepay
+            ? { prepayAsked: halfOf(totalOrder), prepayAskedAt: new Date() }
+            : {}),
           discountAmount,
           note: dto.note ?? order.note,
           isUrgent,
@@ -2860,7 +2868,7 @@ export class OrderPhotoService {
               : normalizeMarketplaceNumber(dto.marketplaceOrderNumber),
           // Предоплата записывается реальной суммой и дальше не пересчитывается:
           // меняется только остаток при правках заказа (см. computePrepayment).
-          // null — снять запись (вернуться к ориентиру 50%); undefined — не трогать.
+          // null — снять запись (вернуться к сумме счёта); undefined — не трогать.
           prepaidAmount:
             dto.prepaidAmount === undefined
               ? order.prepaidAmount

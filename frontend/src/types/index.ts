@@ -133,6 +133,10 @@ export interface OrderPhoto {
    * остаток = totalOrder − prepaidAmount (см. computePrepayment).
    */
   prepaidAmount?: number | null;
+  /** Предоплата, названная клиенту в счёте. От допов не меняется. */
+  prepayAsked?: number | null;
+  /** Когда счёт ушёл. Пусто — сумму запомнили при смене статуса. */
+  prepayAskedAt?: string | null;
   totalOrder: number;
   status: EnumStatus;
   note?: string;
@@ -397,6 +401,8 @@ export interface UpdateOrderDto {
    * дальше остаток = totalOrder − prepaidAmount и не «уезжает» при правках.
    */
   prepaidAmount?: number | null;
+  /** Клиент не платил: предоплата — снова половина нынешней суммы. */
+  recalcPrepay?: boolean;
 }
 
 export interface UpdateStatusDto {

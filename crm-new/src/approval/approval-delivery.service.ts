@@ -8,6 +8,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { askedByStatus } from 'src/order-photo/prepayment';
 import { ApprovalStorageService } from './approval-storage.service';
 import {
   ApprovalOzonChatService,
@@ -376,7 +377,15 @@ export class ApprovalDeliveryService {
           });
           const order = approval && await tx.orderPhoto.findUnique({
             where: { id: approval.orderId },
-            select: { id: true, status: true, productCategory: true },
+            select: {
+              id: true,
+              status: true,
+              productCategory: true,
+              totalOrder: true,
+              prepaidAmount: true,
+              prepayAsked: true,
+              isMarketplacePrint: true,
+            },
           });
           // A delayed Telegram callback must never move production or closed
           // orders backwards. Only the pre-production stages can advance.
@@ -384,7 +393,10 @@ export class ApprovalDeliveryService {
             ['LEAD', 'NEW', 'FOLDER_STRUCTURE_CREATED', 'PRINTED'].includes(order.status)) {
             const changed = await tx.orderPhoto.updateMany({
               where: { id: order.id, status: order.status },
-              data: { status: 'APPROVAL_SENT' },
+              data: {
+                status: 'APPROVAL_SENT',
+                ...askedByStatus(order, 'APPROVAL_SENT'),
+              },
             });
             if (changed.count) await tx.statusHistory.create({
               data: {

@@ -109,6 +109,7 @@ export class ClientInvoiceService {
    */
   async mark(id: string, status: GreetingStatus): Promise<void> {
     const sent = status === 'sent';
+    if (sent) await this.message.rememberAsked(id);
     const order = await this.prisma.orderPhoto.update({
       where: { id },
       data: {

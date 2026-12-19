@@ -102,6 +102,7 @@ function build(opts: {
   const update = jest.fn().mockResolvedValue({});
   const greeting = { textFor: jest.fn().mockResolvedValue('Привет, Анна!') };
   const messages = {
+    rememberAsked: jest.fn().mockResolvedValue(undefined),
     textFor: jest.fn((_id: string, kind: string) =>
       Promise.resolve(kind === 'READY' ? 'Заказ готов!' : 'Заказ подтверждён!'),
     ),

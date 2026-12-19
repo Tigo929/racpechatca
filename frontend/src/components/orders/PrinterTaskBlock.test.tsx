@@ -20,6 +20,7 @@ const base: PrinterTaskOverview = {
   details: { name: 'Елена', phone: '+79990000001', address: 'Ладожская 1, кв 2', wish: '', collect: 1570 },
   totalOrder: 3140,
   prepaidAmount: null,
+  prepayAsked: null,
   contractorCollect: null,
   tasks: [],
 };

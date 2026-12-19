@@ -283,6 +283,11 @@ export class OrderPhotoController {
     if (text === null) {
       throw new NotFoundException('Заказ не найден');
     }
+    // Подтверждение берут, чтобы отправить клиенту: названная в нём
+    // предоплата с этого момента зафиксирована.
+    if (kind !== 'URGENT_DELIVERY' && requested === 'CONFIRMATION') {
+      await this.clientMessage.rememberAsked(idOrder);
+    }
     return { text };
   }
 

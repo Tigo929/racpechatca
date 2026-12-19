@@ -22,15 +22,16 @@ function build(rows: Record<string, unknown>[] = [confirmed]) {
     urlCommunication: 'https://t.me/client_name',
   });
   const sendToOwner = jest.fn().mockResolvedValue(true);
+  const rememberAsked = jest.fn().mockResolvedValue(undefined);
   const textFor = jest
     .fn()
     .mockResolvedValue('✅ Отлично, ваш заказ подтверждён!\nИтого: 1 490 ₽');
   const service = new ClientInvoiceService(
     { orderPhoto: { findMany, update } } as never,
     { sendToOwner } as never,
-    { textFor } as never,
+    { textFor, rememberAsked } as never,
   );
-  return { service, findMany, update, sendToOwner, textFor };
+  return { service, findMany, update, sendToOwner, textFor, rememberAsked };
 }
 
 /** Аргумент вызова мока с типом: без него линтер видит `any`. */
@@ -68,9 +69,11 @@ describe('счёт клиенту после согласия', () => {
   });
 
   it('удачная отправка закрывает заказ от повторной и сообщает владельцу', async () => {
-    const { service, update, sendToOwner } = build();
+    const { service, update, sendToOwner, rememberAsked } = build();
 
     await service.mark('o1', 'sent');
+
+    expect(rememberAsked).toHaveBeenCalledWith('o1');
 
     expect(argOf<UpdateCall>(update).data.invoiceSentAt).toBeInstanceOf(Date);
     expect(argOf<UpdateCall>(update).data.invoiceStatus).toBe('sent');
@@ -80,9 +83,11 @@ describe('счёт клиенту после согласия', () => {
   });
 
   it('отказ не ставит отметку об отправке и называет причину', async () => {
-    const { service, update, sendToOwner } = build();
+    const { service, update, sendToOwner, rememberAsked } = build();
 
     await service.mark('o1', 'privacy');
+
+    expect(rememberAsked).not.toHaveBeenCalled();
 
     expect(argOf<UpdateCall>(update).data.invoiceSentAt).toBeUndefined();
     const notice = argOf<string>(sendToOwner);

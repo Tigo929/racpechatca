@@ -20,7 +20,11 @@
  */
 
 import { missingCourierInfo } from '../order-photo/courier-info';
-import { computePrepayment } from 'src/order-photo/prepayment';
+import {
+  askedIsFinal,
+  computePrepayment,
+  halfOf,
+} from 'src/order-photo/prepayment';
 import {
   businessConfig,
   formatOrderNumberForClient,
@@ -69,6 +73,10 @@ export interface ClientMessageOrder {
   urgencyFee?: number | null;
   totalOrder?: number | null;
   prepaidAmount?: number | null;
+  /** Предоплата из счёта клиенту и когда он ушёл (prepayment.ts). */
+  prepayAsked?: number | null;
+  prepayAskedAt?: Date | null;
+  invoiceSentAt?: Date | null;
   /** Сколько с клиента возьмёт подрядчик по холстам при получении. */
   contractorCollect?: number | null;
   isUrgent?: boolean | null;
@@ -242,15 +250,20 @@ function totalsLines(order: ClientMessageOrder): string[] {
  *
  * Ключевое правило: клиенту мы называем ровно то, что пообещали ему
  * в подтверждении заказа. Если менеджер записал фактически внесённую сумму —
- * считаем от неё. Если не записал, остаётся ориентир 50%, названный при
- * оформлении, и сообщение о готовности повторяет тот же расчёт.
+ * считаем от неё. Если не записал — от суммы, названной в счёте: допы её не
+ * меняют. Счёта ещё не было — половина от нынешней суммы.
  */
-export function clientPrepayment(order: ClientMessageOrder): {
+export function clientPrepayment(
+  order: ClientMessageOrder,
+  kind: ClientMessageKind = 'READY',
+): {
   prepaid: number;
   balanceDue: number;
   recorded: boolean;
 } {
-  return computePrepayment(order.totalOrder ?? 0, order.prepaidAmount);
+  const asked =
+    kind === 'READY' || askedIsFinal(order) ? order.prepayAsked : null;
+  return computePrepayment(order.totalOrder ?? 0, order.prepaidAmount, asked);
 }
 
 /**
@@ -301,7 +314,7 @@ function paymentLines(
   order: ClientMessageOrder,
   kind: ClientMessageKind,
 ): string[] {
-  const { prepaid, balanceDue, recorded } = clientPrepayment(order);
+  const { prepaid, balanceDue, recorded } = clientPrepayment(order, kind);
   const isPickup = order.deliveryMethod === 'PICKUP';
 
   // Оплачено ровно — одной строкой: «предоплата внесена» рядом с
@@ -325,7 +338,10 @@ function paymentLines(
       ? `👉 Предоплата: ${money(prepaid)} — внесена`
       : recorded
         ? `👉 Внесена предоплата: ${money(prepaid)}`
-        : `👉 Сейчас — предоплата 50%: ${money(prepaid)}`;
+        : prepaid === halfOf(order.totalOrder ?? 0)
+          ? `👉 Сейчас — предоплата 50%: ${money(prepaid)}`
+          : // После счёта добавили допы: предоплата прежняя, растёт остаток.
+            `👉 Предоплата: ${money(prepaid)}`;
 
   // Остаток. Ноль — заказ закрыт; минус — клиент переплатил (например, убрали
   // позицию после предоплаты), и это возврат, а не «доплата с минусом».

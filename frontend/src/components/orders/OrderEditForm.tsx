@@ -17,6 +17,8 @@ interface Props {
   productCategory: 'PHOTO' | 'TSHIRT' | 'CANVAS';
   /** Текущая сумма заказа — чтобы сразу показать остаток от внесённой предоплаты. */
   orderTotal: number;
+  /** Предоплата, названная клиенту в счёте: её и подставляем в галочку. */
+  prepayAsked?: number | null;
   /**
    * Заказ с маркетплейса: только у такого есть номер площадки. У обычного
    * заказа поле не показывается — принести туда чужой номер нельзя.
@@ -39,7 +41,7 @@ interface Props {
 const inputCls = 'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent';
 const labelCls = 'text-xs text-gray-500 mb-1';
 
-export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, productCategory, orderTotal, marketplacePrint = false, marketplacePostingNumber = null }: Props) {
+export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, productCategory, orderTotal, prepayAsked = null, marketplacePrint = false, marketplacePostingNumber = null }: Props) {
   const set = (patch: Partial<UpdateOrderDto>) => onChange({ ...form, ...patch });
   // Цена доставки Яндекс ПВЗ из настроек — та же, что подставляется при
   // оформлении новой заявки. Нужна, чтобы при смене способа на «Яндекс ПВЗ»
@@ -61,7 +63,7 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
   // Предоплата зафиксирована реальной суммой? Если да — остаток считаем от неё,
   // а не от «50% суммы», и он не «уезжает» при правках заказа.
   const prepaidRecorded = form.prepaidAmount !== null && form.prepaidAmount !== undefined;
-  const prepay = computePrepayment(orderTotal, form.prepaidAmount);
+  const prepay = computePrepayment(orderTotal, form.prepaidAmount, prepayAsked);
   const fullyPaid = prepaidRecorded && orderTotal > 0 && prepay.balanceDue <= 0;
 
   return (
@@ -276,8 +278,8 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
               type="checkbox"
               checked={prepaidRecorded}
               onChange={e => {
-                // Включили — фиксируем текущий ориентир (50% суммы) как стартовое
-                // значение, которое можно поправить. Выключили — вернулись к «50%».
+                // Включили — подставляем сумму из счёта клиенту (счёта не было —
+                // половину), её можно поправить. Выключили — запись снята.
                 set({ prepaidAmount: e.target.checked ? prepay.prepaid : null });
               }}
               className="w-4 h-4 accent-emerald-600"
@@ -294,7 +296,7 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
             onClick={() =>
               set({
                 prepaidAmount: fullyPaid
-                  ? computePrepayment(orderTotal, null).prepaid
+                  ? computePrepayment(orderTotal, null, prepayAsked).prepaid
                   : orderTotal,
               })
             }
@@ -345,8 +347,9 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
             </div>
           ) : (
             <p className="text-xs text-gray-500">
-              Пока не отмечено — остаток считается как 50% от суммы заказа
-              ({prepay.prepaid.toLocaleString('ru-RU')} ₽).
+              {prepayAsked === prepay.prepaid
+                ? `Пока не отмечено — считаем предоплату по счёту: ${prepay.prepaid.toLocaleString('ru-RU')} ₽.`
+                : `Пока не отмечено — остаток считается как 50% от суммы заказа (${prepay.prepaid.toLocaleString('ru-RU')} ₽).`}
             </p>
           )}
         </div>

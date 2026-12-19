@@ -39,6 +39,7 @@ export interface PartnerOrderForPayload {
   status: string;
   totalOrder: number | null;
   prepaidAmount: number | null;
+  prepayAsked?: number | null;
   deliveryMethod: string;
   techSpecPhotoPath: string | null;
   techSpecPhotoPaths?: string[] | null;
@@ -59,15 +60,17 @@ export interface PartnerOrderForPayload {
   // Свободные позиции. Партнёру нужны те, за которые ему платят: печать по
   // изделию заказчика и печать термотрансферов. Остальные свободные (кружка,
   // багет) партнёра не касаются.
-  items?: {
-    formatPaper: string;
-    quantity: number;
-    pricePosition: number;
-    printOnClientItem: boolean;
-    thermalCost: number;
-    partnerPayout?: PartnerPayout | null;
-    partnerRateBasisPoints?: number | null;
-  }[] | null;
+  items?:
+    | {
+        formatPaper: string;
+        quantity: number;
+        pricePosition: number;
+        printOnClientItem: boolean;
+        thermalCost: number;
+        partnerPayout?: PartnerPayout | null;
+        partnerRateBasisPoints?: number | null;
+      }[]
+    | null;
 }
 
 /**
@@ -84,8 +87,12 @@ export function buildPartnerOrderPayload(
   partnerRateBasisPoints: number,
 ) {
   const total = order.totalOrder ?? 0;
-  // Фактическая предоплата, если зафиксирована; иначе ориентир 50%.
-  const { prepaid, balanceDue } = computePrepayment(total, order.prepaidAmount);
+  // Фактическая предоплата, если записана; иначе названная в счёте.
+  const { prepaid, balanceDue } = computePrepayment(
+    total,
+    order.prepaidAmount,
+    order.prepayAsked,
+  );
   const isPickup = order.deliveryMethod === EnumDeliveryMethod.PICKUP;
   const base = baseUrl.replace(/\/+$/, '');
   const techSpecUrls = getTechSpecPaths(order).map((_, index) =>

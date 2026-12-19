@@ -1,5 +1,10 @@
 import { actualBalanceDue } from './prepayment';
-import { computePrepayment, DEFAULT_PREPAY_RATE } from './prepayment';
+import {
+  askedByMessage,
+  askedByStatus,
+  computePrepayment,
+  DEFAULT_PREPAY_RATE,
+} from './prepayment';
 
 describe('computePrepayment — предоплата и остаток', () => {
   it('без записанной предоплаты — ориентир 50%, округление вверх', () => {
@@ -75,5 +80,82 @@ describe('actual amount due on a client sticker', () => {
     expect(actualBalanceDue(1000, 300, 'READY')).toBe(700);
     expect(actualBalanceDue(1000, 1200, 'READY')).toBe(-200);
     expect(actualBalanceDue(1000, null, 'PAID')).toBe(0);
+  });
+});
+
+describe('предоплата из счёта', () => {
+  const NOW = new Date('2026-12-19T12:00:00Z');
+  const SENT_AT = new Date('2026-12-18T12:00:00Z');
+
+  it('допы меняют только остаток', () => {
+    expect(computePrepayment(1500, null, 500)).toEqual({
+      prepaid: 500,
+      balanceDue: 1000,
+      recorded: false,
+    });
+    expect(computePrepayment(1500, 700, 500).prepaid).toBe(700);
+    expect(computePrepayment(400, null, 500).prepaid).toBe(200);
+  });
+
+  it('первый счёт запоминает половину суммы, повторный её не меняет', () => {
+    const order = { status: 'NEW', totalOrder: 1000, prepaidAmount: null };
+    const first = askedByMessage(order, NOW);
+    expect(first).toEqual({ prepayAsked: 500, prepayAskedAt: NOW });
+    expect(
+      askedByMessage({ ...order, ...first, totalOrder: 1500 }, NOW),
+    ).toBeNull();
+  });
+
+  it('в «Обратился» сумма обновляется, пока счёт не ушёл клиенту', () => {
+    const lead = {
+      status: 'LEAD',
+      totalOrder: 1500,
+      prepaidAmount: null,
+      prepayAsked: 500,
+      prepayAskedAt: SENT_AT,
+    };
+    expect(askedByMessage(lead, NOW)?.prepayAsked).toBe(750);
+    expect(askedByMessage({ ...lead, invoiceSentAt: SENT_AT }, NOW)).toBeNull();
+  });
+
+  it('статус «Новый» запоминает сумму, если счёта ещё не было', () => {
+    const lead = { status: 'LEAD', totalOrder: 1000, prepaidAmount: null };
+    expect(askedByStatus(lead, 'NEW')).toEqual({ prepayAsked: 500 });
+    expect(
+      askedByStatus({ ...lead, totalOrder: 1500, prepayAsked: 500 }, 'SENT'),
+    ).toBeNull();
+    expect(askedByStatus(lead, 'CANCELLED')).toBeNull();
+  });
+
+  it('первый счёт из CRM уточняет сумму, запомненную по статусу', () => {
+    expect(
+      askedByMessage(
+        {
+          status: 'NEW',
+          totalOrder: 1500,
+          prepaidAmount: null,
+          prepayAsked: 500,
+          prepayAskedAt: null,
+        },
+        NOW,
+      )?.prepayAsked,
+    ).toBe(750);
+  });
+
+  it('записанная оплата, пустая сумма и площадка — запоминать нечего', () => {
+    for (const patch of [
+      { prepaidAmount: 0 },
+      { totalOrder: 0 },
+      { isMarketplacePrint: true },
+    ]) {
+      const order = {
+        status: 'NEW',
+        totalOrder: 1000,
+        prepaidAmount: null,
+        ...patch,
+      };
+      expect(askedByMessage(order, NOW)).toBeNull();
+      expect(askedByStatus(order, 'SENT')).toBeNull();
+    }
   });
 });

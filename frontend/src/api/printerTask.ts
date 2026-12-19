@@ -34,6 +34,8 @@ export interface PrinterTaskOverview {
   totalOrder: number;
   /** null — предоплату в заказе не записали. */
   prepaidAmount: number | null;
+  /** Предоплата, названная клиенту в счёте. */
+  prepayAsked: number | null;
   /** Сколько велели взять с клиента. null — задание ещё не отправляли. */
   contractorCollect: number | null;
   tasks: PrinterTask[];

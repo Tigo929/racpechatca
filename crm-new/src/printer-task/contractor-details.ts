@@ -23,6 +23,7 @@ export interface ContractorSourceOrder {
   status: string;
   totalOrder: number;
   prepaidAmount: number | null;
+  prepayAsked: number | null;
   recipientName: string | null;
   recipientPhone: string | null;
   recipientAddress: string | null;
@@ -41,11 +42,12 @@ export function contractorDetails(
 ): ContractorDetails {
   const note = order.note ?? '';
   const paid = order.status === 'PAID' || order.status === 'COMPLETED';
-  // Предоплату не записали — считаем обещанные клиенту 50 %, как в
+  // Предоплату не записали — считаем названную клиенту в счёте, как в
   // сообщениях ему: окно показывает это рядом с суммой.
   const rest = computePrepayment(
     order.totalOrder,
     order.prepaidAmount,
+    order.prepayAsked,
   ).balanceDue;
   return {
     name: order.recipientName?.trim() || noteField(note, 'Имя') || '',

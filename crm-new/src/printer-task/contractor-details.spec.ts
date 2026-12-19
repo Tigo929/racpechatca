@@ -10,6 +10,7 @@ const order = (
   status: 'NEW',
   totalOrder: 3140,
   prepaidAmount: null,
+  prepayAsked: null,
   recipientName: null,
   recipientPhone: null,
   recipientAddress: null,
@@ -66,6 +67,8 @@ describe('contractorDetails', () => {
     );
     expect(contractorDetails(order({ prepaidAmount: 5000 })).collect).toBe(0);
     expect(contractorDetails(order({ status: 'PAID' })).collect).toBe(0);
+    // В счёте было 1000 — допы увеличивают остаток, а не предоплату.
+    expect(contractorDetails(order({ prepayAsked: 1000 })).collect).toBe(2140);
   });
 });
 

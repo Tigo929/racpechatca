@@ -5,6 +5,7 @@ import {
   type ClientMessageKind,
   type ClientMessageOrder,
 } from './client-message';
+import { askedByMessage } from 'src/order-photo/prepayment';
 import { buildUrgentDeliveryAsk } from './urgent-delivery-ask';
 
 /**
@@ -26,6 +27,28 @@ export class ClientMessageService {
   ): Promise<string | null> {
     const order = await this.load(orderId);
     return order ? buildClientMessage(order, kind) : null;
+  }
+
+  /**
+   * Счёт ушёл клиенту (сам, через MAX или менеджер скопировал текст):
+   * запоминаем названную предоплату. Дальше допы меняют только остаток.
+   */
+  async rememberAsked(orderId: string): Promise<void> {
+    const order = await this.prisma.orderPhoto.findUnique({
+      where: { id: orderId },
+      select: {
+        status: true,
+        totalOrder: true,
+        prepaidAmount: true,
+        prepayAsked: true,
+        prepayAskedAt: true,
+        invoiceSentAt: true,
+        isMarketplacePrint: true,
+      },
+    });
+    const data = order ? askedByMessage(order, new Date()) : null;
+    if (!data) return;
+    await this.prisma.orderPhoto.update({ where: { id: orderId }, data });
   }
 
   /** Вопрос срочному клиенту, как он заберёт заказ. null — заказа нет. */
@@ -68,6 +91,9 @@ export class ClientMessageService {
         urgencyFee: true,
         totalOrder: true,
         prepaidAmount: true,
+        prepayAsked: true,
+        prepayAskedAt: true,
+        invoiceSentAt: true,
         contractorCollect: true,
         isUrgent: true,
         isFreePrice: true,
