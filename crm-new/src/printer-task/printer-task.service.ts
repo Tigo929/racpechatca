@@ -355,7 +355,7 @@ export class PrinterTaskService {
           `Заказ: <code>${task.order.numberOrder}</code>`,
           `Кому: @${task.recipient}`,
           `Причина: ${FAILURE_REASONS[status] ?? status}.`,
-          ...(returned ? ['Статус вернули в «На согласовании».'] : []),
+          ...(returned ? [`Статус вернули в «${returned}».`] : []),
           'Отправьте заново из карточки заказа или руками.',
         ].join('\n'),
       );
@@ -367,27 +367,37 @@ export class PrinterTaskService {
   /**
    * Задание не дошло — «У подрядчика» было бы неправдой. Возвращаем, если
    * раньше по этому заказу ничего не уходило и дальше он не продвинулся.
+   * Отвечает, как назвать владельцу прежний этап; null — не возвращали.
    */
-  private async returnFromContractor(orderId: string, status: string) {
-    if (status !== EnumStatus.SENT) return false;
+  private async returnFromContractor(
+    orderId: string,
+    status: string,
+  ): Promise<string | null> {
+    if (status !== EnumStatus.SENT) return null;
     const delivered = await this.prisma.printerTask.count({
       where: { orderId, status: 'sent' },
     });
-    if (delivered > 0) return false;
+    if (delivered > 0) return null;
     try {
+      const passed = await this.prisma.statusHistory.findFirst({
+        where: { orderId, toStatus: EnumStatus.SENT },
+        orderBy: { createdAt: 'desc' },
+        select: { fromStatus: true },
+      });
+      const approval = passed?.fromStatus === EnumStatus.APPROVAL_SENT;
       await this.orders.updateStatusOrder(
         orderId,
-        { status: EnumStatus.NEW },
+        { status: approval ? EnumStatus.APPROVAL_SENT : EnumStatus.NEW },
         'system',
         EnumRole.ADMIN,
         { automatic: true },
       );
-      return true;
+      return approval ? 'На согласовании' : 'Новый';
     } catch (error) {
       this.logger.warn(
         `Не удалось вернуть статус после отказа: ${(error as Error).message}`,
       );
-      return false;
+      return null;
     }
   }
 

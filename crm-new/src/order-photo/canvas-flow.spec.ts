@@ -19,7 +19,11 @@ const statusWhere = (query: Record<string, unknown>): unknown => {
 describe('этапы холста', () => {
   it('каждый рабочий статус попадает ровно в один этап', () => {
     const closed: EnumStatus[] = ['PAID', 'COMPLETED', 'CANCELLED', 'PROBLEM'];
-    const staged = Object.values(CANVAS_STAGE_STATUSES).flat();
+    const staged = [
+      'LEAD',
+      'APPROVAL_SENT',
+      ...Object.values(CANVAS_STAGE_STATUSES).flat(),
+    ];
     expect([...staged].sort()).toEqual(
       Object.values(EnumStatus)
         .filter((s) => !closed.includes(s))
@@ -33,25 +37,27 @@ describe('этапы холста', () => {
     });
   });
 
-  it('фильтр «На согласовании» находит и обращение, и новый заказ', () => {
-    const { in: statuses } = statusWhere({
+  it('«Обратился», «Новый» и «На согласовании» отбираются порознь', () => {
+    const { in: fresh } = statusWhere({
       productCategory: 'CANVAS',
       status: 'NEW',
     }) as { in: string[] };
-    expect(statuses).toEqual(expect.arrayContaining(['LEAD', 'NEW']));
+    expect(fresh).toContain('NEW');
+    expect(fresh).not.toContain('LEAD');
+    expect(fresh).not.toContain('APPROVAL_SENT');
+    for (const status of ['LEAD', 'APPROVAL_SENT'])
+      expect(statusWhere({ productCategory: 'CANVAS', status })).toBe(status);
   });
 
-  it('«Обращения» и другие товары отбираются как раньше', () => {
-    expect(statusWhere({ productCategory: 'CANVAS', status: 'LEAD' })).toBe(
-      'LEAD',
-    );
+  it('другие товары отбираются как раньше', () => {
     expect(statusWhere({ productCategory: 'PHOTO', status: 'NEW' })).toBe(
       'NEW',
     );
   });
 
   it('у подрядчика заказ уже не «до подрядчика»', () => {
-    expect(beforeContractor('LEAD')).toBe(true);
+    for (const status of ['LEAD', 'NEW', 'APPROVAL_SENT'])
+      expect(beforeContractor(status)).toBe(true);
     expect(beforeContractor('SENT')).toBe(false);
   });
 });

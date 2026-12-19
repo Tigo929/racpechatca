@@ -750,7 +750,13 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
                 // «Обратился» здесь наравне с «Новым»: подтверждение готовят
                 // сразу, как заявка пришла, — чтобы к ответу клиента текст
                 // уже лежал в чате.
-                const isNew = order.status === "NEW" || order.status === "LEAD";
+                // Холст на согласовании: клиент одобрил макет — следом как
+                // раз идёт подтверждение с суммой, кнопка ещё нужна.
+                const isNew =
+                  order.status === "NEW" ||
+                  order.status === "LEAD" ||
+                  (order.productCategory === "CANVAS" &&
+                    order.status === "APPROVAL_SENT");
                 const isReady = order.status === "READY";
                 if (!isNew && !isReady) return null;
                 /*

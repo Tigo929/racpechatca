@@ -301,8 +301,13 @@ export function OrdersPage({ section }: Props) {
       : section === 'CANVAS'
         ? CANVAS_STATUS_FLOW
         : STATUS_FLOW
-    // Холст в «Отгрузке» виден в «Готов»: отдельный этап ему не нужен.
-  ).filter(s => s !== 'LEAD' && !(section === 'CANVAS' && s === 'SHIPMENT_CREATED'));
+  ).filter(s =>
+    section === 'CANVAS'
+      ? // Холсты показывают весь путь, вместе с обращениями. Заказ в
+        // «Отгрузке» виден в «Готов»: отдельный отбор ему не нужен.
+        s !== 'SHIPMENT_CREATED'
+      : s !== 'LEAD',
+  );
   const statusLabels =
     section === 'TSHIRT'
       ? TSHIRT_STATUS_LABELS

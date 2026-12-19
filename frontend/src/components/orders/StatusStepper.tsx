@@ -244,17 +244,6 @@ export function StatusStepper({ order }: Props) {
         );
       })}
       </div>
-      {/* Обращение и новый заказ у холста — один этап. Но из раздела
-          «Обращения» заявку иногда нужно убрать ещё до подрядчика. */}
-      {isCanvas && order.status === 'LEAD' && canManageShipment && (
-        <button
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate({ status: 'NEW' })}
-          className="text-xs text-gray-500 underline decoration-dotted hover:text-gray-700 disabled:opacity-60"
-        >
-          Клиенту ответили — убрать из «Обращений»
-        </button>
-      )}
     </div>
   );
 }

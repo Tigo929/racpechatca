@@ -140,8 +140,8 @@ const TSHIRT_LIST_HIDDEN_STATUSES: EnumStatus[] = [
 ];
 
 /**
- * Холсты: скрываем только закрытые. Обращение здесь — тот же этап
- * «На согласовании», что и новый заказ (canvas-flow.ts).
+ * Холсты: скрываем только закрытые. Весь путь — от «Обратился» до «Готов» —
+ * владелец видит в одном разделе (canvas-flow.ts).
  */
 const CANVAS_LIST_HIDDEN_STATUSES: EnumStatus[] = [EnumStatus.PAID];
 

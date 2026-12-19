@@ -123,7 +123,7 @@ describe('PrinterTaskService.createDraft', () => {
 });
 
 describe('PrinterTaskService: статус заказа', () => {
-  function build(orderStatus: string, delivered = 0) {
+  function build(orderStatus: string, delivered = 0, from = 'NEW') {
     const task = {
       id: 't1',
       orderId: 'o1',
@@ -144,6 +144,9 @@ describe('PrinterTaskService: статус заказа', () => {
           Promise.resolve({ ...task, ...data }),
         ),
         count: jest.fn(() => Promise.resolve(delivered)),
+      },
+      statusHistory: {
+        findFirst: jest.fn(() => Promise.resolve({ fromStatus: from })),
       },
     } as unknown as PrismaService;
     const service = new PrinterTaskService(
@@ -188,18 +191,31 @@ describe('PrinterTaskService: статус заказа', () => {
     });
   });
 
-  it('задание не дошло — заказ возвращается на согласование', async () => {
-    const { service, updateStatusOrder, sendToOwner } = build('SENT');
-    await service.mark('t1', 'privacy');
-    expect(updateStatusOrder).toHaveBeenCalledWith(
-      'o1',
-      { status: 'NEW' },
-      'system',
-      'ADMIN',
-      { automatic: true },
-    );
-    expect(sendToOwner.mock.calls[0][0]).toContain('Статус вернули');
-  });
+  it.each([
+    ['APPROVAL_SENT', 'APPROVAL_SENT', 'На согласовании'],
+    ['NEW', 'NEW', 'Новый'],
+    ['LEAD', 'NEW', 'Новый'],
+  ])(
+    'задание не дошло — заказ из %s возвращается в %s',
+    async (from, back, label) => {
+      const { service, updateStatusOrder, sendToOwner } = build(
+        'SENT',
+        0,
+        from,
+      );
+      await service.mark('t1', 'privacy');
+      expect(updateStatusOrder).toHaveBeenCalledWith(
+        'o1',
+        { status: back },
+        'system',
+        'ADMIN',
+        { automatic: true },
+      );
+      expect(sendToOwner.mock.calls[0][0]).toContain(
+        `Статус вернули в «${label}»`,
+      );
+    },
+  );
 
   it('не дошло повторное задание — статус остаётся', async () => {
     const { service, updateStatusOrder, sendToOwner } = build('SENT', 1);

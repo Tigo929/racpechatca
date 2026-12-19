@@ -81,11 +81,14 @@ export const MARKETPLACE_TSHIRT_STATUS_LABELS: Record<EnumStatus, string> = {
   COMPLETED: 'Отгружен',
 };
 
-// Поток для холстов — четыре этапа (utils/canvas-flow.ts). «У подрядчика»
-// ставит кнопка «Отправить подрядчику». Отгрузка — только если отправляем
-// сами в пункт выдачи: до двери холст везёт подрядчик.
+// Поток для холстов (utils/canvas-flow.ts). «На согласовании» — клиенту
+// отправили предпечатную версию и ждём ответа. «У подрядчика» ставит кнопка
+// «Отправить подрядчику». Отгрузка — только если отправляем сами в пункт
+// выдачи: до двери холст везёт подрядчик.
 export const CANVAS_STATUS_FLOW: EnumStatus[] = [
+  'LEAD',
   'NEW',
+  'APPROVAL_SENT',
   'SENT',
   'READY',
   'SHIPMENT_CREATED',
@@ -94,10 +97,8 @@ export const CANVAS_STATUS_FLOW: EnumStatus[] = [
 
 export const CANVAS_STATUS_LABELS: Record<EnumStatus, string> = {
   ...TSHIRT_STATUS_LABELS,
-  LEAD: 'На согласовании',
-  NEW: 'На согласовании',
-  FOLDER_STRUCTURE_CREATED: 'На согласовании',
-  PRINTED: 'На согласовании',
+  FOLDER_STRUCTURE_CREATED: 'Новый',
+  PRINTED: 'Новый',
   SENT: 'У подрядчика',
   IN_PROGRESS: 'У подрядчика',
   READY: 'Готов',

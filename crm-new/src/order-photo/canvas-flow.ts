@@ -1,25 +1,22 @@
 import { EnumStatus } from 'src/generated/prisma/enums';
 
 /**
- * Путь холста — четыре этапа (решение владельца, 19.12.2026).
+ * Путь холста (решение владельца, 19.12.2026).
  *
- *   На согласовании → У подрядчика → Готов → Оплачен
+ *   Обратился → Новый → На согласовании → У подрядчика → Готов → Оплачен
  *
- * Раньше их было семь, и владелец прощёлкивал половину подряд за одну
- * минуту: «Обратился», «Новый» и «На согласовании» для него одно и то же —
- * собираем с клиента данные; «В работе» подрядчик никогда не сообщал.
+ * «На согласовании» — клиенту отправили предпечатную версию и ждём ответа.
+ * Ставит его человек: макет холста уходит из переписки, а не из CRM.
+ * «В работе» слит с «У подрядчика»: о начале печати подрядчик не сообщал.
  *
- * Сами статусы в базе остались прежними: по LEAD и NEW работают приветствие,
- * автоответ, отчёты и Метрика. Объединение — только то, что видит человек:
- * подпись, шаг в карточке и отбор в списке. Копия — в
+ * Объединение — только то, что видит человек: подпись, шаг в карточке и
+ * отбор в списке. Статусы в базе прежние. Копия — в
  * frontend/src/utils/canvas-flow.ts.
  */
 export const CANVAS_STAGE_STATUSES: Partial<Record<EnumStatus, EnumStatus[]>> =
   {
     [EnumStatus.NEW]: [
-      EnumStatus.LEAD,
       EnumStatus.NEW,
-      EnumStatus.APPROVAL_SENT,
       EnumStatus.FOLDER_STRUCTURE_CREATED,
       EnumStatus.PRINTED,
     ],
@@ -32,7 +29,15 @@ export const CANVAS_STAGE_STATUSES: Partial<Record<EnumStatus, EnumStatus[]>> =
     ],
   };
 
+const BEFORE_CONTRACTOR: string[] = [
+  EnumStatus.LEAD,
+  EnumStatus.NEW,
+  EnumStatus.APPROVAL_SENT,
+  EnumStatus.FOLDER_STRUCTURE_CREATED,
+  EnumStatus.PRINTED,
+];
+
 /** Заказ ещё не у подрядчика: отправка задания переводит его дальше. */
 export function beforeContractor(status: string): boolean {
-  return (CANVAS_STAGE_STATUSES[EnumStatus.NEW] as string[]).includes(status);
+  return BEFORE_CONTRACTOR.includes(status);
 }
