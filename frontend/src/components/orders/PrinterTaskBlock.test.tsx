@@ -77,3 +77,10 @@ it('не хватает адреса или телефона — предупр�
   expect(screen.getByText(/Не заполнено: адрес и телефон/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Отправить' })).toBeEnabled();
 });
+
+it('пустой файл не попадает в задание', async () => {
+  await open();
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [new File([], 'з.png', { type: 'image/png' }), new File(['x'], 'холст.png', { type: 'image/png' })] } });
+  expect(await screen.findByText(/Файлов: 1/)).toBeInTheDocument();
+});

@@ -183,6 +183,17 @@ describe('PrinterTaskService: статус заказа', () => {
     },
   );
 
+  it('пустой файл не принимаем: текст ушёл бы без картинки', async () => {
+    const { service } = build('NEW');
+    await expect(
+      service.addFile('t1', {
+        originalname: 'з.png',
+        buffer: Buffer.alloc(0),
+        size: 0,
+      } as Express.Multer.File),
+    ).rejects.toThrow('пустой');
+  });
+
   it('статус не сменился — задание всё равно в очереди', async () => {
     const { service, updateStatusOrder } = build('NEW');
     updateStatusOrder.mockRejectedValueOnce(new Error('занято'));

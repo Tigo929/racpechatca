@@ -233,6 +233,12 @@ export class PrinterTaskService {
       throw new BadRequestException(`Не больше ${MAX_FILES} файлов`);
     }
     const name = cleanName(file.originalname);
+    // Telegram пустой файл не примет, а текст к тому моменту уже уйдёт.
+    if (!file.buffer?.length) {
+      throw new BadRequestException(
+        `Файл «${name}» пустой (0 байт). Откройте его на компьютере и сохраните заново.`,
+      );
+    }
     const stored = `${String(files.length + 1).padStart(3, '0')}${path.extname(name).toLowerCase().slice(0, 10)}`;
     const folder = path.join(this.dir, taskId);
     await fs.mkdir(folder, { recursive: true });

@@ -212,7 +212,19 @@ function PrinterTaskModal({
           .join(", ")}${tooBig.length > 3 ? ` и ещё ${tooBig.length - 3}` : ""}`,
       );
     }
-    const picked = images.filter((f) => f.size <= MAX_FILE_BYTES);
+    // Пустой файл Telegram не принимает: 19.12.2026 по заказу 189 ушёл
+    // текст без картинки. Обычно файл ещё не скачался с облачного диска.
+    const empty = images.filter((f) => f.size === 0);
+    if (empty.length > 0) {
+      toast.error(
+        `Файл пустой (0 байт), не добавили: ${empty
+          .slice(0, 3)
+          .map((f) => f.name)
+          .join(", ")}. Откройте его на компьютере и сохраните заново.`,
+        { duration: 8000 },
+      );
+    }
+    const picked = images.filter((f) => f.size > 0 && f.size <= MAX_FILE_BYTES);
     setFiles((prev) => {
       // Одну и ту же папку выбрали дважды — дубли подрядчику не нужны.
       const seen = new Set(prev.map(fileKey));
