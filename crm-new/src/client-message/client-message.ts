@@ -293,20 +293,38 @@ export function paidInFull(order: ClientMessageOrder): boolean {
 }
 
 /**
- * Остаток берёт подрядчик при получении холста (19.12.2026). Тогда в
- * сообщении о готовности не просим перевести деньги нам: иначе клиент
- * заплатит дважды или не поймёт, кому платить.
+ * Сколько клиент отдаст за холст при получении. Ноль — при получении не
+ * платят: остаток переводят нам.
+ *
+ * Холст с доставкой до двери везёт подрядчик, он же берёт остаток с клиента.
+ * Поэтому сумму называем сразу, в подтверждении (просьба владельца
+ * 20.12.2026): раньше там стояло «когда пришлём фото доставки — остаток».
+ * В сообщении о готовности перевод нам не просим — иначе клиент заплатит
+ * дважды или не поймёт, кому платить.
+ *
+ * contractorCollect — сумма из задания подрядчику. Пусто — задание ещё не
+ * отправляли, берём остаток: окно задания подставит его же. Ноль — владелец
+ * решил, что подрядчик ничего не берёт. У самовывоза при пустом значении
+ * остаются прежние слова: там можно и при получении, и переводом.
  */
+function dueOnReceipt(
+  order: ClientMessageOrder,
+  kind: ClientMessageKind,
+): number {
+  if (order.productCategory !== 'CANVAS' || paidInFull(order)) return 0;
+  const { balanceDue } = clientPrepayment(order, kind);
+  const collect = order.contractorCollect ?? null;
+  const rest =
+    order.deliveryMethod === 'PRODUCTION_MSK' && collect !== 0 ? balanceDue : 0;
+  return Math.max(0, kind === 'READY' ? (collect ?? rest) : rest);
+}
+
+/** Холст готов, остаток — при получении: переводить нам ничего не нужно. */
 function paysContractor(
   order: ClientMessageOrder,
   kind: ClientMessageKind,
 ): boolean {
-  return (
-    kind === 'READY' &&
-    order.productCategory === 'CANVAS' &&
-    (order.contractorCollect ?? 0) > 0 &&
-    !paidInFull(order)
-  );
+  return kind === 'READY' && dueOnReceipt(order, kind) > 0;
 }
 
 /** Блок оплаты. Единственное место, где сообщения расходятся по смыслу. */
@@ -324,10 +342,15 @@ function paymentLines(
     return ['💳 Оплата:', '✅ Заказ оплачен полностью'];
   }
 
+  const onReceipt = dueOnReceipt(order, kind);
   if (paysContractor(order, kind)) {
     return [
       '💳 Оплата:',
-      `👉 При получении — остаток: ${money(order.contractorCollect ?? 0)}`,
+      // Иначе «итого 4 040» и «при получении 2 020» читаются как ошибка.
+      ...(prepaid > 0 && onReceipt === balanceDue
+        ? [`👉 Предоплата: ${money(prepaid)} — внесена`]
+        : []),
+      `👉 При получении оплатить: ${money(onReceipt)}`,
     ];
   }
 
@@ -352,9 +375,11 @@ function paymentLines(
         ? '✅ Заказ оплачен полностью'
         : kind === 'READY'
           ? `👉 Осталось доплатить: ${money(balanceDue)}`
-          : isPickup
-            ? `👉 При получении — остаток: ${money(balanceDue)}`
-            : `👉 Когда пришлём фото доставки — остаток: ${money(balanceDue)}`;
+          : onReceipt > 0
+            ? `👉 При получении оплатить: ${money(onReceipt)}`
+            : isPickup
+              ? `👉 При получении — остаток: ${money(balanceDue)}`
+              : `👉 Когда пришлём фото доставки — остаток: ${money(balanceDue)}`;
 
   return ['💳 Оплата:', prepaidLine, restLine];
 }

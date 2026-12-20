@@ -364,13 +364,50 @@ describe('остаток берёт подрядчик по холстам', () 
 
   it('в сообщении о готовности нет просьбы перевести деньги нам', () => {
     const text = buildClientMessage(canvas(), 'READY');
-    expect(text).toMatch(/При получении — остаток: 1\s570/);
+    expect(text).toMatch(/При получении оплатить: 1\s570/);
     expect(text).not.toContain('Реквизиты');
     expect(text).not.toContain('доплатите');
   });
 
-  it('подтверждение и оплаченный заказ не меняются', () => {
-    expect(buildClientMessage(canvas(), 'CONFIRMATION')).toContain('Реквизиты');
+  it('доставка холста: в подтверждении сразу названа сумма при получении', () => {
+    const text = buildClientMessage(
+      canvas({ contractorCollect: null }),
+      'CONFIRMATION',
+    );
+    expect(text).toMatch(/предоплата 50%: 1\s500/);
+    expect(text).toMatch(/При получении оплатить: 1\s500/);
+    expect(text).not.toContain('фото доставки');
+    // Предоплату клиент по-прежнему переводит нам.
+    expect(text).toContain('Реквизиты');
+  });
+
+  it('холст готов, задание подрядчику не отправляли — сумма та же', () => {
+    const text = buildClientMessage(
+      canvas({ contractorCollect: null, prepaidAmount: 1200 }),
+      'READY',
+    );
+    expect(text).toMatch(/Предоплата: 1\s200/);
+    expect(text).toMatch(/При получении оплатить: 1\s800/);
+    expect(text).not.toContain('Реквизиты');
+    expect(text).not.toContain('доплатите');
+  });
+
+  it('пункт Ozon, самовывоз и другие товары — прежние слова', () => {
+    const text = (patch: Partial<ClientMessageOrder>) =>
+      buildClientMessage(
+        canvas({ contractorCollect: null, ...patch }),
+        'CONFIRMATION',
+      );
+    expect(text({ deliveryMethod: 'OZON_PVZ' })).toContain('фото доставки');
+    expect(text({ deliveryMethod: 'PICKUP' })).toContain(
+      'При получении — остаток',
+    );
+    expect(
+      text({ productCategory: 'PHOTO', deliveryMethod: 'OZON_PVZ' }),
+    ).toContain('фото доставки');
+  });
+
+  it('оплаченный заказ не меняется', () => {
     expect(
       buildClientMessage(canvas({ prepaidAmount: 3000 }), 'READY'),
     ).toContain('Заказ оплачен полностью');
