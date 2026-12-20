@@ -33,21 +33,45 @@ export function photosArchiveUrl(order: {
  * не значит ничего — номер единственное, по чему файл узнают.
  */
 /**
- * Имя архива: номер заказа и то, в чём легко ошибиться при печати.
+ * Имя архива: номер заказа и формат, который заказал клиент.
  *
- * Владелец путал, когда заказывали с полями и когда на матовой бумаге
- * (05.12.2026). Стандарт — без полей и глянец — не подписываем: подпись
- * нужна там, где печатать надо иначе, и тогда она бросается в глаза,
- * а не теряется среди одинаковых.
+ * Распакованная папка называется так же, и по названию утилита «Печать
+ * на 4 принтера» сама выбирает формат и гасит остальные кнопки
+ * (20.12.2026, просьба владельца). Раньше в имени было только то, что
+ * отличается от стандарта, — «с полями», «матовая», — и формат приходилось
+ * смотреть в карточке.
  *
- * Пример: «20261203-020 с полями матовая». Если так напечатать надо не
- * всё — «часть с полями», «часть матовая»: человек откроет лист «как
- * печатать» в архиве, а не напечатает весь заказ одинаково.
+ * Примеры: «20261219-193 полароид», «20261218-180 10х15 без полей матовая»,
+ * «20261219-194 10х15 без полей и полароид».
+ *
+ * «х» — русская буква, а в 7.5 точка: «×», запятую и «+» сайт из имени
+ * вырезает (safeArchiveName), и «10×15» превратилось бы в «1015». Менять
+ * написание — вместе с разбором в утилите (Print4.cs, класс FolderFormat).
  *
  * Номер остаётся в начале имени: по нему CRM находит папку на Диске
- * и убирает её, когда заказ отдан.
+ * и убирает её, когда заказ готов.
  */
+const FORMAT_RE =
+  /(п[оа]ларо[ий]д|polaroid)|(инстакс|instax)|(\d+(?:[.,]\d+)?)\s*[xх×*]\s*(\d+(?:[.,]\d+)?)|(?:^|[^a-zа-яё\d])[aа]([3-6])(?![a-zа-яё\d])/gi;
 const WITH_BORDERS_RE = /[сc]\s*полями/i;
+const NO_BORDERS_RE = /без\s*пол/i;
+/** Длиннее сайт обрезает, и от последнего формата остался бы огрызок. */
+const MAX_TITLE = 80;
+
+/** Форматы из названия позиции: «Фото 7,5×10 с полями» → «7.5х10 с полями». */
+function formatsOf(text: string): string[] {
+  const found = [...text.matchAll(FORMAT_RE)];
+  return found.map((m, i) => {
+    if (m[1]) return 'полароид';
+    if (m[2]) return 'инстакс';
+    const size = m[5] ? `А${m[5]}` : `${m[3]}х${m[4]}`.replace(/,/g, '.');
+    // Поля относятся к тому формату, после которого названы. Не названы —
+    // так и оставляем: угадывать за клиента нельзя.
+    const rest = text.slice(m.index + m[0].length, found[i + 1]?.index);
+    if (WITH_BORDERS_RE.test(rest)) return `${size} с полями`;
+    return NO_BORDERS_RE.test(rest) ? `${size} без полей` : size;
+  });
+}
 
 export function archiveTitle(order: {
   numberOrder: string;
@@ -55,14 +79,17 @@ export function archiveTitle(order: {
   items?: { formatPaper?: string | null; typePaper?: string | null }[] | null;
 }): string {
   const items = order.productCategory === 'PHOTO' ? (order.items ?? []) : [];
-  if (items.length === 0) return order.numberOrder;
-  const label = (count: number, word: string) =>
-    count === 0 ? null : count === items.length ? word : `часть ${word}`;
-  const borders = items.filter((i) => WITH_BORDERS_RE.test(i.formatPaper ?? '')).length;
-  const matte = items.filter((i) => i.typePaper === 'MATTE').length;
-  return [order.numberOrder, label(borders, 'с полями'), label(matte, 'матовая')]
-    .filter(Boolean)
-    .join(' ');
+  const labels = items.flatMap((item) => {
+    const formats = formatsOf(item.formatPaper ?? '');
+    // Формат вписан от руки и не разобран — честно «другое», чтобы папку
+    // не напечатали целиком одним форматом.
+    const known = formats.length > 0 ? formats : ['другое'];
+    return known.map((f) => (item.typePaper === 'MATTE' ? `${f} матовая` : f));
+  });
+  const unique = [...new Set(labels)];
+  if (unique.length === 0) return order.numberOrder;
+  const title = `${order.numberOrder} ${unique.join(' и ')}`;
+  return title.length <= MAX_TITLE ? title : `${order.numberOrder} разные форматы`;
 }
 
 export function archiveUrlNamedBy(url: string, numberOrder?: string | null): string {
