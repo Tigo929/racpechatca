@@ -1,0 +1,10 @@
+[Unit]
+Description=Сторож рекламы: Директ не показывается - сообщение владельцу
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/deploy/ads_watch.py
+TimeoutStartSec=300
+MemoryMax=120M
