@@ -23,6 +23,7 @@ import { OzonOrdersController } from './ozon-orders.controller';
 import { OzonOrdersService } from './ozon/ozon-orders.service';
 import { OzonProductCatalogController } from './ozon-product-catalog.controller';
 import { OzonProductCatalogService } from './ozon/ozon-product-catalog.service';
+import { OzonCardAiCheckService } from './ozon-card-ai-check.service';
 import { OzonUnitEconomicsService } from './ozon-unit-economics.service';
 import { OzonWarehouseService } from './ozon/ozon-warehouse.service';
 import { OzonStockService } from './ozon/ozon-stock.service';
@@ -84,6 +85,7 @@ import { OrderEventsModule } from 'src/events/order-events.module';
     OzonPhotoStorageService,
     OzonOrdersService,
     OzonProductCatalogService,
+    OzonCardAiCheckService,
     OzonUnitEconomicsService,
     OzonWarehouseService,
     OzonStockService,

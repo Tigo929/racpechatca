@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Boxes, RefreshCw, Search } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { Boxes, RefreshCw, Search, Sparkles } from 'lucide-react';
 import {
   baseCodeOf, colorCodeOf, ozonProductCatalogApi, sizeOf,
-  type OzonCatalogProduct, type OzonContentRating,
+  type OzonCardAiCheck, type OzonCatalogProduct, type OzonContentRating,
 } from '../../api/ozonProductCatalog';
+import { getErrorMessage } from '../../utils/get-error-message';
+import { aiCheckMap, aiProgress, applyAiCheck, checkedAtLabel } from './ai-checklist';
 import { FilterChip } from '../ui/FilterChip';
 import { ProductDetailModal } from './ProductDetailModal';
 import { PrintCardModal } from './PrintCardModal';
@@ -23,7 +26,7 @@ import { usePersistentState } from '../../hooks/usePersistentState';
 
 const money = (v: number) => `${Math.round(v).toLocaleString('ru-RU')} ₽`;
 
-type StatusFilter = 'all' | 'selling' | 'no_stock' | 'improve' | 'archived';
+type StatusFilter = 'all' | 'selling' | 'no_stock' | 'improve' | 'archived' | 'ai_todo' | 'ai_done';
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'Все' },
@@ -31,14 +34,16 @@ const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'no_stock', label: 'Без остатка' },
   { key: 'improve', label: 'Можно улучшить' },
   { key: 'archived', label: 'В архиве' },
+  { key: 'ai_todo', label: 'Не обработаны ИИ' },
+  { key: 'ai_done', label: 'Обработаны ИИ' },
 ];
 
 function matchesFilter(p: OzonCatalogProduct, f: StatusFilter): boolean {
   if (f === 'all') return true;
   if (f === 'archived') return p.archived;
   if (f === 'no_stock') return !p.archived && p.stockPresent === 0;
-  // Рейтинг проверяется на уровне группы — здесь пропускаем всё живое.
-  if (f === 'improve') return !p.archived;
+  // Рейтинг и отметка ИИ проверяются на уровне группы — здесь пропускаем всё живое.
+  if (f === 'improve' || f === 'ai_todo' || f === 'ai_done') return !p.archived;
   return !p.archived && p.stockPresent > 0;
 }
 
@@ -105,6 +110,66 @@ export function CatalogTab({ accountId }: { accountId: string }) {
     staleTime: 300_000,
   });
 
+  /*
+   * Чек-лист «обработано ИИ»: отметки живут в нашей базе, в Ozon за ними
+   * не ходим, поэтому список приходит быстро и отдельно от каталога.
+   */
+  const queryClient = useQueryClient();
+  const aiKey = ['ozon-ai-checks', accountId];
+  const { data: aiList = [] } = useQuery({
+    queryKey: aiKey,
+    queryFn: () => ozonProductCatalogApi.aiChecks(accountId),
+    staleTime: 60_000,
+  });
+  const aiChecks = useMemo(() => aiCheckMap(aiList), [aiList]);
+  const progress = useMemo(() => aiProgress(products, aiChecks), [products, aiChecks]);
+
+  const aiMutation = useMutation({
+    mutationFn: ({ code, done }: { code: string; done: boolean }) =>
+      ozonProductCatalogApi.setAiCheck(accountId, code, done),
+    // Галочка встаёт сразу: ждать ответа сервера на каждой из сотни карточек
+    // — значит щёлкать и смотреть на неотмеченную строку.
+    onMutate: async ({ code, done }) => {
+      await queryClient.cancelQueries({ queryKey: aiKey });
+      const previous = queryClient.getQueryData<OzonCardAiCheck[]>(aiKey);
+      queryClient.setQueryData<OzonCardAiCheck[]>(aiKey, (old = []) =>
+        applyAiCheck(old, code, done),
+      );
+      return { previous };
+    },
+    onError: (e, _vars, context) => {
+      queryClient.setQueryData(aiKey, context?.previous);
+      toast.error(getErrorMessage(e, 'Не удалось сохранить отметку'));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aiKey }),
+  });
+
+  const toggleAi = (code: string) => {
+    const done = !aiChecks.has(code);
+    aiMutation.mutate({ code, done });
+    // В отборе «Не обработаны» отмеченная строка сразу уходит из списка —
+    // даём вернуть её, если галочка поставлена не туда.
+    if (done && filter === 'ai_todo') {
+      toast.success(
+        (t) => (
+          <span className="text-sm">
+            {code} отмечена
+            <button
+              onClick={() => {
+                aiMutation.mutate({ code, done: false });
+                toast.dismiss(t.id);
+              }}
+              className="ml-3 font-semibold text-amber-700 underline"
+            >
+              Вернуть
+            </button>
+          </span>
+        ),
+        { duration: 5000 },
+      );
+    }
+  };
+
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = products.filter(
@@ -118,6 +183,9 @@ export function CatalogTab({ accountId }: { accountId: string }) {
       map.set(code, [...(map.get(code) ?? []), p]);
     }
     const entries = [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    // Отметка ИИ стоит на карточке целиком — отбираем по группам.
+    if (filter === 'ai_todo') return entries.filter(([code]) => !aiChecks.has(code));
+    if (filter === 'ai_done') return entries.filter(([code]) => aiChecks.has(code));
     // «Можно улучшить» отбирается по группам, а не по отдельным товарам:
     // рейтинг живёт на карточке целиком, и показывать половину группы
     // бессмысленно — улучшать всё равно придётся всю.
@@ -126,7 +194,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
       const r = ratingOf(list, ratings);
       return r !== null && r < 100;
     });
-  }, [products, query, filter, ratings]);
+  }, [products, query, filter, ratings, aiChecks]);
 
   /*
    * Товары открытой карточки берём из всего каталога, а не из отфильтрованных
@@ -178,7 +246,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-gray-200 bg-white p-3">
           <p className="text-[11px] text-gray-500">Товаров в кабинете</p>
           <p className="mt-0.5 text-lg font-semibold text-gray-900">{products.length}</p>
@@ -195,6 +263,27 @@ export function CatalogTab({ accountId }: { accountId: string }) {
             {money(products.reduce((s, p) => s + p.revenue30d, 0))}
           </p>
         </div>
+        {/* Чек-лист ИИ: нажатие сразу показывает, что осталось. */}
+        <button
+          type="button"
+          onClick={() => setFilter('ai_todo')}
+          className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 text-left transition-colors hover:bg-emerald-50"
+          title="Показать необработанные карточки"
+        >
+          <p className="flex items-center gap-1 text-[11px] text-emerald-800">
+            <Sparkles size={12} aria-hidden="true" /> Обработано ИИ
+          </p>
+          <p className="mt-0.5 text-lg font-semibold text-gray-900">
+            {progress.done} из {progress.total}
+            <span className="ml-1 text-xs font-normal text-gray-500">карточек</span>
+          </p>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-emerald-100">
+            <div
+              className="h-full rounded-full bg-emerald-500"
+              style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
+            />
+          </div>
+        </button>
       </div>
 
       {(activeActions.length > 0 || availableActions.length > 0) && (
@@ -311,7 +400,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
         <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           {/* Таблица, а не карточки-плитки: по колонкам глаз сравнивает
               товары между собой, а в плитках приходится читать каждую. */}
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[980px] text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left text-[11px] uppercase tracking-wide text-gray-500">
                 <th className="w-8 px-3 py-2">
@@ -333,6 +422,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
                   />
                 </th>
                 <th className="px-3 py-2 font-medium">Товар</th>
+                <th className="px-3 py-2 font-medium">ИИ</th>
                 <th className="px-3 py-2 font-medium">Остаток</th>
                 <th className="px-3 py-2 font-medium">Размеры</th>
                 <th className="px-3 py-2 font-medium">Цвета</th>
@@ -380,6 +470,29 @@ export function CatalogTab({ accountId }: { accountId: string }) {
                           <p className="truncate font-mono text-[11px] text-gray-400">{code}</p>
                         </div>
                       </div>
+                    </td>
+                    <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                      {(() => {
+                        const checkedAt = aiChecks.get(code);
+                        return (
+                          <label
+                            className={`inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs ${
+                              checkedAt
+                                ? 'bg-emerald-50 font-medium text-emerald-700'
+                                : 'text-gray-400 hover:bg-gray-50'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={Boolean(checkedAt)}
+                              onChange={() => toggleAi(code)}
+                              className="h-4 w-4 accent-emerald-600"
+                              aria-label={`Карточка ${code} обработана ИИ`}
+                            />
+                            {checkedAt ? `обработано ${checkedAtLabel(checkedAt)}` : 'не обработано'}
+                          </label>
+                        );
+                      })()}
                     </td>
                     <td className={`px-3 py-2 tabular-nums ${stock === 0 ? 'font-semibold text-red-600' : 'text-gray-700'}`}>
                       {stock}

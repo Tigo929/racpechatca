@@ -457,6 +457,7 @@ model MarketplaceAccount {
   ozonPrints          OzonPrint[]
   ozonWarehouses      OzonWarehouse[]
   ozonStockOperations OzonStockBulkOperation[]
+  ozonCardAiChecks    OzonCardAiCheck[]
 
   @@unique([marketplace, externalId])
   @@index([ownerId])
@@ -821,6 +822,29 @@ model OzonWarehouse {
 
   @@unique([marketplaceAccountId, warehouseId])
   @@index([marketplaceAccountId, archivedAt])
+}
+
+/// Чек-лист «карточка обработана ИИ» (просьба владельца 22.12.2026).
+///
+/// Владелец проходит карточки кабинета через ИИ одну за другой и отмечает
+/// сделанные, чтобы не возвращаться к ним. Строка есть — карточка
+/// обработана; галочку сняли — строку удаляем. Ключ — код карточки так, как
+/// «Мои товары» группирует товары: артикул без размера и цвета (baseCodeOf),
+/// потому что обрабатывают карточку целиком, а не отдельный размер.
+model OzonCardAiCheck {
+  id        String   @id @default(uuid())
+  /// Когда отметили — показываем рядом с галочкой.
+  createdAt DateTime @default(now())
+
+  marketplaceAccountId String
+  account              MarketplaceAccount @relation(fields: [marketplaceAccountId], references: [id], onDelete: Cascade)
+
+  code        String
+  /// Кто отметил. Без связи с User: удаление сотрудника не должно стирать
+  /// сделанную работу.
+  checkedById String?
+
+  @@unique([marketplaceAccountId, code])
 }
 
 /// Массовое изменение остатков Ozon: одна операция целиком.

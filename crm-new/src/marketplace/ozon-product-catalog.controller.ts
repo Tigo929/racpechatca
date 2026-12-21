@@ -29,6 +29,8 @@ import { OzonWarehouseService } from './ozon/ozon-warehouse.service';
 import { OzonBulkStockService } from './ozon/ozon-bulk-stock.service';
 import { DtoBulkStock } from './dto/ozon-bulk-stock.dto';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
+import { OzonCardAiCheckService } from './ozon-card-ai-check.service';
+import { DtoOzonCardAiCheck } from './dto/ozon-card-ai-check.dto';
 
 /**
  * Живой каталог кабинета: товары, которые уже заведены в Ozon, — с ценой,
@@ -46,6 +48,7 @@ export class OzonProductCatalogController {
     private readonly unitEconomics: OzonUnitEconomicsService,
     private readonly warehouses: OzonWarehouseService,
     private readonly bulkStock: OzonBulkStockService,
+    private readonly aiChecks: OzonCardAiCheckService,
   ) {}
 
   @Get(':accountId/catalog')
@@ -110,6 +113,25 @@ export class OzonProductCatalogController {
       await this.catalog.allSkus(creds),
     );
     return Object.fromEntries(map);
+  }
+
+  /**
+   * Чек-лист «карточка обработана ИИ»: какие карточки уже отмечены.
+   * Только наша база — в Ozon за этим не ходим.
+   */
+  @Get(':accountId/catalog/ai-checks')
+  aiCheckList(@Param('accountId', ParseUUIDPipe) accountId: string) {
+    return this.aiChecks.list(accountId);
+  }
+
+  /** Поставить или снять галочку у карточки. */
+  @Post(':accountId/catalog/ai-checks')
+  aiCheckSet(
+    @Param('accountId', ParseUUIDPipe) accountId: string,
+    @Body() dto: DtoOzonCardAiCheck,
+    @CurrentUser() user: { id: string } | undefined,
+  ) {
+    return this.aiChecks.set(accountId, dto.code, dto.done, user?.id ?? null);
   }
 
   /** Юнит-экономика по всем товарам: тарифы Ozon + себестоимость продавца. */

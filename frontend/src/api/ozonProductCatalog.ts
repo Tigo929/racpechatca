@@ -228,7 +228,35 @@ export interface OzonContentRating {
   missing: { group: string; what: string; points: number }[];
 }
 
+/** Отметка чек-листа «карточка обработана ИИ». */
+export interface OzonCardAiCheck {
+  /** Код карточки: артикул без размера и цвета (baseCodeOf). */
+  code: string;
+  checkedAt: string;
+}
+
 export const ozonProductCatalogApi = {
+  /** Чек-лист «обработано ИИ»: какие карточки уже отмечены. */
+  aiChecks: async (accountId: string): Promise<OzonCardAiCheck[]> => {
+    const { data } = await api.get<OzonCardAiCheck[]>(
+      `/marketplace/ozon/${accountId}/catalog/ai-checks`,
+    );
+    return data;
+  },
+
+  /** Поставить или снять галочку у карточки. */
+  setAiCheck: async (
+    accountId: string,
+    code: string,
+    done: boolean,
+  ): Promise<{ code: string; done: boolean; checkedAt: string | null }> => {
+    const { data } = await api.post<{ code: string; done: boolean; checkedAt: string | null }>(
+      `/marketplace/ozon/${accountId}/catalog/ai-checks`,
+      { code, done },
+    );
+    return data;
+  },
+
   contentRating: async (
     accountId: string,
   ): Promise<Record<string, OzonContentRating>> => {
