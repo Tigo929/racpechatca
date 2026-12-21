@@ -106,8 +106,14 @@ describe('линейки из настроек раздела', () => {
     expect(matchesLineup('ПАПА-black-XXL', prefixes)).toBe(true);
   });
 
+  it('«Глаза» попадают в список: их тоже делают по фото клиента', () => {
+    expect(matchesLineup('eyes-black-XL', prefixes)).toBe(true);
+    expect(matchesLineup('eyes-white-M', prefixes)).toBe(true);
+  });
+
   it('чужие товары кабинета по-прежнему скрыты', () => {
     expect(matchesLineup('labrov-nadpis-black-L', prefixes)).toBe(false);
     expect(matchesLineup('JDM-1-1-black-S', prefixes)).toBe(false);
+    expect(matchesLineup('nitki-4-black-S', prefixes)).toBe(false);
   });
 });

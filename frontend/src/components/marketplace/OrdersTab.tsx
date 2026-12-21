@@ -209,8 +209,8 @@ export function OrdersTab({ accountId }: { accountId: string }) {
   const [group, setGroup] = useState<OzonOrderGroup | 'all'>('to_ship');
   const [openPosting, setOpenPosting] = useState<string | null>(null);
   /*
-   * По умолчанию показываем только линейку papa: в кабинете лежат и другие
-   * товары, и вперемешку свои заказы искать неудобно. Скрытые не пропадают —
+   * По умолчанию показываем только заказные футболки («Папа», «Глаза»,
+   * кастом): в кабинете лежат и другие товары, и вперемешку их искать неудобно. Скрытые не пропадают —
    * переключатель ниже возвращает их целиком.
    */
   const [showAll, setShowAll] = useState(false);
@@ -309,7 +309,7 @@ export function OrdersTab({ accountId }: { accountId: string }) {
             onClick={() => setShowAll((v) => !v)}
             className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
           >
-            {showAll ? 'Показывать только papa' : 'Показать все'}
+            {showAll ? 'Показывать только заказные' : 'Показать все'}
           </button>
         </div>
       )}
