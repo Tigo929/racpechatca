@@ -99,6 +99,15 @@ export class ApprovalController {
     return this.approvals.remove(id);
   }
 
+  /** Печать на другой стороне: меняет её в заказе и переносит принт. */
+  @Post(':id/side/:side')
+  switchSide(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('side') side: string,
+  ) {
+    return this.approvals.switchSide(id, parseSide(side));
+  }
+
   @Post(':id/print/:side')
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: APPROVAL_MAX_BYTES } }),

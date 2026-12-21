@@ -13,7 +13,12 @@ import type {
 import { PrismaService } from 'src/prisma/prisma.service';
 import { isCalibrated } from './approval-geometry';
 import { realPrintSize, DEFAULT_WIDTH_MM } from './approval-print-size';
-import { missingSides, requiredApprovalSides } from './approval-sides';
+import {
+  missingSides,
+  requiredApprovalSides,
+  sheetPrintLocations,
+  SIDE_NAME,
+} from './approval-sides';
 import {
   filledSides,
   parseSides,
@@ -50,7 +55,9 @@ const approvalInclude = {
     select: {
       items: { select: { printOnClientItem: true, formatPaper: true } },
       // printLocation: по нему интерфейс показывает только нужные стороны.
-      tshirtItems: { select: { clientItem: true, printLocation: true } },
+      tshirtItems: {
+        select: { id: true, clientItem: true, printLocation: true },
+      },
     },
   },
 } satisfies Prisma.PrintApprovalInclude;
@@ -325,6 +332,56 @@ export class ApprovalService {
     return this.saveSides(id, next);
   }
 
+  /**
+   * Печать на другой стороне: спина ↔ перед.
+   *
+   * Сторона живёт в заказе — по ней собирается лист и её же читает
+   * исполнитель, — поэтому меняем её там, а не прячем второй выбор в листе.
+   * Уже загруженный принт переезжает вместе со стороной: раньше сторону
+   * правили в позиции, и макет приходилось грузить и раскладывать заново.
+   *
+   * Печать с двух сторон, на рукаве или по ТЗ сюда не относится: там
+   * «другой стороны» нет, и такой заказ правят в позиции.
+   */
+  async switchSide(id: string, side: EnumApprovalSide) {
+    const approval = await this.load(id);
+    const item = approval.order.tshirtItems.find(
+      (position) => position.id === approval.itemId,
+    );
+    if (!item || !isSingleSide(item.printLocation)) {
+      throw new BadRequestException(
+        'Сторону этого заказа меняют в позиции: «Место печати»',
+      );
+    }
+
+    const other: EnumApprovalSide = side === 'FRONT' ? 'BACK' : 'FRONT';
+    const moved = { ...parseSides(approval.sides) };
+    if (!moved[side]?.printFile && moved[other]?.printFile) {
+      if (!(await this.mockups.findByColorAndSide(approval.shirtColor, side))) {
+        throw new BadRequestException(
+          `Нет шаблона мокапа для футболки «${approval.shirtColor}» (${SIDE_NAME[side]})`,
+        );
+      }
+      moved[side] = moved[other];
+      delete moved[other];
+    }
+    const sides = await this.syncTemplates(moved, approval.shirtColor);
+
+    // Заказ и лист меняются вместе: иначе лист требовал бы одну сторону,
+    // а принт лежал бы на другой.
+    await this.prisma.$transaction([
+      this.prisma.itemTshirt.update({
+        where: { id: item.id },
+        data: { printLocation: side },
+      }),
+      this.prisma.printApproval.update({
+        where: { id },
+        data: { sides: sides as unknown as Prisma.InputJsonObject },
+      }),
+    ]);
+    return this.get(id);
+  }
+
   async readPrint(id: string, side: EnumApprovalSide): Promise<Buffer> {
     const approval = await this.load(id);
     const file = parseSides(approval.sides)[side]?.printFile;
@@ -502,6 +559,7 @@ export class ApprovalService {
     shirtColor: string;
     shirtSize: EnumTshirtSize;
     comment: string | null;
+    itemId: string | null;
     sides: unknown;
   }) {
     const sides = parseSides(approval.sides);
@@ -523,6 +581,7 @@ export class ApprovalService {
         items: { select: { printOnClientItem: true, formatPaper: true } },
         tshirtItems: {
           select: {
+            id: true,
             clientItem: true,
             color: true,
             size: true,
@@ -552,7 +611,7 @@ export class ApprovalService {
      * его.
      */
     const required = requiredApprovalSides(
-      order.tshirtItems.map((item) => item.printLocation),
+      sheetPrintLocations(approval.itemId, order.tshirtItems),
     );
     const missing = missingSides(
       required,
@@ -633,15 +692,23 @@ export class ApprovalService {
       sides: unknown;
       updatedAt: Date;
       finalizedAt: Date | null;
+      itemId?: string | null;
       order: {
         items: { printOnClientItem: boolean; formatPaper?: string | null }[];
-        tshirtItems: { clientItem: boolean; printLocation: string }[];
+        tshirtItems: {
+          id?: string;
+          clientItem: boolean;
+          printLocation: string;
+        }[];
       };
     },
   >(approval: T) {
     const { order, ...view } = approval;
     const required = requiredApprovalSides(
-      order.tshirtItems.map((item) => item.printLocation),
+      sheetPrintLocations(approval.itemId, order.tshirtItems),
+    );
+    const own = order.tshirtItems.find(
+      (item) => item.id !== undefined && item.id === approval.itemId,
     );
     return {
       ...view,
@@ -653,6 +720,8 @@ export class ApprovalService {
       // отправке — считается в approval-sides.ts.
       requiredSides: required.sides,
       strictSides: required.strict,
+      // Можно ли переставить печать на другую сторону прямо в листе.
+      canSwitchSide: own !== undefined && isSingleSide(own.printLocation),
       sides: parseSides(approval.sides),
       fileOutdated: Boolean(
         approval.finalizedAt &&
@@ -660,4 +729,9 @@ export class ApprovalService {
       ),
     };
   }
+}
+
+/** Печать ровно на одной стороне — только её и можно переставить. */
+function isSingleSide(location: string): location is EnumApprovalSide {
+  return location === 'FRONT' || location === 'BACK';
 }

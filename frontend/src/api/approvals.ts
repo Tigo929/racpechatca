@@ -39,6 +39,17 @@ export const approvalsApi = {
     await api.delete(`/order-photo-approvals/${id}`);
   },
 
+  /** Печать на другой стороне: меняется в заказе, принт переезжает с ней. */
+  switchSide: async (
+    id: string,
+    side: EnumApprovalSide,
+  ): Promise<PrintApproval> => {
+    const { data } = await api.post<PrintApproval>(
+      `/order-photo-approvals/${id}/side/${side}`,
+    );
+    return data;
+  },
+
   uploadPrint: async (
     id: string,
     side: EnumApprovalSide,

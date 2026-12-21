@@ -96,3 +96,25 @@ export function missingSides(
     .filter((side) => !filled.includes(side))
     .map((side) => SIDE_NAME[side]);
 }
+
+/** Позиция заказа — ровно то, что нужно для выбора стороны. */
+export interface SidePosition {
+  id?: string;
+  printLocation: string;
+}
+
+/**
+ * Место печати для одного листа.
+ *
+ * Лист привязан к своей позиции, и сторону берёт у неё. Раньше складывались
+ * стороны всех позиций: в отправлении «Глаза» (спина) плюс «Папа» (перед)
+ * каждый лист требовал обе стороны и не собирался, пока на футболку
+ * не положат лишний принт. Листы без привязки живут по-старому.
+ */
+export function sheetPrintLocations(
+  itemId: string | null | undefined,
+  positions: readonly SidePosition[],
+): string[] {
+  const own = itemId ? positions.find((item) => item.id === itemId) : undefined;
+  return (own ? [own] : positions).map((item) => item.printLocation);
+}

@@ -1034,6 +1034,8 @@ export interface PrintApproval {
   requiredSides?: EnumApprovalSide[];
   /** Задаёт ли заказ стороны однозначно. Нет (печать по ТЗ) — ограничений нет. */
   strictSides?: boolean;
+  /** Печать на одной стороне: её можно переставить прямо в листе. */
+  canSwitchSide?: boolean;
   telegramDelivery?: ApprovalTelegramDelivery | null;
 }
 

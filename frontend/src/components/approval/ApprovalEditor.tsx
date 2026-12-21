@@ -366,6 +366,30 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
       toast.error(getErrorMessage(error, 'Не удалось удалить принт')),
   });
 
+  /*
+   * Печать на другой стороне. Меняется в заказе, а не только на экране:
+   * исполнитель читает сторону оттуда. Принт переезжает вместе с ней.
+   */
+  const canSwitchSide = approval?.canSwitchSide === true;
+  const switchSideMutation = useMutation({
+    mutationFn: async (value: EnumApprovalSide) => {
+      await flushDraft();
+      return approvalsApi.switchSide(approvalId, value);
+    },
+    onSuccess: (updated, value) => {
+      applyServer(updated, `Печать: ${SIDE_LABELS[value].toLowerCase()}`);
+      setChosenSide(value);
+      // Прежние снимки держат принт на старой стороне: «Отменить» вернуло бы
+      // его туда, а в заказе сторона уже другая.
+      setPast([]);
+      setFuture([]);
+      void qc.invalidateQueries({ queryKey: ['approvals', updated.orderId] });
+      void qc.invalidateQueries({ queryKey: ['order', updated.orderId] });
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, 'Не удалось сменить сторону печати')),
+  });
+
   const finalizeMutation = useMutation({
     mutationFn: async () => {
       // Файл должен получиться из того, что сотрудник видит на экране,
@@ -759,11 +783,20 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
 
           {/* ── Холст ─────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              {requiredSides.map((value) => (
+            <div className="flex flex-wrap items-center gap-2">
+              {canSwitchSide && (
+                <span className="text-sm text-gray-500">Где печатать:</span>
+              )}
+              {(canSwitchSide ? ALL_SIDES : requiredSides).map((value) => (
                 <button
                   key={value}
-                  onClick={() => setChosenSide(value)}
+                  aria-pressed={activeSide === value}
+                  disabled={switchSideMutation.isPending}
+                  onClick={() => {
+                    if (!canSwitchSide) setChosenSide(value);
+                    else if (value !== activeSide)
+                      switchSideMutation.mutate(value);
+                  }}
                   className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                     activeSide === value
                       ? 'bg-amber-500 text-white'
