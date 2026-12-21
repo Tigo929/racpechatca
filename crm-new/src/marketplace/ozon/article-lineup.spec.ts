@@ -2,6 +2,7 @@ import {
   MARKETPLACE_ARTICLE_PREFIXES,
   matchesLineup,
   normalizeArticle,
+  printLocationByArticle,
 } from './article-lineup';
 
 /**
@@ -115,5 +116,31 @@ describe('линейки из настроек раздела', () => {
     expect(matchesLineup('labrov-nadpis-black-L', prefixes)).toBe(false);
     expect(matchesLineup('JDM-1-1-black-S', prefixes)).toBe(false);
     expect(matchesLineup('nitki-4-black-S', prefixes)).toBe(false);
+  });
+});
+
+describe('сторона печати по артикулу', () => {
+  it('«Глаза» всегда на спине — любой цвет, размер и раскладка', () => {
+    for (const article of [
+      'eyes-black-XL',
+      'eyes-white-M',
+      'EYES-black-S',
+      // Первая «е» кириллицей: на вид тот же артикул.
+      'еyes-black-L',
+    ]) {
+      expect(printLocationByArticle(article)).toBe('BACK');
+    }
+  });
+
+  it('остальные заказные — перед', () => {
+    for (const article of [
+      'papa-black-XL',
+      'ПАПА-white-M',
+      'customer-black-1-M',
+      '',
+      null,
+    ]) {
+      expect(printLocationByArticle(article)).toBe('FRONT');
+    }
   });
 });

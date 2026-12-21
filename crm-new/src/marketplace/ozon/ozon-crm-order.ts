@@ -23,12 +23,14 @@ import {
   type OzonArticle,
 } from './ozon-article';
 import type { OzonOrderView } from './ozon-orders.service';
+import { printLocationByArticle } from './article-lineup';
 import { tshirtSizeLabel } from 'src/order-photo/tshirt-size';
 
 export interface MarketplaceOrderDraftItem {
   color: string;
   size: OzonArticle['size'];
-  printLocation: 'FRONT';
+  /** Сторона печати: у «Глаз» спина, у остальных перед. */
+  printLocation: 'FRONT' | 'BACK';
   quantity: number;
   /** Деньги считает площадка: в CRM позиция без цены. */
   price: 0;
@@ -76,10 +78,10 @@ export function buildMarketplaceOrderDraft(
     items.push({
       color: article.colorLabel,
       size: article.size,
-      // Сторона печати из артикула не следует. Перед — то, что печатают
-      // почти всегда; если принт на спине, это видно на макете, и сторону
-      // правят в согласовании.
-      printLocation: 'FRONT',
+      // Сторона печати в артикуле не написана, но у линейки она своя:
+      // «Глаза» всегда на спине, остальное — перед. От неё зависит, какую
+      // сторону покажет лист согласования и что прочтёт исполнитель.
+      printLocation: printLocationByArticle(item.offerId),
       quantity: Math.max(1, item.quantity),
       price: 0,
       printSlug: article.printSlug,

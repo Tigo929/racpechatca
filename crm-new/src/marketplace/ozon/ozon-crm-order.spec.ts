@@ -51,6 +51,20 @@ describe('черновик заказа из отправления Ozon', () =>
     ]);
   });
 
+  it('«Глаза» заводятся с печатью на спине, соседняя «Папа» — спереди', () => {
+    const line = (offerId: string) => ({
+      offerId,
+      name: 'Футболка',
+      sku: '1',
+      quantity: 1,
+      price: 3450,
+    });
+    const draft = buildMarketplaceOrderDraft(
+      posting({ items: [line('eyes-black-XL'), line('papa-black-XL')] }),
+    );
+    expect(draft.items.map((i) => i.printLocation)).toEqual(['BACK', 'FRONT']);
+  });
+
   it('деньги остаются на площадке: позиция без цены', () => {
     // Цена в отправлении есть (1290 ₽), и в заказ она сознательно не идёт:
     // выручку по такому заказу считает Ozon, а не CRM.

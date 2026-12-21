@@ -86,3 +86,24 @@ export const MARKETPLACE_ARTICLE_PREFIXES = [
   'custom',
   'eyes-',
 ] as const;
+
+/**
+ * Линейки, у которых принт всегда на спине — решение владельца (21.12.2026).
+ *
+ * В артикуле сторона не написана, а у «Глаз» она одна и та же: покупатель
+ * заказывает футболку с принтом сзади. Пока сторона ставилась «перед»
+ * у всех, лист согласования выходил с лицевой стороной и путал и клиента,
+ * и печатника.
+ */
+export const BACK_PRINT_ARTICLE_PREFIXES = ['eyes-'] as const;
+
+/**
+ * На какой стороне печатать по артикулу. Лист согласования и сообщение
+ * исполнителю берут сторону из заказа, поэтому решать надо здесь — при
+ * заведении. В карточке её по-прежнему можно поменять руками.
+ */
+export function printLocationByArticle(
+  offerId: string | null | undefined,
+): 'FRONT' | 'BACK' {
+  return matchesLineup(offerId, BACK_PRINT_ARTICLE_PREFIXES) ? 'BACK' : 'FRONT';
+}
