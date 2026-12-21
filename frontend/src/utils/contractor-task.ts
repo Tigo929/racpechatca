@@ -26,11 +26,13 @@ export function contractorTaskText(
   itemsText: string,
   method: string | null,
   details: ContractorDetails,
+  mkadKm?: number | null,
 ): string {
+  const receive = method ? (DELIVERY[method] ?? method) : 'уточню';
   const lines = [
     itemsText.trim(),
     '',
-    `Получение: ${method ? (DELIVERY[method] ?? method) : 'уточню'}`,
+    `Получение: ${method === 'PRODUCTION_MSK' && (mkadKm ?? 0) > 0 ? `доставка до двери, ${mkadKm} км за МКАД` : receive}`,
   ];
   if (contractorMeetsClient(method)) {
     const who = [details.name.trim(), details.phone.trim()].filter(Boolean).join(', ');

@@ -468,7 +468,7 @@ export const orderMix: Tool = {
       PICKUP: 'Самовывоз',
       OZON_SELLER: 'Ozon, продавец',
       WB_SELLER: 'WB, продавец',
-      PRODUCTION_MSK: 'Своя доставка по Москве',
+      PRODUCTION_MSK: 'Доставка подрядчика до двери',
     };
 
     const blocks = [

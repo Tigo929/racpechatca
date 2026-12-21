@@ -86,6 +86,7 @@ export class ClientMessageService {
         recipientPhone: true,
         note: true,
         deliveryCost: true,
+        deliveryMkadKm: true,
         discountAmount: true,
         designDevelopmentCost: true,
         urgencyFee: true,

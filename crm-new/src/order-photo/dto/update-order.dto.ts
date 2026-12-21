@@ -5,6 +5,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -48,6 +49,13 @@ export class DtoUpdateOrder {
   @Type(() => Number)
   @Min(0)
   deliveryCost?: number;
+
+  /** Км за МКАД у доставки холста. null — ещё не уточнили. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(300)
+  deliveryMkadKm?: number | null;
 
   /** Стоимость «разработка дизайна» — входит в итог и в базу премии менеджера. */
   @IsInt()

@@ -88,6 +88,7 @@ export const AD_ORDER_SELECT = {
   totalOrder: true,
   deliveryCost: true,
   deliveryMethod: true,
+  deliveryMkadKm: true,
   ozonShipment: {
     select: {
       actualCost: true,

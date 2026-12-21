@@ -117,6 +117,11 @@ export interface OrderPhoto {
   urlCommunication: string;
   deliveryMethod: EnumDeliveryMethod;
   deliveryCost: number;
+  /** Доставка холста до двери: адрес, точка и км за МКАД. */
+  recipientAddress?: string | null;
+  deliveryLat?: number | null;
+  deliveryLng?: number | null;
+  deliveryMkadKm?: number | null;
   /** Стоимость «разработка дизайна» — входит в totalOrder (чек клиента). */
   designDevelopmentCost?: number;
   /** Плата за срочность: входит в чек клиента, но не в базу зарплаты. */
@@ -378,6 +383,8 @@ export interface UpdateOrderDto {
   urlCommunication?: string;
   deliveryMethod?: EnumDeliveryMethod;
   deliveryCost?: number;
+  /** Км за МКАД у доставки холста. null — не уточнили. */
+  deliveryMkadKm?: number | null;
   /** Стоимость «разработка дизайна» — входит в чек, база премии менеджера. */
   designDevelopmentCost?: number;
   /** Плата за срочность: входит в чек, но не в базу зарплаты. */

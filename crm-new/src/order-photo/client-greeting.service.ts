@@ -62,6 +62,7 @@ export interface PendingGreeting {
   deliveryCost: number;
   /** Способ получения: под него подбирается строка в сообщении. */
   deliveryMethod: string;
+  deliveryMkadKm: number | null;
   /** Итог заказа вместе с доставкой, ₽ — ровно то, что заплатит клиент. */
   total: number;
   createdAt: Date;
@@ -127,6 +128,7 @@ export class ClientGreetingService {
         totalOrder: true,
         deliveryCost: true,
         deliveryMethod: true,
+        deliveryMkadKm: true,
         // Загружены ли фотографии на сайте: от этого зависит, просить их
         // прислать или подтвердить, что они уже у нас.
         photosArchiveUrl: true,
@@ -186,6 +188,7 @@ export class ClientGreetingService {
         items,
         deliveryCost: row.deliveryCost ?? 0,
         deliveryMethod: row.deliveryMethod,
+        deliveryMkadKm: row.deliveryMkadKm,
         note: row.note,
         recipientPhone: row.recipientPhone,
         urgentOptions: await this.urgentOptions(row),
@@ -224,6 +227,7 @@ export class ClientGreetingService {
         totalOrder: true,
         deliveryCost: true,
         deliveryMethod: true,
+        deliveryMkadKm: true,
         photosArchiveUrl: true,
         isUrgent: true,
         pickupPointAddress: true,
@@ -266,6 +270,7 @@ export class ClientGreetingService {
       items,
       deliveryCost: row.deliveryCost ?? 0,
       deliveryMethod: row.deliveryMethod,
+      deliveryMkadKm: row.deliveryMkadKm,
       note: row.note,
       recipientPhone: row.recipientPhone,
       urgentOptions: await this.urgentOptions(row),

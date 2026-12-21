@@ -19,6 +19,7 @@ export class OrderMoneyService {
           productCategory: true,
           isMarketplacePrint: true,
           deliveryMethod: true,
+          deliveryMkadKm: true,
           deliveryCost: true,
           designDevelopmentCost: true,
           urgencyFee: true,

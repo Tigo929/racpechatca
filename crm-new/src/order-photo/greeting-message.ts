@@ -38,6 +38,8 @@ export interface GreetingData {
   total: number;
   deliveryMethod: string;
   deliveryCost: number;
+  /** Км за МКАД у доставки холста. */
+  deliveryMkadKm?: number | null;
   /** Примечание и телефон: по ним видно, что для курьера уже известно. */
   note?: string | null;
   recipientPhone?: string | null;
@@ -212,14 +214,15 @@ const PVZ_LABELS: Record<string, string> = {
 export function deliveryLine(
   method: string | null | undefined,
   cost: number | null | undefined,
+  mkadKm?: number | null,
 ): string {
   const value = Math.trunc(Number(cost ?? 0));
   const code = (method ?? '').toUpperCase();
   const paid = Number.isFinite(value) && value > 0;
   if (code === 'PRODUCTION_MSK') {
-    return paid
-      ? `🚚 Доставка до двери по Москве — ${money(value)} ₽`
-      : '🚚 Доставка до двери по Москве';
+    const where =
+      (mkadKm ?? 0) > 0 ? `, ${mkadKm} км за МКАД` : ' в пределах МКАД';
+    return `🚚 Доставка до двери${where}${paid ? ` — ${money(value)} ₽` : ''}`;
   }
   const pvz = PVZ_LABELS[code];
   if (paid) {
@@ -307,7 +310,7 @@ export function renderGreeting(
     .replace('{{СПИСОК_ТОВАРОВ}}', safe(itemsList(data.items)))
     .replace(
       '{{ДОСТАВКА}}',
-      deliveryLine(data.deliveryMethod, data.deliveryCost),
+      deliveryLine(data.deliveryMethod, data.deliveryCost, data.deliveryMkadKm),
     )
     .replace('{{СУММА}}', money(data.total))
     .replace('{{НОМЕР}}', number);

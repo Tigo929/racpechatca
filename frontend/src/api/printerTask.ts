@@ -27,6 +27,8 @@ export interface PrinterTaskOverview {
   recipient: string;
   /** Способ получения заказа: от него зависят поля окна. */
   deliveryMethod: string | null;
+  /** Км за МКАД. */
+  deliveryMkadKm?: number | null;
   /** Что печатать: номер, холсты, материал, допы. */
   draftText: string;
   /** Поля окна: сохранённые или найденные в заявке. */

@@ -114,6 +114,8 @@ export type OrderRow = {
   totalOrder: number | null;
   deliveryCost: number | null;
   deliveryMethod: string;
+  /** Км за МКАД у доставки холста: их оплачиваем подрядчику. */
+  deliveryMkadKm?: number | null;
   /** Отправление Ozon: фактическая или оценочная стоимость. */
   ozonShipment?: {
     actualCost: number | null;
@@ -235,7 +237,7 @@ export function addOrder(b: PnlRaw, order: OrderRow, s: CostSettings): void {
   // из настроек: по ней видно, сколько заработали на доставке.
   const deliveryPaid =
     ozonShipmentCost(order.ozonShipment) ??
-    deliveryPaidFor(order.deliveryMethod, s);
+    deliveryPaidFor(order.deliveryMethod, s, order.deliveryMkadKm);
   const salary = order.accruals.reduce((sum, a) => sum + a.salaryAmount, 0);
   // Выручка за товар — без доставки: на ней зарабатывают отдельной строкой.
   const goodsRevenue = total - deliveryCharged;
@@ -476,6 +478,7 @@ export class ReportsService {
           totalOrder: true,
           deliveryCost: true,
           deliveryMethod: true,
+          deliveryMkadKm: true,
           ozonShipment: {
             select: {
               actualCost: true,

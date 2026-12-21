@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react';
 import type { UpdateOrderDto } from '../../types/index';
+import { MKAD_KM_PRICE } from '../../utils/mkad';
 import { computePrepayment } from '../../utils/prepayment';
 import { partnerSettingsApi } from '../../api/partnerSettings';
 import { SOURCE_ORDER_LABELS, SOURCE_ORDER_OPTIONS } from '../../constants';
@@ -55,7 +56,7 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
   // При смене способа получения применяем его тариф; старую сумму не переносим.
   const { data: canvasPricing } = useQuery({ queryKey: ['canvas-production-pricing'], queryFn: canvasProductionApi.pricing, enabled: productCategory === 'CANVAS' });
   const changeDelivery = (method: UpdateOrderDto['deliveryMethod']) => {
-    set({ deliveryMethod: method, deliveryCost: method === 'YANDEX_PVZ' ? (settings?.deliveryPriceYandexPvz ?? 0) : method === 'OZON_PVZ' ? (settings?.deliveryPriceOzonPvz ?? 300) : method === 'PRODUCTION_MSK' ? (canvasPricing?.delivery.price ?? 0) : 0 });
+    set({ deliveryMethod: method, deliveryCost: method === 'YANDEX_PVZ' ? (settings?.deliveryPriceYandexPvz ?? 0) : method === 'OZON_PVZ' ? (settings?.deliveryPriceOzonPvz ?? 300) : method === 'PRODUCTION_MSK' ? (canvasPricing?.delivery.price ?? 0) + (form.deliveryMkadKm ?? 0) * MKAD_KM_PRICE : 0 });
   };
   // «Нужен дизайн» — включён, если у заказа уже есть сумма дизайна. Выключение
   // обнуляет сумму, чтобы дизайн ушёл из чека.
@@ -167,7 +168,7 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
             <select className={inputCls} value={form.deliveryMethod} aria-label="Способ доставки"
               onChange={e => changeDelivery(e.target.value as UpdateOrderDto['deliveryMethod'])}>
               <option value="PICKUP">Самовывоз</option>
-              {productCategory === 'CANVAS' && <option value="PRODUCTION_MSK">Доставка в пределах МКАД</option>}
+              {productCategory === 'CANVAS' && <option value="PRODUCTION_MSK">Доставка до двери</option>}
               <option value="YANDEX_PVZ">Яндекс ПВЗ</option>
               <option value="OZON_PVZ">Ozon ПВЗ</option>
               <option value="OZON_SELLER">Ozon Продавец</option>
@@ -179,6 +180,21 @@ export function OrderEditForm({ form, onChange, onSave, onCancel, isPending, pro
             <input type="number" min={0} readOnly={form.deliveryMethod === 'PICKUP'} className={inputCls} value={form.deliveryCost}
               onChange={e => set({ deliveryCost: Number(e.target.value) })} />
           </div>
+          {form.deliveryMethod === 'PRODUCTION_MSK' && (
+            <div>
+              <p className={labelCls}>Км за МКАД (внутри — 0)</p>
+              {/* Меняем цену на разницу километров: сумму, которую менеджер
+                  вписал сам, пересчёт не затирает. */}
+              <input type="number" min={0} max={300} step={1} aria-label="Км за МКАД" className={inputCls}
+                value={form.deliveryMkadKm ?? ''}
+                onChange={e => {
+                  const km = e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value)));
+                  const delta = ((km ?? 0) - (form.deliveryMkadKm ?? 0)) * MKAD_KM_PRICE;
+                  set({ deliveryMkadKm: km, deliveryCost: Math.max(0, (form.deliveryCost ?? 0) + delta) });
+                }} />
+              <p className="mt-1 text-xs text-gray-500">+{MKAD_KM_PRICE} ₽ за километр</p>
+            </div>
+          )}
         </div>
 
         {/* Дизайн — только футболки. Кнопка «Нужен дизайн» раскрывает сумму;

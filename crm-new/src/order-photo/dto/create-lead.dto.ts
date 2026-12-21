@@ -5,6 +5,7 @@ import {
   IsIn,
   IsInt,
   IsISO8601,
+  IsNumber,
   IsObject,
   IsArray,
   ArrayMaxSize,
@@ -150,6 +151,34 @@ export class DtoCreateLead {
   // ozon_pvz — пункт Ozon, выбранный на карте (с 22.11.2026).
   @IsIn(['yandex_pvz', 'pickup', 'courier_msk', 'ozon_pvz'])
   delivery?: 'yandex_pvz' | 'pickup' | 'courier_msk' | 'ozon_pvz';
+
+  /**
+   * Доставка холста до двери: адрес, точка на карте и километры от МКАД.
+   * Цену сайт не присылает — CRM считает её сама (canvasCourierPrice).
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  deliveryAddress?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  deliveryLat?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  deliveryLng?: number;
+
+  /** 0 — внутри МКАД; не прислали — точки нет, километры уточнит менеджер. */
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(300)
+  deliveryMkadKm?: number;
 
   /** Пункт Ozon с карты сайта: delivery_point_id и то, что видел клиент. */
   @IsOptional()

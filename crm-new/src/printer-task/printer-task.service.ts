@@ -117,6 +117,7 @@ export class PrinterTaskService {
         numberOrder: true,
         isUrgent: true,
         deliveryMethod: true,
+        deliveryMkadKm: true,
         status: true,
         totalOrder: true,
         prepaidAmount: true,
@@ -145,6 +146,7 @@ export class PrinterTaskService {
     return {
       recipient: this.recipient,
       deliveryMethod: order.deliveryMethod,
+      deliveryMkadKm: order.deliveryMkadKm,
       draftText: buildPrinterTaskText(order),
       details: contractorDetails(order),
       totalOrder: order.totalOrder,

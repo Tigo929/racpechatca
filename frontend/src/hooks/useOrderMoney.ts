@@ -16,6 +16,7 @@ function moneySignature(order: OrderPhoto): string {
     order.totalOrder,
     order.deliveryMethod,
     order.deliveryCost,
+    order.deliveryMkadKm,
     order.designDevelopmentCost,
     order.urgencyFee,
     order.discountAmount,

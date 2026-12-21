@@ -68,6 +68,8 @@ export interface ClientMessageOrder {
   /** Примечание заявки: с сайта там «Телефон: …». */
   note?: string | null;
   deliveryCost?: number | null;
+  /** Км за МКАД у доставки холста. */
+  deliveryMkadKm?: number | null;
   discountAmount?: number | null;
   designDevelopmentCost?: number | null;
   urgencyFee?: number | null;
@@ -229,7 +231,9 @@ function totalsLines(order: ClientMessageOrder): string[] {
   const delivery = order.deliveryCost ?? 0;
   const discount = order.discountAmount ?? 0;
   const deliveryLabel =
-    DELIVERY_LABELS[order.deliveryMethod] ?? order.deliveryMethod;
+    order.deliveryMethod === 'PRODUCTION_MSK' && (order.deliveryMkadKm ?? 0) > 0
+      ? `до двери, ${order.deliveryMkadKm} км за МКАД`
+      : (DELIVERY_LABELS[order.deliveryMethod] ?? order.deliveryMethod);
   return [
     `💰 Сумма по позициям: ${money(compositionTotal(order))}`,
     // Скидку называем отдельной строкой: иначе клиент видит «итого» меньше
@@ -453,7 +457,10 @@ function pvzLines(
   // В счёте на остаток не повторяем — клиент уже ответил в переписке.
   const courier = kind === 'CONFIRMATION' ? missingCourierInfo(order) : null;
   if (courier) {
-    return ['', `📦 Важно: напишите, пожалуйста, ${courier} — оформим доставку.`];
+    return [
+      '',
+      `📦 Важно: напишите, пожалуйста, ${courier} — оформим доставку.`,
+    ];
   }
   if (method !== 'YANDEX_PVZ' && method !== 'OZON_PVZ') return [];
   const point = method === 'YANDEX_PVZ' ? 'Яндекс ПВЗ' : 'Ozon ПВЗ';

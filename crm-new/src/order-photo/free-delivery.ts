@@ -23,6 +23,31 @@
  */
 export const CANVAS_COURIER_MSK_PRICE = 700;
 
+/**
+ * Каждый километр за МКАД, ₽ (решение владельца 21.12.2026). Совпадает
+ * с `CANVAS_DELIVERY.perKmPrice` в web-photo.
+ */
+export const CANVAS_COURIER_KM_PRICE = 50;
+
+/** Доставка холста до двери. Километры неизвестны — цена как внутри МКАД. */
+export function canvasCourierPrice(mkadKm: number | null | undefined): number {
+  return (
+    CANVAS_COURIER_MSK_PRICE +
+    Math.max(0, mkadKm ?? 0) * CANVAS_COURIER_KM_PRICE
+  );
+}
+
+/** Строка «Получение» в примечании заявки. */
+export function courierReceiveText(mkadKm: number | null | undefined): string {
+  const price = canvasCourierPrice(mkadKm);
+  if (mkadKm == null) {
+    return `доставка до двери — ${price} ₽ в пределах МКАД. ⚠ Точку на карте клиент не поставил: проверьте адрес, за МКАД +${CANVAS_COURIER_KM_PRICE} ₽ за км`;
+  }
+  return mkadKm > 0
+    ? `доставка до двери, ${mkadKm} км за МКАД — ${price} ₽ (${CANVAS_COURIER_MSK_PRICE} + ${mkadKm} × ${CANVAS_COURIER_KM_PRICE})`
+    : `доставка до двери в пределах МКАД — ${price} ₽`;
+}
+
 /** С какой суммы позиций доставка бесплатна, ₽. */
 export const FREE_DELIVERY_FROM = 1200;
 

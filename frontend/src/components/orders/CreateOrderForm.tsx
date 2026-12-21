@@ -989,7 +989,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
             {/* Своя доставка производства — только у холста: везёт подрядчик,
                 который его и печатает. */}
             {productCategory === 'CANVAS' && (
-              <option value="PRODUCTION_MSK">Доставка в пределах МКАД</option>
+              <option value="PRODUCTION_MSK">Доставка до двери</option>
             )}
           </select>
         </div>

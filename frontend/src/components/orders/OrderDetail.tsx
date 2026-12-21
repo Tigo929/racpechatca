@@ -19,6 +19,7 @@ import { archiveTitle, archiveUrlNamedBy, photosArchiveUrl } from "./photos-arch
 import { WaitingBadge } from "./WaitingBadge";
 import { usersApi } from "../../api/users";
 import { DELIVERY_LABELS, SOURCE_ORDER_LABELS } from "../../constants";
+import { mkadText } from "../../utils/mkad";
 import { displayOrderNumber, marketplaceNumber } from "../../utils/order-number";
 import { prepaymentNeedsAttention } from "../../utils/prepayment";
 import { copyPendingText } from "../../utils/clipboard";
@@ -531,6 +532,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       urlCommunication: urlComm,
       deliveryMethod: order.deliveryMethod,
       deliveryCost: order.deliveryCost,
+      deliveryMkadKm: order.deliveryMkadKm ?? null,
       designDevelopmentCost: order.designDevelopmentCost ?? 0,
       discountAmount: order.discountAmount ?? 0,
       isUrgent: order.isUrgent ?? false,
@@ -1209,6 +1211,28 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
               value={DELIVERY_LABELS[order.deliveryMethod]}
               onEdit={isAdmin ? startEdit : undefined}
             />
+          )}
+          {order.deliveryMethod === "PRODUCTION_MSK" && (
+            <InfoRow
+              label="Км от МКАД"
+              value={mkadText(order.deliveryMkadKm)}
+              onEdit={isAdmin ? startEdit : undefined}
+            />
+          )}
+          {order.deliveryMethod === "PRODUCTION_MSK" && order.recipientAddress && (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <InfoRow label="Адрес доставки" value={order.recipientAddress} />
+              {order.deliveryLat != null && order.deliveryLng != null && (
+                <a
+                  href={`https://yandex.ru/maps/?pt=${order.deliveryLng},${order.deliveryLat}&z=16&l=map`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-sm text-amber-700 underline"
+                >
+                  Точка клиента на карте
+                </a>
+              )}
+            </div>
           )}
           {/* ПВЗ Ozon: пункт, получатель, отправление и этикетка — без кабинета Ozon. */}
           {isAdmin && !marketplace && order.deliveryMethod === "OZON_PVZ" && (

@@ -40,6 +40,7 @@ export interface OrderMoney {
 export interface OrderMoneySource extends OrderCogsSource {
   status: string;
   deliveryMethod: string;
+  deliveryMkadKm?: number | null;
   deliveryCost: number;
   designDevelopmentCost: number;
   urgencyFee: number;
@@ -153,7 +154,7 @@ export function orderMoney(
 
   const deliveryPaid =
     ozonShipmentCost(order.ozonShipment) ??
-    deliveryPaidFor(order.deliveryMethod, s);
+    deliveryPaidFor(order.deliveryMethod, s, order.deliveryMkadKm);
   costs.push({
     label:
       order.deliveryMethod === 'PRODUCTION_MSK'

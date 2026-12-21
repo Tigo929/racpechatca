@@ -180,7 +180,7 @@ function PrinterTaskModal({
   // отправляем сами, и знать ему это незачем.
   const meets = contractorMeetsClient(deliveryMethod);
   const delivers = deliveryMethod === "PRODUCTION_MSK";
-  const text = contractorTaskText(items, deliveryMethod, details);
+  const text = contractorTaskText(items, deliveryMethod, details, data.deliveryMkadKm);
   const missing = missingForDelivery(deliveryMethod, details);
   const set = (patch: Partial<ContractorDetails>) =>
     setDetails((prev) => ({ ...prev, ...patch }));

@@ -15,7 +15,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  CANVAS_COURIER_MSK_PRICE,
+  canvasCourierPrice,
+  courierReceiveText,
   leadDeliveryCost as deliveryCostForLead,
 } from './free-delivery';
 import { attributionFromLead } from './lead-attribution';
@@ -1030,7 +1031,7 @@ export class OrderPhotoService {
         человеку называли.
       */
       const leadDeliveryCost = isCourierMsk
-        ? CANVAS_COURIER_MSK_PRICE
+        ? canvasCourierPrice(dto.deliveryMkadKm)
         : deliveryCostForLead({
             yandexPvz: isYandexPvz || isOzonPvz,
             positionsTotal: total,
@@ -1077,10 +1078,17 @@ export class OrderPhotoService {
                   : isOzonPvz
                     ? `ПВЗ Ozon ${dto.pickupPointNumber ?? dto.pickupPointId} — ${dto.pickupPointAddress ?? ''}`
                     : isCourierMsk
-                      ? `доставка до двери по Москве — ${CANVAS_COURIER_MSK_PRICE} ₽`
+                      ? courierReceiveText(dto.deliveryMkadKm)
                       : 'Самовывоз'
               }`
             : null,
+        // Этой строкой пользуются courier-info и задание подрядчику.
+        isCourierMsk && dto.deliveryAddress?.trim()
+          ? `Адрес доставки: ${dto.deliveryAddress.trim()}`
+          : null,
+        isCourierMsk && dto.deliveryLat != null && dto.deliveryLng != null
+          ? `Точка на карте: https://yandex.ru/maps/?pt=${dto.deliveryLng},${dto.deliveryLat}&z=16&l=map`
+          : null,
         dto.paperType
           ? `Бумага: ${dto.paperType === 'MATTE' ? 'матовая' : 'глянцевая'}`
           : null,
@@ -1150,6 +1158,14 @@ export class OrderPhotoService {
                 pickupPointNumber: dto.pickupPointNumber ?? null,
                 pickupPointAddress: dto.pickupPointAddress ?? null,
                 pickupPointSchedule: dto.pickupPointSchedule ?? null,
+              }
+            : {}),
+          ...(isCourierMsk
+            ? {
+                recipientAddress: dto.deliveryAddress?.trim() || null,
+                deliveryLat: dto.deliveryLat ?? null,
+                deliveryLng: dto.deliveryLng ?? null,
+                deliveryMkadKm: dto.deliveryMkadKm ?? null,
               }
             : {}),
           recipientName: dto.name?.trim() || null,
@@ -2726,7 +2742,15 @@ export class OrderPhotoService {
       const resetShipment =
         (methodChanged || deliveryMethod === EnumDeliveryMethod.PICKUP) &&
         order.status === EnumStatus.SHIPMENT_CREATED;
-      const deliveryChanged = deliveryCost !== order.deliveryCost;
+      const deliveryMkadKm =
+        dto.deliveryMkadKm === undefined
+          ? order.deliveryMkadKm
+          : dto.deliveryMkadKm;
+      // Километры меняют и расход на подрядчика, поэтому закрытый заказ
+      // они не трогают наравне со стоимостью доставки.
+      const deliveryChanged =
+        deliveryCost !== order.deliveryCost ||
+        deliveryMkadKm !== order.deliveryMkadKm;
       const designChanged =
         dto.designDevelopmentCost !== undefined &&
         dto.designDevelopmentCost !== order.designDevelopmentCost;
@@ -2838,6 +2862,7 @@ export class OrderPhotoService {
               }
             : {}),
           deliveryCost,
+          deliveryMkadKm,
           designDevelopmentCost,
           urgencyFee,
           totalOrder,
