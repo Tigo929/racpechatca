@@ -35,6 +35,7 @@ import { GreetingCopyButton } from './GreetingCopyButton';
 import { UrgentDeliveryButton } from './UrgentDeliveryButton';
 import { OrderContact } from './OrderContact';
 import { ApprovalsBlock } from '../approval/ApprovalsBlock';
+import { EyesLayoutsBlock } from '../eyes/EyesLayoutsBlock';
 import { approvalsApi } from '../../api/approvals';
 import {
   approvalCoverage,
@@ -943,6 +944,16 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       */}
       {isAdmin && isMarketplaceTshirt(order) && (
         <MarketplacePrintStrip order={order} />
+      )}
+
+      {/* Редактор «Глаз» — перед согласованием: из него макет туда и уходит. */}
+      {isAdmin && order.productCategory === "TSHIRT" && (
+        <EyesLayoutsBlock
+          orderId={order.id}
+          orderNumber={order.numberOrder}
+          displayNumber={displayOrderNumber(order)}
+          tshirtItems={order.tshirtItems ?? []}
+        />
       )}
 
       {/* Согласование макета с клиентом. Стоит перед блоком отправки

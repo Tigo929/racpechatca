@@ -394,6 +394,7 @@ model OrderPhoto {
   expenses       ExpenseOrder[]
   avitoChats     AvitoChat[]
   approvals      PrintApproval[]
+  eyesLayouts    EyesLayout[]
   ozonShipment   OzonShipment?
 
   metrikaOutbox MetrikaOrderOutbox[]
@@ -1235,6 +1236,7 @@ model ItemTshirt {
 
   /// Макеты этой позиции — по версии на каждую правку клиента.
   approvals PrintApproval[]
+  eyesLayouts EyesLayout[]
 }
 
 model ItemCanvas {
@@ -2189,6 +2191,35 @@ model MockupTemplate {
   sortOrder Int     @default(0)
 
   @@index([isActive, sortOrder])
+}
+
+/// Макет «Глаза»: фото глаз, фраза, имя и дата на постоянной шапке.
+///
+/// Раньше его собирали руками в Illustrator на каждый заказ. Здесь хранится
+/// раскладка, а не готовая картинка: макет открывают снова и правят имя или
+/// дату, не начиная заново. PDF и PNG собирает браузер по этой раскладке.
+model EyesLayout {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  /// Позиция заказа. SetNull: строку заказа могли пересоздать правкой,
+  /// а собранный макет при этом терять нельзя.
+  item   ItemTshirt? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId String?
+
+  /// Тексты, шрифт, положение и цвет. Разбор — в редакторе (eyes-state.ts).
+  state Json @default("{}")
+
+  /// Исходное фото клиента в UPLOAD_DIR/eyes — без пережатия.
+  photoFile   String?
+  photoWidth  Int?
+  photoHeight Int?
+
+  @@index([orderId])
 }
 
 /// Согласование печати: версия макета футболки, которую показывают клиенту.

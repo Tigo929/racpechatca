@@ -20,6 +20,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { CanvasModule } from './canvas/canvas.module';
 import { PrinterTaskModule } from './printer-task/printer-task.module';
 import { ApprovalModule } from './approval/approval.module';
+import { EyesLayoutModule } from './eyes-layout/eyes-layout.module';
 import { PushModule } from './push/push.module';
 import { ImageCardsModule } from './marketplace/image-cards/image-cards.module';
 import { MetrikaModule } from './metrika/metrika.module';
@@ -62,6 +63,7 @@ import { HealthController } from './health.controller';
     CanvasModule,
     PrinterTaskModule,
     ApprovalModule,
+    EyesLayoutModule,
     ImageCardsModule,
     MetrikaModule,
     MetrikaAnalyticsModule,
