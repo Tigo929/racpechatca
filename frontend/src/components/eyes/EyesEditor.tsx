@@ -36,6 +36,7 @@ import {
   rotatePhoto,
   zoomPhoto,
 } from './eyes-photo';
+import { useFileDrop } from './useFileDrop';
 import {
   TEXT_KEYS,
   parseEyesState,
@@ -61,6 +62,8 @@ interface Props {
 /** Пауза автосохранения — чтобы не писать на каждый пиксель. */
 const AUTOSAVE_MS = 700;
 const HISTORY = 60;
+/** Что умеет показать браузер: макет собирается в нём. */
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const CARDS: Record<
   TextKey,
@@ -302,6 +305,21 @@ export function EyesEditor({
       toast.error(getErrorMessage(error, 'Фото не загрузилось')),
   });
 
+  /** Фото принимаем одинаково — выбранное кнопкой и брошенное мышью. */
+  const takePhoto = (file: File) => {
+    if (uploadMutation.isPending) return;
+    if (/\.hei[cf]$/i.test(file.name)) {
+      toast.error('Это снимок с айфона в HEIC — сохраните его в JPG');
+      return;
+    }
+    if (!PHOTO_TYPES.includes(file.type)) {
+      toast.error('Нужно фото в JPG, PNG или WEBP');
+      return;
+    }
+    uploadMutation.mutate(file);
+  };
+  const drop = useFileDrop(takePhoto);
+
   const setPhoto = (next: EyesState['photo']) =>
     change({ ...state, photo: next });
 
@@ -347,7 +365,16 @@ export function EyesEditor({
       role="dialog"
       aria-label={`Макет «Глаза», заказ ${orderNumber}`}
       className="fixed inset-0 z-[60] flex flex-col bg-white"
+      {...drop.handlers}
     >
+      {drop.over && (
+        <div
+          role="status"
+          className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-amber-400 bg-amber-50/90 text-xl font-semibold text-amber-900"
+        >
+          {photo ? 'Отпустите — фото заменится' : 'Отпустите фото здесь'}
+        </div>
+      )}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-6">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold text-gray-900">
@@ -427,21 +454,27 @@ export function EyesEditor({
               onFocus={() => setSelected('photo')}
             >
               <div className="flex flex-wrap gap-2">
-                <label className={`${btn} cursor-pointer`}>
-                  <Upload size={14} aria-hidden="true" />
+                <label
+                  className={
+                    photo
+                      ? `${btn} cursor-pointer`
+                      : 'flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white px-3 py-6 text-center text-sm font-medium text-gray-700 transition-colors hover:border-amber-400 hover:bg-amber-50'
+                  }
+                >
+                  <Upload size={photo ? 14 : 22} aria-hidden="true" />
                   {uploadMutation.isPending
                     ? 'Загружаем…'
                     : photo
                       ? 'Другое фото'
-                      : 'Загрузить фото'}
+                      : 'Перетащите фото сюда или нажмите'}
                   <input
                     type="file"
-                    accept="image/jpeg,image/png,image/webp"
+                    accept={PHOTO_TYPES.join(',')}
                     className="hidden"
                     disabled={uploadMutation.isPending}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) uploadMutation.mutate(file);
+                      if (file) takePhoto(file);
                       e.target.value = '';
                     }}
                   />
@@ -455,6 +488,9 @@ export function EyesEditor({
               </div>
               {photo && (
                 <>
+                  <p className="text-xs text-gray-500">
+                    Заменить можно и мышью: бросьте новое фото в любое место окна.
+                  </p>
                   <Slider
                     label="Крупнее"
                     value={(photo.scale / placePhoto(photo.width, photo.height).scale) * 100}
