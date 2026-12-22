@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import {
   EnumCommunication,
-  EnumDeliveryMethod,
   EnumProductCategory,
 } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -11,13 +10,19 @@ import {
   type GreetingStatus,
 } from './client-greeting';
 import {
+  isClientQuietTime,
   isFreshForAutoReview,
   isReviewReminderEligible,
+  receivedOrdersWhere,
   REVIEW_REMINDER_CATEGORIES,
 } from './review-reminder-rules';
 import { buildReviewRequestText } from './review-reminder.service';
 import { skipAlreadyAsked } from './client-identity';
 import { ReviewAudienceService } from './review-audience.service';
+import {
+  buildMarketplaceReviewText,
+  parseProducts,
+} from './marketplace-client-text';
 
 /**
  * Очередь просьб об отзыве, которые уходят клиенту сами.
@@ -60,6 +65,15 @@ export function reviewTelegramContact(order: {
  */
 export const REVIEW_MANUAL_QUEUED = 'queued';
 
+/** Ник одним видом: «@Name», «t.me/name» и «name» — один человек. */
+function personOf(
+  order: Parameters<typeof reviewTelegramContact>[0],
+): string | null {
+  return (
+    telegramUsernameFromUrl(reviewTelegramContact(order))?.toLowerCase() ?? null
+  );
+}
+
 export interface PendingReviewRequest {
   id: string;
   numberOrder: string;
@@ -94,7 +108,13 @@ export class ClientReviewService {
    * (выкуп на площадке или наша отправка плюс выдержка). Остальное —
    * работа обычного напоминания владельцу.
    */
-  async pending(limit: number): Promise<PendingReviewRequest[]> {
+  async pending(
+    limit: number,
+    now = new Date(),
+  ): Promise<PendingReviewRequest[]> {
+    // Забрали поздно вечером — спросим утром, а не в полночь. Команду
+    // владельца это не держит: он сам решил, когда писать.
+    const quiet = isClientQuietTime(now);
     const rows = await this.prisma.orderPhoto.findMany({
       where: {
         productCategory: { in: REVIEW_REMINDER_CATEGORIES },
@@ -116,6 +136,16 @@ export class ClientReviewService {
               },
             ],
           },
+          /*
+           * Только те, кто заказ уже получил. Без этого условия выборку
+           * забивали заказы, которым рано, и до нужных она могла не дойти.
+           */
+          {
+            OR: [
+              ...receivedOrdersWhere(now),
+              { reviewRequestStatus: REVIEW_MANUAL_QUEUED },
+            ],
+          },
         ],
         /*
          * Ещё не пробовали — или Telegram попросил подождать. Остальные
@@ -128,7 +158,7 @@ export class ClientReviewService {
           {
             reviewRequestStatus: 'flood',
             reviewReminderNotifiedAt: null,
-            updatedAt: { lte: new Date(Date.now() - FLOOD_RETRY_MS) },
+            updatedAt: { lte: new Date(now.getTime() - FLOOD_RETRY_MS) },
           },
           /*
            * Владелец сам велел написать (REVIEW_MANUAL_QUEUED): срок и
@@ -155,6 +185,7 @@ export class ClientReviewService {
         deliveryMethod: true,
         sourceOrder: true,
         sentAt: true,
+        closedAt: true,
         clientReviewLeft: true,
         reviewReminderNotifiedAt: true,
         isMarketplacePrint: true,
@@ -166,6 +197,8 @@ export class ClientReviewService {
         urlCommunication: true,
         pickedUpAt: true,
         ozonShipment: { select: { status: true } },
+        tshirtItems: { select: { marketplaceArticle: true } },
+        marketplaceTracking: { select: { products: true } },
       },
     });
 
@@ -179,6 +212,9 @@ export class ClientReviewService {
     const asked = await this.audience.askedIdentities();
 
     const items: PendingReviewRequest[] = [];
+    // Покупатель площадки, взявший три футболки тремя заказами, получает
+    // одно сообщение про все, а не три подряд.
+    const askedNow = new Set<string>();
     for (const order of skipAlreadyAsked(rows, asked)) {
       /*
        * Срок проверяем в коде, а не запросом: правило «когда уместно
@@ -187,34 +223,10 @@ export class ClientReviewService {
        * мы пишем клиенту.
        */
       const manual = order.reviewRequestStatus === REVIEW_MANUAL_QUEUED;
-      if (
-        !manual &&
-        !isReviewReminderEligible({
-          productCategory: order.productCategory,
-          status: order.status,
-          deliveryMethod: order.deliveryMethod as EnumDeliveryMethod,
-          clientReviewLeft: order.clientReviewLeft,
-          reviewReminderNotifiedAt: order.reviewReminderNotifiedAt,
-          sentAt: order.sentAt,
-          isMarketplacePrint: order.isMarketplacePrint,
-          marketplaceDeliveredAt: order.marketplaceDeliveredAt,
-          pickedUpAt: order.pickedUpAt,
-          ozonShipment: order.ozonShipment,
-        })
-      ) {
-        continue;
-      }
+      if (!manual && (quiet || !isReviewReminderEligible(order, now))) continue;
 
       // Давно пора — значит, автоматика проспала: такое отдаём человеку.
-      if (
-        !manual &&
-        !isFreshForAutoReview({
-          ...order,
-          deliveryMethod: order.deliveryMethod as EnumDeliveryMethod,
-        })
-      ) {
-        continue;
-      }
+      if (!manual && !isFreshForAutoReview(order, now)) continue;
 
       const username = telegramUsernameFromUrl(reviewTelegramContact(order));
       if (!username) {
@@ -224,16 +236,29 @@ export class ClientReviewService {
         continue;
       }
 
+      const person = username.toLowerCase();
+      if (order.isMarketplacePrint) {
+        if (askedNow.has(person)) continue;
+        askedNow.add(person);
+      }
+
       if (items.length >= Math.max(1, Math.min(limit, 20))) break;
       items.push({
         id: order.id,
         numberOrder: order.numberOrder,
         username,
-        text: buildReviewRequestText(
-          order.productCategory,
-          order.sourceOrder,
-          order.urlCommunication,
-        ),
+        text: order.isMarketplacePrint
+          ? buildMarketplaceReviewText(
+              rows
+                .filter((r) => r.isMarketplacePrint && r.marketplaceDeliveredAt)
+                .filter((r) => personOf(r) === person)
+                .flatMap((r) => parseProducts(r.marketplaceTracking?.products)),
+            )
+          : buildReviewRequestText(
+              order.productCategory,
+              order.sourceOrder,
+              order.urlCommunication,
+            ),
       });
     }
     return items;
@@ -273,8 +298,11 @@ export class ClientReviewService {
         communicationPlatform: true,
         urlCommunication: true,
         productCategory: true,
+        isMarketplacePrint: true,
       },
     });
+
+    if (sent && order.isMarketplacePrint) await this.markTogether(order);
 
     if (!sent) {
       this.logger.warn(
@@ -291,6 +319,38 @@ export class ClientReviewService {
       reviewTelegramContact(order),
       order.productCategory,
     );
+  }
+
+  /**
+   * Другие полученные заказы того же покупателя площадки: просьба уже
+   * назвала и их товары, второй раз писать не о чем.
+   */
+  private async markTogether(
+    order: Parameters<typeof reviewTelegramContact>[0],
+  ): Promise<void> {
+    const person = personOf(order);
+    if (!person) return;
+    const rows = await this.prisma.orderPhoto.findMany({
+      where: {
+        isMarketplacePrint: true,
+        marketplaceDeliveredAt: { not: null },
+        clientTelegram: { not: null },
+        reviewRequestSentAt: null,
+        OR: [{ reviewRequestStatus: null }, { reviewRequestStatus: 'flood' }],
+      },
+      select: { id: true, clientTelegram: true },
+    });
+    const ids = rows.filter((r) => personOf(r) === person).map((r) => r.id);
+    if (ids.length === 0) return;
+    await this.prisma.orderPhoto.updateMany({
+      where: { id: { in: ids } },
+      data: {
+        reviewRequestStatus: 'sent',
+        reviewRequestSentAt: new Date(),
+        reviewRequestSentBy: 'auto',
+        reviewReminderNotifiedAt: new Date(),
+      },
+    });
   }
 
   private async notifyOwner(

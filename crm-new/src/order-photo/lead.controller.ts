@@ -25,6 +25,7 @@ import { ClientMaxService } from './client-max.service';
 import { isMaxMarkStatus, isMaxMessageKind } from './max-chat';
 import { ArrivalNoticeService } from './arrival-notice.service';
 import { ShippedNoticeService } from './shipped-notice.service';
+import { MarketplaceArrivalService } from './marketplace-arrival.service';
 import {
   isTgContactStatus,
   TelegramContactsService,
@@ -65,6 +66,7 @@ export class LeadController {
     private readonly clientReview: ClientReviewService,
     private readonly clientMax: ClientMaxService,
     private readonly arrivalNotice: ArrivalNoticeService,
+    private readonly marketplaceArrival: MarketplaceArrivalService,
     private readonly shippedNotice: ShippedNoticeService,
     private readonly tgContacts: TelegramContactsService,
     private readonly clientReply: ClientReplyService,
@@ -295,11 +297,12 @@ export class LeadController {
   @Get('arrival/pending')
   async pendingArrivalNotices(@Query('limit') limit?: string) {
     const parsed = Number.parseInt(limit ?? '5', 10);
-    return {
-      items: await this.arrivalNotice.pending(
-        Number.isFinite(parsed) ? parsed : 5,
-      ),
-    };
+    const max = Number.isFinite(parsed) ? parsed : 5;
+    // Свои посылки и покупатели Ozon — одной очередью: для воркера это
+    // одинаковые «ник и текст».
+    const own = await this.arrivalNotice.pending(max);
+    const ozon = await this.marketplaceArrival.pending(max - own.length);
+    return { items: [...own, ...ozon] };
   }
 
   @Post('arrival/mark')
@@ -311,7 +314,9 @@ export class LeadController {
     if (!isGreetingStatus(status)) {
       throw new BadRequestException(`Неизвестный итог: ${status}`);
     }
-    await this.arrivalNotice.mark(id, status);
+    if (!(await this.marketplaceArrival.mark(id, status))) {
+      await this.arrivalNotice.mark(id, status);
+    }
     return { ok: true };
   }
 

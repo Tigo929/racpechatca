@@ -1,4 +1,8 @@
 import { approvalRecipient } from 'src/approval/approval-delivery-state';
+import {
+  marketplaceLine,
+  type MarketplaceLine,
+} from 'src/marketplace/ozon/article-lineup';
 
 /**
  * Кто перед нами — один и тот же человек в разных заказах.
@@ -60,6 +64,9 @@ export interface ClientIdentitySource {
   note?: string | null;
   /** Телефон получателя посылки (Ozon Доставка). */
   recipientPhone?: string | null;
+  /** Заказ с площадки: отзыв там оставляют на товар, а не на нас. */
+  isMarketplacePrint?: boolean | null;
+  tshirtItems?: { marketplaceArticle?: string | null }[];
 }
 
 export function clientIdentity(order: ClientIdentitySource): string | null {
@@ -225,8 +232,57 @@ export function alreadyAskedIdentities(
     reviewRequestSentAt?: Date | null;
   })[],
 ): Set<string> {
-  return personKeysWhere(pastOrders, (o) =>
-    Boolean(o.clientReviewLeft || o.reviewRequestSentAt),
+  const wasAsked = (o: (typeof pastOrders)[number]) =>
+    Boolean(o.clientReviewLeft || o.reviewRequestSentAt);
+  const asked = personKeysWhere(pastOrders, wasAsked);
+
+  // Отдельно — про какой товар с площадки спрашивали: см. isAlreadyAsked.
+  const lines = new Set(
+    pastOrders
+      .filter((o) => o.isMarketplacePrint && wasAsked(o))
+      .flatMap(marketplaceLinesOf),
+  );
+  for (const line of lines) {
+    const keys = personKeysWhere(
+      pastOrders,
+      (o) =>
+        Boolean(o.isMarketplacePrint) &&
+        wasAsked(o) &&
+        marketplaceLinesOf(o).includes(line),
+    );
+    for (const key of keys) asked.add(lineKey(key, line));
+  }
+  return asked;
+}
+
+/** Какие товары в заказе с площадки: «Глаза», «Папа», кастом. */
+function marketplaceLinesOf(order: ClientIdentitySource): MarketplaceLine[] {
+  const lines = (order.tshirtItems ?? []).map((item) =>
+    marketplaceLine(item.marketplaceArticle),
+  );
+  return lines.length ? [...new Set(lines)] : ['other'];
+}
+
+const lineKey = (personKey: string, line: MarketplaceLine) =>
+  `${personKey}#${line}`;
+
+/**
+ * Просили ли уже этого человека.
+ *
+ * Наш клиент оставляет отзыв о нас — одного раза достаточно, что бы он ни
+ * заказал потом. Покупатель площадки оставляет отзыв на товар: просьба про
+ * «Глаза» ничего не говорит о «Папе», а отзыв на Яндекс Картах — об Ozon
+ * (23.12.2026). Поэтому там считаем по товару: молчим, только если уже
+ * спрашивали про каждый товар этого заказа.
+ */
+function isAlreadyAsked(
+  order: ClientIdentitySource,
+  asked: ReadonlySet<string>,
+): boolean {
+  if (!order.isMarketplacePrint) return samePerson(order, asked);
+  const keys = clientKeys(order);
+  return marketplaceLinesOf(order).every((line) =>
+    keys.some((key) => asked.has(lineKey(key, line))),
   );
 }
 
@@ -242,7 +298,7 @@ export function skipAlreadyAsked<T extends ClientIdentitySource>(
   candidates: T[],
   asked: Set<string>,
 ): T[] {
-  return candidates.filter((order) => !samePerson(order, asked));
+  return candidates.filter((order) => !isAlreadyAsked(order, asked));
 }
 
 /**

@@ -92,7 +92,7 @@ describe('кто отправляет просьбу об отзыве', () => {
   it('воркер молчит дольше выдержки — зовём человека', () => {
     // Сессию перевыпускают, контейнер упал: ждать вечно значит не
     // отправить просьбу вообще и не узнать об этом.
-    const late = new Date('2026-11-04T20:00:00Z');
+    const late = new Date('2026-11-05T01:00:00Z');
     expect(
       waitsForAutoReview(
         { ...marketplace, clientTelegram: '@client', reviewRequestStatus: null },

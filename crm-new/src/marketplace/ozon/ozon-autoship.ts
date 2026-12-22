@@ -59,6 +59,8 @@ export interface AutoshipCandidate {
   marketplaceShipRequestedAt?: Date | null;
   /** Группа состояния отправления; пусто — отправление не нашли. */
   marketplaceGroup?: string | null;
+  /** Статус как его назвал Ozon; пусто — судим только по группе. */
+  marketplaceStatus?: string | null;
   /** Позиции отправления: без них нечего класть в упаковку. */
   items?: { sku: string | null; quantity: number }[];
   /** Склад отправления в Ozon (warehouse_id строкой). */
@@ -71,6 +73,10 @@ export function shouldShipToAssembly(order: AutoshipCandidate): boolean {
   if (order.marketplaceShipRequestedAt) return false;
   if (order.status !== SHIPPABLE_STATUS) return false;
   if (order.marketplaceGroup !== SHIPPABLE_GROUP) return false;
+  // «Ждёт отгрузки» — это и «не собрано», и «уже собрано, ждёт курьера».
+  // Собирать второй раз нечего: площадка ответит отказом, а владелец
+  // получит ложную тревогу «не ушло на сборку».
+  if (order.marketplaceStatus === 'awaiting_deliver') return false;
   // Кастомный склад — только после «клиент подтвердил».
   if (requiresApproval(order.warehouseId) && !order.approved) return false;
   // Упаковка описывается позициями. Отправление без них — либо ответ

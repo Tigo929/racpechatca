@@ -3,7 +3,11 @@ import {
   EnumProductCategory,
   EnumStatus,
 } from 'src/generated/prisma/enums';
-import { isReviewReminderEligible, reviewDueAt } from './review-reminder-rules';
+import {
+  isReceiptCheckDue,
+  isReviewReminderEligible,
+  reviewDueAt,
+} from './review-reminder-rules';
 
 const day = 24 * 60 * 60 * 1000;
 const now = new Date('2026-11-26T12:00:00Z');
@@ -32,27 +36,34 @@ describe('отзыв по своему отправлению Ozon', () => {
   it('забрал полчаса назад — просим', () => {
     const pickedUpAt = new Date(now.getTime() - 31 * 60_000);
     expect(isReviewReminderEligible({ ...base, pickedUpAt }, now)).toBe(true);
-    expect(reviewDueAt({ ...base, pickedUpAt })).toEqual(pickedUpAt);
-  });
-
-  it('Ozon так и не сказал «забрал» — просим через 14 дней', () => {
-    expect(
-      isReviewReminderEligible(
-        { ...base, sentAt: new Date(now.getTime() - 15 * day) },
-        now,
-      ),
-    ).toBe(true);
-  });
-
-  it('без отправления Ozon — старое правило 3,5 дня', () => {
-    expect(isReviewReminderEligible({ ...base, ozonShipment: null }, now)).toBe(
-      true,
+    expect(reviewDueAt({ ...base, pickedUpAt })).toEqual(
+      new Date(pickedUpAt.getTime() + 30 * 60_000),
     );
-    expect(
-      isReviewReminderEligible(
-        { ...base, ozonShipment: { status: 'CANCELLED' } },
-        now,
-      ),
-    ).toBe(true);
+  });
+
+  it('Ozon не сказал «забрал» — не просим и через месяц', () => {
+    // Посылка может лежать в пункте или ехать обратно. Раньше через 14 дней
+    // просьба уходила вслепую — и тем, кто заказ так и не получил.
+    for (const status of ['IN_TRANSIT', 'AT_PICKUP_POINT', 'RETURNED']) {
+      const order = {
+        ...base,
+        ozonShipment: { status },
+        sentAt: new Date(now.getTime() - 28 * day),
+      };
+      expect(isReviewReminderEligible(order, now)).toBe(false);
+      expect(isReceiptCheckDue(order, now)).toBe(false);
+    }
+  });
+
+  it('посылки в Ozon нет — клиенту не пишем, через неделю спросим владельца', () => {
+    for (const ozonShipment of [null, { status: 'CANCELLED' }]) {
+      const order = {
+        ...base,
+        ozonShipment,
+        sentAt: new Date(now.getTime() - 8 * day),
+      };
+      expect(isReviewReminderEligible(order, now)).toBe(false);
+      expect(isReceiptCheckDue(order, now)).toBe(true);
+    }
   });
 });

@@ -396,6 +396,7 @@ model OrderPhoto {
   approvals      PrintApproval[]
   eyesLayouts    EyesLayout[]
   ozonShipment   OzonShipment?
+  marketplaceTracking MarketplaceTracking?
 
   metrikaOutbox MetrikaOrderOutbox[]
 
@@ -2191,6 +2192,42 @@ model MockupTemplate {
   sortOrder Int     @default(0)
 
   @@index([isActive, sortOrder])
+}
+
+/// Путь заказа с площадки (Ozon) после отгрузки — 23.12.2026.
+///
+/// Заказ в CRM закрывается, как только площадка взяла посылку, а для
+/// покупателя всё интересное начинается потом: приехала в пункт, забрал.
+/// По этим событиям уходят сообщения в Telegram: «можно забирать» и просьба
+/// об отзыве. Дата получения живёт в OrderPhoto.marketplaceDeliveredAt.
+model MarketplaceTracking {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orderId String     @unique
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  /// TO_SHIP → IN_TRANSIT → AT_PICKUP_POINT → DELIVERED; CANCELLED, PROBLEM
+  /// (см. marketplace/ozon/marketplace-stage.ts).
+  stage     String
+  /// Статус и подстатус как их назвал Ozon.
+  status    String
+  substatus String?
+
+  shippedAt DateTime?
+  arrivedAt DateTime?
+
+  /// Что в отправлении: [{offerId, sku}]. По sku зовём оставить отзыв
+  /// на странице именно того товара, который человек купил.
+  products Json @default("[]")
+
+  /// «Посылка в пункте, можно забирать» — итог отправки в Telegram
+  /// (sent, privacy, not_found, flood…) и время попытки.
+  arrivalNoticeStatus String?
+  arrivalNoticeAt     DateTime?
+
+  @@index([stage])
 }
 
 /// Макет «Глаза»: фото глаз, фраза, имя и дата на постоянной шапке.

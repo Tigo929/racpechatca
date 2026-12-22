@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EnumStatus } from 'src/generated/prisma/enums';
+import { EnumMarketplace, EnumStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { MetrikaOrderOutboxService } from 'src/metrika/orders/metrika-order-outbox.service';
 import { MarketplaceAccountService } from './marketplace-account.service';
@@ -8,7 +8,8 @@ import {
   type OzonOrderView,
 } from './ozon/ozon-orders.service';
 import { OzonAutoshipService } from './ozon-autoship.service';
-import { shouldShipToAssembly } from './ozon/ozon-autoship';
+import { requiresApproval, shouldShipToAssembly } from './ozon/ozon-autoship';
+import { marketplaceStage } from './ozon/marketplace-stage';
 import {
   isMarketplaceDelivered,
   shouldCloseAsShipped,
@@ -41,6 +42,10 @@ import {
  * отправлений уже получены — второй опрос расходовал бы лимит площадки
  * ради тех же самых чисел.
  *
+ * Ведёт посылку до покупателя (23.12.2026): едет, ждёт в пункте, забрали —
+ * MarketplaceTracking. По этим отметкам покупателю уходят сообщения в
+ * Telegram, а в карточке видно, где посылка.
+ *
  * Чего НЕ делает. Не отменяет заказы вслед за площадкой и не возвращает
  * закрытые обратно: отмена — решение с последствиями (склад, зарплата,
  * деньги), и принимать его молча автоматика не должна. Не снимает отметку
@@ -53,11 +58,20 @@ export class OzonShippedCloseService {
   private running = false;
 
   /**
-   * Сколько заказов берём за раз. Ограничение не по скорости, а по цене
-   * ошибки: если правило окажется неверным, за один тик пострадает двадцать
-   * заказов, а не весь список.
+   * Сколько заказов сверяем за раз. Площадку это не нагружает: список
+   * отправлений приходит одним запросом на кабинет, сколько бы заказов ни
+   * сверяли. Раньше брали двадцать самых старых — и с октября это были одни
+   * и те же заказы удалённого кабинета: до новых сверка не доходила вовсе,
+   * и ни у одного заказа так и не появилась отметка «покупатель забрал».
    */
-  private static readonly BATCH = 20;
+  private static readonly BATCH = 500;
+
+  /**
+   * Сколько заказов закрываем за раз. Ограничение по цене ошибки: если
+   * правило окажется неверным, за один тик пострадает двадцать заказов, а
+   * не весь список.
+   */
+  private static readonly CLOSE_LIMIT = 20;
 
   /** За сколько дней спрашиваем отправления: заказ закрывают и через месяц. */
   // Совпадает с экраном заказов: тогда фоновая сверка и интерфейс делят один
@@ -76,11 +90,18 @@ export class OzonShippedCloseService {
     if (this.running) return;
     this.running = true;
     try {
+      // Заказы удалённых и выключенных кабинетов спрашивать не у кого.
+      const accounts = await this.prisma.marketplaceAccount.findMany({
+        where: { marketplace: EnumMarketplace.OZON, isActive: true },
+        select: { id: true },
+      });
+      if (accounts.length === 0) return;
+
       const open = await this.prisma.orderPhoto.findMany({
         where: {
           isMarketplacePrint: true,
           marketplacePostingNumber: { not: null },
-          marketplaceAccountId: { not: null },
+          marketplaceAccountId: { in: accounts.map((a) => a.id) },
           status: { not: EnumStatus.CANCELLED },
           /*
            * Заказ попадает в сверку, пока от площадки нужен хотя бы один
@@ -91,9 +112,7 @@ export class OzonShippedCloseService {
           OR: [{ closedAt: null }, { marketplaceDeliveredAt: null }],
           /*
            * Глубже площадка и не ответит: список отправлений мы просим за
-           * LOOKBACK_DAYS. Без этой границы двадцать древних заказов,
-           * которых Ozon уже не отдаёт, занимали бы весь пакет — и до
-           * свежих сверка не доходила бы вовсе.
+           * LOOKBACK_DAYS.
            */
           createdAt: {
             gte: new Date(
@@ -116,8 +135,19 @@ export class OzonShippedCloseService {
             select: { id: true },
             take: 1,
           },
+          marketplaceTracking: {
+            select: {
+              stage: true,
+              status: true,
+              substatus: true,
+              shippedAt: true,
+              arrivedAt: true,
+            },
+          },
         },
-        orderBy: { createdAt: 'asc' },
+        // Свежие первыми: если заказов вдруг больше пакета, выпасть должны
+        // давние, а не те, что едут к покупателю сейчас.
+        orderBy: { createdAt: 'desc' },
         take: OzonShippedCloseService.BATCH,
       });
       if (open.length === 0) return;
@@ -142,6 +172,8 @@ export class OzonShippedCloseService {
           const posting = postings.get(order.marketplacePostingNumber!);
           const group = posting?.group;
 
+          if (posting) await this.track(order, posting);
+
           /*
            * Сборка — первым делом и только если включена.
            *
@@ -151,10 +183,16 @@ export class OzonShippedCloseService {
            */
           if (
             this.autoship.enabled &&
+            // Заказные футболки (склад «Кастом Первомай») здесь не собираем:
+            // владелец просил, чтобы они сами в сборку не уходили
+            // (22.12.2026). Их собирает только нажатие «Передан в
+            // производство» — ozon-autoship-trigger.
+            !requiresApproval(posting?.warehouseId) &&
             shouldShipToAssembly({
               status: order.status,
               marketplaceShipRequestedAt: order.marketplaceShipRequestedAt,
               marketplaceGroup: group,
+              marketplaceStatus: posting?.status,
               items: posting?.items,
               warehouseId: posting?.warehouseId,
               approved: order.approvals.length > 0,
@@ -186,6 +224,7 @@ export class OzonShippedCloseService {
 
           if (
             order.closedAt ||
+            closed >= OzonShippedCloseService.CLOSE_LIMIT ||
             !shouldCloseAsShipped({
               status: order.status,
               marketplaceGroup: group,
@@ -242,6 +281,60 @@ export class OzonShippedCloseService {
       );
       return null;
     }
+  }
+
+  /**
+   * Где посылка сейчас. Пишем только перемены: сверка ходит каждые 15
+   * минут, и переписывать одно и то же незачем.
+   *
+   * Даты — наши, а не площадки: Ozon отдаёт в списке только «передано в
+   * доставку», а когда посылка легла в пункт, не говорит. Погрешность —
+   * один проход сверки.
+   */
+  private async track(
+    order: {
+      id: string;
+      marketplaceTracking: {
+        stage: string;
+        status: string;
+        substatus: string | null;
+        shippedAt: Date | null;
+        arrivedAt: Date | null;
+      } | null;
+    },
+    posting: OzonOrderView,
+  ): Promise<void> {
+    const stage = marketplaceStage(posting);
+    const before = order.marketplaceTracking;
+    if (
+      before?.stage === stage &&
+      before.status === posting.status &&
+      before.substatus === posting.substatus
+    ) {
+      return;
+    }
+    const now = new Date();
+    const onTheWay =
+      stage === 'IN_TRANSIT' ||
+      stage === 'AT_PICKUP_POINT' ||
+      stage === 'DELIVERED';
+    const shipped = posting.deliveringDate
+      ? new Date(posting.deliveringDate)
+      : now;
+    const data = {
+      stage,
+      status: posting.status,
+      substatus: posting.substatus,
+      shippedAt: before?.shippedAt ?? (onTheWay ? shipped : null),
+      arrivedAt:
+        before?.arrivedAt ?? (stage === 'AT_PICKUP_POINT' ? now : null),
+      products: posting.items.map(({ offerId, sku }) => ({ offerId, sku })),
+    };
+    await this.prisma.marketplaceTracking.upsert({
+      where: { orderId: order.id },
+      create: { orderId: order.id, ...data },
+      update: data,
+    });
   }
 
   /**

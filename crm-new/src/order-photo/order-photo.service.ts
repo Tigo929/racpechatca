@@ -1717,6 +1717,16 @@ export class OrderPhotoService {
             rateBasisPoints: true,
           },
         },
+        // Где посылка с площадки и что об этом написали покупателю.
+        marketplaceTracking: {
+          select: {
+            stage: true,
+            shippedAt: true,
+            arrivedAt: true,
+            arrivalNoticeStatus: true,
+            arrivalNoticeAt: true,
+          },
+        },
       },
     });
     if (!order) throw new NotFoundException('Заказ не найден');

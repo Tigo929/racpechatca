@@ -88,6 +88,7 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         status: order.status,
         marketplaceShipRequestedAt: order.marketplaceShipRequestedAt,
         marketplaceGroup: groupForStatus(posting.status),
+        marketplaceStatus: posting.status,
         items: posting.items,
         warehouseId: posting.warehouseId,
         approved: order.approvals.length > 0,

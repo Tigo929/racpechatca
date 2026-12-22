@@ -27,6 +27,7 @@ import { ClientTextFallback } from "./ClientTextFallback";
 import { photosShortfall, pluralPhotos } from "../../utils/photos-shortfall";
 import { isMarketplaceTshirt } from "../../utils/marketplace-tshirt";
 import { MarketplacePrintStrip } from "./MarketplacePrintStrip";
+import { MarketplaceParcelStrip } from "./MarketplaceParcelStrip";
 import { GulianSyncBlock } from './GulianSyncBlock';
 import { DispatchToExecutorModal } from './DispatchToExecutorModal';
 import { DeleteOrderModal } from './DeleteOrderModal';
@@ -945,6 +946,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       {isAdmin && isMarketplaceTshirt(order) && (
         <MarketplacePrintStrip order={order} />
       )}
+      {isAdmin && marketplace && <MarketplaceParcelStrip order={order} />}
 
       {/* Редактор «Глаз» — перед согласованием: из него макет туда и уходит. */}
       {isAdmin && order.productCategory === "TSHIRT" && (

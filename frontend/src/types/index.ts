@@ -208,6 +208,16 @@ export interface OrderPhoto {
   marketplaceOrderNumber?: string | null;
   /** Номер отправления площадки: им подписан стикер на посылке. */
   marketplacePostingNumber?: string | null;
+  /** Когда покупатель забрал посылку — по данным площадки. */
+  marketplaceDeliveredAt?: string | null;
+  /** Где посылка Ozon сейчас и что об этом написали покупателю. */
+  marketplaceTracking?: {
+    stage: string;
+    shippedAt?: string | null;
+    arrivedAt?: string | null;
+    arrivalNoticeStatus?: string | null;
+    arrivalNoticeAt?: string | null;
+  } | null;
   /** Кабинет площадки, из которого заведён заказ: за ярлыком идём в него. */
   marketplaceAccountId?: string | null;
   /** Первый ТЗ-файл (оставлен для старых заказов и совместимости). */

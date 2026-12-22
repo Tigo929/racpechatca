@@ -108,6 +108,8 @@ export interface OzonOrderView {
   postingNumber: string;
   orderNumber: string;
   status: string;
+  /** Подстатус Ozon: только по нему «едет» отличается от «ждёт в пункте». */
+  substatus: string | null;
   statusLabel: string;
   group: OzonOrderGroup;
   /** Когда заказ оформлен. */
@@ -482,7 +484,8 @@ export class OzonOrdersService {
       postingNumber: p.posting_number ?? '',
       orderNumber: p.order_number ?? '',
       status,
-      statusLabel: statusLabel(status),
+      substatus: p.substatus ?? null,
+      statusLabel: statusLabel(status, p.substatus),
       group,
       createdAt: p.in_process_at ?? null,
       shipmentDate,

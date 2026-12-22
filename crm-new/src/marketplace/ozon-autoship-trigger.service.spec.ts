@@ -16,7 +16,7 @@ import { OzonAutoshipTriggerService } from './ozon-autoship-trigger.service';
 const POSTING = {
   postingNumber: '1234-0001-1',
   orderNumber: '1234-0001',
-  status: 'awaiting_deliver',
+  status: 'awaiting_packaging',
   items: [{ sku: '987654321', quantity: 1 }],
 } as never;
 

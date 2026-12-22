@@ -1,5 +1,11 @@
 import { ClientReviewService } from './client-review.service';
 
+// Полдень по Москве: ночью очередь молчит, и тесты зависели бы от часа запуска.
+jest.useFakeTimers({
+  now: new Date('2026-12-10T09:00:00Z'),
+  doNotFake: ['nextTick', 'setImmediate'],
+});
+
 /**
  * Очередь автоматических просьб об отзыве.
  *
@@ -24,10 +30,15 @@ const delivered = {
   marketplaceDeliveredAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
   clientTelegram: '@client_name',
   urlCommunication: '1234-0001-1',
+  tshirtItems: [{ marketplaceArticle: 'eyes-black-M' }],
+  marketplaceTracking: {
+    products: [{ offerId: 'eyes-black-M', sku: '6388722144' }],
+  },
 };
 
 function build(rows: Record<string, unknown>[], asked: string[] = []) {
   const findMany = jest.fn().mockResolvedValue(rows);
+  const updateMany = jest.fn().mockResolvedValue({ count: 0 });
   const update = jest.fn().mockResolvedValue({
     numberOrder: '20261104-001',
     clientTelegram: '@client_name',
@@ -40,11 +51,11 @@ function build(rows: Record<string, unknown>[], asked: string[] = []) {
     askedIdentities: jest.fn().mockResolvedValue(new Set(asked)),
   };
   const service = new ClientReviewService(
-    { orderPhoto: { findMany, update } } as never,
+    { orderPhoto: { findMany, update, updateMany } } as never,
     { sendToOwner } as never,
     audience as never,
   );
-  return { service, findMany, update, sendToOwner };
+  return { service, findMany, update, updateMany, sendToOwner };
 }
 
 describe('просьба об отзыве уходит клиенту сама', () => {
@@ -56,9 +67,72 @@ describe('просьба об отзыве уходит клиенту сама'
     expect(items).toHaveLength(1);
     expect(items[0]!.username).toBe('client_name');
     // Текст собирает CRM — тот же, что она даёт владельцу для ручной
-    // отправки. Воркер ничего не придумывает.
-    expect(items[0]!.text).toContain('Как вам футболка');
-    expect(items[0]!.text).toContain('ozon.ru/my/orderlist');
+    // отправки. Воркер ничего не придумывает. Ссылка — на тот товар,
+    // который человек купил.
+    expect(items[0]!.text).toContain('Как вам футболка с глазами');
+    expect(items[0]!.text).toContain('https://www.ozon.ru/product/6388722144/');
+  });
+
+  it('три футболки тремя заказами — одно сообщение со всеми товарами', async () => {
+    const papa = {
+      ...delivered,
+      id: 'o2',
+      clientTelegram: 'https://t.me/Client_Name',
+      tshirtItems: [{ marketplaceArticle: 'papa-black-XL' }],
+      marketplaceTracking: {
+        products: [{ offerId: 'papa-black-XL', sku: '6388701925' }],
+      },
+    };
+    const { service } = build([delivered, papa]);
+    const items = await service.pending(5);
+    expect(items).toHaveLength(1);
+    expect(items[0]!.text).toContain('/product/6388722144/');
+    expect(items[0]!.text).toContain('/product/6388701925/');
+  });
+
+  it('отправили — остальные полученные заказы этого человека тоже закрыты', async () => {
+    const { service, update, updateMany } = build([
+      { id: 'o2', clientTelegram: 't.me/client_name' },
+      { id: 'o3', clientTelegram: '@someone_else' },
+    ]);
+    update.mockResolvedValue({
+      numberOrder: '20261104-001',
+      clientTelegram: '@client_name',
+      productCategory: 'TSHIRT',
+      isMarketplacePrint: true,
+    });
+    await service.mark('o1', 'sent');
+    expect(updateMany.mock.calls[0]![0].where).toEqual({ id: { in: ['o2'] } });
+  });
+
+  it('ночью молчит, утром пишет', async () => {
+    const { service } = build([
+      {
+        ...delivered,
+        marketplaceDeliveredAt: new Date('2026-12-10T18:00:00Z'),
+      },
+    ]);
+    expect(await service.pending(5, new Date('2026-12-10T20:00:00Z'))).toEqual(
+      [],
+    );
+    expect(
+      await service.pending(5, new Date('2026-12-11T06:05:00Z')),
+    ).toHaveLength(1);
+  });
+
+  it('футболка в производстве в очередь не попадает (жалоба 23.12.2026)', async () => {
+    const { service } = build([
+      {
+        ...delivered,
+        isMarketplacePrint: false,
+        marketplaceDeliveredAt: null,
+        sourceOrder: 'WEBSITE',
+        status: 'SENT',
+        deliveryMethod: 'OZON_PVZ',
+        sentAt: new Date('2026-12-05T09:00:00Z'),
+      },
+    ]);
+    expect(await service.pending(5)).toEqual([]);
   });
 
   it('повторный заказ клиента, которому уже писали, в очередь не попадает', async () => {
@@ -68,9 +142,17 @@ describe('просьба об отзыве уходит клиенту сама'
      * нику. Без этого постоянный заказчик получал просьбу после каждой
      * покупки — первый раз вежливость, третий выглядит как рассылка.
      */
-    const { service } = build([delivered], ['tg:client_name']);
+    const { service } = build([delivered], ['tg:client_name#eyes']);
 
     expect(await service.pending(5)).toHaveLength(0);
+  });
+
+  it('про «Папу» спрашивали — про «Глаза» спросить можно: это другой товар', async () => {
+    const { service } = build(
+      [delivered],
+      ['tg:client_name', 'tg:client_name#papa'],
+    );
+    expect(await service.pending(5)).toHaveLength(1);
   });
 
   it('не выкупленный заказ не берём: товара у человека нет', async () => {
@@ -131,18 +213,19 @@ describe('просьба об отзыве уходит клиенту сама'
     // очередь встанет колом на них.
     const { service, findMany } = build([]);
     await service.pending(5);
-    expect(findMany.mock.calls[0]![0].where).toMatchObject({
-      AND: [
+    const where = findMany.mock.calls[0]![0].where;
+    expect(where.AND[0]).toEqual({
+      OR: [
+        { clientTelegram: { not: null } },
         {
-          OR: [
-            { clientTelegram: { not: null } },
-            {
-              communicationPlatform: 'TELEGRAM',
-              urlCommunication: { not: '' },
-            },
-          ],
+          communicationPlatform: 'TELEGRAM',
+          urlCommunication: { not: '' },
         },
       ],
+    });
+    // И только те, кто заказ получил: остальные раньше занимали выборку.
+    expect(JSON.stringify(where.AND[1])).toContain('marketplaceDeliveredAt');
+    expect(where).toMatchObject({
       clientReviewLeft: false,
       reviewRequestSentAt: null,
     });

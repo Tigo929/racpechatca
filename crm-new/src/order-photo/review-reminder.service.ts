@@ -6,19 +6,24 @@ import {
 } from '@nestjs/common';
 import {
   EnumCommunication,
-  EnumDeliveryMethod,
   EnumProductCategory,
 } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from 'src/telegram/telegram.service';
 import {
-  REVIEW_REMINDER_CATEGORIES,
-  REVIEW_REMINDER_DELAY_MS,
-  REVIEW_REMINDER_PICKUP_DELAY_MS,
-  REVIEW_REMINDER_STATUSES,
-  waitsForAutoReview,
+  clientReceivedAt,
+  isReceiptCheckDue,
   isReviewReminderEligible,
+  receiptCheckWhere,
+  receivedOrdersWhere,
+  REVIEW_REMINDER_CATEGORIES,
+  waitsForAutoReview,
 } from './review-reminder-rules';
+import {
+  buildMarketplaceReviewText,
+  OZON_ORDERS_URL,
+  parseProducts,
+} from './marketplace-client-text';
 import { customerChat } from './customer-chat-url';
 import { skipAlreadyAsked } from './client-identity';
 import { ReviewAudienceService } from './review-audience.service';
@@ -28,6 +33,7 @@ import { telegramUsernameFromUrl } from './client-greeting';
 const REVIEW_REMINDER_SCAN_MS = 15 * 60 * 1000;
 /** Пауза между сообщениями ручной пересылки: Telegram даёт ~20/мин в чат. */
 const RESEND_DELAY_MS = 3500;
+/** Сколько напоминаний владельцу за один проход. */
 const REVIEW_REMINDER_LIMIT = 20;
 const AVITO_REVIEW_URL =
   'https://www.avito.ru/user/review?fid=2_dJdTVNpmTbcI6Hkpz9w4CujowHx4ZBZ87DElF8B0nlyL6RdaaYzvyPSWRjp4ZyNE';
@@ -43,19 +49,6 @@ const AVITO_REVIEW_URL =
  * Ссылка без координат и масштаба: они привязывают карту к чужому экрану
  * и на телефоне открывают не то.
  */
-/**
- * Куда зовём покупателя с Ozon: список его заказов в кабинете.
- *
- * Отдельной страницы «оставить отзыв продавцу» у Ozon нет — отзыв
- * оставляют на товар из своего заказа. Поэтому ведём в список заказов,
- * откуда это делается в два нажатия.
- *
- * ВАЖНО про подарок: площадка запрещает вознаграждать за отзывы, и в
- * тексте для Ozon подарка нет. Обещать бесплатную доставку там нельзя
- * вдвойне — доставку считает сама площадка.
- */
-const OZON_REVIEW_URL = 'https://www.ozon.ru/my/orderlist';
-
 const YANDEX_REVIEW_URL =
   'https://yandex.ru/maps/org/raspechatka/169229058790/reviews/';
 
@@ -158,7 +151,11 @@ export function reviewPlace(
   if (sourceOrder === 'OZON' || sourceOrder === 'WB') {
     const url = (orderUrl ?? '').trim();
     return {
-      url: url.startsWith('http') ? url : OZON_REVIEW_URL,
+      // Ссылка на чат кабинета продавца покупателю не откроется.
+      url:
+        url.startsWith('http') && !/\/\/seller\.ozon\.ru/i.test(url)
+          ? url
+          : OZON_ORDERS_URL,
       where: 'на Ozon',
       gift: 'А к следующему заказу приготовим для вас подарок 🎁',
     };
@@ -316,11 +313,7 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
     if (this.running) return;
     this.running = true;
     try {
-      // Самовывоз — напоминание на следующий день; доставка — через 3,5 дня.
-      const cutoff = new Date(Date.now() - REVIEW_REMINDER_DELAY_MS);
-      const pickupCutoff = new Date(
-        Date.now() - REVIEW_REMINDER_PICKUP_DELAY_MS,
-      );
+      const now = new Date();
       const orders = await this.prisma.orderPhoto.findMany({
         where: {
           productCategory: { in: REVIEW_REMINDER_CATEGORIES },
@@ -328,39 +321,15 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
           reviewReminderNotifiedAt: null,
           // Клиенту уже написали (сами или руками) — звать человека не о чем.
           reviewRequestSentAt: null,
-          OR: [
-            // Свои заказы: отсчёт от отправки клиенту.
-            {
-              isMarketplacePrint: false,
-              status: { in: REVIEW_REMINDER_STATUSES },
-              deliveryMethod: EnumDeliveryMethod.PICKUP,
-              sentAt: { lte: pickupCutoff },
-            },
-            {
-              isMarketplacePrint: false,
-              status: { in: REVIEW_REMINDER_STATUSES },
-              deliveryMethod: { not: EnumDeliveryMethod.PICKUP },
-              sentAt: { lte: cutoff },
-            },
-            /*
-             * Заказ с площадки: как только она сказала «Доставлен».
-             *
-             * Отдельная ветка, потому что у него SENT означает «передан
-             * в производство». По общему правилу просьба уходила бы через
-             * 3,5 дня после передачи в печать — человеку, который ещё
-             * ничего не получил.
-             *
-             * Срока ожидания здесь нет намеренно: ждать уже нечего, товар
-             * у человека в руках. Дату выкупа ставит сверка с Ozon, и она
-             * же ограничивает поток — отметка появляется раз.
-             */
-            { isMarketplacePrint: true, marketplaceDeliveredAt: { not: null } },
-            // Своё отправление Ozon: клиент забрал — спрашиваем сразу.
-            { isMarketplacePrint: false, pickedUpAt: { not: null } },
-          ],
+          // Покупателю площадки без Telegram написать некуда: чат Ozon
+          // первым не открывается, и напоминание было бы пустым звоном.
+          NOT: { isMarketplacePrint: true, clientTelegram: null },
+          // Клиент заказ получил — или пора узнать у владельца, получил ли.
+          // Кого и когда — правила review-reminder-rules.
+          OR: [...receivedOrdersWhere(now), receiptCheckWhere(now)],
         },
         orderBy: { sentAt: 'asc' },
-        take: REVIEW_REMINDER_LIMIT,
+        take: 200,
         select: {
           id: true,
           numberOrder: true,
@@ -381,7 +350,10 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
           clientReviewLeft: true,
           reviewReminderNotifiedAt: true,
           pickedUpAt: true,
+          closedAt: true,
           ozonShipment: { select: { status: true } },
+          tshirtItems: { select: { marketplaceArticle: true } },
+          marketplaceTracking: { select: { products: true } },
         },
       });
 
@@ -393,6 +365,7 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
        * одного клиента снова звали владельца писать «оставьте отзыв».
        */
       const asked = await this.audience.askedIdentities();
+      let notified = 0;
       for (const order of skipAlreadyAsked(orders, asked)) {
         /*
          * Просьба уйдёт клиенту сама — владельца пока не трогаем.
@@ -403,25 +376,10 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
          * молчит дольше выдержки, заказ попадёт сюда следующим проходом
          * вместе с причиной.
          */
-        // Своё отправление Ozon ещё не забрали — просить рано, даже если
-        // по старому правилу (3,5 дня от отправки) срок вышел.
-        if (
-          !isReviewReminderEligible({
-            productCategory: order.productCategory,
-            status: order.status,
-            deliveryMethod: order.deliveryMethod,
-            clientReviewLeft: order.clientReviewLeft,
-            reviewReminderNotifiedAt: order.reviewReminderNotifiedAt,
-            sentAt: order.sentAt,
-            isMarketplacePrint: order.isMarketplacePrint,
-            marketplaceDeliveredAt: order.marketplaceDeliveredAt,
-            pickedUpAt: order.pickedUpAt,
-            ozonShipment: order.ozonShipment,
-          })
-        ) {
-          continue;
-        }
-        if (waitsForAutoReview(order)) continue;
+        const received = isReviewReminderEligible(order, now);
+        if (!received && !isReceiptCheckDue(order, now)) continue;
+        if (waitsForAutoReview(order, now)) continue;
+        if (notified >= REVIEW_REMINDER_LIMIT) break;
         // Кнопка: оператор нажимает после отправки запроса отзыва клиенту —
         // вебхук (telegram-webhook.controller) ставит отметку в CRM.
         const replyMarkup = {
@@ -435,10 +393,15 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
           ],
         };
         const ok = await this.telegram.sendReviewReminder(
-          this.buildGroupNotification(order),
+          this.buildGroupNotification({
+            ...order,
+            receivedAt: clientReceivedAt(order),
+            receiptUnknown: !received,
+          }),
           replyMarkup,
         );
         if (!ok) continue;
+        notified += 1;
 
         await this.prisma.orderPhoto.update({
           where: { id: order.id },
@@ -446,10 +409,8 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
         });
       }
 
-      if (orders.length > 0) {
-        this.logger.log(
-          `Review reminder notifications processed: ${orders.length}`,
-        );
+      if (notified > 0) {
+        this.logger.log(`Review reminder notifications sent: ${notified}`);
       }
     } finally {
       this.running = false;
@@ -480,18 +441,27 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
     clientTelegram?: string | null;
     /** Почему просьба не ушла клиенту сама. Пусто — не пробовали. */
     reviewRequestStatus?: string | null;
+    isMarketplacePrint?: boolean | null;
+    marketplaceTracking?: { products: unknown } | null;
+    /** Когда клиент получил заказ. */
+    receivedAt?: Date | null;
+    /** Доставка без отслеживания: получил ли клиент, CRM не знает. */
+    receiptUnknown?: boolean;
   }): string {
     const platform =
       order.communicationPlatform === EnumCommunication.AVITO
         ? 'Авито'
         : order.communicationPlatform;
     const chat = customerChat(order);
+    const products = parseProducts(order.marketplaceTracking?.products);
     const customerText = escapeHtml(
-      buildReviewRequestText(
-        order.productCategory,
-        order.sourceOrder,
-        order.urlCommunication,
-      ),
+      order.isMarketplacePrint && products.length
+        ? buildMarketplaceReviewText(products)
+        : buildReviewRequestText(
+            order.productCategory,
+            order.sourceOrder,
+            order.urlCommunication,
+          ),
     );
 
     /*
@@ -504,7 +474,9 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
      */
     const when = order.marketplaceDeliveredAt
       ? `Выкуплен: ${formatRuDateTime(order.marketplaceDeliveredAt)}`
-      : `Отправлен: ${order.sentAt ? formatRuDateTime(order.sentAt) : 'не указано'}`;
+      : order.receivedAt
+        ? `Клиент получил: ${formatRuDateTime(order.receivedAt)}`
+        : `Отправлен: ${order.sentAt ? formatRuDateTime(order.sentAt) : 'не указано'}`;
 
     /*
      * Ссылка на диалог — либо настоящая, либо её нет.
@@ -527,8 +499,18 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
     const autoFailure = AUTO_FAILURE_REASONS[order.reviewRequestStatus ?? ''];
 
     return [
-      '⭐ <b>Пора попросить отзыв</b>',
+      order.receiptUnknown
+        ? '⭐ <b>Проверьте, получил ли клиент заказ, и попросите отзыв</b>'
+        : '⭐ <b>Пора попросить отзыв</b>',
       '',
+      // Эту доставку CRM не отслеживает (холст везёт подрядчик, Яндекс):
+      // спросить «как вам?» у того, кто ещё ждёт, хуже, чем не спросить.
+      ...(order.receiptUnknown
+        ? [
+            '⚠️ За этой доставкой CRM не следит. Сначала убедитесь, что заказ у клиента.',
+            '',
+          ]
+        : []),
       `Заказ: <code>${escapeHtml(order.numberOrder)}</code>`,
       `Категория: <b>${escapeHtml(categoryLabel(order.productCategory))}</b>`,
       escapeHtml(when),

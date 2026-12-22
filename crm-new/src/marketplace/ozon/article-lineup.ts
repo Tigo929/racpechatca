@@ -107,3 +107,32 @@ export function printLocationByArticle(
 ): 'FRONT' | 'BACK' {
   return matchesLineup(offerId, BACK_PRINT_ARTICLE_PREFIXES) ? 'BACK' : 'FRONT';
 }
+
+/**
+ * Линейка заказной футболки: у «Глаз», «Папы» и кастома свои карточки
+ * товара, и отзыв просим на той, которую человек купил (23.12.2026).
+ */
+export type MarketplaceLine = 'eyes' | 'papa' | 'custom' | 'other';
+
+const LINE_BY_PREFIX: readonly [string, MarketplaceLine][] = [
+  ['eyes-', 'eyes'],
+  ['papa-', 'papa'],
+  ['custom', 'custom'],
+];
+
+export function marketplaceLine(
+  offerId: string | null | undefined,
+): MarketplaceLine {
+  return (
+    LINE_BY_PREFIX.find(([prefix]) => matchesLineup(offerId, [prefix]))?.[1] ??
+    'other'
+  );
+}
+
+/** Как назвать футболку покупателю — в именительном падеже. */
+export const MARKETPLACE_LINE_TITLE: Record<MarketplaceLine, string> = {
+  eyes: 'футболка с глазами',
+  papa: 'футболка «Папа»',
+  custom: 'футболка с вашим принтом',
+  other: 'футболка',
+};

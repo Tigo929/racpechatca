@@ -1,5 +1,10 @@
 import { buildReviewRequestText } from './review-reminder.service';
-import { isReviewReminderEligible } from './review-reminder-rules';
+import {
+  clientReceivedAt,
+  isClientQuietTime,
+  isReceiptCheckDue,
+  isReviewReminderEligible,
+} from './review-reminder-rules';
 
 describe('review reminder message', () => {
   it('uses a clean Avito review link and promises the gift', () => {
@@ -21,22 +26,89 @@ describe('review reminder eligibility', () => {
   const now = new Date('2026-07-09T00:00:00.000Z');
   const oldSentAt = new Date(now.getTime() - 85 * 60 * 60 * 1000);
 
-  it('accepts sent and paid delivery orders after the 84 hour delay', () => {
-    for (const status of ['SENT', 'PAID'] as const) {
+  /*
+   * Декабрь 2026: десять человек получили «как вам футболка?» раньше самой
+   * футболки. «Отправлен» у футболки и холста — передан в производство, а
+   * правило читало его как «отдан клиенту».
+   */
+  it.each(['TSHIRT', 'CANVAS'] as const)(
+    '%s в производстве — не просим, сколько бы дней ни прошло',
+    (productCategory) => {
+      for (const deliveryMethod of [
+        'PICKUP',
+        'OZON_PVZ',
+        'YANDEX_PVZ',
+        'PRODUCTION_MSK',
+      ] as const) {
+        const order = {
+          productCategory,
+          status: 'SENT',
+          deliveryMethod,
+          clientReviewLeft: false,
+          reviewReminderNotifiedAt: null,
+          sentAt: new Date(now.getTime() - 20 * 24 * 60 * 60 * 1000),
+          closedAt: null,
+        } as const;
+        expect(clientReceivedAt(order)).toBeNull();
+        expect(isReviewReminderEligible(order, now)).toBe(false);
+        expect(isReceiptCheckDue(order, now)).toBe(false);
+      }
+    },
+  );
+
+  it('футболка и холст самовывозом — через сутки после выдачи («Оплачен»)', () => {
+    for (const productCategory of ['TSHIRT', 'CANVAS'] as const) {
+      const order = {
+        productCategory,
+        status: 'PAID',
+        deliveryMethod: 'PICKUP',
+        clientReviewLeft: false,
+        reviewReminderNotifiedAt: null,
+        // Отправлена в производство давно, а выдана только что.
+        sentAt: oldSentAt,
+      } as const;
+      const hour = 60 * 60 * 1000;
       expect(
         isReviewReminderEligible(
-          {
-            productCategory: 'TSHIRT',
-            status,
-            deliveryMethod: 'YANDEX_PVZ',
-            clientReviewLeft: false,
-            reviewReminderNotifiedAt: null,
-            sentAt: oldSentAt,
-          },
+          { ...order, closedAt: new Date(now.getTime() - 23 * hour) },
+          now,
+        ),
+      ).toBe(false);
+      expect(
+        isReviewReminderEligible(
+          { ...order, closedAt: new Date(now.getTime() - 25 * hour) },
           now,
         ),
       ).toBe(true);
     }
+  });
+
+  it('доставка без отслеживания: клиенту не пишем, владельца спросим через неделю', () => {
+    const day = 24 * 60 * 60 * 1000;
+    const order = {
+      productCategory: 'PHOTO',
+      status: 'SENT',
+      deliveryMethod: 'YANDEX_PVZ',
+      clientReviewLeft: false,
+      reviewReminderNotifiedAt: null,
+    } as const;
+    const week = { ...order, sentAt: new Date(now.getTime() - 8 * day) };
+    expect(isReviewReminderEligible(week, now)).toBe(false);
+    expect(isReceiptCheckDue(week, now)).toBe(true);
+    expect(
+      isReceiptCheckDue(
+        { ...order, sentAt: new Date(now.getTime() - 6 * day) },
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it('ночью клиентам не пишем: с 22 до 9 по Москве', () => {
+    expect(isClientQuietTime(new Date('2026-12-23T18:59:00Z'))).toBe(false);
+    expect(isClientQuietTime(new Date('2026-12-23T19:00:00Z'))).toBe(true);
+    expect(isClientQuietTime(new Date('2026-12-23T23:00:00Z'))).toBe(true);
+    expect(isClientQuietTime(new Date('2026-12-24T05:59:00Z'))).toBe(true);
+    expect(isClientQuietTime(new Date('2026-12-24T06:00:00Z'))).toBe(false);
   });
 
   it('reminds pickup orders already after 24 hours', () => {
@@ -70,22 +142,6 @@ describe('review reminder eligibility', () => {
     ).toBe(false);
   });
 
-  it('keeps the 84 hour delay for delivery orders', () => {
-    expect(
-      isReviewReminderEligible(
-        {
-          productCategory: 'PHOTO',
-          status: 'PAID',
-          deliveryMethod: 'YANDEX_PVZ',
-          clientReviewLeft: false,
-          reviewReminderNotifiedAt: null,
-          sentAt: new Date(now.getTime() - 83 * 60 * 60 * 1000),
-        },
-        now,
-      ),
-    ).toBe(false);
-  });
-
   it('заказ с площадки ждёт выкупа, а не срока', () => {
     /*
      * Раньше здесь стоял таймер: пять дней от «Отгружен». Заказ CRM
@@ -111,10 +167,17 @@ describe('review reminder eligibility', () => {
       ),
     ).toBe(false);
 
-    // Выкупил — спрашиваем сразу, ждать больше нечего.
+    // Забрал — ждём полчаса, чтобы человек успел посмотреть на вещь.
+    const minutesAgo = (n: number) => new Date(now.getTime() - n * 60_000);
     expect(
       isReviewReminderEligible(
-        { ...marketplace, marketplaceDeliveredAt: now },
+        { ...marketplace, marketplaceDeliveredAt: minutesAgo(29) },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isReviewReminderEligible(
+        { ...marketplace, marketplaceDeliveredAt: minutesAgo(30) },
         now,
       ),
     ).toBe(true);
@@ -137,7 +200,7 @@ describe('review reminder eligibility', () => {
             reviewReminderNotifiedAt: null,
             sentAt: oldSentAt,
             isMarketplacePrint: true,
-            marketplaceDeliveredAt: now,
+            marketplaceDeliveredAt: oldSentAt,
           },
           now,
         ),
@@ -153,7 +216,7 @@ describe('review reminder eligibility', () => {
       deliveryMethod: 'YANDEX_PVZ',
       sentAt: oldSentAt,
       isMarketplacePrint: true,
-      marketplaceDeliveredAt: now,
+      marketplaceDeliveredAt: oldSentAt,
     } as const;
 
     expect(

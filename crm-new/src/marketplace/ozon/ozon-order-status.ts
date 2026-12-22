@@ -8,11 +8,7 @@
  */
 
 export type OzonOrderGroup =
-  | 'to_ship'
-  | 'in_transit'
-  | 'delivered'
-  | 'problem'
-  | 'cancelled';
+  'to_ship' | 'in_transit' | 'delivered' | 'problem' | 'cancelled';
 
 /**
  * Сырой статус → группа. Список статусов взят из документации Ozon и сверен
@@ -61,7 +57,12 @@ export const STATUS_LABELS: Record<string, string> = {
   cancelled: 'Отменён',
 };
 
-export function statusLabel(status: string): string {
+export function statusLabel(status: string, substatus?: string | null): string {
+  // У Ozon это тот же «delivering», но для человека — совсем другое дело:
+  // посылка уже не едет, а ждёт покупателя.
+  if (status === 'delivering' && substatus === 'posting_in_pickup_point') {
+    return 'В пункте выдачи';
+  }
   return STATUS_LABELS[status] ?? status;
 }
 

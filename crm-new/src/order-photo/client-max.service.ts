@@ -323,6 +323,7 @@ export class ClientMaxService {
         deliveryMethod: true,
         sourceOrder: true,
         sentAt: true,
+        closedAt: true,
         clientReviewLeft: true,
         isMarketplacePrint: true,
         marketplaceDeliveredAt: true,

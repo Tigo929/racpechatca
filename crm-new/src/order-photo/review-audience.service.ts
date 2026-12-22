@@ -41,6 +41,8 @@ export class ReviewAudienceService {
         recipientPhone: true,
         clientReviewLeft: true,
         reviewRequestSentAt: true,
+        isMarketplacePrint: true,
+        tshirtItems: { select: { marketplaceArticle: true } },
       },
     });
     return alreadyAskedIdentities(rows);

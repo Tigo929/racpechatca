@@ -1,14 +1,42 @@
+import type { Prisma } from 'src/generated/prisma/client';
 import {
   EnumDeliveryMethod,
   EnumProductCategory,
   EnumStatus,
 } from 'src/generated/prisma/enums';
 
-/** Доставка (ПВЗ и т.п.): просим отзыв через 3,5 дня после отправки. */
-export const REVIEW_REMINDER_DELAY_MS = 84 * 60 * 60 * 1000; // 3.5 days
+/**
+ * Когда у клиента уместно просить отзыв.
+ *
+ * Правило одно на три категории и на все каналы (Telegram сам, MAX по
+ * команде владельца, напоминание владельцу): просим, только когда ЗНАЕМ,
+ * что заказ у человека в руках (23.12.2026, решение владельца).
+ *
+ * До этого отсчёт шёл от даты «Отправлен». У фотографий это и правда
+ * «отдали клиенту», а у футболок и холстов — «передали в производство».
+ * Холстам исключение сделали, футболкам забыли, и в декабре десять человек
+ * получили «как вам футболка?» раньше самой футболки. Поэтому теперь ни
+ * одной категории не верим на слово по статусу — см. clientReceivedAt.
+ */
 
-/** Самовывоз: клиент получил заказ сразу — просим отзыв уже на следующий день. */
-export const REVIEW_REMINDER_PICKUP_DELAY_MS = 24 * 60 * 60 * 1000; // 1 day
+/** Самовывоз: клиент забрал сам — просим отзыв на следующий день. */
+export const REVIEW_REMINDER_PICKUP_DELAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Пауза после «клиент забрал посылку»: человек сначала посмотрит на вещь, а
+ * просьба в ту же минуту выглядит как автомат (просьба владельца 26.11).
+ */
+export const REVIEW_AFTER_PICKUP_MS = 30 * 60 * 1000;
+
+/**
+ * Доставка, за которой мы не следим (холст везёт подрядчик, Яндекс ПВЗ):
+ * через столько дней напоминаем ВЛАДЕЛЬЦУ проверить и попросить отзыв.
+ * Клиенту в этом случае сами не пишем никогда.
+ */
+export const REVIEW_UNKNOWN_RECEIPT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Старше этого просить уже не о чем — ни клиента, ни владельца. */
+export const REVIEW_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 export const REVIEW_REMINDER_CATEGORIES: EnumProductCategory[] = [
   EnumProductCategory.PHOTO,
@@ -16,9 +44,13 @@ export const REVIEW_REMINDER_CATEGORIES: EnumProductCategory[] = [
   EnumProductCategory.CANVAS,
 ];
 
-export const REVIEW_REMINDER_STATUSES: EnumStatus[] = [
-  EnumStatus.SENT,
-  EnumStatus.PAID,
+/** Фото: «Отправлен»/«Выдан клиенту» и закрытый после него «Оплачен». */
+const PHOTO_HANDED_STATUSES: EnumStatus[] = [EnumStatus.SENT, EnumStatus.PAID];
+
+/** Их печатает подрядчик, и SENT у них — «в производстве», а не «у клиента». */
+const EXTERNAL_CATEGORIES: EnumProductCategory[] = [
+  EnumProductCategory.TSHIRT,
+  EnumProductCategory.CANVAS,
 ];
 
 /**
@@ -29,23 +61,38 @@ export const REVIEW_REMINDER_STATUSES: EnumStatus[] = [
  * контейнер, Telegram ограничил частоту. Если молча ждать его вечно,
  * просьба не уйдёт вообще, и мы даже не узнаем — поэтому через этот срок
  * заказ попадает в обычное напоминание владельцу, и тот пишет руками.
+ *
+ * Срок больше ночной тишины (isClientQuietTime): забрали вечером, просьба
+ * ждёт утра — звать из-за этого владельца среди ночи незачем.
  */
-export const REVIEW_AUTOSEND_GRACE_MS = 6 * 60 * 60 * 1000;
+export const REVIEW_AUTOSEND_GRACE_MS = 14 * 60 * 60 * 1000;
 
 /**
- * Доставка, за которой мы следим сами (отправление Ozon Доставки): просим
- * отзыв, когда служба сказала «клиент забрал», а не через 3,5 дня после
- * отправки — посылка может ехать неделю. Не сказала — спросим через 14 дней.
+ * Ночью клиентам не пишем: просьбы уходили и в четыре утра по Москве.
+ * Пункты выдачи работают до 21–22, поэтому вечером держимся до 22.
  */
-export const REVIEW_TRACKED_FALLBACK_MS = 14 * 24 * 60 * 60 * 1000;
+export function isClientQuietTime(now = new Date()): boolean {
+  const hour = (now.getUTCHours() + 3) % 24;
+  return hour < 9 || hour >= 22;
+}
 
-/**
- * Пауза после «клиент забрал»: человек сначала посмотрит фотографии, а
- * просьба в ту же минуту выглядит как автомат (просьба владельца 26.11).
- */
-export const REVIEW_AFTER_PICKUP_MS = 30 * 60 * 1000;
+/** То, по чему понимаем, получил ли клиент заказ. */
+export interface ReceiptFacts {
+  productCategory: EnumProductCategory;
+  status: EnumStatus;
+  deliveryMethod: EnumDeliveryMethod;
+  sentAt: Date | null;
+  /** Когда заказ закрыли («Оплачен»). У футболок и холстов это выдача. */
+  closedAt?: Date | null;
+  /** Заказ с площадки: о получении говорит только она. */
+  isMarketplacePrint?: boolean | null;
+  marketplaceDeliveredAt?: Date | null;
+  /** Клиент забрал посылку Ozon Доставки (наше отправление). */
+  pickedUpAt?: Date | null;
+  ozonShipment?: { status: string } | null;
+}
 
-/** Отправление отслеживается — ждём «забрал» от службы доставки. */
+/** Отправление отслеживается — о получении говорит служба доставки. */
 export function isTrackedDelivery(order: {
   ozonShipment?: { status: string } | null;
 }): boolean {
@@ -53,23 +100,65 @@ export function isTrackedDelivery(order: {
   return Boolean(s) && s !== 'CANCELLED' && s !== 'ERROR';
 }
 
+function isExternal(category: EnumProductCategory): boolean {
+  return EXTERNAL_CATEGORIES.includes(category);
+}
+
+/** Заказ отдан из рук: фото — «Отправлен», футболка и холст — закрыт. */
+function handedOverAt(order: ReceiptFacts): Date | null {
+  if (isExternal(order.productCategory)) {
+    return order.status === EnumStatus.PAID ? (order.closedAt ?? null) : null;
+  }
+  return PHOTO_HANDED_STATUSES.includes(order.status) ? order.sentAt : null;
+}
+
 /**
- * С какого момента уместно просить отзыв.
+ * Когда клиент получил заказ. null — не знаем, и тогда не просим.
  *
- * У заказа с площадки это выкуп, у своего — наша отправка. Одна функция
- * на оба пути: по этой же дате считается и ожидание автоматики, и
- * «пора звать человека».
+ * • Площадка (Ozon) — когда она сказала, что покупатель забрал посылку.
+ * • Наша посылка Ozon — когда Ozon сказал «забрал». Едет, лежит в пункте,
+ *   возвращается — всё это «ещё не получил», сколько бы дней ни прошло.
+ * • Самовывоз — когда отдали: фото «Выдан клиенту», футболка и холст
+ *   «Оплачен» (это последний шаг, он ставится при выдаче).
+ * • Остальное (холст везёт подрядчик, Яндекс, посылку ещё не создали) —
+ *   не знаем.
  */
-export function reviewDueAt(order: {
-  isMarketplacePrint?: boolean | null;
-  marketplaceDeliveredAt?: Date | null;
-  sentAt: Date | null;
-  pickedUpAt?: Date | null;
-  ozonShipment?: { status: string } | null;
-}): Date | null {
+export function clientReceivedAt(order: ReceiptFacts): Date | null {
   if (order.isMarketplacePrint) return order.marketplaceDeliveredAt ?? null;
-  if (isTrackedDelivery(order)) return order.pickedUpAt ?? null;
-  return order.sentAt ?? null;
+  // Забрал — факт, даже если отправление потом перевели в другой статус.
+  if (order.pickedUpAt) return order.pickedUpAt;
+  if (isTrackedDelivery(order)) return null;
+  if (order.deliveryMethod !== EnumDeliveryMethod.PICKUP) return null;
+  return handedOverAt(order);
+}
+
+/**
+ * С какого момента просьба уместна: получение плюс пауза. По этой же дате
+ * считается и ожидание автоматики, и «пора звать человека».
+ */
+export function reviewDueAt(order: ReceiptFacts): Date | null {
+  const received = clientReceivedAt(order);
+  if (!received) return null;
+  const byCourierService = order.isMarketplacePrint || order.pickedUpAt;
+  return new Date(
+    received.getTime() +
+      (byCourierService
+        ? REVIEW_AFTER_PICKUP_MS
+        : REVIEW_REMINDER_PICKUP_DELAY_MS),
+  );
+}
+
+/**
+ * Отдали в доставку, за которой не следим: получил ли человек заказ —
+ * неизвестно. Возвращает дату, с которой пора попросить владельца
+ * проверить. null — либо получение известно, либо напоминать не о чем.
+ */
+export function receiptCheckDueAt(order: ReceiptFacts): Date | null {
+  if (order.isMarketplacePrint || order.pickedUpAt) return null;
+  if (isTrackedDelivery(order)) return null;
+  if (order.deliveryMethod === EnumDeliveryMethod.PICKUP) return null;
+  const handed = handedOverAt(order);
+  return handed ? new Date(handed.getTime() + REVIEW_UNKNOWN_RECEIPT_MS) : null;
 }
 
 /**
@@ -80,14 +169,11 @@ export function reviewDueAt(order: {
  * сообщение дважды.
  */
 export function waitsForAutoReview(
-  order: {
+  order: ReceiptFacts & {
     clientTelegram?: string | null;
     communicationPlatform?: string | null;
     urlCommunication?: string | null;
     reviewRequestStatus?: string | null;
-    isMarketplacePrint?: boolean | null;
-    marketplaceDeliveredAt?: Date | null;
-    sentAt: Date | null;
   },
   now = new Date(),
 ): boolean {
@@ -120,106 +206,102 @@ export const REVIEW_AUTOSEND_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** Пора просить, и с этого момента прошло не больше REVIEW_AUTOSEND_FRESH_MS. */
 export function isFreshForAutoReview(
-  order: {
-    isMarketplacePrint?: boolean | null;
-    marketplaceDeliveredAt?: Date | null;
-    sentAt: Date | null;
-    pickedUpAt?: Date | null;
-    ozonShipment?: { status: string } | null;
-    deliveryMethod: EnumDeliveryMethod;
-  },
+  order: ReceiptFacts,
   now = new Date(),
 ): boolean {
-  const event = reviewDueAt(order);
-  if (!event) return false;
-  const waits =
-    order.isMarketplacePrint || isTrackedDelivery(order)
-      ? 0
-      : reviewReminderDelayMs(order.deliveryMethod);
-  return event.getTime() + waits >= now.getTime() - REVIEW_AUTOSEND_FRESH_MS;
+  const due = reviewDueAt(order);
+  if (!due) return false;
+  return due.getTime() >= now.getTime() - REVIEW_AUTOSEND_FRESH_MS;
 }
 
-export function reviewReminderDelayMs(
-  deliveryMethod: EnumDeliveryMethod,
-): number {
-  return deliveryMethod === EnumDeliveryMethod.PICKUP
-    ? REVIEW_REMINDER_PICKUP_DELAY_MS
-    : REVIEW_REMINDER_DELAY_MS;
+/** Просили ли уже и просим ли вообще такую категорию. */
+function isStillToAsk(order: {
+  productCategory: EnumProductCategory;
+  clientReviewLeft: boolean;
+  reviewReminderNotifiedAt: Date | null;
+}): boolean {
+  return (
+    REVIEW_REMINDER_CATEGORIES.includes(order.productCategory) &&
+    !order.clientReviewLeft &&
+    !order.reviewReminderNotifiedAt
+  );
 }
 
+/** Клиент получил заказ, пауза прошла — можно просить отзыв. */
 export function isReviewReminderEligible(
-  order: {
-    productCategory: EnumProductCategory;
-    status: EnumStatus;
-    deliveryMethod: EnumDeliveryMethod;
+  order: ReceiptFacts & {
     clientReviewLeft: boolean;
     reviewReminderNotifiedAt: Date | null;
-    sentAt: Date | null;
-    /** Заказ с площадки: отсчёт не от нашей отправки, а от выкупа. */
-    isMarketplacePrint?: boolean | null;
-    /** Когда площадка сообщила, что покупатель забрал посылку. */
-    marketplaceDeliveredAt?: Date | null;
-    /** Клиент забрал посылку Ozon Доставки (наше отправление). */
-    pickedUpAt?: Date | null;
-    ozonShipment?: { status: string } | null;
   },
   now = new Date(),
 ): boolean {
-  if (!REVIEW_REMINDER_CATEGORIES.includes(order.productCategory)) return false;
-  if (order.clientReviewLeft) return false;
-  if (order.reviewReminderNotifiedAt) return false;
+  if (!isStillToAsk(order)) return false;
+  const due = reviewDueAt(order);
+  return Boolean(due && due <= now);
+}
 
-  // Своё отправление Ozon: просим, как только клиент забрал (25.11.2026,
-  // просьба владельца), а если отметки нет — через 14 дней от отправки.
-  if (!order.isMarketplacePrint && isTrackedDelivery(order)) {
-    if (order.pickedUpAt) {
-      return (
-        order.pickedUpAt.getTime() <= now.getTime() - REVIEW_AFTER_PICKUP_MS
-      );
-    }
-    return Boolean(
-      order.sentAt &&
-      order.sentAt <= new Date(now.getTime() - REVIEW_TRACKED_FALLBACK_MS),
-    );
-  }
+/** Получение неизвестно, но пора спросить владельца, дошёл ли заказ. */
+export function isReceiptCheckDue(
+  order: ReceiptFacts & {
+    clientReviewLeft: boolean;
+    reviewReminderNotifiedAt: Date | null;
+  },
+  now = new Date(),
+): boolean {
+  if (!isStillToAsk(order)) return false;
+  const due = receiptCheckDueAt(order);
+  return Boolean(due && due <= now);
+}
 
-  /*
-   * Заказ с площадки идёт своим путём, и общее правило к нему не подходит.
-   *
-   * У него SENT означает «передан в производство», а не «отдан клиенту»:
-   * по общему правилу просьба об отзыве уходила бы через 3,5 дня после
-   * передачи в печать — человеку, который ещё ничего не получил.
-   *
-   * До 03.11.2026 здесь стоял таймер: пять дней от «Отгружен». Он промахивался
-   * в обе стороны. Заказ закрывается, как только площадка взяла посылку, —
-   * дальше её могут везти два дня, а могут десять, и ещё столько же она лежит
-   * в пункте выдачи. Кого-то спрашивали «как вам футболка» до того, как он её
-   * забрал; кому-то писали через неделю после.
-   *
-   * Теперь ждём события, а не срока: площадка сама говорит «Доставлен» —
-   * покупатель забрал заказ. Эту дату ставит сверка с Ozon
-   * (OzonShippedCloseService), и спрашивать есть о чём ровно с неё.
-   *
-   * Цена решения: о выкупе мы узнаём только от площадки. Отозвали ключи
-   * кабинета — отметки не будет, и просьба не уйдёт вовсе. Это сознательный
-   * выбор: не спросить хуже, чем спросить не вовремя, но ненамного — а вот
-   * «как вам товар» человеку без товара стоит доверия.
-   */
-  if (order.isMarketplacePrint) {
-    return Boolean(order.marketplaceDeliveredAt);
-  }
+/**
+ * То же правило условием для базы — чтобы в выборку не попадали заказы,
+ * просить по которым рано. Раньше их отсеивал только код: двадцать «ещё
+ * рано» занимали всю выборку, и до тех, кому пора, очередь не доходила.
+ * Окончательно решает код (isReviewReminderEligible), здесь — грубое сито.
+ */
+export function receivedOrdersWhere(
+  now = new Date(),
+): Prisma.OrderPhotoWhereInput[] {
+  const since = { gte: new Date(now.getTime() - REVIEW_MAX_AGE_MS) };
+  return [
+    { isMarketplacePrint: true, marketplaceDeliveredAt: since },
+    { isMarketplacePrint: false, pickedUpAt: since },
+    {
+      isMarketplacePrint: false,
+      deliveryMethod: EnumDeliveryMethod.PICKUP,
+      OR: handedOverWhere(since),
+    },
+  ];
+}
 
-  if (!REVIEW_REMINDER_STATUSES.includes(order.status)) return false;
-  // У холстов SENT = передали подрядчику, а не клиенту. Просим отзыв только
-  // после закрытия заказа.
-  if (
-    order.productCategory === EnumProductCategory.CANVAS &&
-    order.status === EnumStatus.SENT
-  ) {
-    return false;
-  }
-  if (!order.sentAt) return false;
+/** Заказы, о получении которых владельцу пора узнать самому. */
+export function receiptCheckWhere(
+  now = new Date(),
+): Prisma.OrderPhotoWhereInput {
+  return {
+    isMarketplacePrint: false,
+    pickedUpAt: null,
+    deliveryMethod: { not: EnumDeliveryMethod.PICKUP },
+    OR: handedOverWhere({
+      gte: new Date(now.getTime() - REVIEW_MAX_AGE_MS),
+      lte: new Date(now.getTime() - REVIEW_UNKNOWN_RECEIPT_MS),
+    }),
+  };
+}
 
-  const delay = reviewReminderDelayMs(order.deliveryMethod);
-  return order.sentAt <= new Date(now.getTime() - delay);
+function handedOverWhere(
+  at: Prisma.DateTimeNullableFilter,
+): Prisma.OrderPhotoWhereInput[] {
+  return [
+    {
+      productCategory: EnumProductCategory.PHOTO,
+      status: { in: PHOTO_HANDED_STATUSES },
+      sentAt: at,
+    },
+    {
+      productCategory: { in: EXTERNAL_CATEGORIES },
+      status: EnumStatus.PAID,
+      closedAt: at,
+    },
+  ];
 }
