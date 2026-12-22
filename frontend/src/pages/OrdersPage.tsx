@@ -360,7 +360,7 @@ export function OrdersPage({ section }: Props) {
             type="search"
             value={searchInput}
             onChange={e => setSearchInput(e.target.value)}
-            placeholder="Поиск по номеру заказа, контакту или заметке…"
+            placeholder="Последние 3 цифры номера, контакт или заметка…"
             className="w-full pl-9 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-shadow"
             style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}
           />

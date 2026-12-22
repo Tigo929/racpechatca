@@ -1,5 +1,11 @@
 import { fillDeliveryFromHistory } from './delivery-memory';
 import { categoryFilterWhere } from './category-filters';
+import {
+  broadSearchWhere,
+  compareFound,
+  numberTailWhere,
+  orderNumberTail,
+} from './order-search';
 import { CANVAS_STAGE_STATUSES } from './canvas-flow';
 import { askedByStatus, halfOf } from './prepayment';
 import { fulfillmentError } from './fulfillment';
@@ -1213,16 +1219,38 @@ export class OrderPhotoService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    const where = this.buildOrdersWhere(query, currentUserId, currentUserRole, {
-      applyListStatusDefaults: true,
-    });
+    const where = await this.resolveOrdersWhere(
+      query,
+      currentUserId,
+      currentUserRole,
+      { applyListStatusDefaults: true },
+    );
+
+    // Поиск без выбранной сортировки: заказы в работе сверху, закрытые под
+    // ними. Порядок считаем по всему найденному, а не по одной странице.
+    const foundIds =
+      query.search?.trim() && !query.sort
+        ? (
+            await this.prisma.orderPhoto.findMany({
+              where,
+              select: { id: true, status: true, createdAt: true },
+            })
+          )
+            .sort(compareFound)
+            .slice((page - 1) * limit, page * limit)
+            .map((order) => order.id)
+        : null;
 
     const [orders, count] = await this.prisma.$transaction([
       this.prisma.orderPhoto.findMany({
-        where,
-        take: limit,
-        skip: (page - 1) * limit,
-        orderBy: buildOrdersOrderBy(query.sort, query.dir),
+        where: foundIds ? { ...where, id: { in: foundIds } } : where,
+        ...(foundIds
+          ? {}
+          : {
+              take: limit,
+              skip: (page - 1) * limit,
+              orderBy: buildOrdersOrderBy(query.sort, query.dir),
+            }),
         include: {
           items: true,
           tshirtItems: true,
@@ -1259,7 +1287,9 @@ export class OrderPhotoService {
       }),
     ]);
     return {
-      data: orders,
+      data: foundIds
+        ? orders.sort((a, b) => foundIds.indexOf(a.id) - foundIds.indexOf(b.id))
+        : orders,
       meta: {
         page,
         limit,
@@ -1274,13 +1304,13 @@ export class OrderPhotoService {
     currentUserId: string,
     currentUserRole: string,
   ) {
-    const contextWhere = this.buildOrdersWhere(
+    const contextWhere = await this.resolveOrdersWhere(
       query,
       currentUserId,
       currentUserRole,
       { applyListStatusDefaults: false },
     );
-    const listWhere = this.buildOrdersWhere(
+    const listWhere = await this.resolveOrdersWhere(
       query,
       currentUserId,
       currentUserRole,
@@ -1504,11 +1534,42 @@ export class OrderPhotoService {
     ];
   }
 
-  private buildOrdersWhere(
+  /**
+   * Условие списка с учётом поиска по хвосту номера (order-search.ts):
+   * нашлись заказы с такими последними цифрами — только они, иначе обычный
+   * поиск.
+   */
+  private async resolveOrdersWhere(
     query: DtoAllOrdersforQuery,
     currentUserId: string,
     currentUserRole: string,
     options: { applyListStatusDefaults: boolean },
+  ): Promise<Prisma.OrderPhotoWhereInput> {
+    const numberTail = orderNumberTail(query.search);
+    if (numberTail) {
+      const byNumber = this.buildOrdersWhere(
+        query,
+        currentUserId,
+        currentUserRole,
+        { ...options, numberTail },
+      );
+      if ((await this.prisma.orderPhoto.count({ where: byNumber })) > 0) {
+        return byNumber;
+      }
+    }
+    return this.buildOrdersWhere(
+      query,
+      currentUserId,
+      currentUserRole,
+      options,
+    );
+  }
+
+  private buildOrdersWhere(
+    query: DtoAllOrdersforQuery,
+    currentUserId: string,
+    currentUserRole: string,
+    options: { applyListStatusDefaults: boolean; numberTail?: string },
   ): Prisma.OrderPhotoWhereInput {
     // Strip leading @ so "@username" matches "https://t.me/username".
     const searchTerm = query.search?.replace(/^@/, '').trim() || undefined;
@@ -1615,28 +1676,9 @@ export class OrderPhotoService {
         : {}),
       ...(searchTerm
         ? {
-            OR: [
-              { numberOrder: { contains: searchTerm, mode: 'insensitive' } },
-              // Заказ с площадки ищут её номером: именно он открыт в кабинете,
-              // когда заказ понадобился.
-              {
-                marketplaceOrderNumber: {
-                  contains: searchTerm,
-                  mode: 'insensitive',
-                },
-              },
-              {
-                urlCommunication: { contains: searchTerm, mode: 'insensitive' },
-              },
-              { note: { contains: searchTerm, mode: 'insensitive' } },
-              // Номер отправления Ozon — им подписан стикер на посылке.
-              {
-                marketplacePostingNumber: {
-                  contains: searchTerm,
-                  mode: 'insensitive',
-                },
-              },
-            ],
+            OR: options.numberTail
+              ? numberTailWhere(options.numberTail)
+              : broadSearchWhere(searchTerm),
           }
         : {}),
     };
