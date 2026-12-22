@@ -124,6 +124,15 @@ export class TelegramService {
     );
   }
 
+  /** Это общая беседа, а писать в неё владелец запретил. */
+  private isMutedGroup(chatId: string): boolean {
+    return (
+      !this.groupPostingEnabled &&
+      Boolean(this.groupChatId) &&
+      String(chatId) === this.groupChatId
+    );
+  }
+
   /**
    * Отправляет сообщение в произвольный чат (parse_mode=HTML).
    * threadId — id темы форум-супергруппы (message_thread_id); если чат не форум,
@@ -144,7 +153,7 @@ export class TelegramService {
       иначе сторожа (напоминания, план дня) пытались бы отправить его
       снова на каждом проходе.
     */
-    if (!this.groupPostingEnabled && this.groupChatId && String(chatId) === this.groupChatId) {
+    if (this.isMutedGroup(chatId)) {
       this.logger.log(`Беседа выключена (TELEGRAM_GROUP_ENABLED) — пропущено: ${text.slice(0, 60)}`);
       return true;
     }
@@ -391,11 +400,21 @@ export class TelegramService {
    * Напоминания об отзывах — в выделенный чат/тему (TELEGRAM_REVIEW_CHAT_ID
    * [+ TELEGRAM_REVIEW_THREAD_ID]). Если он не задан — в общую рабочую группу,
    * чтобы напоминания не пропали при отсутствии настройки.
+   *
+   * Беседа выключена — в личку владельцу. С 14 по 23.12.2026 они уходили
+   * в никуда: беседа молчала, а заказ помечался «напомнили», и четырнадцать
+   * просьб об отзыве потерялись.
    */
   async sendReviewReminder(
     text: string,
     replyMarkup?: unknown,
   ): Promise<boolean> {
+    if (
+      this.ownerChatId &&
+      this.isMutedGroup(this.reviewChatId || this.groupChatId)
+    ) {
+      return this.sendMessage(this.ownerChatId, text, undefined, replyMarkup);
+    }
     if (this.reviewChatId) {
       return this.sendMessage(
         this.reviewChatId,

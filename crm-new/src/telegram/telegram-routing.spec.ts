@@ -53,6 +53,32 @@ describe('адреса сообщений бота', () => {
     expect(sent[0].chatId).toBe('-100111');
   });
 
+  it('беседа выключена — напоминание об отзыве приходит владельцу лично', async () => {
+    // С 14 по 23.12.2026 они терялись: беседа молчит, а заказ отмечен.
+    const { instance, sent } = service({
+      ...BASE,
+      TELEGRAM_REVIEW_CHAT_ID: BASE.TELEGRAM_GROUP_CHAT_ID,
+      TELEGRAM_REVIEW_THREAD_ID: '5',
+      TELEGRAM_OWNER_CHAT_ID: '555',
+    });
+    await instance.sendReviewReminder('Пора попросить отзыв');
+    expect(sent).toEqual([
+      { chatId: '555', text: 'Пора попросить отзыв', threadId: undefined },
+    ]);
+  });
+
+  it('беседу вернули — напоминания снова в своей теме', async () => {
+    const { instance, sent } = service({
+      ...BASE,
+      TELEGRAM_GROUP_ENABLED: 'true',
+      TELEGRAM_REVIEW_CHAT_ID: BASE.TELEGRAM_GROUP_CHAT_ID,
+      TELEGRAM_REVIEW_THREAD_ID: '5',
+      TELEGRAM_OWNER_CHAT_ID: '555',
+    });
+    await instance.sendReviewReminder('Пора попросить отзыв');
+    expect(sent[0]).toMatchObject({ chatId: '-100111', threadId: '5' });
+  });
+
   it('задача Алексею уходит в его тему', async () => {
     const { instance, sent } = service({
       ...BASE,

@@ -12,6 +12,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from 'src/telegram/telegram.service';
 import {
   clientReceivedAt,
+  isClientQuietTime,
   isReceiptCheckDue,
   isReviewReminderEligible,
   receiptCheckWhere,
@@ -314,6 +315,8 @@ export class ReviewReminderService implements OnModuleInit, OnModuleDestroy {
     this.running = true;
     try {
       const now = new Date();
+      // Напоминание — про «напишите клиенту», а ночью клиентам не пишут.
+      if (isClientQuietTime(now)) return;
       const orders = await this.prisma.orderPhoto.findMany({
         where: {
           productCategory: { in: REVIEW_REMINDER_CATEGORIES },
