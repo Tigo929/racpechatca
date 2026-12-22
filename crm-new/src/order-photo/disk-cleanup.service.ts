@@ -5,6 +5,12 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import {
+  isDiskConfigured,
+  listDisk,
+  trashOnDisk,
+  type DiskItem,
+} from 'src/yandex-disk/yandex-disk';
 import { canCleanUp, cleanupRoots, orderNumberOfFolder } from './disk-cleanup';
 
 /**
@@ -23,19 +29,10 @@ import { canCleanUp, cleanupRoots, orderNumberOfFolder } from './disk-cleanup';
  * Нет токена или папок — уборка просто не включается.
  */
 
-const API = 'https://cloud-api.yandex.net/v1/disk';
-const TIMEOUT_MS = 20_000;
 const STARTUP_DELAY_MS = 60_000;
 const RUN_EVERY_MS = 5 * 60 * 1000;
-const PAGE = 500;
 /** Предохранитель: за проход не больше стольких папок. */
 const MAX_PER_RUN = 100;
-
-interface DiskItem {
-  name: string;
-  type: string;
-  created?: string;
-}
 
 export interface DiskCleanupResult {
   deleted: string[];
@@ -51,16 +48,12 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  private token(): string {
-    return (process.env.YANDEX_DISK_TOKEN ?? '').trim();
-  }
-
   private roots(): string[] {
     return cleanupRoots(process.env.YANDEX_DISK_CLEANUP_FOLDERS);
   }
 
   isConfigured(): boolean {
-    return Boolean(this.token()) && this.roots().length > 0;
+    return isDiskConfigured() && this.roots().length > 0;
   }
 
   onModuleInit(): void {
@@ -99,7 +92,7 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
     if (!this.isConfigured()) return result;
 
     for (const root of this.roots()) {
-      const folders = (await this.list(root)).filter((i) => i.type === 'dir');
+      const folders = (await listDisk(root)).filter((i) => i.type === 'dir');
       const byNumber = new Map<string, DiskItem[]>();
       for (const f of folders) {
         const number = orderNumberOfFolder(f.name);
@@ -129,7 +122,7 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
           if (result.deleted.length >= MAX_PER_RUN) return result;
           const path = `${root}/${name}`;
           try {
-            await this.remove(path);
+            await trashOnDisk(path);
           } catch (error) {
             this.logger.warn(`Папку ${path} убрать не вышло: ${String(error)}`);
             continue;
@@ -146,48 +139,6 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
       );
     }
     return result;
-  }
-
-  /** Содержимое папки на Диске, все страницы. */
-  private async list(root: string): Promise<DiskItem[]> {
-    const items: DiskItem[] = [];
-    for (let offset = 0; ; offset += PAGE) {
-      const url =
-        `${API}/resources?path=${encodeURIComponent(root)}` +
-        `&limit=${PAGE}&offset=${offset}` +
-        '&fields=_embedded.items.name,_embedded.items.type,' +
-        '_embedded.items.created,_embedded.total';
-      const res = await fetch(url, {
-        headers: this.headers(),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (res.status === 404) return items;
-      if (!res.ok) {
-        throw new Error(`Диск ответил ${res.status} на список ${root}`);
-      }
-      const body = (await res.json()) as {
-        _embedded?: { items?: DiskItem[]; total?: number };
-      };
-      const page = body._embedded?.items ?? [];
-      items.push(...page);
-      const total = body._embedded?.total ?? items.length;
-      if (page.length === 0 || items.length >= total) return items;
-    }
-  }
-
-  /** В Корзину Диска (permanently=false), не насовсем. */
-  private async remove(path: string): Promise<void> {
-    const res = await fetch(
-      `${API}/resources?path=${encodeURIComponent(path)}&permanently=false`,
-      {
-        method: 'DELETE',
-        headers: this.headers(),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      },
-    );
-    // 204 — удалено, 202 — Диск удаляет большую папку сам, 404 — уже нет.
-    if (res.status === 204 || res.status === 202 || res.status === 404) return;
-    throw new Error(`Диск ответил ${res.status}`);
   }
 
   private async noteRemoved(
@@ -210,9 +161,5 @@ export class DiskCleanupService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.logger.warn(`Отметку об уборке не записал: ${String(error)}`);
     }
-  }
-
-  private headers(): Record<string, string> {
-    return { Authorization: `OAuth ${this.token()}` };
   }
 }

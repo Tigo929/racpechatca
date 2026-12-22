@@ -5,6 +5,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { OrderPhotoService } from 'src/order-photo/order-photo.service';
 import type { TelegramService } from 'src/telegram/telegram.service';
+import type { CanvasFolderService } from './canvas-folder.service';
 import { DRAFT_TTL_MS, PrinterTaskService } from './printer-task.service';
 
 /** Ровно то, чем сервис пользуется в таблице PrinterTask. */
@@ -30,7 +31,11 @@ function setup(
   const prisma = {
     orderPhoto: {
       findUnique: jest.fn(() =>
-        Promise.resolve({ id: 'order-1', productCategory }),
+        Promise.resolve({
+          id: 'order-1',
+          numberOrder: '20261222-253',
+          productCategory,
+        }),
       ),
     },
     printerTask,
@@ -48,6 +53,11 @@ describe('PrinterTaskService.createDraft', () => {
     await fs.rm(upload, { recursive: true, force: true });
   });
 
+  const link = jest.fn((number: string) =>
+    Promise.resolve(`https://disk.yandex.ru/d/${number}`),
+  );
+  beforeEach(() => link.mockClear());
+
   function service(prisma: PrismaService) {
     const config = {
       get: (key: string) =>
@@ -61,6 +71,7 @@ describe('PrinterTaskService.createDraft', () => {
       prisma,
       {} as TelegramService,
       {} as OrderPhotoService,
+      { link } as unknown as CanvasFolderService,
       config,
     );
   }
@@ -95,8 +106,38 @@ describe('PrinterTaskService.createDraft', () => {
       fs.access(path.join(upload, 'printer-tasks', 'fresh', '001.jpg')),
     ).resolves.toBeUndefined();
     expect(printerTask.create).toHaveBeenCalledWith({
-      data: { orderId: 'order-1', recipient: 'daoartshop', text: 'Заказ 1' },
+      data: {
+        orderId: 'order-1',
+        recipient: 'daoartshop',
+        text: 'Заказ 1',
+        folderUrl: null,
+      },
     });
+    expect(link).not.toHaveBeenCalled();
+  });
+
+  it('ссылка на папку заказа дописывается в текст сама', async () => {
+    const { prisma, printerTask } = setup([]);
+    await service(prisma).createDraft('order-1', 'Заказ 1', undefined, true);
+    expect(link).toHaveBeenCalledWith('20261222-253');
+    const url = 'https://disk.yandex.ru/d/20261222-253';
+    expect(printerTask.create).toHaveBeenCalledWith({
+      data: {
+        orderId: 'order-1',
+        recipient: 'daoartshop',
+        text: `Заказ 1\n\nМакеты для печати (Яндекс Диск): ${url}`,
+        folderUrl: url,
+      },
+    });
+  });
+
+  it('папка не совпала с номером заказа — задания нет', async () => {
+    const { prisma, printerTask } = setup([]);
+    link.mockRejectedValueOnce(new Error('Папки «20261222-253» нет'));
+    await expect(
+      service(prisma).createDraft('order-1', 'Заказ 1', undefined, true),
+    ).rejects.toThrow('нет');
+    expect(printerTask.create).not.toHaveBeenCalled();
   });
 
   it('сбой уборки не мешает отправить новое задание', async () => {
@@ -123,13 +164,19 @@ describe('PrinterTaskService.createDraft', () => {
 });
 
 describe('PrinterTaskService: статус заказа', () => {
-  function build(orderStatus: string, delivered = 0, from = 'NEW') {
+  function build(
+    orderStatus: string,
+    delivered = 0,
+    from = 'NEW',
+    folderUrl: string | null = 'https://disk.yandex.ru/d/x',
+  ) {
     const task = {
       id: 't1',
       orderId: 'o1',
       status: 'draft',
       text: 'Заказ 1',
       files: [],
+      folderUrl,
       recipient: 'daoartshop',
       createdAt: new Date(),
       sentAt: null,
@@ -153,6 +200,7 @@ describe('PrinterTaskService: статус заказа', () => {
       prisma,
       { sendToOwner } as unknown as TelegramService,
       { updateStatusOrder } as unknown as OrderPhotoService,
+      {} as CanvasFolderService,
       { get: () => undefined } as unknown as ConfigService,
     );
     return { service, updateStatusOrder, sendToOwner };
@@ -182,6 +230,12 @@ describe('PrinterTaskService: статус заказа', () => {
       expect(updateStatusOrder).not.toHaveBeenCalled();
     },
   );
+
+  it('ни папки, ни файлов — задание не уходит', async () => {
+    const { service, updateStatusOrder } = build('NEW', 0, 'NEW', null);
+    await expect(service.submit('t1', me)).rejects.toThrow('Нет макетов');
+    expect(updateStatusOrder).not.toHaveBeenCalled();
+  });
 
   it('пустой файл не принимаем: текст ушёл бы без картинки', async () => {
     const { service } = build('NEW');

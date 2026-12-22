@@ -6,11 +6,12 @@ import {
   PrinterTaskController,
   PrinterTaskQueueController,
 } from './printer-task.controller';
+import { CanvasFolderService } from './canvas-folder.service';
 import { PrinterTaskService } from './printer-task.service';
 
 @Module({
   imports: [PrismaModule, TelegramModule, OrderPhotoModule],
   controllers: [PrinterTaskController, PrinterTaskQueueController],
-  providers: [PrinterTaskService],
+  providers: [PrinterTaskService, CanvasFolderService],
 })
 export class PrinterTaskModule {}

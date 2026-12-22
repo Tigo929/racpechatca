@@ -1,5 +1,6 @@
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -20,6 +21,9 @@ export class DtoContractorDetails {
 
 export class DtoCreatePrinterTask {
   @IsOptional() @IsString() text?: string;
+
+  /** Приложить ссылку на папку заказа с Яндекс.Диска. */
+  @IsOptional() @IsBoolean() withFolder?: boolean;
 
   @IsOptional()
   @ValidateNested()

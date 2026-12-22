@@ -48,7 +48,25 @@ export class PrinterTaskController {
 
   @Post('printer-task/order/:idOrder')
   create(@Param('idOrder') idOrder: string, @Body() dto: DtoCreatePrinterTask) {
-    return this.tasks.createDraft(idOrder, dto.text ?? '', dto.details);
+    return this.tasks.createDraft(
+      idOrder,
+      dto.text ?? '',
+      dto.details,
+      dto.withFolder,
+    );
+  }
+
+  /** Папка заказа в «4холсты» на Яндекс.Диске: есть ли и что внутри. */
+  @Get('printer-task/order/:idOrder/folder')
+  folder(@Param('idOrder') idOrder: string) {
+    return this.tasks.folder(idOrder);
+  }
+
+  /** Открыть папку по ссылке — для «Скопировать текст». */
+  @Post('printer-task/order/:idOrder/folder-link')
+  @HttpCode(200)
+  folderLink(@Param('idOrder') idOrder: string) {
+    return this.tasks.folderLink(idOrder);
   }
 
   @Post('printer-task/:taskId/file')

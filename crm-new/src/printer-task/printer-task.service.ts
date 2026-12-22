@@ -22,6 +22,8 @@ import {
   contractorPatch,
   type ContractorDetails,
 } from './contractor-details';
+import { folderLine } from './canvas-folder';
+import { CanvasFolderService } from './canvas-folder.service';
 import { buildPrinterTaskText } from './printer-task-text';
 
 /**
@@ -37,6 +39,9 @@ import { buildPrinterTaskText } from './printer-task-text';
  *     (решение владельца, 19.12.2026); greeter забирает задание и отправляет с
  *     живого аккаунта в личку подрядчика: сначала текст, следом файлы
  *     документами — без сжатия Telegram, иначе печатать будет нечего.
+ *     С 23.12.2026 вместо файлов обычно уходит ссылка на папку заказа
+ *     в «4холсты» на Яндекс.Диске (canvas-folder.ts): макеты холстов
+ *     тяжёлые. Файлы руками остались запасным путём.
  *  4. Итог возвращается сюда; файлы после удачной отправки стираем —
  *     у подрядчика они уже есть, а диск сервера не резиновый.
  */
@@ -67,6 +72,7 @@ export interface PrinterTaskView {
   status: string;
   sentAt: Date | null;
   fileCount: number;
+  folderUrl: string | null;
   text: string;
 }
 
@@ -97,6 +103,7 @@ export class PrinterTaskService {
     private readonly prisma: PrismaService,
     private readonly telegram: TelegramService,
     private readonly orders: OrderPhotoService,
+    private readonly folders: CanvasFolderService,
     config: ConfigService,
   ) {
     this.recipient = (
@@ -147,6 +154,7 @@ export class PrinterTaskService {
       recipient: this.recipient,
       deliveryMethod: order.deliveryMethod,
       deliveryMkadKm: order.deliveryMkadKm,
+      beforeContractor: beforeContractor(order.status),
       draftText: buildPrinterTaskText(order),
       details: contractorDetails(order),
       totalOrder: order.totalOrder,
@@ -159,19 +167,43 @@ export class PrinterTaskService {
     };
   }
 
+  /** Папка заказа на Диске — для карточки и окна. */
+  async folder(orderId: string) {
+    return this.folders.find(await this.numberOf(orderId));
+  }
+
+  /** Ссылка на папку — чтобы отправить задание руками. */
+  async folderLink(orderId: string) {
+    const url = await this.folders.link(await this.numberOf(orderId));
+    return { url, line: folderLine(url) };
+  }
+
+  private async numberOf(orderId: string): Promise<string> {
+    const order = await this.prisma.orderPhoto.findUnique({
+      where: { id: orderId },
+      select: { numberOrder: true, productCategory: true },
+    });
+    if (!order) throw new NotFoundException('Заказ не найден');
+    if (order.productCategory !== 'CANVAS') {
+      throw new BadRequestException('Папка на Диске есть только у холстов');
+    }
+    return order.numberOrder;
+  }
+
   async createDraft(
     orderId: string,
     text: string,
     details?: Partial<ContractorDetails>,
+    withFolder = false,
   ) {
-    const clean = (text ?? '').trim();
+    let clean = (text ?? '').trim();
     if (!clean) throw new BadRequestException('Пустой текст задания');
     if (clean.length > 3500) {
       throw new BadRequestException('Текст длиннее 3500 знаков');
     }
     const order = await this.prisma.orderPhoto.findUnique({
       where: { id: orderId },
-      select: { id: true, productCategory: true },
+      select: { id: true, numberOrder: true, productCategory: true },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
     // Подрядчик делает только холсты: задание по фото или футболке ему
@@ -181,6 +213,12 @@ export class PrinterTaskService {
         'Задание подрядчику отправляется только по заказам холстов',
       );
     }
+    // Ссылка — раньше всего остального: папка не та или пустая — в заказе
+    // ничего не меняем и подрядчику не пишем.
+    const folderUrl = withFolder
+      ? await this.folders.link(order.numberOrder)
+      : null;
+    if (folderUrl) clean = `${clean}\n\n${folderLine(folderUrl)}`;
     await this.dropStaleDrafts();
     // Поля окна остаются в заказе: повторная отправка и сообщение клиенту
     // о готовности берут их отсюда.
@@ -191,7 +229,7 @@ export class PrinterTaskService {
       });
     }
     const task = await this.prisma.printerTask.create({
-      data: { orderId, recipient: this.recipient, text: clean },
+      data: { orderId, recipient: this.recipient, text: clean, folderUrl },
     });
     return { id: task.id };
   }
@@ -268,6 +306,12 @@ export class PrinterTaskService {
       throw new BadRequestException('Задание уже отправлено');
     }
     const count = filesOf(task.files).length;
+    // Задание без макетов подрядчику бесполезно: печатать нечего.
+    if (count === 0 && !task.folderUrl) {
+      throw new BadRequestException(
+        'Нет макетов: ни папки заказа на Яндекс.Диске, ни приложенных файлов.',
+      );
+    }
     const text =
       count > 0 && !/Файлы для печати/i.test(task.text)
         ? `${task.text}\nФайлы для печати: ${count} шт — ниже`
@@ -418,6 +462,7 @@ export class PrinterTaskService {
     status: string;
     sentAt: Date | null;
     files: unknown;
+    folderUrl: string | null;
     text: string;
   }): PrinterTaskView {
     return {
@@ -427,6 +472,7 @@ export class PrinterTaskService {
       status: t.status,
       sentAt: t.sentAt,
       fileCount: filesOf(t.files).length,
+      folderUrl: t.folderUrl,
       text: t.text,
     };
   }

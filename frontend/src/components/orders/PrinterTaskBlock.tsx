@@ -1,9 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { Copy, FolderOpen, Paperclip, Printer, Send, X } from "lucide-react";
+import { Copy, FolderCheck, FolderOpen, FolderX, Paperclip, Printer, Send, X } from "lucide-react";
 import {
   printerTaskApi,
+  type CanvasFolder,
   type ContractorDetails,
   type PrinterTask,
   type PrinterTaskOverview,
@@ -21,7 +22,10 @@ import { getErrorMessage } from "../../utils/get-error-message";
  *
  * Одна кнопка: окно с заданием (номер, размер, количество, материал,
  * лак/багет), полями для подрядчика (адрес, получатель, когда удобно, сколько
- * взять с клиента) и файлами для печати. «Отправить» — всё уходит подрядчику
+ * взять с клиента) и макетами. Макеты — ссылкой на папку заказа в «4холсты»
+ * на Яндекс.Диске (23.12.2026): CRM сама находит папку по номеру заказа,
+ * открывает её по ссылке и дописывает ссылку в текст. Номер не совпал или
+ * папка пустая — отправить нельзя, пока не приложены файлы руками. «Отправить» — всё уходит подрядчику
  * в личку Telegram с нашего аккаунта (через greeter), а заказ сразу
  * становится «У подрядчика» (19.12.2026).
  * «Скопировать» — на случай, если удобнее отправить руками.
@@ -68,8 +72,16 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
         ? 4000
         : false,
   });
+  const folderQuery = useQuery({
+    queryKey: ["canvas-folder", orderId],
+    queryFn: () => printerTaskApi.folder(orderId),
+    // Окно открыто, а папки ещё нет: создали на Диске — увидим сами.
+    refetchInterval: (q) =>
+      open && q.state.data?.state !== "ready" ? 10_000 : false,
+  });
   if (!data) return null;
   const last: PrinterTask | undefined = data.tasks[0];
+  const folder = folderQuery.data;
 
   return (
     <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
@@ -90,6 +102,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
             >
               {new Date(last.sentAt ?? last.createdAt).toLocaleString("ru-RU")}:{" "}
               {STATUS_LABELS[last.status] ?? last.status}
+              {last.folderUrl && ", со ссылкой на папку"}
               {last.fileCount > 0 && `, файлов: ${last.fileCount}`}
             </p>
           ) : (
@@ -102,9 +115,16 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
                 : "С клиента ничего не берёт — всё оплачено"}
             </p>
           )}
+          {/* Заказ уже у подрядчика или закрыт — про папку не напоминаем. */}
+          {folder && (folder.state === "ready" || data.beforeContractor) && (
+            <FolderStatus folder={folder} />
+          )}
         </div>
         <button
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            setOpen(true);
+            void folderQuery.refetch();
+          }}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
         >
           <Printer size={14} aria-hidden="true" />
@@ -115,6 +135,9 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
         <PrinterTaskModal
           orderId={orderId}
           data={data}
+          folder={folder}
+          folderChecking={folderQuery.isFetching}
+          onCheckFolder={() => void folderQuery.refetch()}
           onClose={() => setOpen(false)}
           onSent={() => {
             setOpen(false);
@@ -126,6 +149,34 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
         />
       )}
     </div>
+  );
+}
+
+/** Найдена ли папка заказа на Диске — одной строкой. */
+function FolderStatus({ folder }: { folder: CanvasFolder }) {
+  if (folder.state !== "ready") {
+    return (
+      <p className="flex items-start gap-1.5 text-sm text-amber-800">
+        <FolderX size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 break-words">{folder.problem}</span>
+      </p>
+    );
+  }
+  return (
+    <p className="flex items-start gap-1.5 text-sm text-emerald-700">
+      <FolderCheck size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words">
+        Папка на Диске: «{folder.name}», файлов: {folder.files.length}, {mb(folder.bytes)}
+        {folder.url && (
+          <>
+            {" · "}
+            <a href={folder.url} target="_blank" rel="noreferrer" className="underline">
+              открыть
+            </a>
+          </>
+        )}
+      </span>
+    </p>
   );
 }
 
@@ -165,11 +216,17 @@ function collectHint({ totalOrder, prepaidAmount, prepayAsked }: PrinterTaskOver
 function PrinterTaskModal({
   orderId,
   data,
+  folder,
+  folderChecking,
+  onCheckFolder,
   onClose,
   onSent,
 }: {
   orderId: string;
   data: PrinterTaskOverview;
+  folder: CanvasFolder | undefined;
+  folderChecking: boolean;
+  onCheckFolder: () => void;
   onClose: () => void;
   onSent: () => void;
 }) {
@@ -182,6 +239,7 @@ function PrinterTaskModal({
   const delivers = deliveryMethod === "PRODUCTION_MSK";
   const text = contractorTaskText(items, deliveryMethod, details, data.deliveryMkadKm);
   const missing = missingForDelivery(deliveryMethod, details);
+  const withFolder = folder?.state === "ready";
   const set = (patch: Partial<ContractorDetails>) =>
     setDetails((prev) => ({ ...prev, ...patch }));
   const [files, setFiles] = useState<File[]>([]);
@@ -193,6 +251,9 @@ function PrinterTaskModal({
   const sendingRef = useRef(false);
   const busy = progress !== null;
   const total = files.reduce((s, f) => s + f.size, 0);
+  // Без макетов задание не отправляем: номер папки не сошёлся с заказом
+  // или папка пустая — подрядчику нечего печатать.
+  const canSend = items.trim() !== "" && (withFolder || files.length > 0);
 
   const pick = (list: FileList | null) => {
     if (!list) return;
@@ -234,15 +295,18 @@ function PrinterTaskModal({
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(text);
-      toast.success("Текст задания скопирован");
-    } catch {
-      toast.error("Не удалось скопировать");
+      // Папку открываем по ссылке в ту же минуту: иначе в скопированном
+      // тексте ссылки ещё не было бы.
+      const link = withFolder ? await printerTaskApi.folderLink(orderId) : null;
+      await navigator.clipboard.writeText(link ? `${text}\n\n${link.line}` : text);
+      toast.success(link ? "Текст со ссылкой на папку скопирован" : "Текст скопирован — без ссылки на макеты");
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Не удалось скопировать"));
     }
   };
 
   const send = async () => {
-    if (!items.trim() || sendingRef.current) return;
+    if (!canSend || sendingRef.current) return;
     sendingRef.current = true;
     try {
       setProgress("Создаю задание…");
@@ -250,6 +314,7 @@ function PrinterTaskModal({
         orderId,
         text,
         meets ? details : undefined,
+        withFolder,
       );
       for (let i = 0; i < files.length; i++) {
         setProgress(`Загружаю файлы: ${i + 1} из ${files.length}`);
@@ -363,8 +428,42 @@ function PrinterTaskModal({
             data-testid="contractor-preview"
             className="whitespace-pre-wrap break-words rounded-lg bg-gray-50 border border-gray-200 p-3 text-sm font-sans text-gray-800"
           >
-            {text}
+            {withFolder ? `${text}\n\n${folder.line}` : text}
           </pre>
+        </div>
+
+        <div className="space-y-2 rounded-lg border border-gray-200 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-medium text-gray-600">Макеты с Яндекс.Диска</p>
+            <button
+              type="button"
+              onClick={onCheckFolder}
+              disabled={busy || folderChecking}
+              className="text-xs text-gray-500 underline disabled:no-underline"
+            >
+              {folderChecking ? "Проверяю…" : "Проверить ещё раз"}
+            </button>
+          </div>
+          {folder ? (
+            <FolderStatus folder={folder} />
+          ) : (
+            <p className="text-sm text-gray-600">
+              {folderChecking ? "Ищу папку заказа…" : "Не удалось проверить папку на Диске."}
+            </p>
+          )}
+          {withFolder && (
+            <ul className="max-h-32 overflow-y-auto text-xs text-gray-600">
+              {folder.files.map((name) => (
+                <li key={name} className="break-words">{name}</li>
+              ))}
+            </ul>
+          )}
+          {withFolder && (
+            <p className="text-xs text-gray-500">
+              Подрядчик увидит всё, что лежит в этой папке. Добавите файл позже —
+              он появится по той же ссылке.
+            </p>
+          )}
         </div>
 
         <div className="space-y-2">
@@ -420,7 +519,9 @@ function PrinterTaskModal({
           <p className="text-xs text-gray-500">
             {files.length > 0
               ? `Файлов: ${files.length}, ${mb(total)}. Уйдут документами — без сжатия.`
-              : "Файлы для печати не выбраны — уйдёт только текст."}
+              : withFolder
+                ? "Прикладывать файлы не нужно — макеты уйдут ссылкой."
+                : "Нет папки на Диске — приложите файлы здесь (до 29 МБ каждый), иначе отправить нельзя."}
           </p>
         </div>
 
@@ -438,7 +539,7 @@ function PrinterTaskModal({
           <button
             type="button"
             onClick={send}
-            disabled={busy || !items.trim()}
+            disabled={busy || !canSend}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-60"
           >
             <Send size={14} /> Отправить

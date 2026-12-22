@@ -9,7 +9,22 @@ export interface PrinterTask {
   status: string;
   sentAt: string | null;
   fileCount: number;
+  /** Ссылка на папку заказа, ушедшая в тексте. */
+  folderUrl?: string | null;
   text: string;
+}
+
+/** Папка заказа в «4холсты» на Яндекс.Диске. Отправлять можно только ready. */
+export interface CanvasFolder {
+  state: 'ready' | 'missing' | 'empty' | 'duplicate' | 'error';
+  name: string | null;
+  files: string[];
+  bytes: number;
+  url: string | null;
+  /** Строка со ссылкой в тексте задания. */
+  line: string | null;
+  /** Почему отправить нельзя. */
+  problem: string | null;
 }
 
 /** Что передать подрядчику вместе с холстом. */
@@ -29,6 +44,8 @@ export interface PrinterTaskOverview {
   deliveryMethod: string | null;
   /** Км за МКАД. */
   deliveryMkadKm?: number | null;
+  /** Заказ ещё не у подрядчика: про папку с макетами стоит напомнить. */
+  beforeContractor?: boolean;
   /** Что печатать: номер, холсты, материал, допы. */
   draftText: string;
   /** Поля окна: сохранённые или найденные в заявке. */
@@ -54,10 +71,24 @@ export const printerTaskApi = {
     orderId: string,
     text: string,
     details?: ContractorDetails,
+    withFolder = false,
   ): Promise<{ id: string }> => {
     const { data } = await api.post<{ id: string }>(
       `/order-photo/printer-task/order/${orderId}`,
-      { text, ...(details ? { details } : {}) },
+      { text, ...(details ? { details } : {}), ...(withFolder ? { withFolder } : {}) },
+    );
+    return data;
+  },
+  folder: async (orderId: string): Promise<CanvasFolder> => {
+    const { data } = await api.get<CanvasFolder>(
+      `/order-photo/printer-task/order/${orderId}/folder`,
+    );
+    return data;
+  },
+  /** Открыть папку по ссылке: сервер сам сверит её номер с заказом. */
+  folderLink: async (orderId: string): Promise<{ url: string; line: string }> => {
+    const { data } = await api.post<{ url: string; line: string }>(
+      `/order-photo/printer-task/order/${orderId}/folder-link`,
     );
     return data;
   },
