@@ -20,6 +20,7 @@
  */
 
 import { missingCourierInfo } from '../order-photo/courier-info';
+import { tshirtName } from '../order-photo/tshirt-color';
 import {
   askedIsFinal,
   computePrepayment,
@@ -195,7 +196,7 @@ function compositionLines(order: ClientMessageOrder): string[] {
   }
   for (const item of order.tshirtItems ?? []) {
     lines.push(
-      `• Футболка ${item.color}, р-р ${TSHIRT_SIZE_LABELS[item.size] ?? item.size} × ${item.quantity} шт — ${money(item.pricePosition ?? 0)}`,
+      `• ${tshirtName(item.color)}, р-р ${TSHIRT_SIZE_LABELS[item.size] ?? item.size} × ${item.quantity} шт — ${money(item.pricePosition ?? 0)}`,
     );
   }
   for (const item of order.canvasItems ?? []) {

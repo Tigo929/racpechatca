@@ -28,6 +28,7 @@ import {
 import { attributionFromLead } from './lead-attribution';
 import { clientPaidAtPatch, parseClientPaidAt } from './paid-at';
 import { clampOrderDiscount, orderTotal } from './order-total';
+import { tshirtColorLabel, tshirtName } from './tshirt-color';
 import { tshirtSizeLabel } from './tshirt-size';
 import { deadlineOnAccept, DEFAULT_DEADLINE_MS } from './deadline-start';
 import { URGENT_LEAD_PERCENT, urgentLeadFee } from './urgent-lead';
@@ -1944,7 +1945,7 @@ export class OrderPhotoService {
     }
     for (const i of order.tshirtItems) {
       lines.push(
-        `• Футболка ${escapeHtml(i.color)}, р-р ${tshirtSizeLabel(i.size)} × ${i.quantity} шт`,
+        `• ${escapeHtml(tshirtName(i.color))}, р-р ${tshirtSizeLabel(i.size)} × ${i.quantity} шт`,
       );
     }
     for (const i of order.canvasItems ?? []) {
@@ -3195,7 +3196,7 @@ function buildLeadPosition(
       tshirtItems: {
         create: [
           {
-            color: TSHIRT_COLOR_LABELS[dto.tshirtColor ?? 'black'],
+            color: tshirtColorLabel(dto.tshirtColor ?? 'black'),
             size: (dto.tshirtSize ?? 'L') as EnumTshirtSize,
             gender: TSHIRT_GENDER_BY_FIT[dto.tshirtFit ?? 'male'],
             printLocation:
@@ -3306,12 +3307,6 @@ export function buildOrdersOrderBy(
       ]
     : [{ totalOrder: direction }, { createdAt: 'asc' }];
 }
-
-/** Подписи цвета футболки: в позиции цвет хранится строкой, а не перечислением. */
-const TSHIRT_COLOR_LABELS: Record<'black' | 'white', string> = {
-  black: 'Чёрная',
-  white: 'Белая',
-};
 
 /**
  * Крой сайта → поле gender позиции.

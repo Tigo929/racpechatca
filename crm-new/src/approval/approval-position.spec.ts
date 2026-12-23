@@ -116,6 +116,22 @@ describe('позиция нового макета', () => {
     expect(dataOf(create)).toMatchObject({ itemId: 'b', shirtSize: 'M' });
   });
 
+  it('«Чёрная» из заявки с сайта — та же «Чёрный»: лист сразу с заготовкой', async () => {
+    const { service, create, prisma } = build();
+    prisma.orderPhoto.findUnique.mockResolvedValue({
+      id: 'o1',
+      tshirtItems: [{ id: 'site', color: 'Чёрная', size: 'L' }],
+    });
+
+    await service.create({ orderId: 'o1' }, 'u1');
+
+    expect(dataOf(create)).toMatchObject({
+      itemId: 'site',
+      shirtColor: 'Чёрный',
+      shirtSize: 'L',
+    });
+  });
+
   it('макеты есть у всех позиций — берётся первая', async () => {
     // Значит делают ещё одну версию: выбор позиции всё равно за человеком.
     const { service, create } = build({ covered: ['a', 'b', 'c'] });

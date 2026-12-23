@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { EnumApprovalSide } from 'src/generated/prisma/enums';
+import { tshirtColorKey } from 'src/order-photo/tshirt-color';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   ApprovalStorageService,
@@ -48,10 +49,8 @@ export class MockupService {
       where: { side, isActive: true },
       orderBy: [{ sortOrder: 'asc' }],
     });
-    const wanted = color.trim().toLowerCase();
-    return (
-      templates.find((t) => t.color.trim().toLowerCase() === wanted) ?? null
-    );
+    const wanted = tshirtColorKey(color);
+    return templates.find((t) => tshirtColorKey(t.color) === wanted) ?? null;
   }
 
   async create(dto: DtoCreateMockupTemplate) {

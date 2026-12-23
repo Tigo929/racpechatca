@@ -34,6 +34,7 @@ import {
   ApprovalRenderService,
   type RenderSideInput,
 } from './approval-render.service';
+import { tshirtColorKey, tshirtColorLabel } from '../order-photo/tshirt-color';
 import { tshirtSizeLabel } from '../order-photo/tshirt-size';
 import { MockupService } from './mockup.service';
 import { DtoCreateApproval } from './dto/create-approval.dto';
@@ -115,7 +116,9 @@ export class ApprovalService {
     });
 
     const position = await this.resolvePosition(dto, order.tshirtItems);
-    const shirtColor = position?.color ?? dto.shirtColor;
+    // Цвет — именем заготовки: сайт раньше писал «Чёрная», а не «Чёрный».
+    const color = position?.color ?? dto.shirtColor;
+    const shirtColor = color && tshirtColorLabel(color);
     const shirtSize = position?.size ?? dto.shirtSize;
     if (!shirtColor || !shirtSize) {
       /*
@@ -665,7 +668,8 @@ export class ApprovalService {
       article:
         order.tshirtItems.find(
           (item) =>
-            item.color === approval.shirtColor &&
+            tshirtColorKey(item.color) ===
+              tshirtColorKey(approval.shirtColor) &&
             item.size === approval.shirtSize,
         )?.marketplaceArticle ??
         (order.tshirtItems.length === 1

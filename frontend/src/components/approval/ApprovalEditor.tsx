@@ -15,6 +15,7 @@ import {
 import { approvalsApi, mockupsApi } from '../../api/approvals';
 import { useBlobUrl } from '../../hooks/useBlobUrl';
 import { getErrorMessage } from '../../utils/get-error-message';
+import { tshirtColorKey, tshirtColorLabel } from '../../utils/tshirt-color';
 import {
   QUALITY_LABEL,
   cmToMm,
@@ -221,7 +222,7 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
     const seen = new Map<string, string>();
     for (const t of templates) {
       if (!t.isActive) continue;
-      const key = t.color.trim().toLowerCase();
+      const key = tshirtColorKey(t.color);
       if (!seen.has(key)) seen.set(key, t.color);
     }
     return [...seen.values()];
@@ -259,13 +260,13 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
 
   const template = useMemo<MockupTemplate | null>(() => {
     if (!draft) return null;
-    const wanted = draft.shirtColor.trim().toLowerCase();
+    const wanted = tshirtColorKey(draft.shirtColor);
     return (
       templates.find(
         (t) =>
           t.isActive &&
           t.side === activeSide &&
-          t.color.trim().toLowerCase() === wanted,
+          tshirtColorKey(t.color) === wanted,
       ) ?? null
     );
   }, [templates, draft, activeSide]);
@@ -515,10 +516,10 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
                 печатник возьмёт заготовку по подписи.
               */}
               {approval?.item &&
-                approval.item.color.trim().toLowerCase() !==
-                  draft.shirtColor.trim().toLowerCase() && (
+                tshirtColorKey(approval.item.color) !==
+                  tshirtColorKey(draft.shirtColor) && (
                   <p className="text-xs font-medium text-red-700">
-                    В позиции заказа — {approval.item.color}. Лист уйдёт с
+                    В позиции заказа — {tshirtColorLabel(approval.item.color)}. Лист уйдёт с
                     подписью «{draft.shirtColor}».
                   </p>
                 )}
@@ -528,8 +529,7 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
                     key={color}
                     onClick={() => patchDraft({ shirtColor: color })}
                     className={`rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors ${
-                      draft.shirtColor.trim().toLowerCase() ===
-                      color.trim().toLowerCase()
+                      tshirtColorKey(draft.shirtColor) === tshirtColorKey(color)
                         ? 'border-amber-500 bg-amber-50 text-amber-700'
                         : 'border-gray-200 text-gray-700 hover:bg-gray-50'
                     }`}

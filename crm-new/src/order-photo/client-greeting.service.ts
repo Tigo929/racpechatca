@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EnumCommunication } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { tshirtName } from './tshirt-color';
 import { tshirtSizeLabel } from './tshirt-size';
 import {
   clientNameFromNote,
@@ -175,7 +176,7 @@ export class ClientGreetingService {
           quantity: i.quantity,
         })),
         ...row.tshirtItems.map((i) => ({
-          title: `Футболка ${i.color}, размер ${tshirtSizeLabel(i.size)}`,
+          title: `${tshirtName(i.color)}, размер ${tshirtSizeLabel(i.size)}`,
           quantity: i.quantity,
         })),
       ].filter((i) => i.title);
@@ -257,7 +258,7 @@ export class ClientGreetingService {
         quantity: i.quantity,
       })),
       ...row.tshirtItems.map((i) => ({
-        title: `Футболка ${i.color}, размер ${tshirtSizeLabel(i.size)}`,
+        title: `${tshirtName(i.color)}, размер ${tshirtSizeLabel(i.size)}`,
         quantity: i.quantity,
       })),
     ].filter((i) => i.title);

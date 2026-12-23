@@ -6,6 +6,7 @@ import { ordersApi } from '../../api/orders';
 import { partnerSettingsApi } from '../../api/partnerSettings';
 import { computePositionSettlement } from '../../utils/settlement';
 import { isMarketplaceTshirt } from '../../utils/marketplace-tshirt';
+import { tshirtColorLabel } from '../../utils/tshirt-color';
 import { useAuth } from '../../context/useAuth';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import {
@@ -345,7 +346,9 @@ export function TshirtItemsTable({ order }: Props) {
   const startEdit = (item: ItemTshirt) => {
     setEditingId(item.id);
     setEditState({
-      color: item.color, size: item.size, printLocation: item.printLocation,
+      // «Чёрная» из старых заявок с сайта: такого пункта в списке нет, и он
+      // показывал бы первый — «Белый».
+      color: tshirtColorLabel(item.color), size: item.size, printLocation: item.printLocation,
       quantity: String(item.quantity), price: String(item.price),
       clientItem: item.clientItem ?? false,
       designUrl: item.designUrl ?? '',
