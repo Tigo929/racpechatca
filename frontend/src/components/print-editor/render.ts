@@ -1,16 +1,13 @@
 import {
   PT_PER_INCH,
-  photoDpi,
   type PhotoWindow,
   type PlacedPhoto,
 } from './photo-window';
 
 /** Общее для готовых файлов макета: картинка, вырезка фото, PNG и JPEG. */
 
-/** Разрешение PNG для печати. Вдвое выше обычных 300 — края букв чище. */
-export const PRINT_DPI = 600;
-/** Для листа согласования: сервер всё равно хранит не больше 4000 точек. */
-export const SHEET_DPI = 300;
+/** Разрешение готового макета. Больше 300 печати на ткани не нужно. */
+export const PRINT_DPI = 300;
 
 /** Размер отпечатка: по нему ставят макет на лист согласования. */
 export function sheetMm(sheet: { width: number; height: number }) {
@@ -73,20 +70,14 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
   );
 }
 
-/**
- * Вырезка фото для PDF.
- *
- * Меньше 300 точек не даём: при увеличении слабого снимка печать сама
- * сгладит грубее, чем браузер. Больше 600 глаз на ткани не увидит.
- */
+/** Вырезка фото для PDF — в том же разрешении, что и PNG. */
 export async function photoJpeg(
   photo: PlacedPhoto,
   image: HTMLImageElement,
   window: PhotoWindow,
 ): Promise<ArrayBuffer> {
-  const dpi = Math.min(PRINT_DPI, Math.max(300, photoDpi(photo)));
   const blob = await toBlob(
-    photoStrip(photo, image, window, dpi),
+    photoStrip(photo, image, window, PRINT_DPI),
     'image/jpeg',
     1,
   );

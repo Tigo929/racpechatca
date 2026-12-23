@@ -4,8 +4,7 @@ import { EditorShell } from './EditorShell';
 import { saveBlob } from './render';
 
 vi.mock('./render', () => ({
-  PRINT_DPI: 600,
-  SHEET_DPI: 300,
+  PRINT_DPI: 300,
   saveBlob: vi.fn(),
 }));
 

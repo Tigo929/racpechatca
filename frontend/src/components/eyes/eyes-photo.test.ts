@@ -10,7 +10,7 @@ import {
 } from './eyes-photo';
 import type { EyesPhoto } from './eyes-state';
 import { photoDpi } from '../print-editor/photo-window';
-import { withDpi } from '../print-editor/render';
+import { PRINT_DPI, withDpi } from '../print-editor/render';
 
 /** Точка снимка на макете. */
 function onSheet(photo: EyesPhoto, px: number, py: number) {
@@ -103,9 +103,9 @@ it('PNG получает разрешение печати, остальное �
     ),
     (c) => c.charCodeAt(0),
   );
-  const out = withDpi(png, 600);
+  const out = withDpi(png, PRINT_DPI);
   expect(out.length).toBe(png.length + 21);
   expect(String.fromCharCode(...out.subarray(37, 41))).toBe('pHYs');
-  expect(new DataView(out.buffer).getUint32(41)).toBe(23622);
+  expect(new DataView(out.buffer).getUint32(41)).toBe(11811);
   expect(out.subarray(54)).toEqual(png.subarray(33));
 });

@@ -12,7 +12,7 @@ import {
   saveToOrderFolder,
   type Folder,
 } from './order-folder';
-import { PRINT_DPI, SHEET_DPI, saveBlob } from './render';
+import { PRINT_DPI, saveBlob } from './render';
 import type { useFileDrop } from './useFileDrop';
 
 interface Props {
@@ -139,7 +139,7 @@ export function EditorShell({
       if (kind === 'pdf') await deliver(kind, await renderPdf(), target);
       else if (kind === 'png')
         await deliver(kind, await renderPng(PRINT_DPI), target);
-      else await onToApproval(await renderPng(SHEET_DPI));
+      else await onToApproval(await renderPng(PRINT_DPI));
     } catch (error) {
       toast.error(getErrorMessage(error, 'Не удалось собрать файл'));
     } finally {
@@ -205,7 +205,7 @@ export function EditorShell({
           <button
             onClick={() => void save('png')}
             disabled={!ready || busy !== null}
-            title={`600 точек на дюйм, прозрачный фон${folder ? `. В папку «${folder.name}»` : ''}`}
+            title={`${PRINT_DPI} точек на дюйм, прозрачный фон${folder ? `. В папку «${folder.name}»` : ''}`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
           >
             <Download size={15} aria-hidden="true" />
@@ -214,7 +214,7 @@ export function EditorShell({
           <button
             onClick={() => void save('pdf')}
             disabled={!ready || busy !== null}
-            title="Буквы кривыми, фото в полном качестве"
+            title={`Буквы кривыми, фото ${PRINT_DPI} точек на дюйм`}
             className={btn}
           >
             <Download size={15} aria-hidden="true" />
