@@ -1,3 +1,11 @@
+import {
+  isRaw,
+  num,
+  parsePhoto,
+  type PlacedPhoto,
+} from '../print-editor/photo-window';
+import { sheetMm } from '../print-editor/render';
+
 /**
  * Что хранит макет «Глаза»: тексты, фото и их положение.
  *
@@ -6,12 +14,8 @@
  */
 
 export const SHEET = { width: 815.116, height: 702.047 } as const;
-export const PT_PER_INCH = 72;
 /** Размер отпечатка: по нему ставят макет на лист согласования. */
-export const SHEET_MM = {
-  widthMm: Math.round((SHEET.width / PT_PER_INCH) * 254) / 10,
-  heightMm: Math.round((SHEET.height / PT_PER_INCH) * 254) / 10,
-} as const;
+export const SHEET_MM = sheetMm(SHEET);
 
 export type EyesInk = 'white' | 'black';
 export type TextKey = 'phrase' | 'name' | 'date';
@@ -46,17 +50,7 @@ export interface EyesText {
   y: number;
 }
 
-export interface EyesPhoto {
-  width: number;
-  height: number;
-  /** Сдвиг середины снимка от середины окна. */
-  x: number;
-  y: number;
-  /** Пунктов макета в одном пикселе снимка. */
-  scale: number;
-  rotation: number;
-  gray: boolean;
-}
+export type EyesPhoto = PlacedPhoto;
 
 export interface EyesHeart {
   /** Стоит слева от имени и двигается вместе с ним. */
@@ -121,12 +115,6 @@ export function inkForShirt(color: string | null | undefined): EyesInk {
   return /бел|white|молоч|беж/i.test(color ?? '') ? 'black' : 'white';
 }
 
-type Raw = Record<string, unknown>;
-const isRaw = (value: unknown): value is Raw =>
-  typeof value === 'object' && value !== null;
-const num = (value: unknown, fallback: number) =>
-  typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-
 function parseText(value: unknown, base: EyesText): EyesText {
   if (!isRaw(value)) return base;
   const weight = EYES_WEIGHTS.find((w) => w.value === value.weight)?.value;
@@ -139,23 +127,6 @@ function parseText(value: unknown, base: EyesText): EyesText {
     stretch: clampStretch(num(value.stretch, base.stretch)),
     x: num(value.x, base.x),
     y: num(value.y, base.y),
-  };
-}
-
-function parsePhoto(value: unknown): EyesPhoto | null {
-  if (!isRaw(value)) return null;
-  const width = num(value.width, 0);
-  const height = num(value.height, 0);
-  const scale = num(value.scale, 0);
-  if (width <= 0 || height <= 0 || scale <= 0) return null;
-  return {
-    width,
-    height,
-    scale,
-    x: num(value.x, 0),
-    y: num(value.y, 0),
-    rotation: num(value.rotation, 0),
-    gray: value.gray === true,
   };
 }
 

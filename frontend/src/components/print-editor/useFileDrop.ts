@@ -4,12 +4,12 @@ import type { DragEvent } from 'react';
 const hasFile = (e: DragEvent) => e.dataTransfer.types.includes('Files');
 
 /**
- * Приём файла, брошенного мышью.
+ * Приём файлов, брошенных мышью. Второй довод — над чем их отпустили.
  *
  * Вешается на всё окно, а не на маленькую рамку: промахнись человек мимо
  * рамки — браузер открыл бы фото вместо страницы, и редактор пропал бы.
  */
-export function useFileDrop(onFile: (file: File) => void) {
+export function useFileDrop(onFiles: (files: File[], over: Element) => void) {
   const [over, setOver] = useState(false);
   return {
     over,
@@ -29,8 +29,8 @@ export function useFileDrop(onFile: (file: File) => void) {
         if (!hasFile(e)) return;
         e.preventDefault();
         setOver(false);
-        const file = e.dataTransfer.files[0];
-        if (file) onFile(file);
+        const files = Array.from(e.dataTransfer.files);
+        if (files.length > 0) onFiles(files, e.target as Element);
       },
     },
   };

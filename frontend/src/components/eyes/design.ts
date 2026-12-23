@@ -1,0 +1,29 @@
+import { lazy } from 'react';
+import { Eye } from 'lucide-react';
+import type { LayoutDesign } from '../print-editor/layout-design';
+import { SHEET_MM, parseEyesState } from './eyes-state';
+
+export const EYES_DESIGN: LayoutDesign = {
+  kind: 'eyes',
+  name: 'Глаза',
+  Icon: Eye,
+  // Артикул вида eyes-black-M.
+  isOrdered: (item) => /^eyes-/i.test(item.marketplaceArticle?.trim() ?? ''),
+  describe: (layout) => {
+    const state = parseEyesState(layout.state, 'white');
+    const title = [state.name.text, state.date.text]
+      .map((text) => text.trim())
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      title: title || 'Без имени и даты',
+      lack: layout.photoFile ? null : 'нет фото',
+    };
+  },
+  side: 'BACK',
+  sheet: SHEET_MM,
+  // Редактор тянет за собой разбор шрифтов и сборку PDF — грузим по нажатию.
+  Editor: lazy(() =>
+    import('./EyesEditor').then((m) => ({ default: m.EyesEditor })),
+  ),
+};

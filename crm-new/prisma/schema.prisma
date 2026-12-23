@@ -2248,7 +2248,11 @@ model EyesLayout {
   item   ItemTshirt? @relation(fields: [itemId], references: [id], onDelete: SetNull)
   itemId String?
 
-  /// Тексты, шрифт, положение и цвет. Разбор — в редакторе (eyes-state.ts).
+  /// Какой макет: eyes — «Глаза», papa — «ПАПА» и «PAPA» буквами из фото.
+  kind String @default("eyes")
+
+  /// Тексты, шрифт, положение и цвет. Разбор — в редакторе (eyes-state.ts,
+  /// у «Папы» — papa-state.ts).
   state Json @default("{}")
 
   /// Исходное фото клиента в UPLOAD_DIR/eyes — без пережатия.
@@ -2256,7 +2260,25 @@ model EyesLayout {
   photoWidth  Int?
   photoHeight Int?
 
+  /// Фото макета, где их несколько («Папа»). Какое в какой букве — в state.
+  photos EyesLayoutPhoto[]
+
   @@index([orderId])
+}
+
+/// Исходное фото для буквы макета — в UPLOAD_DIR/eyes, без пережатия.
+model EyesLayoutPhoto {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  layout   EyesLayout @relation(fields: [layoutId], references: [id], onDelete: Cascade)
+  layoutId String
+
+  file   String
+  width  Int
+  height Int
+
+  @@index([layoutId])
 }
 
 /// Согласование печати: версия макета футболки, которую показывают клиенту.

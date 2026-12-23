@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
+import { photoTransform } from '../print-editor/photo-window';
 import { MITER } from './eyes-export';
 import {
   manualText,
@@ -168,7 +169,9 @@ export function EyesCanvas({
       role="img"
       aria-label="Макет «Глаза»"
       className={`w-full touch-none select-none rounded-xl ${
-        state.ink === 'white' ? 'bg-neutral-900' : 'bg-white ring-1 ring-gray-200'
+        state.ink === 'white'
+          ? 'bg-neutral-900'
+          : 'bg-white ring-1 ring-gray-200'
       }`}
       onPointerDown={() => onSelect(null)}
       onPointerMove={move}
@@ -205,12 +208,7 @@ export function EyesCanvas({
             width={photo.width}
             height={photo.height}
             preserveAspectRatio="none"
-            transform={[
-              `translate(${WINDOW_CENTER.x + photo.x} ${WINDOW_CENTER.y + photo.y})`,
-              `rotate(${photo.rotation})`,
-              `scale(${photo.scale})`,
-              `translate(${-photo.width / 2} ${-photo.height / 2})`,
-            ].join(' ')}
+            transform={photoTransform(photo, PHOTO_WINDOW)}
             style={photo.gray ? { filter: 'grayscale(1)' } : undefined}
           />
         ) : (
@@ -345,8 +343,7 @@ function dragged(
         ? {
             ...center,
             scale: clampHeart(
-              state.heart.scale *
-                ratio(center.x - p.x, center.x - d.from.x),
+              state.heart.scale * ratio(center.x - p.x, center.x - d.from.x),
             ),
           }
         : { x: center.x + dx, y: center.y + dy, scale: state.heart.scale };

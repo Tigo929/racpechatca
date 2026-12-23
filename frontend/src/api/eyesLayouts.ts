@@ -1,13 +1,24 @@
 import { api } from './client';
 
-/** Макет «Глаза», как он хранится при заказе. */
+/** «Глаза» — одно фото полосой, «Папа» — четыре фото в буквах. */
+export type LayoutKind = 'eyes' | 'papa';
+
+/** Фото для буквы. Какое в какой стоит — в раскладке. */
+export interface LetterPhotoFile {
+  id: string;
+  width: number;
+  height: number;
+}
+
+/** Макет, как он хранится при заказе. */
 export interface EyesLayout {
   id: string;
   createdAt: string;
   updatedAt: string;
   orderId: string;
   itemId: string | null;
-  /** Раскладка. Разбирает её редактор: parseEyesState в eyes-state.ts. */
+  kind: LayoutKind;
+  /** Раскладка. Разбирает её редактор: parseEyesState или parsePapaState. */
   state: unknown;
   photoFile: string | null;
   photoWidth: number | null;
@@ -20,8 +31,12 @@ export const eyesLayoutsApi = {
   list: async (orderId: string): Promise<EyesLayout[]> =>
     (await api.get<EyesLayout[]>(BASE, { params: { orderId } })).data,
 
-  create: async (orderId: string, itemId?: string): Promise<EyesLayout> =>
-    (await api.post<EyesLayout>(BASE, { orderId, itemId })).data,
+  create: async (
+    orderId: string,
+    kind: LayoutKind,
+    itemId?: string,
+  ): Promise<EyesLayout> =>
+    (await api.post<EyesLayout>(BASE, { orderId, itemId, kind })).data,
 
   save: async (id: string, state: object): Promise<EyesLayout> =>
     (await api.patch<EyesLayout>(`${BASE}/${id}`, { state })).data,
@@ -38,6 +53,16 @@ export const eyesLayoutsApi = {
 
   fetchPhoto: async (id: string): Promise<Blob> =>
     (await api.get(`${BASE}/${id}/photo`, { responseType: 'blob' })).data as Blob,
+
+  addLetterPhoto: async (id: string, file: File): Promise<LetterPhotoFile> => {
+    const form = new FormData();
+    form.append('file', file);
+    return (await api.post<LetterPhotoFile>(`${BASE}/${id}/photos`, form)).data;
+  },
+
+  fetchLetterPhoto: async (id: string, photoId: string): Promise<Blob> =>
+    (await api.get(`${BASE}/${id}/photos/${photoId}`, { responseType: 'blob' }))
+      .data as Blob,
 
   fetchFont: async (weight: string): Promise<ArrayBuffer> =>
     (await api.get(`${BASE}/fonts/${weight}`, { responseType: 'arraybuffer' }))

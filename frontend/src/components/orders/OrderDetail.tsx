@@ -36,7 +36,7 @@ import { GreetingCopyButton } from './GreetingCopyButton';
 import { UrgentDeliveryButton } from './UrgentDeliveryButton';
 import { OrderContact } from './OrderContact';
 import { ApprovalsBlock } from '../approval/ApprovalsBlock';
-import { EyesLayoutsBlock } from '../eyes/EyesLayoutsBlock';
+import { LayoutsBlock } from '../print-editor/LayoutsBlock';
 import { approvalsApi } from '../../api/approvals';
 import {
   approvalCoverage,
@@ -948,9 +948,9 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       )}
       {isAdmin && marketplace && <MarketplaceParcelStrip order={order} />}
 
-      {/* Редактор «Глаз» — перед согласованием: из него макет туда и уходит. */}
+      {/* Редактор «Глаз» и «Папы» — перед согласованием: из него макет туда и уходит. */}
       {isAdmin && order.productCategory === "TSHIRT" && (
-        <EyesLayoutsBlock
+        <LayoutsBlock
           orderId={order.id}
           orderNumber={order.numberOrder}
           displayNumber={displayOrderNumber(order)}

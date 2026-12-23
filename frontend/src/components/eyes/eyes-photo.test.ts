@@ -4,13 +4,13 @@ import {
   WINDOW_CENTER,
   alignByEyes,
   keepCovered,
-  photoDpi,
   placePhoto,
   rotatePhoto,
   zoomPhoto,
 } from './eyes-photo';
 import type { EyesPhoto } from './eyes-state';
-import { withDpi } from './eyes-export';
+import { photoDpi } from '../print-editor/photo-window';
+import { withDpi } from '../print-editor/render';
 
 /** Точка снимка на макете. */
 function onSheet(photo: EyesPhoto, px: number, py: number) {
@@ -45,7 +45,12 @@ function covers(photo: EyesPhoto) {
 
 describe('фото в окне', () => {
   it('закрывает окно при любом сдвиге, наклоне и форме снимка', () => {
-    for (const [w, h] of [[3000, 4000], [4000, 3000], [3366, 1004], [900, 250]])
+    for (const [w, h] of [
+      [3000, 4000],
+      [4000, 3000],
+      [3366, 1004],
+      [900, 250],
+    ])
       for (const rotation of [0, 8, -33, 90, 180])
         for (const x of [-5000, 0, 5000]) {
           const photo = keepCovered({ ...placePhoto(w, h), rotation, x, y: x });
@@ -74,7 +79,12 @@ describe('фото в окне', () => {
   });
 
   it('приближение и поворот держат середину окна', () => {
-    const base = keepCovered({ ...placePhoto(3000, 3600), scale: 1, x: 80, y: -60 });
+    const base = keepCovered({
+      ...placePhoto(3000, 3600),
+      scale: 1,
+      x: 80,
+      y: -60,
+    });
     const zoomed = zoomPhoto(base, 2);
     expect([zoomed.x, zoomed.y]).toEqual([160, -120]);
     expect(rotatePhoto(base, 270).rotation).toBe(-90);

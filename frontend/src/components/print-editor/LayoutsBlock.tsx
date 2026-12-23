@@ -1,0 +1,287 @@
+import { Suspense, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { approvalsApi } from '../../api/approvals';
+import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
+import type { ItemTshirt } from '../../types/index';
+import { positionLabel } from '../../utils/approval-coverage';
+import { getErrorMessage } from '../../utils/get-error-message';
+import { ApprovalEditor } from '../approval/ApprovalEditor';
+import { EYES_DESIGN } from '../eyes/design';
+import { PAPA_DESIGN } from '../papa/design';
+import type { LayoutDesign } from './layout-design';
+import { layoutsKey } from './useLayoutEditor';
+
+const DESIGNS: LayoutDesign[] = [EYES_DESIGN, PAPA_DESIGN];
+
+interface Props {
+  orderId: string;
+  orderNumber: string;
+  /** Номер для покупателя: у заказа с площадки он другой. */
+  displayNumber: string;
+  tshirtItems: ItemTshirt[];
+}
+
+const link =
+  'inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50';
+
+/**
+ * Макеты, которые собирает редактор, — в карточке заказа.
+ *
+ * Заказанный на площадке дизайн узнаём по артикулу: его блок стоит крупно
+ * с готовой кнопкой на каждую футболку. Те же футболки заказывают и
+ * напрямую, без артикула, — для них остаются неброские кнопки.
+ */
+export function LayoutsBlock({
+  orderId,
+  orderNumber,
+  displayNumber,
+  tshirtItems,
+}: Props) {
+  const qc = useQueryClient();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [approvalId, setApprovalId] = useState<string | null>(null);
+  const queryKey = layoutsKey(orderId);
+
+  const { data: layouts = [], isLoading } = useQuery({
+    queryKey,
+    queryFn: () => eyesLayoutsApi.list(orderId),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: ({
+      design,
+      itemId,
+    }: {
+      design: LayoutDesign;
+      itemId?: string;
+    }) => eyesLayoutsApi.create(orderId, design.kind, itemId),
+    onSuccess: (created) => {
+      qc.setQueryData<EyesLayout[]>(queryKey, (rows = []) => [
+        ...rows,
+        created,
+      ]);
+      setEditingId(created.id);
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, 'Не удалось создать макет')),
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => eyesLayoutsApi.remove(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey });
+      toast.success('Макет удалён');
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, 'Не удалось удалить макет')),
+  });
+
+  const itemOf = (itemId: string | null) =>
+    tshirtItems.find((item) => item.id === itemId) ??
+    (tshirtItems.length === 1 ? tshirtItems[0] : undefined);
+  const editing = layouts.find((row) => row.id === editingId);
+  const editingItem = editing ? itemOf(editing.itemId) : undefined;
+  const editingDesign = DESIGNS.find((d) => d.kind === editing?.kind);
+
+  /**
+   * Ставит макет на лист согласования.
+   *
+   * Лист, который клиент ещё не видел, обновляем на месте. Отправленный не
+   * трогаем: по нему видно, что клиент подтвердил, — делаем новую версию.
+   */
+  const toApproval = async (design: LayoutDesign, png: Blob) => {
+    const list = await approvalsApi.list(orderId);
+    const open = list.find(
+      (row) =>
+        (editingItem ? row.itemId === editingItem.id : true) &&
+        ['DRAFT', 'READY'].includes(row.status) &&
+        !row.telegramDelivery,
+    );
+    const target =
+      open ??
+      (await approvalsApi.create({
+        orderId,
+        ...(editingItem
+          ? { itemId: editingItem.id }
+          : { shirtColor: 'Чёрный', shirtSize: 'M' as const }),
+      }));
+    const sides = target.requiredSides ?? [];
+    const side =
+      sides.length === 0 || sides.includes(design.side)
+        ? design.side
+        : sides[0];
+    await approvalsApi.uploadPrint(
+      target.id,
+      side,
+      new File([png], `${orderNumber} ${design.name.toLowerCase()}.png`, {
+        type: 'image/png',
+      }),
+      design.sheet,
+    );
+    void qc.invalidateQueries({ queryKey: ['approvals', orderId] });
+    void qc.invalidateQueries({ queryKey: ['approval', target.id] });
+    setEditingId(null);
+    setApprovalId(target.id);
+  };
+
+  if (isLoading) return null;
+
+  const sections = DESIGNS.map((design) => ({
+    design,
+    items: tshirtItems.filter(design.isOrdered),
+    rows: layouts.filter((row) => row.kind === design.kind),
+  }));
+  const large = sections.filter((s) => s.items.length > 0 || s.rows.length > 0);
+  // Футболка, у которой дизайн по артикулу не узнали: собрать можно любой.
+  const free = tshirtItems.find(
+    (item) => !DESIGNS.some((d) => d.isOrdered(item)),
+  );
+  const small =
+    free || tshirtItems.length === 0
+      ? sections.filter((s) => !large.includes(s))
+      : [];
+
+  return (
+    <>
+      {large.map(({ design, items, rows }) => {
+        const covered = new Set(rows.map((row) => itemOf(row.itemId)?.id));
+        const waiting = items.filter((item) => !covered.has(item.id));
+        return (
+          <div
+            key={design.kind}
+            className="space-y-2 rounded-xl border-2 border-amber-300 bg-amber-50 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-amber-900">
+                <design.Icon size={16} aria-hidden="true" />
+                Макет «{design.name}»
+              </p>
+              {waiting.length === 0 && (
+                <button
+                  onClick={() =>
+                    createMutation.mutate({
+                      design,
+                      itemId: (items[0] ?? free ?? tshirtItems[0])?.id,
+                    })
+                  }
+                  disabled={createMutation.isPending}
+                  className={link}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  Ещё один макет
+                </button>
+              )}
+            </div>
+
+            {waiting.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2"
+              >
+                <span className="text-sm text-gray-700">
+                  {positionLabel(item)}
+                  {item.quantity > 1 && ` × ${item.quantity}`}
+                </span>
+                <button
+                  onClick={() =>
+                    createMutation.mutate({ design, itemId: item.id })
+                  }
+                  disabled={createMutation.isPending}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-60"
+                >
+                  <design.Icon size={14} aria-hidden="true" />
+                  Создать макет
+                </button>
+              </div>
+            ))}
+
+            {rows.map((row) => {
+              const item = itemOf(row.itemId);
+              const { title, lack } = design.describe(row);
+              return (
+                <div
+                  key={row.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2"
+                >
+                  <span className="min-w-0 text-sm text-gray-700">
+                    <span className="font-semibold text-gray-900">{title}</span>
+                    {item && ` · ${positionLabel(item)}`}
+                    {lack && <span className="text-red-700"> · {lack}</span>}
+                  </span>
+                  <span className="flex gap-1.5">
+                    <button
+                      onClick={() => setEditingId(row.id)}
+                      className={link}
+                    >
+                      <Pencil size={13} aria-hidden="true" />
+                      Открыть
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (window.confirm('Удалить этот макет вместе с фото?'))
+                          removeMutation.mutate(row.id);
+                      }}
+                      aria-label={`Удалить макет ${title}`}
+                      className={`${link} text-red-600 hover:bg-red-50`}
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+
+      {small.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {small.map(({ design }) => (
+            <button
+              key={design.kind}
+              onClick={() =>
+                createMutation.mutate({ design, itemId: free?.id })
+              }
+              disabled={createMutation.isPending}
+              className={link}
+            >
+              <design.Icon size={13} aria-hidden="true" />
+              Собрать макет «{design.name}»
+            </button>
+          ))}
+        </div>
+      )}
+
+      {editing && editingDesign && (
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="fixed inset-0 z-[60] flex items-center justify-center bg-white text-sm text-gray-500"
+            >
+              Открываем редактор…
+            </div>
+          }
+        >
+          <editingDesign.Editor
+            key={editing.id}
+            layout={editing}
+            orderNumber={orderNumber}
+            item={editingItem}
+            onClose={() => setEditingId(null)}
+            onToApproval={(png) => toApproval(editingDesign, png)}
+          />
+        </Suspense>
+      )}
+      {approvalId && (
+        <ApprovalEditor
+          approvalId={approvalId}
+          orderNumber={displayNumber}
+          onClose={() => setApprovalId(null)}
+        />
+      )}
+    </>
+  );
+}

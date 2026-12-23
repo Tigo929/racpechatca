@@ -31,7 +31,7 @@ import {
 import { EyesLayoutService } from './eyes-layout.service';
 
 /**
- * Редактор макета «Глаза» в карточке заказа.
+ * Редактор макетов «Глаза» и «Папа» в карточке заказа.
  *
  * Адрес начинается с order-photo намеренно: nginx домена сайта пропускает
  * на CRM только известные начала, и это — одно из них.
@@ -90,6 +90,34 @@ export class EyesLayoutController {
   ) {
     if (!file) throw new BadRequestException('Файл не передан');
     return this.layouts.setPhoto(id, file.buffer);
+  }
+
+  /** Ещё одно фото в макет «Папа»: букв четыре, и у каждой своё. */
+  @Post(':id/photos')
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: EYES_PHOTO_MAX_BYTES } }),
+  )
+  addPhoto(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() file?: Express.Multer.File,
+  ) {
+    if (!file) throw new BadRequestException('Файл не передан');
+    return this.layouts.addPhoto(id, file.buffer);
+  }
+
+  @Get(':id/photos/:photoId')
+  async letterPhoto(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('photoId', ParseUUIDPipe) photoId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { buffer, contentType } = await this.layouts.readLetterPhoto(
+      id,
+      photoId,
+    );
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, max-age=600');
+    res.end(buffer);
   }
 
   @Get(':id/photo')

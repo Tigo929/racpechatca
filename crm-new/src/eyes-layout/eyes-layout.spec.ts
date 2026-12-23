@@ -33,8 +33,21 @@ function build(row: Record<string, unknown> | null) {
     ),
     delete: jest.fn().mockResolvedValue(row),
   };
+  const photos = {
+    create: jest.fn((args: { data: { width: number; height: number } }) =>
+      Promise.resolve({
+        id: 'new',
+        width: args.data.width,
+        height: args.data.height,
+      }),
+    ),
+    findMany: jest.fn().mockResolvedValue([] as unknown[]),
+    findFirst: jest.fn().mockResolvedValue(null),
+    deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+  };
   const prisma = {
     eyesLayout: layout,
+    eyesLayoutPhoto: photos,
     orderPhoto: {
       findUnique: jest
         .fn()
@@ -43,6 +56,7 @@ function build(row: Record<string, unknown> | null) {
   };
   return {
     layout,
+    photos,
     service: new EyesLayoutService(prisma as unknown as PrismaService, storage),
   };
 }
@@ -101,12 +115,63 @@ describe('фото макета «Глаза»', () => {
   });
 });
 
+describe('фото в буквах макета «Папа»', () => {
+  const names = () => readdir(path.join(dir, 'eyes'));
+
+  it('каждое фото хранится отдельно, прежние не затираются', async () => {
+    const { service, photos } = build({ id: 'l1', state: {} });
+    const png = await photo(30, 45).png().toBuffer();
+    await expect(
+      Promise.all([1, 2, 3, 4].map(() => service.addPhoto('l1', png))),
+    ).resolves.toHaveLength(4);
+    expect(await names()).toHaveLength(4);
+    expect(photos.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('лишние заменённые снимки убираются, стоящие в буквах — нет', async () => {
+    const { service, photos } = build({
+      id: 'l1',
+      state: { letters: [{ photoId: 'p0' }] },
+    });
+    photos.findMany.mockResolvedValue(
+      Array.from({ length: 18 }, (_, i) => ({ id: `p${i}`, file: `f${i}` })),
+    );
+    await service.addPhoto('l1', await photo().png().toBuffer());
+    expect(photos.deleteMany).toHaveBeenCalledWith({
+      where: { id: { in: ['p1', 'p2'] } },
+    });
+  });
+
+  it('фото чужого макета не отдаётся', async () => {
+    const { service, photos } = build({ id: 'l1' });
+    await expect(service.readLetterPhoto('l1', 'p9')).rejects.toThrow(
+      'Фото не найдено',
+    );
+    expect(photos.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'p9', layoutId: 'l1' } }),
+    );
+  });
+
+  it('удалили макет — файлы фото тоже', async () => {
+    const files = await Promise.all(
+      [1, 2].map(async () => storage.savePhoto(await photo().png().toBuffer())),
+    );
+    const { service, photos } = build({ id: 'l1', photoFile: null });
+    photos.findMany.mockResolvedValue(files.map((f) => ({ file: f.filename })));
+    await service.remove('l1');
+    expect(await names()).toEqual([]);
+  });
+});
+
 describe('раскладка макета «Глаза»', () => {
   it('создаётся под позицию своего заказа', async () => {
     const { service } = build(null);
     await expect(
       service.create({ orderId: 'o1', itemId: 'item-1' }),
-    ).resolves.toEqual({ orderId: 'o1', itemId: 'item-1' });
+    ).resolves.toEqual({ orderId: 'o1', itemId: 'item-1', kind: 'eyes' });
+    await expect(
+      service.create({ orderId: 'o1', kind: 'papa' }),
+    ).resolves.toEqual({ orderId: 'o1', itemId: null, kind: 'papa' });
     await expect(
       service.create({ orderId: 'o1', itemId: 'чужая' }),
     ).rejects.toThrow('Позиция не принадлежит этому заказу');

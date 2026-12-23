@@ -14,6 +14,12 @@ import { EyesLayoutStorageService } from './eyes-layout-storage.service';
 /** Раскладка — десяток чисел и три строки. Больше — значит прислали не её. */
 const MAX_STATE_BYTES = 20_000;
 
+/**
+ * Сколько фото держим у макета с буквами. Букв четыре, остальное — снимки,
+ * которые заменили: без них не сработало бы «Отменить».
+ */
+const MAX_PHOTOS = 16;
+
 @Injectable()
 export class EyesLayoutService {
   constructor(
@@ -38,7 +44,11 @@ export class EyesLayoutService {
       throw new BadRequestException('Позиция не принадлежит этому заказу');
     }
     return this.prisma.eyesLayout.create({
-      data: { orderId: dto.orderId, itemId: dto.itemId ?? null },
+      data: {
+        orderId: dto.orderId,
+        itemId: dto.itemId ?? null,
+        kind: dto.kind ?? 'eyes',
+      },
     });
   }
 
@@ -55,8 +65,14 @@ export class EyesLayoutService {
 
   async remove(id: string) {
     const layout = await this.load(id);
+    const photos = await this.prisma.eyesLayoutPhoto.findMany({
+      where: { layoutId: id },
+      select: { file: true },
+    });
     await this.prisma.eyesLayout.delete({ where: { id } });
-    await this.storage.removePhoto(layout.photoFile);
+    for (const file of [layout.photoFile, ...photos.map((p) => p.file)]) {
+      await this.storage.removePhoto(file);
+    }
     return { id };
   }
 
@@ -83,6 +99,53 @@ export class EyesLayoutService {
     const { photoFile } = await this.load(id);
     if (!photoFile) throw new NotFoundException('Фото ещё не загружено');
     return this.storage.readPhoto(photoFile);
+  }
+
+  /**
+   * Добавляет фото к макету с буквами. В какую букву оно встанет, решает
+   * редактор: так четыре снимка грузятся разом и не мешают друг другу,
+   * а поменять их местами можно без новой загрузки.
+   */
+  async addPhoto(id: string, buffer: Buffer) {
+    const layout = await this.load(id);
+    const saved = await this.storage.savePhoto(buffer);
+    const photo = await this.prisma.eyesLayoutPhoto.create({
+      data: {
+        layoutId: id,
+        file: saved.filename,
+        width: saved.width,
+        height: saved.height,
+      },
+      select: { id: true, width: true, height: true },
+    });
+    await this.dropReplaced(id, JSON.stringify(layout.state ?? {}), photo.id);
+    return photo;
+  }
+
+  async readLetterPhoto(id: string, photoId: string) {
+    const photo = await this.prisma.eyesLayoutPhoto.findFirst({
+      where: { id: photoId, layoutId: id },
+      select: { file: true },
+    });
+    if (!photo) throw new NotFoundException('Фото не найдено');
+    return this.storage.readPhoto(photo.file);
+  }
+
+  /** Старые заменённые снимки. Те, что стоят в буквах, не трогаем. */
+  private async dropReplaced(id: string, state: string, added: string) {
+    const all = await this.prisma.eyesLayoutPhoto.findMany({
+      where: { layoutId: id },
+      select: { id: true, file: true },
+      orderBy: { createdAt: 'asc' },
+    });
+    const extra = all
+      .filter((p) => p.id !== added && !state.includes(p.id))
+      .slice(0, Math.max(0, all.length - MAX_PHOTOS));
+    if (extra.length === 0) return;
+    await this.prisma.eyesLayoutPhoto.deleteMany({
+      where: { id: { in: extra.map((p) => p.id) } },
+    });
+    for (const p of extra) await this.storage.removePhoto(p.file);
   }
 
   private async load(id: string) {

@@ -1,69 +1,36 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
+import { useMutation, useQueries } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import {
-  Download,
-  Eye,
-  FileImage,
-  Redo2,
-  RotateCcw,
-  RotateCw,
-  Undo2,
-  Upload,
-  X,
-} from 'lucide-react';
-import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
+import { Eye, Upload } from 'lucide-react';
+import { eyesLayoutsApi } from '../../api/eyesLayouts';
 import { useBlobUrl } from '../../hooks/useBlobUrl';
+import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
-import { btn, Card, Slider, TextCard } from './EyesControls';
+import { EditorShell } from '../print-editor/EditorShell';
+import { PhotoTools } from '../print-editor/PhotoTools';
+import { Card, btn } from '../print-editor/controls';
+import { PHOTO_TYPES, photoProblem } from '../print-editor/photo-files';
+import type { LayoutEditorProps } from '../print-editor/layout-design';
+import { loadImage } from '../print-editor/render';
+import { useEditorKeys } from '../print-editor/useEditorKeys';
+import { useFileDrop } from '../print-editor/useFileDrop';
+import { useLayoutEditor } from '../print-editor/useLayoutEditor';
+import { TextCard } from './EyesControls';
 import { EyesCanvas, type EyesTarget } from './EyesCanvas';
 import { EyesMarker } from './EyesMarker';
-import {
-  PRINT_DPI,
-  SHEET_DPI,
-  loadImage,
-  renderPdf,
-  renderPng,
-  saveBlob,
-} from './eyes-export';
+import { renderPdf, renderPng } from './eyes-export';
 import { createShaper, loadEyesFont } from './eyes-fonts';
 import { buildScene, manualText } from './eyes-layout';
-import {
-  alignByEyes,
-  photoDpi,
-  photoQuality,
-  placePhoto,
-  rotatePhoto,
-  zoomPhoto,
-} from './eyes-photo';
-import { useFileDrop } from './useFileDrop';
+import { PHOTO_WINDOW, alignByEyes, placePhoto } from './eyes-photo';
 import {
   TEXT_KEYS,
+  inkForShirt,
   parseEyesState,
-  type EyesInk,
   type EyesState,
   type EyesText,
   type EyesWeight,
   type TextKey,
 } from './eyes-state';
-
-interface Props {
-  layout: EyesLayout;
-  /** Номер заказа — из него складывается имя файла. */
-  orderNumber: string;
-  /** Подпись позиции: «Чёрный · M». */
-  itemLabel: string | null;
-  defaultInk: EyesInk;
-  onClose: () => void;
-  /** Отдаёт готовую картинку на лист согласования. */
-  onToApproval: (png: Blob) => Promise<void>;
-}
-
-/** Пауза автосохранения — чтобы не писать на каждый пиксель. */
-const AUTOSAVE_MS = 700;
-const HISTORY = 60;
-/** Что умеет показать браузер: макет собирается в нём. */
-const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const CARDS: Record<
   TextKey,
@@ -78,12 +45,6 @@ const CARDS: Record<
   date: { title: 'Дата', placeholder: '08/05/25' },
 };
 
-const QUALITY = {
-  good: ['text-emerald-700', 'Фото чёткое, для печати хватает'],
-  fair: ['text-amber-700', 'Фото среднее — вблизи будет чуть мягким'],
-  poor: ['text-red-700', 'Фото слабое — попросите у клиента снимок крупнее'],
-} as const;
-
 /**
  * Редактор макета «Глаза».
  *
@@ -94,91 +55,22 @@ const QUALITY = {
 export function EyesEditor({
   layout,
   orderNumber,
-  itemLabel,
-  defaultInk,
+  item,
   onClose,
   onToApproval,
-}: Props) {
-  const qc = useQueryClient();
-  const [state, setState] = useState<EyesState>(() =>
-    parseEyesState(layout.state, defaultInk),
+}: LayoutEditorProps) {
+  const editor = useLayoutEditor<EyesState>(layout, () =>
+    parseEyesState(layout.state, inkForShirt(item?.color)),
   );
-  const [past, setPast] = useState<EyesState[]>([]);
-  const [future, setFuture] = useState<EyesState[]>([]);
+  const { state, change, remember, forget, patchCached, flush } = editor;
   const [selected, setSelected] = useState<EyesTarget | null>(null);
   const [marking, setMarking] = useState(false);
-  const [busy, setBusy] = useState<'pdf' | 'png' | 'sheet' | null>(null);
-  const dirty = useRef(false);
-
-  /* ── История и сохранение ───────────────────────────────── */
-
-  const change = useCallback((next: EyesState) => {
-    dirty.current = true;
-    setState(next);
-  }, []);
-
-  /** Шаг отмены: зовётся ДО правки. Одинаковые подряд не копим. */
-  const remember = useCallback(() => {
-    setPast((prev) =>
-      prev.at(-1) === state ? prev : [...prev.slice(1 - HISTORY), state],
-    );
-    setFuture([]);
-  }, [state]);
-
-  const undo = useCallback(() => {
-    // Клик в поле запоминает шаг, даже если ничего не поменяли, — пропускаем.
-    const steps = [...past];
-    let previous = steps.pop();
-    while (previous === state) previous = steps.pop();
-    if (!previous) return;
-    setPast(steps);
-    setFuture((f) => [...f, state]);
-    change(previous);
-  }, [past, state, change]);
-
-  const redo = useCallback(() => {
-    const next = future.at(-1);
-    if (!next) return;
-    setFuture((f) => f.slice(0, -1));
-    setPast((p) => [...p, state]);
-    change(next);
-  }, [future, state, change]);
-
-  const remembered = useCallback(
-    (updated: EyesLayout) =>
-      qc.setQueryData<EyesLayout[]>(['eyes-layouts', layout.orderId], (rows) =>
-        rows?.map((row) => (row.id === updated.id ? updated : row)),
-      ),
-    [qc, layout.orderId],
-  );
-
-  const saveMutation = useMutation({
-    mutationFn: (next: EyesState) => eyesLayoutsApi.save(layout.id, next),
-    onSuccess: remembered,
-    onError: (error) => {
-      dirty.current = true;
-      toast.error(getErrorMessage(error, 'Макет не сохранился'));
-    },
-  });
-  const save = saveMutation.mutate;
-
-  useEffect(() => {
-    if (!dirty.current) return;
-    const timer = setTimeout(() => {
-      dirty.current = false;
-      save(state);
-    }, AUTOSAVE_MS);
-    return () => clearTimeout(timer);
-  }, [state, save]);
 
   const close = useCallback(() => {
-    // Последняя правка могла не дождаться паузы автосохранения.
-    if (dirty.current) {
-      dirty.current = false;
-      save(state);
-    }
+    // Ошибку сохранения покажет сам редактор раскладки.
+    void flush().catch(() => undefined);
     onClose();
-  }, [onClose, save, state]);
+  }, [flush, onClose]);
 
   /* ── Шрифты и сборка макета ─────────────────────────────── */
 
@@ -241,34 +133,13 @@ export function EyesEditor({
     [scene, selected, state, change],
   );
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        if (marking) setMarking(false);
-        else close();
-        return;
-      }
-      const typing =
-        e.target instanceof HTMLElement &&
-        e.target.closest('input, textarea, select') !== null;
-      if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') {
-        e.preventDefault();
-        if (e.shiftKey) redo();
-        else undo();
-        return;
-      }
-      if (typing || !e.key.startsWith('Arrow') || !selected) return;
-      e.preventDefault();
-      if (!e.repeat) remember();
-      const step = e.shiftKey ? 10 : 1;
-      nudge(
-        e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0,
-        e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0,
-      );
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [close, marking, nudge, redo, remember, selected, undo]);
+  useEditorKeys({
+    onEscape: marking ? () => setMarking(false) : close,
+    undo: editor.undo,
+    redo: editor.redo,
+    remember,
+    onArrow: selected ? nudge : null,
+  });
 
   /* ── Фото ───────────────────────────────────────────────── */
 
@@ -281,15 +152,14 @@ export function EyesEditor({
   const uploadMutation = useMutation({
     mutationFn: (file: File) => eyesLayoutsApi.uploadPhoto(layout.id, file),
     onSuccess: (updated) => {
-      remembered(updated);
+      patchCached(() => updated);
       if (!updated.photoWidth || !updated.photoHeight) return;
       /*
        * Прежние шаги держат размеры старого снимка: «Отменить» наложило бы
        * их на новый. Поэтому история начинается заново.
        */
-      setPast([]);
-      setFuture([]);
-      setState((prev) => ({
+      forget();
+      change((prev) => ({
         ...prev,
         photo: placePhoto(
           updated.photoWidth!,
@@ -297,7 +167,6 @@ export function EyesEditor({
           prev.photo?.gray,
         ),
       }));
-      dirty.current = true;
       setSelected('photo');
       setMarking(true);
     },
@@ -308,17 +177,14 @@ export function EyesEditor({
   /** Фото принимаем одинаково — выбранное кнопкой и брошенное мышью. */
   const takePhoto = (file: File) => {
     if (uploadMutation.isPending) return;
-    if (/\.hei[cf]$/i.test(file.name)) {
-      toast.error('Это снимок с айфона в HEIC — сохраните его в JPG');
-      return;
-    }
-    if (!PHOTO_TYPES.includes(file.type)) {
-      toast.error('Нужно фото в JPG, PNG или WEBP');
+    const problem = photoProblem(file);
+    if (problem) {
+      toast.error(problem);
       return;
     }
     uploadMutation.mutate(file);
   };
-  const drop = useFileDrop(takePhoto);
+  const drop = useFileDrop(([file]) => takePhoto(file));
 
   const setPhoto = (next: EyesState['photo']) =>
     change({ ...state, photo: next });
@@ -327,337 +193,198 @@ export function EyesEditor({
 
   const ready = scene !== null && allFonts && (!photo || photoUrl !== null);
 
-  const produce = async (kind: 'pdf' | 'png' | 'sheet') => {
-    if (!scene || !ready) return;
-    if (kind !== 'sheet' && !photo) toast('Фото ещё нет — окно будет пустым');
-    setBusy(kind);
-    try {
-      const art = {
-        scene,
-        ink: state.ink,
-        photo,
-        image: photo && photoUrl ? await loadImage(photoUrl) : null,
-      };
-      if (kind === 'pdf') {
-        saveBlob(await renderPdf(art), `${orderNumber} глаза.pdf`);
-      } else if (kind === 'png') {
-        saveBlob(await renderPng(art, PRINT_DPI), `${orderNumber} глаза.png`);
-      } else {
-        const png = await renderPng(art, SHEET_DPI);
-        if (dirty.current) {
-          dirty.current = false;
-          await saveMutation.mutateAsync(state);
-        }
-        await onToApproval(png);
-      }
-    } catch (error) {
-      toast.error(getErrorMessage(error, 'Не удалось собрать файл'));
-    } finally {
-      setBusy(null);
-    }
+  const artwork = async () => {
+    if (!scene) throw new Error('Шрифт ещё не загружен');
+    return {
+      scene,
+      ink: state.ink,
+      photo,
+      image: photo && photoUrl ? await loadImage(photoUrl) : null,
+    };
   };
 
-  const dpi = photo ? photoDpi(photo) : 0;
-  const [tone, verdict] = QUALITY[photoQuality(dpi)];
-
   return (
-    <div
-      role="dialog"
-      aria-label={`Макет «Глаза», заказ ${orderNumber}`}
-      className="fixed inset-0 z-[60] flex flex-col bg-white"
-      {...drop.handlers}
+    <EditorShell
+      design="Глаза"
+      orderNumber={orderNumber}
+      itemLabel={item ? positionLabel(item) : null}
+      size="28,8 × 24,8 см"
+      history={editor}
+      drop={drop}
+      dropText={photo ? 'Отпустите — фото заменится' : 'Отпустите фото здесь'}
+      fileName={`${orderNumber} глаза`}
+      ready={ready}
+      missing={photo ? null : 'Фото ещё нет — окно будет пустым'}
+      renderPng={async (dpi) => renderPng(await artwork(), dpi)}
+      renderPdf={async () => renderPdf(await artwork())}
+      onToApproval={async (png) => {
+        await flush();
+        await onToApproval(png);
+      }}
+      onClose={close}
     >
-      {drop.over && (
-        <div
-          role="status"
-          className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-amber-400 bg-amber-50/90 text-xl font-semibold text-amber-900"
-        >
-          {photo ? 'Отпустите — фото заменится' : 'Отпустите фото здесь'}
-        </div>
-      )}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-6">
-        <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold text-gray-900">
-            Макет «Глаза» · заказ № {orderNumber}
-          </h2>
-          <p className="text-xs text-gray-500">
-            {itemLabel && `${itemLabel} · `}28,8 × 24,8 см ·{' '}
-            {saveMutation.isPending ? 'сохраняется…' : 'сохраняется сам'}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            onClick={undo}
-            disabled={past.length === 0}
-            title="Отменить (Ctrl+Z)"
-            aria-label="Отменить"
-            className={btn}
+      <div className="mx-auto grid max-w-7xl gap-5 p-4 lg:grid-cols-[360px_1fr]">
+        <div className="space-y-3">
+          <Card
+            title="Фото глаз"
+            active={selected === 'photo'}
+            onFocus={() => setSelected('photo')}
           >
-            <Undo2 size={15} aria-hidden="true" />
-          </button>
-          <button
-            onClick={redo}
-            disabled={future.length === 0}
-            title="Повторить (Ctrl+Shift+Z)"
-            aria-label="Повторить"
-            className={btn}
-          >
-            <Redo2 size={15} aria-hidden="true" />
-          </button>
-          <button
-            onClick={() => void produce('png')}
-            disabled={!ready || busy !== null}
-            title="600 точек на дюйм, прозрачный фон"
-            className={btn}
-          >
-            <Download size={15} aria-hidden="true" />
-            {busy === 'png' ? 'Собираем…' : 'PNG'}
-          </button>
-          <button
-            onClick={() => void produce('pdf')}
-            disabled={!ready || busy !== null}
-            title="Буквы кривыми, фото в полном качестве"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
-          >
-            <Download size={15} aria-hidden="true" />
-            {busy === 'pdf' ? 'Собираем…' : 'PDF'}
-          </button>
-          <button
-            onClick={() => void produce('sheet')}
-            disabled={!ready || !photo || busy !== null}
-            title={
-              photo
-                ? 'Поставить макет на футболку и открыть лист согласования'
-                : 'Сначала загрузите фото'
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
-          >
-            <FileImage size={15} aria-hidden="true" />
-            {busy === 'sheet' ? 'Ставим…' : 'В согласование'}
-          </button>
-          <button
-            onClick={close}
-            aria-label="Закрыть"
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600"
-          >
-            <X size={22} aria-hidden="true" />
-          </button>
-        </div>
-      </header>
-
-      <div className="relative min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto grid max-w-7xl gap-5 p-4 lg:grid-cols-[360px_1fr]">
-          <div className="space-y-3">
-            <Card
-              title="Фото глаз"
-              active={selected === 'photo'}
-              onFocus={() => setSelected('photo')}
-            >
-              <div className="flex flex-wrap gap-2">
-                <label
-                  className={
-                    photo
-                      ? `${btn} cursor-pointer`
-                      : 'flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white px-3 py-6 text-center text-sm font-medium text-gray-700 transition-colors hover:border-amber-400 hover:bg-amber-50'
-                  }
-                >
-                  <Upload size={photo ? 14 : 22} aria-hidden="true" />
-                  {uploadMutation.isPending
-                    ? 'Загружаем…'
-                    : photo
-                      ? 'Другое фото'
-                      : 'Перетащите фото сюда или нажмите'}
-                  <input
-                    type="file"
-                    accept={PHOTO_TYPES.join(',')}
-                    className="hidden"
-                    disabled={uploadMutation.isPending}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) takePhoto(file);
-                      e.target.value = '';
-                    }}
-                  />
-                </label>
-                {photo && photoUrl && (
-                  <button onClick={() => setMarking(true)} className={btn}>
-                    <Eye size={14} aria-hidden="true" />
-                    Отметить глаза
-                  </button>
-                )}
-              </div>
-              {photo && (
-                <>
-                  <p className="text-xs text-gray-500">
-                    Заменить можно и мышью: бросьте новое фото в любое место окна.
-                  </p>
-                  <Slider
-                    label="Крупнее"
-                    value={(photo.scale / placePhoto(photo.width, photo.height).scale) * 100}
-                    min={100}
-                    max={1000}
-                    unit="%"
-                    onStart={remember}
-                    onChange={(v) =>
-                      setPhoto(
-                        zoomPhoto(
-                          photo,
-                          (placePhoto(photo.width, photo.height).scale * v) / 100,
-                        ),
-                      )
-                    }
-                  />
-                  <Slider
-                    label="Наклон"
-                    value={photo.rotation}
-                    min={-180}
-                    max={180}
-                    step={0.5}
-                    unit="°"
-                    onStart={remember}
-                    onChange={(v) => setPhoto(rotatePhoto(photo, v))}
-                  />
-                  <div className="flex flex-wrap items-center gap-2">
-                    {([-90, 90] as const).map((turn) => (
-                      <button
-                        key={turn}
-                        onClick={() => {
-                          remember();
-                          setPhoto(rotatePhoto(photo, photo.rotation + turn));
-                        }}
-                        aria-label={turn < 0 ? 'Повернуть влево' : 'Повернуть вправо'}
-                        className={btn}
-                      >
-                        {turn < 0 ? <RotateCcw size={14} /> : <RotateCw size={14} />}
-                      </button>
-                    ))}
-                    <label className="flex items-center gap-2 text-sm text-gray-700">
-                      <input
-                        type="checkbox"
-                        checked={photo.gray}
-                        onChange={(e) => {
-                          remember();
-                          setPhoto({ ...photo, gray: e.target.checked });
-                        }}
-                        className="h-4 w-4 rounded border-gray-300 accent-amber-500"
-                      />
-                      Чёрно-белое
-                    </label>
-                  </div>
-                  <p className={`text-xs ${tone}`}>
-                    {verdict} · {dpi} точек на дюйм
-                  </p>
-                </>
-              )}
-            </Card>
-
-            {TEXT_KEYS.map((key) => (
-              <TextCard
-                key={key}
-                {...CARDS[key]}
-                spec={state[key]}
-                shown={scene?.texts[key] ?? state[key]}
-                active={selected === key}
-                onFocus={() => setSelected(key)}
-                onStart={remember}
-                onText={(text) => patchText(key, { text })}
-                onWeight={(weight: EyesWeight) => patchText(key, { weight })}
-                onTune={(patch) => tuneText(key, patch)}
-                onAuto={() => {
-                  remember();
-                  patchText(key, { auto: true });
-                }}
-              />
-            ))}
-
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 p-3">
-              <span className="text-sm text-gray-600">Футболка:</span>
-              {(
-                [
-                  ['white', 'Чёрная'],
-                  ['black', 'Белая'],
-                ] as const
-              ).map(([ink, label]) => (
-                <button
-                  key={ink}
-                  aria-pressed={state.ink === ink}
-                  onClick={() => {
-                    remember();
-                    change({ ...state, ink });
+            <div className="flex flex-wrap gap-2">
+              <label
+                className={
+                  photo
+                    ? `${btn} cursor-pointer`
+                    : 'flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white px-3 py-6 text-center text-sm font-medium text-gray-700 transition-colors hover:border-amber-400 hover:bg-amber-50'
+                }
+              >
+                <Upload size={photo ? 14 : 22} aria-hidden="true" />
+                {uploadMutation.isPending
+                  ? 'Загружаем…'
+                  : photo
+                    ? 'Другое фото'
+                    : 'Перетащите фото сюда или нажмите'}
+                <input
+                  type="file"
+                  accept={PHOTO_TYPES.join(',')}
+                  className="hidden"
+                  disabled={uploadMutation.isPending}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) takePhoto(file);
+                    e.target.value = '';
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    state.ink === ink
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-              {!state.heart.auto && (
-                <button
-                  onClick={() => {
-                    remember();
-                    change({ ...state, heart: { ...state.heart, auto: true } });
-                  }}
-                  className="ml-auto text-xs font-medium text-amber-700 hover:underline"
-                >
-                  Вернуть сердечко к имени
+                />
+              </label>
+              {photo && photoUrl && (
+                <button onClick={() => setMarking(true)} className={btn}>
+                  <Eye size={14} aria-hidden="true" />
+                  Отметить глаза
                 </button>
               )}
             </div>
-          </div>
-
-          <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
-            {fontError ? (
-              <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                Шрифт не загрузился: {getErrorMessage(fontError, 'нет ответа сервера')}.
-                Обновите страницу.
-              </p>
-            ) : scene ? (
-              <EyesCanvas
-                state={state}
-                scene={scene}
-                photoUrl={photoUrl}
-                selected={selected}
-                onSelect={setSelected}
-                onBeforeChange={remember}
-                onChange={change}
-              />
-            ) : (
-              <p role="status" className="p-10 text-center text-sm text-gray-500">
-                Загружаем шрифт…
-              </p>
+            {photo && (
+              <>
+                <p className="text-xs text-gray-500">
+                  Заменить можно и мышью: бросьте новое фото в любое место окна.
+                </p>
+                <PhotoTools
+                  photo={photo}
+                  window={PHOTO_WINDOW}
+                  onStart={remember}
+                  onChange={setPhoto}
+                />
+              </>
             )}
-            {scene?.warnings.map((warning) => (
-              <p
-                key={warning}
-                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+          </Card>
+
+          {TEXT_KEYS.map((key) => (
+            <TextCard
+              key={key}
+              {...CARDS[key]}
+              spec={state[key]}
+              shown={scene?.texts[key] ?? state[key]}
+              active={selected === key}
+              onFocus={() => setSelected(key)}
+              onStart={remember}
+              onText={(text) => patchText(key, { text })}
+              onWeight={(weight: EyesWeight) => patchText(key, { weight })}
+              onTune={(patch) => tuneText(key, patch)}
+              onAuto={() => {
+                remember();
+                patchText(key, { auto: true });
+              }}
+            />
+          ))}
+
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 p-3">
+            <span className="text-sm text-gray-600">Футболка:</span>
+            {(
+              [
+                ['white', 'Чёрная'],
+                ['black', 'Белая'],
+              ] as const
+            ).map(([ink, label]) => (
+              <button
+                key={ink}
+                aria-pressed={state.ink === ink}
+                onClick={() => {
+                  remember();
+                  change({ ...state, ink });
+                }}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                  state.ink === ink
+                    ? 'bg-amber-500 text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
               >
-                {warning}
-              </p>
+                {label}
+              </button>
             ))}
-            <p className="text-xs text-gray-500">
-              Надпись тяните мышью, угол меняет размер, кружок сбоку — ширину
-              букв. Фото: тянуть и крутить колесо. Стрелки двигают точно,
-              Ctrl+Z отменяет.
-            </p>
+            {!state.heart.auto && (
+              <button
+                onClick={() => {
+                  remember();
+                  change({ ...state, heart: { ...state.heart, auto: true } });
+                }}
+                className="ml-auto text-xs font-medium text-amber-700 hover:underline"
+              >
+                Вернуть сердечко к имени
+              </button>
+            )}
           </div>
         </div>
 
-        {marking && photo && photoUrl && (
-          <EyesMarker
-            photo={photo}
-            photoUrl={photoUrl}
-            onCancel={() => setMarking(false)}
-            onDone={(a, b) => {
-              remember();
-              setPhoto(alignByEyes(photo, a, b));
-              setMarking(false);
-            }}
-          />
-        )}
+        <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
+          {fontError ? (
+            <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              Шрифт не загрузился:{' '}
+              {getErrorMessage(fontError, 'нет ответа сервера')}. Обновите
+              страницу.
+            </p>
+          ) : scene ? (
+            <EyesCanvas
+              state={state}
+              scene={scene}
+              photoUrl={photoUrl}
+              selected={selected}
+              onSelect={setSelected}
+              onBeforeChange={remember}
+              onChange={change}
+            />
+          ) : (
+            <p role="status" className="p-10 text-center text-sm text-gray-500">
+              Загружаем шрифт…
+            </p>
+          )}
+          {scene?.warnings.map((warning) => (
+            <p
+              key={warning}
+              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              {warning}
+            </p>
+          ))}
+          <p className="text-xs text-gray-500">
+            Надпись тяните мышью, угол меняет размер, кружок сбоку — ширину
+            букв. Фото: тянуть и крутить колесо. Стрелки двигают точно, Ctrl+Z
+            отменяет.
+          </p>
+        </div>
       </div>
-    </div>
+
+      {marking && photo && photoUrl && (
+        <EyesMarker
+          photo={photo}
+          photoUrl={photoUrl}
+          onCancel={() => setMarking(false)}
+          onDone={(a, b) => {
+            remember();
+            setPhoto(alignByEyes(photo, a, b));
+            setMarking(false);
+          }}
+        />
+      )}
+    </EditorShell>
   );
 }

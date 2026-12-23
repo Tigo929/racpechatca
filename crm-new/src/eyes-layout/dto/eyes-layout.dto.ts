@@ -1,4 +1,8 @@
-import { IsObject, IsOptional, IsUUID } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsUUID } from 'class-validator';
+
+/** Макеты, которые собирает редактор. */
+export const LAYOUT_KINDS = ['eyes', 'papa'] as const;
+export type LayoutKind = (typeof LAYOUT_KINDS)[number];
 
 export class DtoCreateEyesLayout {
   @IsUUID()
@@ -7,6 +11,10 @@ export class DtoCreateEyesLayout {
   @IsOptional()
   @IsUUID()
   itemId?: string;
+
+  @IsOptional()
+  @IsIn(LAYOUT_KINDS)
+  kind?: LayoutKind;
 }
 
 export class DtoUpdateEyesLayout {
