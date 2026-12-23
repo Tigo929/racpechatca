@@ -17,6 +17,14 @@ export class DtoCreateEyesLayout {
   kind?: LayoutKind;
 }
 
+export class DtoLayoutAsk {
+  @IsUUID()
+  orderId!: string;
+
+  @IsIn(LAYOUT_KINDS)
+  kind!: LayoutKind;
+}
+
 export class DtoUpdateEyesLayout {
   /** Раскладка целиком: редактор всегда присылает её всю, а не правками. */
   @IsObject()

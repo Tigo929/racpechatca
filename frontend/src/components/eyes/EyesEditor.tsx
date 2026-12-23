@@ -56,6 +56,7 @@ export function EyesEditor({
   layout,
   orderNumber,
   item,
+  ask,
   onClose,
   onToApproval,
 }: LayoutEditorProps) {
@@ -209,6 +210,7 @@ export function EyesEditor({
       orderNumber={orderNumber}
       itemLabel={item ? positionLabel(item) : null}
       size="28,8 × 24,8 см"
+      ask={ask}
       history={editor}
       drop={drop}
       dropText={photo ? 'Отпустите — фото заменится' : 'Отпустите фото здесь'}

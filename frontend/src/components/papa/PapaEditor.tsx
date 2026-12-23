@@ -55,6 +55,7 @@ export function PapaEditor({
   layout,
   orderNumber,
   item,
+  ask,
   onClose,
   onToApproval,
 }: LayoutEditorProps) {
@@ -177,6 +178,7 @@ export function PapaEditor({
       orderNumber={orderNumber}
       itemLabel={item ? positionLabel(item) : null}
       size="28,5 × 10,4 см"
+      ask={ask}
       history={editor}
       drop={drop}
       dropText="Отпустите: на букву — фото встанет в неё, четыре сразу — по порядку"

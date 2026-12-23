@@ -27,7 +27,36 @@ export interface EyesLayout {
 
 const BASE = '/order-photo-eyes';
 
+/** Просьба клиенту прислать данные для макета. */
+export interface LayoutAsk {
+  id: string;
+  /** queued, sending, sent, flood; unknown — итог неизвестен; иначе отказ. */
+  status: string;
+  at: string;
+}
+
+export interface LayoutAskOverview {
+  /** Ник клиента; null — Telegram в заказе не записан. */
+  telegram: string | null;
+  text: string;
+  last: LayoutAsk | null;
+}
+
 export const eyesLayoutsApi = {
+  askOverview: async (
+    orderId: string,
+    kind: LayoutKind,
+  ): Promise<LayoutAskOverview> =>
+    (
+      await api.get<LayoutAskOverview>(`${BASE}/ask`, {
+        params: { orderId, kind },
+      })
+    ).data,
+
+  /** Отправить клиенту в Telegram список нужного для макета. */
+  ask: async (orderId: string, kind: LayoutKind): Promise<LayoutAsk> =>
+    (await api.post<LayoutAsk>(`${BASE}/ask`, { orderId, kind })).data,
+
   list: async (orderId: string): Promise<EyesLayout[]> =>
     (await api.get<EyesLayout[]>(BASE, { params: { orderId } })).data,
 

@@ -46,7 +46,7 @@ from draft_queue import DraftQueue
 from reply_queue import ReplyQueue
 from invoice_queue import InvoiceQueue
 from printer_queue import PrinterQueue
-from review_queue import ArrivalQueue, ReviewQueue, ShippedQueue
+from review_queue import ArrivalQueue, LayoutAskQueue, ReviewQueue, ShippedQueue
 from contact_queue import ContactQueue
 from channel_queue import ChannelQueue
 
@@ -223,6 +223,7 @@ async def main() -> int:
     reviews = ReviewQueue(crm._client, CRM_SIGNING_SECRET)
     shipped = ShippedQueue(crm._client, CRM_SIGNING_SECRET)
     arrivals = ArrivalQueue(crm._client, CRM_SIGNING_SECRET)
+    layout_asks = LayoutAskQueue(crm._client, CRM_SIGNING_SECRET)
     contacts = ContactQueue(crm._client, CRM_SIGNING_SECRET)
     channel = ChannelQueue(crm._client, CRM_SIGNING_SECRET)
     replies = ReplyQueue(crm._client, CRM_SIGNING_SECRET)
@@ -285,6 +286,8 @@ async def main() -> int:
             await invoices.process_one(client)
             # Задание печатнику: владелец нажал кнопку в карточке и ждёт.
             await printer.process_one(client)
+            # Запрос данных для макета: тоже кнопка, владелец смотрит на неё.
+            await layout_asks.process_one(client)
             try:
                 queue = await crm.pending(limit=1)
             except (httpx.HTTPError, OSError) as exc:

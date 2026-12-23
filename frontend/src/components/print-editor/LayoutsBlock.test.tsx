@@ -6,7 +6,11 @@ import type { ItemTshirt } from '../../types/index';
 import { LayoutsBlock } from './LayoutsBlock';
 
 vi.mock('../../api/eyesLayouts', () => ({
-  eyesLayoutsApi: { list: vi.fn(), create: vi.fn() },
+  eyesLayoutsApi: {
+    list: vi.fn(),
+    create: vi.fn(),
+    askOverview: vi.fn(() => new Promise(() => undefined)),
+  },
 }));
 
 const item = (id: string, marketplaceArticle: string | null) =>

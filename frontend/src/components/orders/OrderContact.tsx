@@ -238,6 +238,8 @@ function ClientTelegramRow({
     onSuccess: (updated: OrderPhoto) => {
       qc.setQueryData(['order', orderId], updated);
       qc.invalidateQueries({ queryKey: ['orders'] });
+      // Кнопка «Запросить данные» у макета смотрит на этот же ник.
+      qc.invalidateQueries({ queryKey: ['layout-ask', orderId] });
       setEditing(false);
       setDraft('');
       toast.success(

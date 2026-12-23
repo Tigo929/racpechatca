@@ -14,6 +14,8 @@ interface Props {
   itemLabel: string | null;
   /** «28,8 × 24,8 см». */
   size: string;
+  /** Кнопка «Запросить данные у клиента». */
+  ask: ReactNode;
   history: {
     undo: () => void;
     redo: () => void;
@@ -43,6 +45,7 @@ export function EditorShell({
   orderNumber,
   itemLabel,
   size,
+  ask,
   history,
   drop,
   dropText,
@@ -99,6 +102,7 @@ export function EditorShell({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
+          {ask}
           <button
             onClick={history.undo}
             disabled={!history.canUndo}

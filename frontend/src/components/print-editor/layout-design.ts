@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { EyesLayout, LayoutKind } from '../../api/eyesLayouts';
 import type { EnumApprovalSide, ItemTshirt } from '../../types/index';
@@ -10,6 +10,8 @@ export interface LayoutEditorProps {
   orderNumber: string;
   /** Футболка, под которую макет; у макета без позиции её нет. */
   item: ItemTshirt | undefined;
+  /** Кнопка «Запросить данные у клиента» — в шапку. */
+  ask: ReactNode;
   onClose: () => void;
   /** Отдаёт готовую картинку на лист согласования. */
   onToApproval: (png: Blob) => Promise<void>;

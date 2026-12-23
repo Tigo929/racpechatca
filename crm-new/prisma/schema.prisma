@@ -395,6 +395,7 @@ model OrderPhoto {
   avitoChats     AvitoChat[]
   approvals      PrintApproval[]
   eyesLayouts    EyesLayout[]
+  layoutAsks     LayoutAsk[]
   ozonShipment   OzonShipment?
   marketplaceTracking MarketplaceTracking?
 
@@ -2279,6 +2280,34 @@ model EyesLayoutPhoto {
   height Int
 
   @@index([layoutId])
+}
+
+/// Просьба клиенту прислать данные для макета: фото, имя, дату — по порядку.
+///
+/// Владелец нажал кнопку у макета, отправляет greeter с живого аккаунта.
+/// Текст и ник пишем сюда при нажатии: клиент получит ровно то, что было
+/// на экране.
+model LayoutAsk {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  /// Для какого макета: eyes или papa.
+  kind     String
+  /// Никнейм клиента без @.
+  username String
+  text     String
+
+  /// queued — ждёт greeter, sending — он её забрал, sent — ушло; иначе
+  /// причина отказа (not_found, privacy, blocked, flood, error).
+  status String    @default("queued")
+  sentAt DateTime?
+
+  @@index([status])
+  @@index([orderId])
 }
 
 /// Согласование печати: версия макета футболки, которую показывают клиенту.

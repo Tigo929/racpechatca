@@ -10,6 +10,7 @@ import { getErrorMessage } from '../../utils/get-error-message';
 import { ApprovalEditor } from '../approval/ApprovalEditor';
 import { EYES_DESIGN } from '../eyes/design';
 import { PAPA_DESIGN } from '../papa/design';
+import { AskClientButton } from './AskClientButton';
 import type { LayoutDesign } from './layout-design';
 import { layoutsKey } from './useLayoutEditor';
 
@@ -158,21 +159,24 @@ export function LayoutsBlock({
                 <design.Icon size={16} aria-hidden="true" />
                 Макет «{design.name}»
               </p>
-              {waiting.length === 0 && (
-                <button
-                  onClick={() =>
-                    createMutation.mutate({
-                      design,
-                      itemId: (items[0] ?? free ?? tshirtItems[0])?.id,
-                    })
-                  }
-                  disabled={createMutation.isPending}
-                  className={link}
-                >
-                  <Plus size={13} aria-hidden="true" />
-                  Ещё один макет
-                </button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                <AskClientButton orderId={orderId} kind={design.kind} />
+                {waiting.length === 0 && (
+                  <button
+                    onClick={() =>
+                      createMutation.mutate({
+                        design,
+                        itemId: (items[0] ?? free ?? tshirtItems[0])?.id,
+                      })
+                    }
+                    disabled={createMutation.isPending}
+                    className={link}
+                  >
+                    <Plus size={13} aria-hidden="true" />
+                    Ещё один макет
+                  </button>
+                )}
+              </div>
             </div>
 
             {waiting.map((item) => (
@@ -270,6 +274,9 @@ export function LayoutsBlock({
             layout={editing}
             orderNumber={orderNumber}
             item={editingItem}
+            ask={
+              <AskClientButton orderId={orderId} kind={editingDesign.kind} />
+            }
             onClose={() => setEditingId(null)}
             onToApproval={(png) => toApproval(editingDesign, png)}
           />
