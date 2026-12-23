@@ -54,6 +54,7 @@ const byName = (a: File, b: File) =>
 export function PapaEditor({
   layout,
   orderNumber,
+  output,
   item,
   ask,
   onClose,
@@ -182,7 +183,7 @@ export function PapaEditor({
       history={editor}
       drop={drop}
       dropText="Отпустите: на букву — фото встанет в неё, четыре сразу — по порядку"
-      fileName={`${orderNumber} ${WORD_LABEL[state.word]}`}
+      output={output}
       ready={ready}
       missing={
         count === LETTER_COUNT

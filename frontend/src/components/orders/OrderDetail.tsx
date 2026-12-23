@@ -1180,6 +1180,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
             url={order.urlCommunication}
             clientTelegram={order.clientTelegram}
             reviewRequestStatus={order.reviewRequestStatus}
+            single={Boolean(order.marketplaceTracking) && !['LEAD', 'NEW'].includes(order.status)}
           />
           {/* Постоянный клиент и его отзыв — узнаётся по нику, телефону,
               MAX, Авито или почте из любого прошлого заказа. */}

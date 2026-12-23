@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Copy, ExternalLink, Phone, Send, X } from 'lucide-react';
+import { Copy, ExternalLink, Phone, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { ordersApi } from '../../api/orders';
 import { copyToClipboard } from '../../utils/clipboard';
 import { PlatformBadge, platformStyle } from '../ui/PlatformBadge';
-import type { EnumCommunication, OrderPhoto } from '../../types/index';
+import { ClientTelegramForm } from './ClientTelegramForm';
+import type { EnumCommunication } from '../../types/index';
 
 /**
  * Контакт клиента в карточке заказа — с действием под способ связи.
@@ -83,12 +82,20 @@ export function OrderContact({
   url,
   clientTelegram,
   reviewRequestStatus,
+  single = false,
 }: {
   orderId?: string;
   platform: EnumCommunication;
   url: string | null | undefined;
   clientTelegram?: string | null;
   reviewRequestStatus?: string | null;
+  /**
+   * Макет уже на согласовании — с клиентом давно говорят, и выбирать канал
+   * поздно (23.12.2026, просьба владельца). Остаётся один: личка в Telegram,
+   * если ник записан, иначе переписка на площадке. Записать ник можно и
+   * после — в блоке «Посылка Ozon».
+   */
+  single?: boolean;
 }) {
   const value = (url ?? '').trim();
 
@@ -201,14 +208,14 @@ export function OrderContact({
         <span className="text-xs text-gray-500">Связь с клиентом</span>
         <PlatformBadge platform={platform} />
       </div>
-      {action}
+      {!(single && clientTelegram) && action}
       {/*
           Telegram покупателя — рядом, а не вместо.
 
           Показываем только там, где он имеет смысл: у заказа, который уже
           ведётся в Telegram, второй такой же канал не нужен.
       */}
-      {orderId && platform !== 'TELEGRAM' && (
+      {orderId && platform !== 'TELEGRAM' && (!single || clientTelegram) && (
         <ClientTelegramRow
           orderId={orderId}
           clientTelegram={clientTelegram}
@@ -229,70 +236,18 @@ function ClientTelegramRow({
   clientTelegram?: string | null;
   reviewRequestStatus?: string | null;
 }) {
-  const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState('');
-
-  const save = useMutation({
-    mutationFn: (value: string) => ordersApi.setClientTelegram(orderId, value),
-    onSuccess: (updated: OrderPhoto) => {
-      qc.setQueryData(['order', orderId], updated);
-      qc.invalidateQueries({ queryKey: ['orders'] });
-      // Кнопка «Запросить данные» у макета смотрит на этот же ник.
-      qc.invalidateQueries({ queryKey: ['layout-ask', orderId] });
-      setEditing(false);
-      setDraft('');
-      toast.success(
-        updated.clientTelegram
-          ? 'Telegram клиента записан'
-          : 'Telegram клиента убран',
-      );
-    },
-    onError: (error: unknown) => {
-      // Сервер объясняет, что именно не подошло («это приглашение в чат,
-      // а не аккаунт»). Своего текста здесь не придумываем.
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? 'Не удалось записать Telegram клиента';
-      toast.error(message);
-    },
-  });
 
   const username = (clientTelegram ?? '').replace(/^@+/, '');
   const problem = AUTO_REVIEW_PROBLEM[reviewRequestStatus ?? ''];
 
   if (editing) {
     return (
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <input
-          autoFocus
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') save.mutate(draft);
-            if (e.key === 'Escape') setEditing(false);
-          }}
-          placeholder="@username или ссылка t.me/…"
-          aria-label="Telegram клиента"
-          className="w-56 rounded-lg border border-gray-200 px-2.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
-        />
-        <button
-          type="button"
-          onClick={() => save.mutate(draft)}
-          disabled={save.isPending}
-          className={`${linkBtn} text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 disabled:opacity-50`}
-        >
-          <Check size={13} aria-hidden="true" /> Записать
-        </button>
-        <button
-          type="button"
-          onClick={() => setEditing(false)}
-          aria-label="Отменить"
-          className="p-1.5 text-gray-400 hover:text-gray-600"
-        >
-          <X size={14} aria-hidden="true" />
-        </button>
-      </div>
+      <ClientTelegramForm
+        orderId={orderId}
+        initial={username && `@${username}`}
+        onClose={() => setEditing(false)}
+      />
     );
   }
 
@@ -300,10 +255,7 @@ function ClientTelegramRow({
     return (
       <button
         type="button"
-        onClick={() => {
-          setDraft('');
-          setEditing(true);
-        }}
+        onClick={() => setEditing(true)}
         className={`${linkBtn} mt-2 text-sky-800 bg-sky-50 border border-sky-200 hover:bg-sky-100`}
       >
         <Send size={13} aria-hidden="true" /> Клиент написал в Telegram
@@ -324,10 +276,7 @@ function ClientTelegramRow({
       </a>
       <button
         type="button"
-        onClick={() => {
-          setDraft(`@${username}`);
-          setEditing(true);
-        }}
+        onClick={() => setEditing(true)}
         className="text-xs text-gray-500 underline underline-offset-2 hover:text-gray-700"
       >
         изменить

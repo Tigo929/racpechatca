@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Check } from 'lucide-react';
+import { ClientTelegramForm } from './ClientTelegramForm';
 import type { OrderPhoto } from '../../types/index';
 
 /**
@@ -37,6 +39,7 @@ function notice(status?: string | null, at?: string | null): string | null {
 interface Props {
   order: Pick<
     OrderPhoto,
+    | 'id'
     | 'marketplaceTracking'
     | 'marketplaceDeliveredAt'
     | 'clientTelegram'
@@ -46,6 +49,7 @@ interface Props {
 }
 
 export function MarketplaceParcelStrip({ order }: Props) {
+  const [adding, setAdding] = useState(false);
   const tracking = order.marketplaceTracking;
   if (!tracking) return null;
   if (tracking.stage === 'CANCELLED') {
@@ -100,8 +104,23 @@ export function MarketplaceParcelStrip({ order }: Props) {
       ))}
       {!order.clientTelegram && !received && (
         <p className="text-sm text-amber-700">
-          Telegram клиента не указан — о прибытии и отзыве сами не напишем.
+          Telegram клиента не указан — о прибытии и отзыве сами не напишем.{' '}
+          {!adding && (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="font-medium underline underline-offset-2 hover:text-amber-900"
+            >
+              Указать
+            </button>
+          )}
         </p>
+      )}
+      {adding && !order.clientTelegram && (
+        <ClientTelegramForm
+          orderId={order.id}
+          onClose={() => setAdding(false)}
+        />
       )}
     </div>
   );

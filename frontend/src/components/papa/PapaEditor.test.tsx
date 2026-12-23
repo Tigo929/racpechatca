@@ -42,6 +42,7 @@ function show(state: object = {}, article: string | null = 'papa-black-L') {
         orderNumber="20261223-289"
         item={item}
         ask={null}
+        output={{ folder: '111', name: '111' }}
         onClose={() => undefined}
         onToApproval={() => Promise.resolve()}
       />

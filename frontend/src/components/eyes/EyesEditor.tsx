@@ -55,6 +55,7 @@ const CARDS: Record<
 export function EyesEditor({
   layout,
   orderNumber,
+  output,
   item,
   ask,
   onClose,
@@ -214,7 +215,7 @@ export function EyesEditor({
       history={editor}
       drop={drop}
       dropText={photo ? 'Отпустите — фото заменится' : 'Отпустите фото здесь'}
-      fileName={`${orderNumber} глаза`}
+      output={output}
       ready={ready}
       missing={photo ? null : 'Фото ещё нет — окно будет пустым'}
       renderPng={async (dpi) => renderPng(await artwork(), dpi)}

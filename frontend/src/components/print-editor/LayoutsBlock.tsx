@@ -84,6 +84,13 @@ export function LayoutsBlock({
     (tshirtItems.length === 1 ? tshirtItems[0] : undefined);
   const editing = layouts.find((row) => row.id === editingId);
   const editingItem = editing ? itemOf(editing.itemId) : undefined;
+  /*
+   * Файл зовётся номером заказа: по нему его ищут на диске и у исполнителя.
+   * Второй макет того же заказа получает «(2)», иначе он затёр бы первый.
+   */
+  const place = layouts.findIndex((row) => row.id === editingId);
+  const fileName =
+    place > 0 ? `${displayNumber} (${place + 1})` : displayNumber;
   const editingDesign = DESIGNS.find((d) => d.kind === editing?.kind);
 
   /**
@@ -116,9 +123,7 @@ export function LayoutsBlock({
     await approvalsApi.uploadPrint(
       target.id,
       side,
-      new File([png], `${orderNumber} ${design.name.toLowerCase()}.png`, {
-        type: 'image/png',
-      }),
+      new File([png], `${fileName}.png`, { type: 'image/png' }),
       design.sheet,
     );
     void qc.invalidateQueries({ queryKey: ['approvals', orderId] });
@@ -273,6 +278,7 @@ export function LayoutsBlock({
             key={editing.id}
             layout={editing}
             orderNumber={orderNumber}
+            output={{ folder: displayNumber, name: fileName }}
             item={editingItem}
             ask={
               <AskClientButton orderId={orderId} kind={editingDesign.kind} />

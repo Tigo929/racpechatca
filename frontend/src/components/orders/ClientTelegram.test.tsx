@@ -103,3 +103,19 @@ it('у заказа, который и так в Telegram, второго так
     screen.queryByRole('button', { name: /Клиент написал в Telegram/ }),
   ).not.toBeInTheDocument();
 });
+
+it('макет на согласовании — канал один: личка, если ник записан', () => {
+  show({ single: true, clientTelegram: '@client_one' });
+  expect(screen.getByRole('link', { name: /@client_one/ })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /Чаты Ozon/ })).toBeNull();
+});
+
+it('…а без ника — только переписка на площадке', () => {
+  show({ single: true, url: 'https://seller.ozon.ru/app/messenger/1' });
+  expect(
+    screen.getByRole('link', { name: /Открыть переписку/ }),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /Клиент написал в Telegram/ }),
+  ).toBeNull();
+});

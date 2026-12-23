@@ -1,8 +1,17 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import toast from 'react-hot-toast';
-import { Download, FileImage, Redo2, Undo2, X } from 'lucide-react';
+import { Download, FileImage, FolderOpen, Redo2, Undo2, X } from 'lucide-react';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { btn } from './controls';
+import { FolderPrompt } from './FolderPrompt';
+import {
+  allowWriting,
+  canUseFolder,
+  pickFolder,
+  rememberedFolder,
+  saveToOrderFolder,
+  type Folder,
+} from './order-folder';
 import { PRINT_DPI, SHEET_DPI, saveBlob } from './render';
 import type { useFileDrop } from './useFileDrop';
 
@@ -25,8 +34,8 @@ interface Props {
   };
   drop: ReturnType<typeof useFileDrop>;
   dropText: string;
-  /** Имя готового файла без расширения. */
-  fileName: string;
+  /** Папка заказа и имя готового файла без расширения. */
+  output: { folder: string; name: string };
   /** Всё загрузилось, файл собрать можно. */
   ready: boolean;
   /** Чего не хватает; null — макет полный. На согласование уходит только он. */
@@ -49,7 +58,7 @@ export function EditorShell({
   history,
   drop,
   dropText,
-  fileName,
+  output,
   ready,
   missing,
   renderPng,
@@ -60,14 +69,76 @@ export function EditorShell({
 }: Props) {
   const [busy, setBusy] = useState<'pdf' | 'png' | 'sheet' | null>(null);
 
-  const produce = async (kind: 'pdf' | 'png' | 'sheet') => {
+  // Папка для готовых файлов: undefined — ещё вспоминаем.
+  const [folder, setFolder] = useState<Folder | null | undefined>(undefined);
+  /** Какой файл ждёт, пока человек выберет папку. */
+  const [asking, setAsking] = useState<'pdf' | 'png' | null>(null);
+
+  useEffect(() => {
+    void rememberedFolder().then(setFolder);
+  }, []);
+
+  /**
+   * Файл — в папку заказа. Не вышло (папку удалили, доступ не дали) — в
+   * «Загрузки», как раньше: собранный макет не должен пропасть.
+   */
+  const deliver = async (
+    kind: 'pdf' | 'png',
+    blob: Blob,
+    target: Folder | null,
+  ) => {
+    const file = `${output.name}.${kind}`;
+    if (target) {
+      try {
+        const where = await saveToOrderFolder(
+          target,
+          output.folder,
+          file,
+          blob,
+        );
+        toast.success(`Сохранено: ${where}`);
+        return;
+      } catch {
+        setFolder(null);
+        toast.error('В папку не записалось, файл в «Загрузках»');
+      }
+    }
+    saveBlob(blob, file);
+  };
+
+  /** Нажали PNG или PDF: сначала папка, потом сборка — она долгая. */
+  const save = async (kind: 'pdf' | 'png') => {
+    if (!canUseFolder()) return produce(kind, null);
+    if (!folder) return setAsking(kind);
+    const allowed = await allowWriting(folder).catch(() => false);
+    if (!allowed) toast('Доступа к папке нет, файл будет в «Загрузках»');
+    return produce(kind, allowed ? folder : null);
+  };
+
+  const choose = async (kind: 'pdf' | 'png' | null) => {
+    setAsking(null);
+    try {
+      const picked = await pickFolder();
+      if (!picked) return;
+      setFolder(picked);
+      if (kind) await produce(kind, picked);
+      else toast.success(`Макеты будут в папке «${picked.name}»`);
+    } catch (error) {
+      toast.error(getErrorMessage(error, 'Папку выбрать не вышло'));
+    }
+  };
+
+  const produce = async (
+    kind: 'pdf' | 'png' | 'sheet',
+    target: Folder | null = null,
+  ) => {
     if (!ready) return;
     if (kind !== 'sheet' && missing) toast(missing);
     setBusy(kind);
     try {
-      if (kind === 'pdf') saveBlob(await renderPdf(), `${fileName}.pdf`);
+      if (kind === 'pdf') await deliver(kind, await renderPdf(), target);
       else if (kind === 'png')
-        saveBlob(await renderPng(PRINT_DPI), `${fileName}.png`);
+        await deliver(kind, await renderPng(PRINT_DPI), target);
       else await onToApproval(await renderPng(SHEET_DPI));
     } catch (error) {
       toast.error(getErrorMessage(error, 'Не удалось собрать файл'));
@@ -90,6 +161,16 @@ export function EditorShell({
         >
           {dropText}
         </div>
+      )}
+      {asking && (
+        <FolderPrompt
+          onPick={() => void choose(asking)}
+          onDownload={() => {
+            setAsking(null);
+            void produce(asking, null);
+          }}
+          onClose={() => setAsking(null)}
+        />
       )}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-6">
         <div className="min-w-0">
@@ -122,23 +203,34 @@ export function EditorShell({
             <Redo2 size={15} aria-hidden="true" />
           </button>
           <button
-            onClick={() => void produce('png')}
+            onClick={() => void save('png')}
             disabled={!ready || busy !== null}
-            title="600 точек на дюйм, прозрачный фон"
-            className={btn}
+            title={`600 точек на дюйм, прозрачный фон${folder ? `. В папку «${folder.name}»` : ''}`}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
           >
             <Download size={15} aria-hidden="true" />
             {busy === 'png' ? 'Собираем…' : 'PNG'}
           </button>
           <button
-            onClick={() => void produce('pdf')}
+            onClick={() => void save('pdf')}
             disabled={!ready || busy !== null}
             title="Буквы кривыми, фото в полном качестве"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
+            className={btn}
           >
             <Download size={15} aria-hidden="true" />
             {busy === 'pdf' ? 'Собираем…' : 'PDF'}
           </button>
+          {folder && (
+            <button
+              onClick={() => void choose(null)}
+              disabled={busy !== null}
+              title={`Файлы ложатся в папку «${folder.name}». Нажмите, чтобы сменить`}
+              aria-label="Сменить папку для макетов"
+              className={btn}
+            >
+              <FolderOpen size={15} aria-hidden="true" />
+            </button>
+          )}
           <button
             onClick={() => void produce('sheet')}
             disabled={!ready || missing !== null || busy !== null}

@@ -39,6 +39,7 @@ beforeEach(() => {
         orderNumber="20261222-270"
         item={undefined}
         ask={null}
+        output={{ folder: '111', name: '111' }}
         onClose={() => undefined}
         onToApproval={() => Promise.resolve()}
       />

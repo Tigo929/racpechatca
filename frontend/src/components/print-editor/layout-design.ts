@@ -6,8 +6,9 @@ import type { EnumApprovalSide, ItemTshirt } from '../../types/index';
 /** Что получает любой редактор макета из карточки заказа. */
 export interface LayoutEditorProps {
   layout: EyesLayout;
-  /** Номер заказа — из него складывается имя файла. */
   orderNumber: string;
+  /** Папка и имя готового файла: номер заказа, который знает клиент. */
+  output: { folder: string; name: string };
   /** Футболка, под которую макет; у макета без позиции её нет. */
   item: ItemTshirt | undefined;
   /** Кнопка «Запросить данные у клиента» — в шапку. */

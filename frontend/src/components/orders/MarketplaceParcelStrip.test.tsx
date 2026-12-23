@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { MarketplaceParcelStrip } from './MarketplaceParcelStrip';
 
@@ -12,33 +13,45 @@ const tracking = {
 
 describe('посылка Ozon в карточке заказа', () => {
   it('площадка ещё ничего не сказала — блока нет', () => {
-    const { container } = render(<MarketplaceParcelStrip order={{ marketplaceTracking: null }} />);
+    const { container } = render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: null }} />);
     expect(container).toBeEmptyDOMElement();
   });
 
   it('показывает, где посылка и что клиенту написали', () => {
-    render(<MarketplaceParcelStrip order={{ marketplaceTracking: tracking, clientTelegram: '@client' }} />);
+    render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: tracking, clientTelegram: '@client' }} />);
     expect(screen.getByText('В пункте выдачи')).toBeInTheDocument();
     expect(screen.getByText(/можно забирать.*отправлено 26\.12, 12:05/)).toBeInTheDocument();
     expect(screen.queryByText(/Просьба об отзыве/)).toBeNull();
   });
 
   it('нет Telegram — предупреждает заранее', () => {
-    render(<MarketplaceParcelStrip order={{ marketplaceTracking: { ...tracking, arrivalNoticeStatus: null } }} />);
+    render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: { ...tracking, arrivalNoticeStatus: null } }} />);
     expect(screen.getByText(/Telegram клиента не указан/)).toBeInTheDocument();
   });
 
   it('отказ Telegram назван словами', () => {
     render(
       <MarketplaceParcelStrip
-        order={{ marketplaceTracking: { ...tracking, arrivalNoticeStatus: 'privacy' }, clientTelegram: '@client' }}
+        order={{ id: 'o1', marketplaceTracking: { ...tracking, arrivalNoticeStatus: 'privacy' }, clientTelegram: '@client' }}
       />,
     );
     expect(screen.getByText(/не принимает сообщения от незнакомых/)).toBeInTheDocument();
   });
 
   it('отменено — одной строкой', () => {
-    render(<MarketplaceParcelStrip order={{ marketplaceTracking: { ...tracking, stage: 'CANCELLED' } }} />);
+    render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: { ...tracking, stage: 'CANCELLED' } }} />);
     expect(screen.getByText('Ozon: отправление отменено')).toBeInTheDocument();
+  });
+
+  it('ник можно указать прямо из предупреждения', () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MarketplaceParcelStrip
+          order={{ id: 'o1', marketplaceTracking: { ...tracking, arrivalNoticeStatus: null } }}
+        />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Указать' }));
+    expect(screen.getByRole('textbox', { name: 'Telegram клиента' })).toBeInTheDocument();
   });
 });
