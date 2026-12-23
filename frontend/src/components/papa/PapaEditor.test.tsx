@@ -139,3 +139,28 @@ it('слово берётся из заказа, другое — с преду�
   fireEvent.click(screen.getByRole('button', { name: /PAPA/ }));
   expect(screen.getByText(/В заказе ПАПА на русском/)).toBeInTheDocument();
 });
+
+it('одна кнопка делает чёрно-белыми все буквы и возвращает цвет', async () => {
+  show();
+  // Без фото менять нечего.
+  const name = 'Сделать фото чёрно-белыми';
+  expect(screen.getByRole('button', { name })).toBeDisabled();
+  fireEvent.drop(
+    zone(),
+    drag(jpg('1.jpg'), jpg('2.jpg'), jpg('3.jpg'), jpg('4.jpg')),
+  );
+  await screen.findByText('Фотографии: 4 из 4');
+  const grays = () =>
+    (
+      vi.mocked(eyesLayoutsApi.save).mock.lastCall?.[1] as {
+        letters: ({ gray: boolean } | null)[];
+      }
+    ).letters.map((l) => l?.gray);
+
+  // Одна буква уже чёрно-белая — кнопка доделывает остальные.
+  fireEvent.click(screen.getByLabelText('Чёрно-белая'));
+  fireEvent.click(screen.getByRole('button', { name }));
+  await waitFor(() => expect(grays()).toEqual([true, true, true, true]));
+  fireEvent.click(screen.getByRole('button', { name: 'Вернуть цвет фото' }));
+  await waitFor(() => expect(grays()).toEqual([false, false, false, false]));
+});

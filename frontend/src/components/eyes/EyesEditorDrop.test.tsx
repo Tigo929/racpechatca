@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
+  cleanup,
   createEvent,
   fireEvent,
   render,
@@ -30,12 +31,11 @@ const layout = {
   photoFile: null,
 } as EyesLayout;
 
-beforeEach(() => {
-  vi.clearAllMocks();
+const show = (state: object = {}) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <EyesEditor
-        layout={layout}
+        layout={{ ...layout, state }}
         orderNumber="20261222-270"
         item={undefined}
         ask={null}
@@ -45,6 +45,10 @@ beforeEach(() => {
       />
     </QueryClientProvider>,
   );
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  show();
 });
 
 const drag = (file: File) => ({
@@ -90,4 +94,24 @@ it('перетаскивание текста окно не перехватыв
     dataTransfer: { types: ['text/plain'], files: [] },
   });
   expect(screen.queryByText('Отпустите фото здесь')).toBeNull();
+});
+
+it('кнопка делает фото глаз чёрно-белым, надписи не трогает', async () => {
+  cleanup();
+  vi.mocked(eyesLayoutsApi.save).mockReturnValue(new Promise(() => undefined));
+  const name = { text: 'SOFA' };
+  show({ name, ink: 'white', photo: { width: 3000, height: 2000, scale: 1 } });
+  const saved = () =>
+    vi.mocked(eyesLayoutsApi.save).mock.lastCall?.[1] as {
+      ink: string;
+      name: { text: string };
+      photo: { gray: boolean };
+    };
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Сделать фото чёрно-белым' }),
+  );
+  await waitFor(() => expect(saved().photo.gray).toBe(true));
+  expect(saved()).toMatchObject({ ink: 'white', name });
+  fireEvent.click(screen.getByRole('button', { name: 'Вернуть цвет фото' }));
+  await waitFor(() => expect(saved().photo.gray).toBe(false));
 });

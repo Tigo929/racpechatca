@@ -54,6 +54,12 @@ export function setLetter(
   };
 }
 
+/** Все фото слова сразу — чёрно-белые или снова цветные. */
+export const setAllGray = (state: PapaState, gray: boolean): PapaState => ({
+  ...state,
+  letters: state.letters.map((photo) => photo && { ...photo, gray }),
+});
+
 /**
  * Ставит новый снимок в букву целиком.
  *

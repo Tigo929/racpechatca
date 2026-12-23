@@ -6,6 +6,7 @@ import { useBlobUrls } from '../../hooks/useBlobUrls';
 import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { EditorShell } from '../print-editor/EditorShell';
+import { GrayButton } from '../print-editor/GrayButton';
 import { PhotoTools } from '../print-editor/PhotoTools';
 import { Card, btn } from '../print-editor/controls';
 import { PHOTO_TYPES, photoProblem } from '../print-editor/photo-files';
@@ -30,6 +31,7 @@ import {
   orderedWord,
   parsePapaState,
   placeInLetter,
+  setAllGray,
   setLetter,
   setWord,
   slotsFor,
@@ -343,32 +345,20 @@ export function PapaEditor({
               <PhotoTools
                 photo={photo}
                 window={letters[selected].window}
+                grayLabel="Чёрно-белая"
                 onStart={remember}
                 onChange={(next) => change(setLetter(state, selected, next))}
               />
-              {count > 1 && (
-                <button
-                  onClick={() => {
-                    remember();
-                    change({
-                      ...state,
-                      letters: state.letters.map(
-                        (l) => l && { ...l, gray: !photo.gray },
-                      ),
-                    });
-                  }}
-                  className="text-xs font-medium text-amber-700 hover:underline"
-                >
-                  {photo.gray
-                    ? 'Сделать все фото цветными'
-                    : 'Сделать все фото чёрно-белыми'}
-                </button>
-              )}
             </Card>
           )}
         </div>
 
         <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
+          <GrayButton
+            photos={state.letters}
+            onStart={remember}
+            onChange={(gray) => change(setAllGray(state, gray))}
+          />
           <PapaCanvas
             state={state}
             urls={urls}

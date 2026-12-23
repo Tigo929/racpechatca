@@ -16,15 +16,18 @@ const QUALITY = {
   poor: ['text-red-700', 'Фото слабое — попросите у клиента снимок крупнее'],
 } as const;
 
-/** Крупнее, наклон, поворот, чёрно-белое — и хватит ли снимка на печать. */
+/** Крупнее, наклон, поворот — и хватит ли снимка на печать. */
 export function PhotoTools<P extends PlacedPhoto>({
   photo,
   window,
+  grayLabel,
   onStart,
   onChange,
 }: {
   photo: P;
   window: PhotoWindow;
+  /** Галочка для одного фото из нескольких; весь макет меняет GrayButton. */
+  grayLabel?: string;
   onStart: () => void;
   onChange: (photo: P) => void;
 }) {
@@ -68,18 +71,20 @@ export function PhotoTools<P extends PlacedPhoto>({
             {turn < 0 ? <RotateCcw size={14} /> : <RotateCw size={14} />}
           </button>
         ))}
-        <label className="flex items-center gap-2 text-sm text-gray-700">
-          <input
-            type="checkbox"
-            checked={photo.gray}
-            onChange={(e) => {
-              onStart();
-              onChange({ ...photo, gray: e.target.checked });
-            }}
-            className="h-4 w-4 rounded border-gray-300 accent-amber-500"
-          />
-          Чёрно-белое
-        </label>
+        {grayLabel && (
+          <label className="flex items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={photo.gray}
+              onChange={(e) => {
+                onStart();
+                onChange({ ...photo, gray: e.target.checked });
+              }}
+              className="h-4 w-4 rounded border-gray-300 accent-amber-500"
+            />
+            {grayLabel}
+          </label>
+        )}
       </div>
       <p className={`text-xs ${tone}`}>
         {verdict} · {dpi} точек на дюйм

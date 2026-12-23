@@ -7,6 +7,7 @@ import { useBlobUrl } from '../../hooks/useBlobUrl';
 import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { EditorShell } from '../print-editor/EditorShell';
+import { GrayButton } from '../print-editor/GrayButton';
 import { PhotoTools } from '../print-editor/PhotoTools';
 import { Card, btn } from '../print-editor/controls';
 import { PHOTO_TYPES, photoProblem } from '../print-editor/photo-files';
@@ -339,6 +340,11 @@ export function EyesEditor({
         </div>
 
         <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
+          <GrayButton
+            photos={[photo]}
+            onStart={remember}
+            onChange={(gray) => photo && setPhoto({ ...photo, gray })}
+          />
           {fontError ? (
             <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
               Шрифт не загрузился:{' '}
