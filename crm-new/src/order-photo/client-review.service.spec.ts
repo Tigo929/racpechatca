@@ -73,6 +73,29 @@ describe('просьба об отзыве уходит клиенту сама'
     expect(items[0]!.text).toContain('https://www.ozon.ru/product/6388722144/');
   });
 
+  // Просьба владельца 23.12.2026: все заказные футболки с Ozon, не только «Глаза».
+  it.each(['papa-black-L', 'ПАПА-black-XL', 'customer-black-1-XL'])(
+    '%s: просим через 30 минут после получения, не раньше',
+    async (article) => {
+      const received = new Date('2026-12-26T09:00:00Z');
+      const { service } = build([
+        {
+          ...delivered,
+          marketplaceDeliveredAt: received,
+          tshirtItems: [{ marketplaceArticle: article }],
+          marketplaceTracking: {
+            products: [{ offerId: article, sku: '6388701925' }],
+          },
+        },
+      ]);
+      const after = (minutes: number) =>
+        service.pending(5, new Date(received.getTime() + minutes * 60_000));
+      expect(await after(29)).toEqual([]);
+      const [ask] = await after(31);
+      expect(ask!.text).toContain('/product/6388701925/');
+    },
+  );
+
   it('три футболки тремя заказами — одно сообщение со всеми товарами', async () => {
     const papa = {
       ...delivered,
