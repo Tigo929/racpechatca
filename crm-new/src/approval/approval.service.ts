@@ -11,7 +11,7 @@ import type {
   EnumTshirtSize,
 } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { isCalibrated } from './approval-geometry';
+import { fullWidthPlacement, isCalibrated } from './approval-geometry';
 import { realPrintSize, DEFAULT_WIDTH_MM } from './approval-print-size';
 import {
   missingSides,
@@ -40,10 +40,6 @@ import { DtoCreateApproval } from './dto/create-approval.dto';
 import { DtoUpdateApproval } from './dto/update-approval.dto';
 import { deliverySelect } from './approval-delivery-state';
 import { randomUUID } from 'node:crypto';
-
-/** Размер печати по умолчанию для только что загруженного принта: 28 × 35 см. */
-/** Насколько широким ложится только что загруженный принт — доля зоны печати. */
-const DEFAULT_VIEW_WIDTH = 0.8;
 
 const approvalInclude = {
   createdBy: { select: { id: true, username: true } },
@@ -288,18 +284,23 @@ export class ApprovalService {
     const real = realPrintSize(declared, saved, previous, ratio);
 
     /*
-     * Экранный размер задаём сразу, а не оставляем нулём.
+     * Куда принт ляжет на фотографии.
      *
-     * Ноль означает «считать размер от миллиметров» — так открываются старые
-     * согласования. У нового принта это дало бы разнобой: до первого движения
-     * мышкой ввод сантиметров дёргал бы картинку, а после — перестал. Ставим
-     * по ширине зоны печати с запасом и в пропорциях исходника.
+     * Перезалили исправленный файл тех же пропорций — остаётся там, куда его
+     * поставили руками. Новый файл или другие пропорции — на всю ширину зоны:
+     * со старой высотой такой принт вышел бы сплющенным.
      */
-    const viewWidth = previous?.viewWidth || DEFAULT_VIEW_WIDTH;
-    const areaRatio =
-      template.printAreaWidth && template.printAreaHeight
-        ? template.printAreaWidth / template.printAreaHeight
-        : 1;
+    const kept =
+      previous?.viewWidth &&
+      previous.viewHeight &&
+      previous.printWidthPx > 0 &&
+      Math.abs(previous.printHeightPx / previous.printWidthPx / ratio - 1) <
+        0.01
+        ? previous
+        : null;
+    const place =
+      kept ??
+      fullWidthPlacement(saved.sourceWidth, saved.sourceHeight, template);
 
     const next: ApprovalSideState = {
       templateKey: template.key,
@@ -309,14 +310,12 @@ export class ApprovalService {
       printHeightPx: saved.sourceHeight,
       widthMm: real.widthMm,
       heightMm: real.heightMm,
-      viewWidth,
-      // Высота в долях своей оси: доли по ширине и высоте считаются от разных
-      // сторон зоны, поэтому пропорция исходника переводится через их отношение.
-      viewHeight: previous?.viewHeight || viewWidth * ratio * areaRatio,
+      viewWidth: place.viewWidth,
+      viewHeight: place.viewHeight,
       lockRatio: previous?.lockRatio ?? true,
-      x: previous?.x ?? 0.5,
-      y: previous?.y ?? 0.5,
-      rotation: previous?.rotation ?? 0,
+      x: place.x,
+      y: place.y,
+      rotation: kept?.rotation ?? 0,
     };
 
     return this.saveSides(id, { ...sides, [side]: next });

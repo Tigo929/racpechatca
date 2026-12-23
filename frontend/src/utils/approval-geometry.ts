@@ -74,6 +74,40 @@ export function printRect(
   return { left: centerX - width / 2, top: centerY - height / 2, width, height };
 }
 
+/** Куда принт встаёт сам: доли зоны печати, как в ApprovalSideState. */
+export type PrintPlacement = Pick<
+  ApprovalSideState,
+  'viewWidth' | 'viewHeight' | 'x' | 'y'
+>;
+
+/**
+ * Принт на всю ширину зоны печати, прижат к её верху (23.12.2026, просьба
+ * владельца: так он раскладывал вручную каждую «Папу», «Глаза» и кастом).
+ *
+ * Высокий принт, который при полной ширине вылез бы снизу, вписываем по
+ * высоте. Сантиметры отпечатка от этого не меняются — это только раскладка.
+ */
+export function fullWidthPlacement(
+  widthPx: number,
+  heightPx: number,
+  template: MockupTemplate,
+): PrintPlacement {
+  // Высота в долях зоны, если ширина — вся зона: доли по осям считаются
+  // от разных сторон, поэтому пропорции переводим через их отношение.
+  const areaRatio =
+    template.printAreaWidth && template.printAreaHeight
+      ? template.printAreaWidth / template.printAreaHeight
+      : 1;
+  const tall = (heightPx / widthPx) * areaRatio;
+  const fit = Math.min(1, 1 / tall);
+  return {
+    viewWidth: fit,
+    viewHeight: tall * fit,
+    x: 0.5,
+    y: (tall * fit) / 2,
+  };
+}
+
 export function rotatedBounds(rect: RectPx, rotationDeg: number): RectPx {
   if (!rotationDeg) return rect;
   const rad = (rotationDeg * Math.PI) / 180;

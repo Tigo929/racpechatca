@@ -6,7 +6,7 @@ import {
   Crosshair,
   Eye,
   Redo2,
-  RotateCcw,
+  MoveHorizontal,
   Trash2,
   Undo2,
   Upload,
@@ -20,6 +20,7 @@ import {
   cmToMm,
   estimateDpi,
   formatSizeCm,
+  fullWidthPlacement,
   isCalibrated,
   isOutsidePrintArea,
   mmToCm,
@@ -737,13 +738,23 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
                     </button>
                     <button
                       onClick={() => {
+                        if (!template || !side.printWidthPx) return;
                         pushHistory();
-                        setSide({ ...side, x: 0.5, y: 0.5, rotation: 0 });
+                        setSide({
+                          ...side,
+                          ...fullWidthPlacement(
+                            side.printWidthPx,
+                            side.printHeightPx,
+                            template,
+                          ),
+                          rotation: 0,
+                        });
                       }}
+                      title="Как при загрузке: на всю ширину зоны печати, вверху, без поворота"
                       className={btn}
                     >
-                      <RotateCcw size={14} aria-hidden="true" />
-                      Сбросить положение
+                      <MoveHorizontal size={14} aria-hidden="true" />
+                      На всю ширину
                     </button>
                   </div>
 
