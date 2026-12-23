@@ -71,7 +71,7 @@ describe('допы к холсту', () => {
     });
     expect(addons.frame).toBe(false);
     expect(addons.frameClientPrice).toBe(0);
-    expect(addonsSummary(addons)).toBe('лак');
+    expect(addonsSummary(addons)).toBe('лак глянцевый');
   });
 
   it('можно взять только багет', () => {
@@ -82,7 +82,7 @@ describe('допы к холсту', () => {
 
   it('оба допа называются вместе', () => {
     expect(addonsSummary(normalizeAddons({ varnish: true, frame: true }))).toBe(
-      'лак, багет',
+      'лак глянцевый, багет',
     );
     expect(addonsSummary(NO_ADDONS)).toBe('');
   });
@@ -92,11 +92,13 @@ describe('допы к холсту', () => {
     // но которая продолжала бы считаться в выручке и себестоимости.
     const addons = normalizeAddons({
       varnish: false,
+      varnishMatte: true,
       varnishClientPrice: 500,
       varnishContractorPrice: 300,
     });
     expect(addons).toMatchObject({
       varnish: false,
+      varnishMatte: false,
       varnishClientPrice: 0,
       varnishContractorPrice: 0,
     });
@@ -106,7 +108,7 @@ describe('допы к холсту', () => {
     // Подарок или компенсация: денег не взяли, а лакировать всё равно надо.
     const addons = normalizeAddons({ varnish: true, varnishClientPrice: 0 });
     expect(addons.varnish).toBe(true);
-    expect(addonsSummary(addons)).toBe('лак');
+    expect(addonsSummary(addons)).toBe('лак глянцевый');
   });
 
   it('отрицательные и дробные цены не проходят', () => {

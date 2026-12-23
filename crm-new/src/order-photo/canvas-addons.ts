@@ -17,6 +17,8 @@
 
 export interface CanvasAddons {
   varnish: boolean;
+  /** Лак матовый. По умолчанию — глянцевый (решение владельца 23.12.2026). */
+  varnishMatte: boolean;
   varnishClientPrice: number;
   varnishContractorPrice: number;
   frame: boolean;
@@ -26,6 +28,7 @@ export interface CanvasAddons {
 
 export const NO_ADDONS: CanvasAddons = {
   varnish: false,
+  varnishMatte: false,
   varnishClientPrice: 0,
   varnishContractorPrice: 0,
   frame: false,
@@ -48,6 +51,7 @@ export function normalizeAddons(input: Partial<CanvasAddons>): CanvasAddons {
   const frame = Boolean(input.frame);
   return {
     varnish,
+    varnishMatte: varnish && Boolean(input.varnishMatte),
     varnishClientPrice: varnish ? nonNegative(input.varnishClientPrice) : 0,
     varnishContractorPrice: varnish
       ? nonNegative(input.varnishContractorPrice)
@@ -96,13 +100,18 @@ export function canvasPositionMoney(args: {
   };
 }
 
-/** Названия допов — для подписей в заказе и в задании производству. */
-export const ADDON_LABELS = { varnish: 'лак', frame: 'багет' } as const;
+/**
+ * «лак глянцевый» или «лак матовый». Просто «лак» подрядчику не пишем:
+ * он каждый раз переспрашивал, какой именно.
+ */
+export function varnishLabel(addons: { varnishMatte?: boolean }): string {
+  return addons.varnishMatte ? 'лак матовый' : 'лак глянцевый';
+}
 
-/** «лак, багет» — чем дополнен холст. Пусто, если допов нет. */
+/** «лак глянцевый, багет» — чем дополнен холст. Пусто, если допов нет. */
 export function addonsSummary(addons: CanvasAddons): string {
   const parts: string[] = [];
-  if (addons.varnish) parts.push(ADDON_LABELS.varnish);
-  if (addons.frame) parts.push(ADDON_LABELS.frame);
+  if (addons.varnish) parts.push(varnishLabel(addons));
+  if (addons.frame) parts.push('багет');
   return parts.join(', ');
 }

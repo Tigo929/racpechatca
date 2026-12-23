@@ -36,7 +36,31 @@ describe('buildPrinterTaskText', () => {
         },
       ],
     });
-    expect(text).toContain('• Холст 30×40 см — 2 шт, хлопок, лак, багет');
+    expect(text).toContain(
+      '• Холст 30×40 см — 2 шт, хлопок, лак глянцевый, багет',
+    );
+  });
+
+  it('вид лака назван всегда: подрядчик переспрашивал, глянец или матовый', () => {
+    const line = (varnish: boolean, varnishMatte: boolean) =>
+      buildPrinterTaskText({
+        numberOrder: '1',
+        isUrgent: false,
+        canvasItems: [
+          {
+            formatCanvas: '50 × 70 см, синтетика',
+            material: 'SYNTHETIC',
+            quantity: 1,
+            varnish,
+            varnishMatte,
+            frame: false,
+          },
+        ],
+      });
+    expect(line(true, false)).toContain('— 1 шт, лак глянцевый');
+    expect(line(true, true)).toContain('— 1 шт, лак матовый');
+    // Лак не отметили — в задании его нет, даже если вид когда-то выбирали.
+    expect(line(false, true)).not.toContain('лак');
   });
 
   it('срочный заказ из нескольких холстов — с пометкой и итогом', () => {

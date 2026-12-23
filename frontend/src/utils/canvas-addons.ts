@@ -9,6 +9,8 @@
 
 export interface CanvasAddonsInput {
   varnish?: boolean;
+  /** Лак матовый; без отметки — глянцевый. */
+  varnishMatte?: boolean;
   varnishClientPrice?: number | string;
   varnishContractorPrice?: number | string;
   frame?: boolean;
@@ -35,10 +37,10 @@ export function addonsContractorPrice(input: CanvasAddonsInput): number {
   );
 }
 
-/** «лак, багет» — чем дополнен холст. Пусто, если допов нет. */
+/** «лак глянцевый, багет» — чем дополнен холст. Пусто, если допов нет. */
 export function addonsSummary(input: CanvasAddonsInput): string {
   const parts: string[] = [];
-  if (input.varnish) parts.push('лак');
+  if (input.varnish) parts.push(input.varnishMatte ? 'лак матовый' : 'лак глянцевый');
   if (input.frame) parts.push('багет');
   return parts.join(', ');
 }

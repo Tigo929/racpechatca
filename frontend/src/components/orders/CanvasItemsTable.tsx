@@ -19,6 +19,7 @@ import {
   addonsContractorPrice,
   addonsSummary,
 } from '../../utils/canvas-addons';
+import { VarnishKind } from './VarnishKind';
 
 interface Props {
   order: OrderPhoto;
@@ -51,6 +52,7 @@ type EditState = {
    * обе цены вводятся здесь, а не считаются «на глаз».
    */
   varnish: boolean;
+  varnishMatte: boolean;
   varnishClientPrice: string;
   varnishContractorPrice: string;
   frame: boolean;
@@ -70,6 +72,7 @@ const EMPTY: EditState = {
   clientPrice: '0',
   contractorPrice: '0',
   varnish: false,
+  varnishMatte: false,
   varnishClientPrice: '0',
   varnishContractorPrice: '0',
   frame: false,
@@ -92,6 +95,7 @@ function toDto(state: EditState) {
     // Выключенный доп уезжает с нулями: сервер их тоже обнулит, но пусть
     // запрос и база говорят одно и то же.
     varnish: state.varnish,
+    varnishMatte: state.varnish && state.varnishMatte,
     varnishClientPrice: state.varnish ? num(state.varnishClientPrice) : 0,
     varnishContractorPrice: state.varnish
       ? num(state.varnishContractorPrice)
@@ -232,6 +236,7 @@ export function CanvasItemsTable({ order }: Props) {
       material: item.material ?? 'SYNTHETIC',
       formatCanvas: item.formatCanvas,
       varnish: item.varnish ?? false,
+      varnishMatte: item.varnishMatte ?? false,
       varnishClientPrice: String(item.varnishClientPrice ?? 0),
       varnishContractorPrice: String(item.varnishContractorPrice ?? 0),
       frame: item.frame ?? false,
@@ -408,6 +413,14 @@ export function CanvasItemsTable({ order }: Props) {
                     />
                     {label}
                   </label>
+                  {on && kind === 'varnish' && (
+                    <VarnishKind
+                      matte={state.varnishMatte}
+                      onChange={(varnishMatte) =>
+                        onChange({ ...state, varnishMatte })
+                      }
+                    />
+                  )}
                   {on && (
                     <div className="grid grid-cols-2 gap-1">
                       <input

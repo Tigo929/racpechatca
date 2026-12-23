@@ -68,6 +68,8 @@ export interface ItemCanvas {
    * клиенту, обе за штуку. Флаг отдельно от цены: доп бывает бесплатным.
    */
   varnish?: boolean;
+  /** Лак матовый; без отметки — глянцевый. */
+  varnishMatte?: boolean;
   varnishClientPrice?: number;
   varnishContractorPrice?: number;
   frame?: boolean;

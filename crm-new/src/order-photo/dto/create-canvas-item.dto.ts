@@ -77,6 +77,11 @@ export class DtoCreateCanvasItem {
   @IsBoolean()
   varnish?: boolean;
 
+  /** Лак матовый; без отметки — глянцевый. */
+  @IsOptional()
+  @IsBoolean()
+  varnishMatte?: boolean;
+
   @IsOptional()
   @IsInt()
   @Type(() => Number)

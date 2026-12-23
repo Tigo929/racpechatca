@@ -4,6 +4,7 @@ import {
   addonsClientPrice,
   addonsContractorPrice,
 } from '../../utils/canvas-addons';
+import { VarnishKind } from './VarnishKind';
 import { canvasDraftMoney } from '../../utils/order-money';
 import { OrderMoneyReport } from './OrderMoney';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -95,6 +96,8 @@ const canvasItemSchema = z.object({
   clientPrice: z.coerce.number().int().positive('Цена не может быть нулевой'),
   // Допы: у каждого цена поставщика и цена клиенту, обе за штуку.
   varnish: z.boolean().optional(),
+  // Лак матовый; без отметки — глянцевый.
+  varnishMatte: z.boolean().optional(),
   varnishClientPrice: z.coerce.number().int().min(0).optional(),
   varnishContractorPrice: z.coerce.number().int().min(0).optional(),
   frame: z.boolean().optional(),
@@ -721,6 +724,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
           попадала в расчёт с производством вовсе.
         */
         varnish: r.varnish ?? false,
+        varnishMatte: Boolean(r.varnish && r.varnishMatte),
         varnishClientPrice: r.varnish ? (r.varnishClientPrice ?? 0) : 0,
         varnishContractorPrice: r.varnish ? (r.varnishContractorPrice ?? 0) : 0,
         frame: r.frame ?? false,
@@ -1508,6 +1512,16 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
                             />
                             {label}
                           </label>
+                          {on && kind === 'varnish' && (
+                            <div className="mt-2">
+                              <VarnishKind
+                                matte={Boolean(row?.varnishMatte)}
+                                onChange={(matte) =>
+                                  setValue(`canvasItems.${idx}.varnishMatte`, matte, { shouldDirty: true })
+                                }
+                              />
+                            </div>
+                          )}
                           {on && (
                             <div className="mt-2 grid grid-cols-2 gap-2">
                               {/* Подписи в разметке общие («Клиенту ₽/шт»

@@ -1276,6 +1276,8 @@ model ItemCanvas {
   // а «ноль» в цене не значит «допа нет» — значит «денег не взяли».
   /// Покрытие лаком.
   varnish                Boolean @default(false)
+  /// Лак бывает двух видов; без отметки — глянцевый.
+  varnishMatte           Boolean @default(false)
   varnishClientPrice     Int     @default(0)
   varnishContractorPrice Int     @default(0)
   /// Багет (рама).

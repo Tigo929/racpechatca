@@ -162,3 +162,25 @@ it('позиция уходит на сервер с размером, мате�
   // Цену производства полотна форма не присылает: её ставит сервер по прайсу.
   expect(payload.canvasItems[0]).not.toHaveProperty('contractorPrice');
 });
+
+it('лак по умолчанию не входит, а отмеченный — сразу глянцевый', async () => {
+  vi.mocked(ordersApi.create).mockResolvedValue({ id: 'canvas-order' } as never);
+  await renderCanvasForm();
+
+  // Галочку ставит человек: сам лак в заказ не попадает.
+  expect(screen.getByLabelText('Лак')).not.toBeChecked();
+  expect(screen.queryByRole('group', { name: 'Вид лака' })).toBeNull();
+
+  fireEvent.click(screen.getByLabelText('Лак'));
+  expect(screen.getByRole('button', { name: 'Глянцевый' })).toHaveAttribute('aria-pressed', 'true');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Матовый' }));
+  expect(screen.getByRole('button', { name: 'Матовый' })).toHaveAttribute('aria-pressed', 'true');
+
+  fireEvent.click(screen.getByRole('button', { name: /Создать заявку/i }));
+  await waitFor(() => expect(ordersApi.create).toHaveBeenCalled());
+  const payload = vi.mocked(ordersApi.create).mock.calls[0]![0] as unknown as {
+    canvasItems: Record<string, unknown>[];
+  };
+  expect(payload.canvasItems[0]).toMatchObject({ varnish: true, varnishMatte: true });
+});

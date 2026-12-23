@@ -10,11 +10,14 @@
  * Весь текст владелец видит в окне перед отправкой.
  */
 
+import { varnishLabel } from '../order-photo/canvas-addons';
+
 export interface PrinterTaskCanvasItem {
   formatCanvas: string;
   material: string | null;
   quantity: number;
   varnish: boolean;
+  varnishMatte?: boolean;
   frame: boolean;
 }
 
@@ -29,7 +32,7 @@ const MATERIAL_LABELS: Record<string, string> = {
   COTTON: 'хлопок',
 };
 
-/** «Холст 50 × 70 см, синтетика — 1 шт, лак, багет». */
+/** «Холст 50 × 70 см, синтетика — 1 шт, лак глянцевый, багет». */
 function canvasLine(item: PrinterTaskCanvasItem): string {
   const format = item.formatCanvas.trim();
   const name = /холст/i.test(format) ? format : `Холст ${format}`;
@@ -39,7 +42,7 @@ function canvasLine(item: PrinterTaskCanvasItem): string {
   if (material && !format.toLowerCase().includes(material)) {
     extras.push(material);
   }
-  if (item.varnish) extras.push('лак');
+  if (item.varnish) extras.push(varnishLabel(item));
   if (item.frame) extras.push('багет');
   const tail = extras.length > 0 ? `, ${extras.join(', ')}` : '';
   return `• ${name} — ${item.quantity} шт${tail}`;

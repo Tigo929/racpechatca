@@ -150,6 +150,7 @@ export class CanvasItemService {
        */
       const addons = normalizeAddons({
         varnish: dto.varnish ?? item.varnish,
+        varnishMatte: dto.varnishMatte ?? item.varnishMatte,
         varnishClientPrice: dto.varnishClientPrice ?? item.varnishClientPrice,
         varnishContractorPrice:
           dto.varnishContractorPrice ?? item.varnishContractorPrice,

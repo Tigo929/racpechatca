@@ -56,6 +56,11 @@ export class DtoUpdateCanvasItem {
   @IsBoolean()
   varnish?: boolean;
 
+  /** Лак матовый; без отметки — глянцевый. */
+  @IsOptional()
+  @IsBoolean()
+  varnishMatte?: boolean;
+
   @IsOptional()
   @IsInt()
   @Type(() => Number)

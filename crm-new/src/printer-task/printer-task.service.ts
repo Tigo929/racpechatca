@@ -142,6 +142,7 @@ export class PrinterTaskService {
             material: true,
             quantity: true,
             varnish: true,
+            varnishMatte: true,
             frame: true,
           },
           orderBy: { createdAt: 'asc' },
