@@ -116,6 +116,18 @@ it('макеты разных дизайнов стоят в своих блок
   );
 });
 
+it('кастом: клиента просят прислать своё фото', async () => {
+  show([item('a', 'customer-black-1-M')]);
+  expect(await screen.findByText('Принт клиента')).toBeInTheDocument();
+  expect(eyesLayoutsApi.askOverview).toHaveBeenCalledWith('o1', 'custom');
+});
+
+it('у «Глаз» блока кастома нет', async () => {
+  show([item('a', 'eyes-black-M')]);
+  expect(await screen.findByText('Макет «Глаза»')).toBeInTheDocument();
+  expect(screen.queryByText('Принт клиента')).toBeNull();
+});
+
 it('новый макет создаётся нужного вида и под свою футболку', async () => {
   vi.mocked(eyesLayoutsApi.create).mockReturnValue(
     new Promise(() => undefined),

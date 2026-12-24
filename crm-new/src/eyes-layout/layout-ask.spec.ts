@@ -44,6 +44,38 @@ describe('текст просьбы', () => {
     );
   });
 
+  it('кастом: какую футболку заказали, условия печати и просьба прислать фото', () => {
+    const text = buildLayoutAsk(
+      {
+        number: '111-222',
+        items: [shirt('customer-black-1-M'), shirt('eyes-black-L', 'L')],
+      },
+      'custom',
+    );
+    expect(text).toContain(
+      'Вы заказали футболку со своим принтом: цвет чёрный, размер M. Заказ `111-222`.',
+    );
+    expect(text).toContain('с одной стороны, размер принта до формата А4');
+    expect(text).toContain(
+      'В каком виде вы их пришлёте, в таком мы и напечатаем',
+    );
+    expect(text).toContain('в сумму заказа обработка не входит');
+    expect(text).not.toMatch(/глаз|букв|Футболок в заказе/);
+  });
+
+  it('кастом на две футболки — фото просим для каждой', () => {
+    const text = buildLayoutAsk(
+      {
+        number: '1',
+        items: [shirt('customer-black-1-M'), shirt('customer-white-1-L', 'L')],
+      },
+      'custom',
+    );
+    expect(text).toContain('Вы заказали футболки со своим принтом. Заказ `1`.');
+    expect(text).toContain('Футболок в заказе 2, пришлите фото для каждой');
+    expect(text).toContain('размер L');
+  });
+
   it('несколько футболок — перечисляем только свои', () => {
     const text = buildLayoutAsk(
       {

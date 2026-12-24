@@ -2297,7 +2297,7 @@ model LayoutAsk {
   order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderId String
 
-  /// Для какого макета: eyes или papa.
+  /// Для какого макета: eyes, papa или custom.
   kind     String
   /// Никнейм клиента без @.
   username String

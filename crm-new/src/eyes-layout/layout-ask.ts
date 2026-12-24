@@ -1,5 +1,5 @@
 import { marketplaceLine } from 'src/marketplace/ozon/article-lineup';
-import type { LayoutKind } from './dto/eyes-layout.dto';
+import type { AskKind } from './dto/eyes-layout.dto';
 
 /**
  * «Пришлите данные для макета» — сообщение клиенту (23.12.2026, просьба
@@ -21,7 +21,7 @@ export interface AskOrder {
 }
 
 /** Футболки под этот макет. По артикулу не узнали — берём все неизвестные. */
-function itemsFor(items: AskItem[], kind: LayoutKind): AskItem[] {
+function itemsFor(items: AskItem[], kind: AskKind): AskItem[] {
   const own = items.filter(
     (item) => marketplaceLine(item.marketplaceArticle) === kind,
   );
@@ -55,24 +55,46 @@ function papaWord(items: AskItem[]): string | null {
   return words.size === 1 ? [...words][0] : null;
 }
 
+/** Кастом печатаем как прислали: условия — словами владельца (24.12.2026). */
+const CUSTOM = [
+  'Печать с одной стороны, размер принта до формата А4.',
+  '',
+  'Пришлите, пожалуйста, готовую фотографию или макет. В каком виде вы их пришлёте, в таком мы и напечатаем.',
+  'Лучше отправить файлом: тогда фото не потеряет качество.',
+  '',
+  'Если фото нужно дополнительно обработать, мы можем это сделать, но в сумму заказа обработка не входит.',
+];
+
+/** Несколько футболок перечислим ниже списком, одну называем сразу. */
+function customOrdered(items: AskItem[], total: number): string {
+  if (total !== 1) return 'Вы заказали футболки со своим принтом.';
+  const [{ color, size }] = items;
+  return `Вы заказали футболку со своим принтом: цвет ${color.toLowerCase()}, размер ${size}.`;
+}
+
 export function buildLayoutAsk(
   order: AskOrder,
-  kind: LayoutKind,
+  kind: AskKind,
   /** Telegram набирает номер моноширинным: он копируется одним нажатием. */
   channel: 'telegram' | 'other' = 'telegram',
 ): string {
   const items = itemsFor(order.items, kind);
   const number = channel === 'telegram' ? `\`${order.number}\`` : order.number;
   const word = kind === 'papa' ? papaWord(items) : null;
+  const total = items.reduce((sum, item) => sum + item.quantity, 0);
   const what =
     kind === 'eyes' ? 'футболка с глазами' : `футболка «${word ?? 'Папа'}»`;
   const lines = [
     'Здравствуйте! 👋',
-    `Готовим ваш заказ ${number}: ${what}.`,
+    kind === 'custom'
+      ? `${customOrdered(items, total)} Заказ ${number}.`
+      : `Готовим ваш заказ ${number}: ${what}.`,
     '',
   ];
 
-  if (kind === 'eyes') {
+  if (kind === 'custom') {
+    lines.push(...CUSTOM);
+  } else if (kind === 'eyes') {
     lines.push(
       'Чтобы собрать макет, пришлите, пожалуйста, по порядку:',
       '',
@@ -95,11 +117,10 @@ export function buildLayoutAsk(
     );
   }
 
-  const total = items.reduce((sum, item) => sum + item.quantity, 0);
   if (total > 1) {
     lines.push(
       '',
-      `Футболок в заказе ${total}, пришлите данные для каждой:`,
+      `Футболок в заказе ${total}, пришлите ${kind === 'custom' ? 'фото' : 'данные'} для каждой:`,
       ...items.map(
         (item) =>
           `• ${item.color}, размер ${item.size}${item.quantity > 1 ? ` × ${item.quantity} шт` : ''}`,

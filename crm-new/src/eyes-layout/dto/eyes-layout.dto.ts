@@ -4,6 +4,10 @@ import { IsIn, IsObject, IsOptional, IsUUID } from 'class-validator';
 export const LAYOUT_KINDS = ['eyes', 'papa'] as const;
 export type LayoutKind = (typeof LAYOUT_KINDS)[number];
 
+/** О чём просим клиента. У кастома редактора нет: печатаем фото как есть. */
+export const ASK_KINDS = [...LAYOUT_KINDS, 'custom'] as const;
+export type AskKind = (typeof ASK_KINDS)[number];
+
 export class DtoCreateEyesLayout {
   @IsUUID()
   orderId!: string;
@@ -21,8 +25,8 @@ export class DtoLayoutAsk {
   @IsUUID()
   orderId!: string;
 
-  @IsIn(LAYOUT_KINDS)
-  kind!: LayoutKind;
+  @IsIn(ASK_KINDS)
+  kind!: AskKind;
 }
 
 export class DtoUpdateEyesLayout {

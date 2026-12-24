@@ -1,7 +1,7 @@
 import { Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { approvalsApi } from '../../api/approvals';
 import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
 import type { ItemTshirt } from '../../types/index';
@@ -15,6 +15,10 @@ import type { LayoutDesign } from './layout-design';
 import { layoutsKey } from './useLayoutEditor';
 
 const DESIGNS: LayoutDesign[] = [EYES_DESIGN, PAPA_DESIGN];
+
+/** Кастом: клиент присылает свою картинку, собирать в редакторе нечего. */
+const isCustom = (item: ItemTshirt) =>
+  /^custom/i.test(item.marketplaceArticle?.trim() ?? '');
 
 interface Props {
   orderId: string;
@@ -244,6 +248,21 @@ export function LayoutsBlock({
           </div>
         );
       })}
+
+      {tshirtItems.some(isCustom) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
+          <div>
+            <p className="inline-flex items-center gap-2 text-sm font-semibold text-amber-900">
+              <ImageUp size={16} aria-hidden="true" />
+              Принт клиента
+            </p>
+            <p className="text-xs text-amber-900">
+              Готовое фото загрузите ниже, в «Создать согласование».
+            </p>
+          </div>
+          <AskClientButton orderId={orderId} kind="custom" />
+        </div>
+      )}
 
       {small.length > 0 && (
         <div className="flex flex-wrap gap-2">
