@@ -18,6 +18,7 @@ import {
   type PartnerPayout,
 } from './freePresets';
 import { PartnerPayoutPicker } from './PartnerPayoutPicker';
+import { TemplateSelect } from './TemplateSelect';
 import {
   TSHIRT_SIZE_LABELS,
   PRINT_LOCATION_LABELS,
@@ -29,6 +30,7 @@ import type {
   OrderPhoto,
   EnumTshirtSize,
   EnumPrintLocation,
+  TshirtTemplate,
 } from '../../types/index';
 
 interface Props { order: OrderPhoto }
@@ -42,6 +44,8 @@ type EditState = {
   quantity: string; price: string;
   clientItem: boolean;
   designUrl: string;
+  /** Нет в черновике, сохранённом до появления шаблонов. */
+  template?: TshirtTemplate | null;
 };
 
 /**
@@ -84,9 +88,19 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** Поля обычной футболочной позиции (фрагмент строк таблицы). */
-function TshirtRows({ state, onChange }: { state: EditState; onChange: (s: EditState) => void }) {
+function TshirtRows({ state, onChange, article }: {
+  state: EditState; onChange: (s: EditState) => void;
+  /** Артикул площадки: с ним дизайн уже известен, шаблон не выбирают. */
+  article?: string | null;
+}) {
   return (
     <>
+      {!article && (
+        <Row label="Шаблон">
+          <TemplateSelect className={selectCls} value={state.template}
+            onChange={(choice) => onChange({ ...state, ...choice })} />
+        </Row>
+      )}
       <Row label="Цвет">
         <select className={selectCls} value={state.color} onChange={(e) => onChange({ ...state, color: e.target.value })}>
           {TSHIRT_COLORS.map((c) => <option key={c}>{c}</option>)}
@@ -352,6 +366,7 @@ export function TshirtItemsTable({ order }: Props) {
       quantity: String(item.quantity), price: String(item.price),
       clientItem: item.clientItem ?? false,
       designUrl: item.designUrl ?? '',
+      template: item.template ?? null,
     });
   };
 
@@ -360,6 +375,7 @@ export function TshirtItemsTable({ order }: Props) {
     quantity: Number(s.quantity), price: Number(s.price),
     clientItem: s.clientItem,
     designUrl: s.designUrl.trim() || undefined,
+    template: s.template ?? null,
   });
 
   // Разработка дизайна — полноценная позиция состава: входит в чек клиента,
@@ -432,7 +448,7 @@ export function TshirtItemsTable({ order }: Props) {
             {isAdmin && editingId === item.id ? (
               <div className="p-3">
                 <table className="w-full text-sm border border-gray-100 rounded-lg overflow-hidden bg-white">
-                  <tbody><TshirtRows state={editState} onChange={setEditState} /></tbody>
+                  <tbody><TshirtRows state={editState} onChange={setEditState} article={item.marketplaceArticle} /></tbody>
                 </table>
               </div>
             ) : (

@@ -189,6 +189,7 @@ export class LayoutAskService {
         tshirtItems: {
           select: {
             marketplaceArticle: true,
+            template: true,
             color: true,
             size: true,
             quantity: true,

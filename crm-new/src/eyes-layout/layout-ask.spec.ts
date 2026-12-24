@@ -44,6 +44,21 @@ describe('текст просьбы', () => {
     );
   });
 
+  it('обычный заказ с шаблоном «Глаза»: в списке только его футболки', () => {
+    const text = buildLayoutAsk(
+      {
+        number: '1',
+        items: [
+          { ...shirt(null, 'M', 2), template: 'eyes' },
+          { ...shirt(null, 'L'), template: null },
+        ],
+      },
+      'eyes',
+    );
+    expect(text).toContain('размер M × 2 шт');
+    expect(text).not.toContain('размер L');
+  });
+
   it('кастом: какую футболку заказали, условия печати и просьба прислать фото', () => {
     const text = buildLayoutAsk(
       {

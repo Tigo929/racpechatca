@@ -28,10 +28,12 @@ export interface LayoutDesign {
   kind: LayoutKind;
   name: string;
   Icon: LucideIcon;
-  /** Этот ли дизайн заказан — по артикулу площадки. */
+  /** Этот ли дизайн заказан — по артикулу площадки или выбранному шаблону. */
   isOrdered: (item: ItemTshirt) => boolean;
-  /** Строка в списке макетов: как назвать и чего не хватает. */
-  describe: (layout: EyesLayout) => { title: string; lack: string | null };
+  /** Как назвать макет в списке. */
+  title: (layout: EyesLayout) => string;
+  /** Что нужно от клиента для макета и что из этого уже внесено. */
+  needs: (layout?: EyesLayout) => { label: string; done: boolean }[];
   /** Обычная сторона печати. Другую берём, только если в заказе её нет. */
   side: EnumApprovalSide;
   sheet: { widthMm: number; heightMm: number };

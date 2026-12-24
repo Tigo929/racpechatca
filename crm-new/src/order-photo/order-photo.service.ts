@@ -456,6 +456,7 @@ export class OrderPhotoService {
           printLocation: e.printLocation,
           // Артикул площадки — только у позиций, заведённых из кабинета.
           marketplaceArticle: e.marketplaceArticle?.trim() || null,
+          template: e.template ?? null,
           quantity: e.quantity,
           price: e.price,
           pricePosition: lineTotal,

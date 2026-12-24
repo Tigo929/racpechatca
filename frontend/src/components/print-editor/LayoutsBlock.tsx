@@ -1,20 +1,45 @@
 import { Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { approvalsApi } from '../../api/approvals';
 import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
+import { ordersApi } from '../../api/orders';
 import type { ItemTshirt } from '../../types/index';
+import { PRINT_LOCATION_LABELS } from '../../constants';
 import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { ApprovalEditor } from '../approval/ApprovalEditor';
 import { EYES_DESIGN } from '../eyes/design';
+import { TemplateSelect, type TemplateChoice } from '../orders/TemplateSelect';
 import { PAPA_DESIGN } from '../papa/design';
 import { AskClientButton } from './AskClientButton';
 import type { LayoutDesign } from './layout-design';
 import { layoutsKey } from './useLayoutEditor';
 
 const DESIGNS: LayoutDesign[] = [EYES_DESIGN, PAPA_DESIGN];
+
+/** Что нужно от клиента: внесённое — с галочкой, остальное ждём. */
+function Needs({ design, layout }: { design: LayoutDesign; layout?: EyesLayout }) {
+  return (
+    <ul aria-label="Нужно для макета" className="flex flex-wrap gap-1.5">
+      {design.needs(layout).map(({ label, done }) => (
+        <li
+          key={label}
+          className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${
+            done
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+              : 'border-gray-300 bg-white text-gray-600'
+          }`}
+        >
+          {done && <Check size={11} aria-hidden="true" />}
+          {label}
+          <span className="sr-only">{done ? ' есть' : ' нужно'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** Кастом: клиент присылает свою картинку, собирать в редакторе нечего. */
 const isCustom = (item: ItemTshirt) =>
@@ -35,8 +60,8 @@ const link =
  * Макеты, которые собирает редактор, — в карточке заказа.
  *
  * Заказанный на площадке дизайн узнаём по артикулу: его блок стоит крупно
- * с готовой кнопкой на каждую футболку. Те же футболки заказывают и
- * напрямую, без артикула, — для них остаются неброские кнопки.
+ * с готовой кнопкой на каждую футболку. В обычном заказе артикула нет —
+ * там дизайн выбирают в поле «Шаблон», дальше всё так же.
  */
 export function LayoutsBlock({
   orderId,
@@ -71,6 +96,22 @@ export function LayoutsBlock({
     },
     onError: (error) =>
       toast.error(getErrorMessage(error, 'Не удалось создать макет')),
+  });
+
+  const templateMutation = useMutation({
+    mutationFn: ({ id, choice }: { id: string; choice: TemplateChoice }) =>
+      ordersApi.updateTshirtItem(id, choice),
+    onSuccess: (updated, { choice }) => {
+      qc.setQueryData(['order', orderId], updated);
+      void qc.invalidateQueries({ queryKey: ['orders'] });
+      toast.success(
+        choice.printLocation
+          ? `Шаблон выбран, место печати: ${PRINT_LOCATION_LABELS[choice.printLocation].toLowerCase()}`
+          : 'Шаблон снят',
+      );
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, 'Не удалось выбрать шаблон')),
   });
 
   const removeMutation = useMutation({
@@ -148,13 +189,46 @@ export function LayoutsBlock({
   const free = tshirtItems.find(
     (item) => !DESIGNS.some((d) => d.isOrdered(item)),
   );
+  // «Глаза» выбирают шаблоном, кнопка нужна только заказу без футболок.
   const small =
     free || tshirtItems.length === 0
-      ? sections.filter((s) => !large.includes(s))
+      ? sections.filter(
+          (s) =>
+            !large.includes(s) && !(free && s.design.kind === EYES_DESIGN.kind),
+        )
       : [];
+  const direct = tshirtItems.filter((item) => !item.marketplaceArticle);
 
   return (
     <>
+      {direct.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-4">
+          {direct.map((item) => (
+            <div
+              key={item.id}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1"
+            >
+              <span className="text-sm font-semibold text-gray-900">
+                Шаблон
+              </span>
+              <TemplateSelect
+                value={item.template}
+                label={`Шаблон: ${positionLabel(item)}`}
+                disabled={templateMutation.isPending}
+                onChange={(choice) =>
+                  templateMutation.mutate({ id: item.id, choice })
+                }
+                className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 disabled:opacity-60"
+              />
+              <span className="text-xs text-gray-500">
+                {positionLabel(item)}
+                {item.quantity > 1 && ` × ${item.quantity}`}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
       {large.map(({ design, items, rows }) => {
         const covered = new Set(rows.map((row) => itemOf(row.itemId)?.id));
         const waiting = items.filter((item) => !covered.has(item.id));
@@ -188,6 +262,8 @@ export function LayoutsBlock({
               </div>
             </div>
 
+            {waiting.length > 0 && <Needs design={design} />}
+
             {waiting.map((item) => (
               <div
                 key={item.id}
@@ -212,7 +288,7 @@ export function LayoutsBlock({
 
             {rows.map((row) => {
               const item = itemOf(row.itemId);
-              const { title, lack } = design.describe(row);
+              const title = design.title(row);
               return (
                 <div
                   key={row.id}
@@ -221,7 +297,9 @@ export function LayoutsBlock({
                   <span className="min-w-0 text-sm text-gray-700">
                     <span className="font-semibold text-gray-900">{title}</span>
                     {item && ` · ${positionLabel(item)}`}
-                    {lack && <span className="text-red-700"> · {lack}</span>}
+                    <span className="mt-1 block">
+                      <Needs design={design} layout={row} />
+                    </span>
                   </span>
                   <span className="flex gap-1.5">
                     <button

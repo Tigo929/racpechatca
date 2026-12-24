@@ -2,8 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
+import { ordersApi } from '../../api/orders';
 import type { ItemTshirt } from '../../types/index';
 import { LayoutsBlock } from './LayoutsBlock';
+
+vi.mock('../../api/orders', () => ({
+  ordersApi: { updateTshirtItem: vi.fn() },
+}));
 
 vi.mock('../../api/eyesLayouts', () => ({
   eyesLayoutsApi: {
@@ -64,17 +69,48 @@ it('готовый макет виден по имени и дате, новый
     ],
   );
   expect(await screen.findByText('Olga · 05.09.2026')).toBeInTheDocument();
-  expect(screen.getByText(/нет фото/)).toBeInTheDocument();
+  // Имя и дата внесены, фото и фразу ещё ждём.
+  expect(
+    screen.getAllByRole('listitem').map((li) => li.textContent),
+  ).toEqual(['Фото глаз нужно', 'Фраза нужно', 'Имя есть', 'Дата есть']);
   expect(screen.queryByRole('button', { name: 'Создать макет' })).toBeNull();
 });
 
-it('у обычной футболки — только неброская кнопка', async () => {
+it('обычная футболка: выбрали «Глаза» — шаблон и спина ушли в заказ', async () => {
+  vi.mocked(ordersApi.updateTshirtItem).mockReturnValue(
+    new Promise(() => undefined),
+  );
+  show([item('a', null)]);
+  fireEvent.change(await screen.findByLabelText('Шаблон: Чёрный M(48)'), {
+    target: { value: 'eyes' },
+  });
+  await waitFor(() =>
+    expect(ordersApi.updateTshirtItem).toHaveBeenCalledWith('a', {
+      template: 'eyes',
+      printLocation: 'BACK',
+    }),
+  );
+});
+
+it('обычная футболка с шаблоном: видно, что нужно, и можно создать макет', async () => {
+  show([{ ...item('a', null), template: 'eyes' }]);
+  expect(await screen.findByText('Макет «Глаза»')).toBeInTheDocument();
+  expect(screen.getAllByRole('listitem')).toHaveLength(4);
+  expect(
+    screen.getByRole('button', { name: 'Создать макет' }),
+  ).toBeInTheDocument();
+});
+
+it('у заказа с площадки шаблон не выбирают: он в артикуле', async () => {
+  show([item('a', 'eyes-black-M')]);
+  expect(await screen.findByText('Макет «Глаза»')).toBeInTheDocument();
+  expect(screen.queryByLabelText(/Шаблон/)).toBeNull();
+});
+
+it('у обычной футболки без шаблона большого блока нет', async () => {
   show([item('a', null)]);
   expect(
-    await screen.findByRole('button', { name: /Собрать макет «Глаза»/ }),
-  ).toBeInTheDocument();
-  expect(
-    screen.getByRole('button', { name: /Собрать макет «Папа»/ }),
+    await screen.findByRole('button', { name: /Собрать макет «Папа»/ }),
   ).toBeInTheDocument();
   expect(screen.queryByText('Макет «Глаза»')).toBeNull();
 });
@@ -109,7 +145,7 @@ it('макеты разных дизайнов стоят в своих блок
     ],
   );
   expect(await screen.findByText('PAPA')).toBeInTheDocument();
-  expect(screen.getByText(/фото 1 из 4/)).toBeInTheDocument();
+  expect(screen.getAllByText(/^Фото \d$/)).toHaveLength(4);
   // «Глаза» ещё ждут своего макета.
   expect(screen.getAllByRole('button', { name: 'Создать макет' })).toHaveLength(
     1,

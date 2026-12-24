@@ -35,6 +35,7 @@ export class TshirtItemService {
           color: dto.color,
           size: dto.size,
           printLocation: dto.printLocation,
+          template: dto.template ?? null,
           quantity: dto.quantity,
           price: dto.price,
           pricePosition: calcItemPricePosition(dto.price, dto.quantity),

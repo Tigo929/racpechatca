@@ -41,6 +41,7 @@ import {
   ratePercentToBasisPoints,
   type PartnerPayout,
 } from './freePresets';
+import { TemplateSelect } from './TemplateSelect';
 import { PartnerPayoutPicker } from './PartnerPayoutPicker';
 
 const photoItemSchema = z.object({
@@ -63,6 +64,7 @@ const tshirtItemSchema = z.object({
   color: z.string().min(1, 'Укажите цвет'),
   size: z.enum(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']),
   printLocation: z.enum(['FRONT', 'BACK', 'FRONT_BACK', 'BY_TZ']),
+  template: z.enum(['eyes']).nullable().optional(),
   quantity: z.coerce.number().int().positive(),
   price: z.coerce.number().int().min(0),
   clientItem: z.boolean().optional(),
@@ -676,6 +678,7 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
       const tshirtItems = rows.filter((r) => !r.freePrice).map((r) => ({
         color: r.color, size: r.size, printLocation: r.printLocation,
         quantity: r.quantity, price: r.price, clientItem: r.clientItem,
+        template: r.template ?? null,
         // Дизайн больше не часть позиции футболки — его заводят отдельной
         // свободной позицией. Пусто/0 → сервер берёт себестоимость из настроек.
         thermalCost: r.thermalCost || undefined,
@@ -1298,6 +1301,20 @@ export function CreateOrderForm({ onClose, onCreated }: Props) {
                 ) : (
                   <>
                     <div className="grid grid-cols-2 gap-3">
+                      <div className="col-span-2">
+                        <label className={labelCls}>Шаблон</label>
+                        <TemplateSelect
+                          className={selectCls}
+                          value={tshirtItemsWatch?.[idx]?.template}
+                          onChange={({ template, printLocation }) => {
+                            setValue(`tshirtItems.${idx}.template`, template, { shouldDirty: true });
+                            // У шаблона своя сторона печати, её можно поправить ниже.
+                            if (printLocation === 'BACK' || printLocation === 'FRONT') {
+                              setValue(`tshirtItems.${idx}.printLocation`, printLocation, { shouldDirty: true });
+                            }
+                          }}
+                        />
+                      </div>
                       <div>
                         <label className={labelCls}>Цвет</label>
                         <select className={selectCls} {...register(`tshirtItems.${idx}.color`)}>

@@ -1,4 +1,7 @@
-import { marketplaceLine } from 'src/marketplace/ozon/article-lineup';
+import {
+  marketplaceLine,
+  type MarketplaceLine,
+} from 'src/marketplace/ozon/article-lineup';
 import type { AskKind } from './dto/eyes-layout.dto';
 
 /**
@@ -9,6 +12,8 @@ import type { AskKind } from './dto/eyes-layout.dto';
 
 export interface AskItem {
   marketplaceArticle?: string | null;
+  /** Шаблон обычного заказа: артикула площадки у него нет. */
+  template?: string | null;
   color: string;
   size: string;
   quantity: number;
@@ -20,16 +25,18 @@ export interface AskOrder {
   items: AskItem[];
 }
 
+/** Дизайн футболки: с площадки — по артикулу, в обычном заказе — по шаблону. */
+function designOf(item: AskItem): MarketplaceLine {
+  if (!item.marketplaceArticle && item.template === 'eyes') return 'eyes';
+  return marketplaceLine(item.marketplaceArticle);
+}
+
 /** Футболки под этот макет. По артикулу не узнали — берём все неизвестные. */
 function itemsFor(items: AskItem[], kind: AskKind): AskItem[] {
-  const own = items.filter(
-    (item) => marketplaceLine(item.marketplaceArticle) === kind,
-  );
+  const own = items.filter((item) => designOf(item) === kind);
   return own.length > 0
     ? own
-    : items.filter((item) =>
-        ['other', 'custom'].includes(marketplaceLine(item.marketplaceArticle)),
-      );
+    : items.filter((item) => ['other', 'custom'].includes(designOf(item)));
 }
 
 const EYES = [
