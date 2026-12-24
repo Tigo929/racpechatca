@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   Param,
+  Patch,
   Post,
   Query,
   Res,
@@ -21,7 +22,8 @@ import { Roles } from 'src/auth/decorators/roles.decorator';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { SiteLeadTokenGuard } from 'src/order-photo/site-lead-token.guard';
 import { isGreetingStatus } from 'src/order-photo/client-greeting';
-import { DtoCreatePrinterTask } from './dto';
+import { ContractorChatService } from './contractor-chat.service';
+import { DtoContractorDeal, DtoCreatePrinterTask } from './dto';
 import {
   PRINTER_FILE_MAX_BYTES,
   PrinterTaskService,
@@ -39,7 +41,10 @@ import {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(EnumRole.ADMIN, EnumRole.ORDER_MANAGER)
 export class PrinterTaskController {
-  constructor(private readonly tasks: PrinterTaskService) {}
+  constructor(
+    private readonly tasks: PrinterTaskService,
+    private readonly chat: ContractorChatService,
+  ) {}
 
   @Get('printer-task/order/:idOrder')
   overview(@Param('idOrder') idOrder: string) {
@@ -53,7 +58,14 @@ export class PrinterTaskController {
       dto.text ?? '',
       dto.details,
       dto.withFolder,
+      dto.channel,
     );
+  }
+
+  /** Заказ уже в беседе: сколько взять с клиента, доставка подрядчику. */
+  @Patch('printer-task/order/:idOrder/deal')
+  patchDeal(@Param('idOrder') idOrder: string, @Body() dto: DtoContractorDeal) {
+    return this.chat.patchDeal(idOrder, dto);
   }
 
   /** Папка заказа в «4холсты» на Яндекс.Диске: есть ли и что внутри. */

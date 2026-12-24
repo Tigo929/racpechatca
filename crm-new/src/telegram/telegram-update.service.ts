@@ -9,26 +9,53 @@ import { buildPartnerCaption, buildPartnerButtons } from 'src/order-photo/partne
 import { calcGulianPayout } from 'src/gulian/gulian-payout';
 import { toGulianStatus } from 'src/gulian/gulian-status';
 
-type TelegramCallback = {
+export type TelegramCallback = {
   id: string;
   data?: string;
   // from нужен кнопке «Отправил клиенту»: в CRM пишем, кто именно отметил.
   from?: { id: number; username?: string; first_name?: string };
-  message?: { message_id: number; chat: { id: number } };
+  message?: { message_id: number; chat: { id: number; title?: string } };
 };
 
-/** Обычное сообщение боту. Нужно одной команде — /id. */
-type TelegramMessage = {
+/** Обычное сообщение боту: команда /id или ответ на вопрос бота. */
+export type TelegramMessage = {
   message_id: number;
   text?: string;
   chat: { id: number; type: string; title?: string };
+  from?: TelegramUser;
   message_thread_id?: number;
+  reply_to_message?: { message_id: number };
+  caption?: string;
+  photo?: unknown[];
+  document?: { mime_type?: string };
+  /** Одинаковый у всех снимков одного альбома. */
+  media_group_id?: string;
+  /** Беседа стала супергруппой: у неё теперь другой номер. */
+  migrate_to_chat_id?: number;
+};
+
+export type TelegramUser = {
+  id: number;
+  username?: string;
+  first_name?: string;
+};
+
+/** Бота добавили в беседу или убрали из неё. */
+export type TelegramMembership = {
+  chat: { id: number; type: string; title?: string };
+  from: TelegramUser;
+  old_chat_member: { status: string };
+  new_chat_member: { status: string };
 };
 
 export type TgUpdate = {
   callback_query?: TelegramCallback;
   message?: TelegramMessage;
+  my_chat_member?: TelegramMembership;
 };
+
+/** true — событие его, дальше не передавать. */
+export type TelegramUpdateHandler = (update: TgUpdate) => Promise<boolean>;
 
 // v1:orderId:action
 const CB_PREFIX = 'tshirt:';
@@ -59,11 +86,25 @@ export class TelegramUpdateService {
     private readonly channelPosts: ChannelPostService,
   ) {}
 
+  private readonly handlers: TelegramUpdateHandler[] = [];
+
+  /**
+   * Разделы, которым нужен заказ (беседа с подрядчиком по холстам), зависят
+   * от этого модуля, а не наоборот — поэтому подключаются сами.
+   */
+  register(handler: TelegramUpdateHandler): void {
+    this.handlers.push(handler);
+  }
+
   /**
    * Единая обработка апдейта Telegram. Вызывается и вебхуком, и поллингом —
    * логика кнопок живёт в одном месте.
    */
   async handleUpdate(update: TgUpdate): Promise<void> {
+    for (const handler of this.handlers) {
+      if (await handler(update)) return;
+    }
+
     if (update.message) {
       await this.handleMessage(update.message);
       return;

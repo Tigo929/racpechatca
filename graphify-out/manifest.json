@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1798115985.2114503,
-    "ast_hash": "617aceafa84075f8d8f9372f6d294b6b",
+    "mtime": 1798141910.459857,
+    "ast_hash": "bb1a05bd4264cfe0ba142fdda87d17e9",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -550,13 +550,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.module.ts": {
-    "mtime": 1796245754.0984585,
-    "ast_hash": "835b9307d9afaafbce3ef7daa78b15b2",
+    "mtime": 1798141759.268762,
+    "ast_hash": "b3ecb6780cf681522015378ab5826c2c",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.service.ts": {
-    "mtime": 1797982327.5798173,
-    "ast_hash": "34d04311a3aea117490e29595f3ae78b",
+    "mtime": 1798142114.7978745,
+    "ast_hash": "e970555a8c9f5698b2bb546950dba2ab",
     "semantic_hash": ""
   },
   "crm-new/src/users/dto/create-user.dto.ts": {
@@ -1215,8 +1215,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-polling.service.ts": {
-    "mtime": 1794677146.5404649,
-    "ast_hash": "428d9fef1330501658b586dfffa49a3f",
+    "mtime": 1798141759.269763,
+    "ast_hash": "98aee1f1a704439f99aff17f7b7c6722",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-sticker-link.service.spec.ts": {
@@ -1235,8 +1235,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-update.service.ts": {
-    "mtime": 1796245754.1004584,
-    "ast_hash": "d844f4b82d9fd024cb345e6f618f0295",
+    "mtime": 1798142264.5573697,
+    "ast_hash": "f4d6424050b80a1b6230d0d0796354bf",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-webhook.controller.ts": {
@@ -4155,8 +4155,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-origin.spec.ts": {
-    "mtime": 1795814249.8895276,
-    "ast_hash": "d0c16f73ba2360ae973555b3aca1d62c",
+    "mtime": 1798141910.4264948,
+    "ast_hash": "76935e15e6259a4ad8e26b832b7f2f6c",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-origin.ts": {
@@ -5915,13 +5915,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/urgent-lead.spec.ts": {
-    "mtime": 1795814220.9866517,
-    "ast_hash": "402beb4e06847b4b6250a952538b95e6",
+    "mtime": 1798141910.3912392,
+    "ast_hash": "9c58889bf426bafa3456756115a68a8b",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/urgent-lead.ts": {
-    "mtime": 1795814220.9446912,
-    "ast_hash": "4777ce316fa2b229cba1b58f44b45b2a",
+    "mtime": 1798141910.3583481,
+    "ast_hash": "ea45b53c1fdcb44596b9981017129c72",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/dto/messenger-intent.dto.ts": {
@@ -6340,28 +6340,28 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.controller.ts": {
-    "mtime": 1797983507.7429397,
-    "ast_hash": "7a6919efb35504a884bc1cdd9b0dbb96",
+    "mtime": 1798142114.8098729,
+    "ast_hash": "425f4e7048e5bf432bd2684cc3b5474d",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.module.ts": {
-    "mtime": 1797983507.743673,
-    "ast_hash": "af7a1d03f14ae61b9722a6b07a7f9e98",
+    "mtime": 1798142114.8018744,
+    "ast_hash": "ceca8a71fc191cfd41c9de4787c77362",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.ts": {
-    "mtime": 1798029079.0190692,
-    "ast_hash": "8d82ad6036564ba7bbb006c7fe357dcf",
+    "mtime": 1798142264.5598805,
+    "ast_hash": "ddbb3e7606b9d7c5e0dbc31d1c3232a8",
     "semantic_hash": ""
   },
   "frontend/src/api/printerTask.ts": {
-    "mtime": 1797983620.0638578,
-    "ast_hash": "0947d0d9b00731f8882913626645cbf5",
+    "mtime": 1798142349.0700948,
+    "ast_hash": "663394b628b7096af6656c181ec1450e",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/PrinterTaskBlock.tsx": {
-    "mtime": 1797983620.06486,
-    "ast_hash": "7684e524ef59e1847e96f80aaea1c2b9",
+    "mtime": 1798142349.0710955,
+    "ast_hash": "895bf9e07ad8bc53dce792ebb9a78b48",
     "semantic_hash": ""
   },
   "greeter/printer_queue.py": {
@@ -6375,8 +6375,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.spec.ts": {
-    "mtime": 1797983507.7445884,
-    "ast_hash": "a003d61f749ca35aad983722c0089bae",
+    "mtime": 1798142349.0690944,
+    "ast_hash": "dc606ced52da81fcb8fed909b7aedf77",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-history-split.spec.ts": {
@@ -6575,8 +6575,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/dto.ts": {
-    "mtime": 1797983507.743673,
-    "ast_hash": "7b1a65b7ac895469c02cba355cd01880",
+    "mtime": 1798142114.808872,
+    "ast_hash": "b895bc11b90fe8e7125b1e096994be5f",
     "semantic_hash": ""
   },
   "crm-new/src/reports/order-delivery-cost.ts": {
@@ -6615,8 +6615,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/PrinterTaskBlock.test.tsx": {
-    "mtime": 1797983581.0436943,
-    "ast_hash": "f176356ecca9cdb2d206fa80d031e17b",
+    "mtime": 1798142349.2521904,
+    "ast_hash": "6efb6598dba0ba4e589cef303caedca3",
     "semantic_hash": ""
   },
   "frontend/src/hooks/useOrderMoney.ts": {
@@ -7077,6 +7077,31 @@
   "frontend/src/utils/tshirt-color.ts": {
     "mtime": 1798030852.43258,
     "ast_hash": "c81b6b698bf413793f6bf6fc15bde958",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat-text.spec.ts": {
+    "mtime": 1798142488.4579995,
+    "ast_hash": "e2ad191f5bdaa0f2cc397de872b9c620",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat-text.ts": {
+    "mtime": 1798142264.5573697,
+    "ast_hash": "9f14643c5a3d4b6f0ca367193631b8d6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat.service.spec.ts": {
+    "mtime": 1798142488.6068172,
+    "ast_hash": "7ff1b8c3c7281c4110347638bb354657",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat.service.ts": {
+    "mtime": 1798142488.7603002,
+    "ast_hash": "3fb83b488961396dd01537de42f9fe07",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/ContractorDealPanel.tsx": {
+    "mtime": 1798142389.2937596,
+    "ast_hash": "68312f15043b69ca90e7e2756c3c71d4",
     "semantic_hash": ""
   }
 }

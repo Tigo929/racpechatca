@@ -7,6 +7,7 @@ import {
   type CanvasFolder,
   type ContractorDetails,
   type PrinterTask,
+  type PrinterTaskChannel,
   type PrinterTaskOverview,
 } from "../../api/printerTask";
 import {
@@ -16,6 +17,7 @@ import {
   money,
 } from "../../utils/contractor-task";
 import { getErrorMessage } from "../../utils/get-error-message";
+import { ContractorDealPanel } from "./ContractorDealPanel";
 
 /**
  * Задание подрядчику по холстам (10.12.2026). Только в заказах холстов.
@@ -28,11 +30,14 @@ import { getErrorMessage } from "../../utils/get-error-message";
  * папка пустая — отправить нельзя, пока не приложены файлы руками. «Отправить» — всё уходит подрядчику
  * в личку Telegram с нашего аккаунта (через greeter), а заказ сразу
  * становится «У подрядчика» (19.12.2026).
+ * С 24.12.2026 заказ может уйти и в беседу с подрядчиком: там бот ставит под
+ * ним кнопки, а ответы видны здесь же (ContractorDealPanel).
  * «Скопировать» — на случай, если удобнее отправить руками.
  */
 
 const STATUS_LABELS: Record<string, string> = {
   queued: "в очереди на отправку…",
+  sending: "заказ в беседе, бот досылает файлы…",
   sent: "отправлено",
   flood: "Telegram попросил подождать — повторим сами",
   not_found: "не ушло: такого ника нет",
@@ -40,6 +45,20 @@ const STATUS_LABELS: Record<string, string> = {
   blocked: "не ушло: подрядчик заблокировал отправителя",
   error: "не ушло: Telegram отказал",
 };
+
+const IN_PROGRESS = ["queued", "flood", "sending"];
+
+/** Куда можно отправить. Проверка — никогда не выбор по умолчанию. */
+function destinations(data: PrinterTaskOverview): { channel: PrinterTaskChannel; label: string }[] {
+  const title = (mode: "LIVE" | "TEST") => data.chats?.find((c) => c.mode === mode)?.title;
+  const live = title("LIVE");
+  const test = title("TEST");
+  return [
+    ...(live ? [{ channel: "chat" as const, label: `Беседа «${live}»` }] : []),
+    { channel: "direct", label: `Лично @${data.recipient}` },
+    ...(test ? [{ channel: "test" as const, label: `🧪 Проверка: беседа «${test}»` }] : []),
+  ];
+}
 
 function mb(bytes: number) {
   return (bytes / 1024 / 1024).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " МБ";
@@ -66,11 +85,14 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
   const { data } = useQuery({
     queryKey: ["printer-task", orderId],
     queryFn: () => printerTaskApi.overview(orderId),
-    // Пока задание в очереди — следим, как greeter его отправит.
+    // Пока задание в очереди — следим, как оно уйдёт. Заказ в беседе — ждём
+    // ответов подрядчика: он нажал кнопку, и это видно без перезагрузки.
     refetchInterval: (q) =>
-      q.state.data?.tasks.some((t) => t.status === "queued" || t.status === "flood")
+      q.state.data?.tasks.some((t) => IN_PROGRESS.includes(t.status))
         ? 4000
-        : false,
+        : q.state.data?.deal
+          ? 15_000
+          : false,
   });
   const folderQuery = useQuery({
     queryKey: ["canvas-folder", orderId],
@@ -88,14 +110,15 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="min-w-0">
           <p className="text-xs font-medium text-gray-500">
-            Подрядчик по холстам @{data.recipient}
+            Подрядчик по холстам{" "}
+            {last?.channel === "chat" ? `· беседа «${last.recipient}»` : `@${data.recipient}`}
           </p>
           {last ? (
             <p
               className={`text-sm ${
                 last.status === "sent"
                   ? "text-emerald-700"
-                  : last.status === "queued" || last.status === "flood"
+                  : IN_PROGRESS.includes(last.status)
                     ? "text-gray-600"
                     : "text-red-700"
               }`}
@@ -108,7 +131,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           ) : (
             <p className="text-sm text-gray-600">Задание подрядчику ещё не отправляли.</p>
           )}
-          {last && data.contractorCollect !== null && (
+          {last && !data.deal && data.contractorCollect !== null && (
             <p className="text-sm text-gray-600">
               {data.contractorCollect > 0
                 ? `С клиента возьмёт: ${money(data.contractorCollect)}`
@@ -131,6 +154,7 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           {last ? "Отправить подрядчику ещё раз" : "Отправить подрядчику"}
         </button>
       </div>
+      {data.deal && <ContractorDealPanel orderId={orderId} deal={data.deal} />}
       {open && (
         <PrinterTaskModal
           orderId={orderId}
@@ -231,6 +255,9 @@ function PrinterTaskModal({
   onSent: () => void;
 }) {
   const { recipient, deliveryMethod } = data;
+  const places = destinations(data);
+  const [channel, setChannel] = useState<PrinterTaskChannel>(places[0].channel);
+  const testing = channel === "test";
   const [items, setItems] = useState(data.draftText);
   const [details, setDetails] = useState<ContractorDetails>(data.details);
   // Подрядчик видится с клиентом — нужны контакты и сумма. В пункт выдачи
@@ -253,7 +280,8 @@ function PrinterTaskModal({
   const total = files.reduce((s, f) => s + f.size, 0);
   // Без макетов задание не отправляем: номер папки не сошёлся с заказом
   // или папка пустая — подрядчику нечего печатать.
-  const canSend = items.trim() !== "" && (withFolder || files.length > 0);
+  // Проверке макеты не нужны: смотрим на кнопки, печатать никто не будет.
+  const canSend = items.trim() !== "" && (testing || withFolder || files.length > 0);
 
   const pick = (list: FileList | null) => {
     if (!list) return;
@@ -315,14 +343,21 @@ function PrinterTaskModal({
         text,
         meets ? details : undefined,
         withFolder,
+        ...(channel === "direct" ? [] : [channel]),
       );
       for (let i = 0; i < files.length; i++) {
         setProgress(`Загружаю файлы: ${i + 1} из ${files.length}`);
         await printerTaskApi.addFile(id, files[i]);
       }
-      setProgress("Ставлю в очередь…");
+      setProgress(channel === "direct" ? "Ставлю в очередь…" : "Отправляю в беседу…");
       await printerTaskApi.submit(id);
-      toast.success(`Отправляем @${recipient}. Заказ — «У подрядчика»`);
+      toast.success(
+        testing
+          ? "Ушло в беседу для проверки. Статус заказа не изменился"
+          : channel === "chat"
+            ? "Заказ в беседе с подрядчиком. Статус — «У подрядчика»"
+            : `Отправляем @${recipient}. Заказ — «У подрядчика»`,
+      );
       onSent();
     } catch (error) {
       toast.error(getErrorMessage(error, "Не удалось отправить задание"));
@@ -340,12 +375,34 @@ function PrinterTaskModal({
       >
         <div className="flex items-start justify-between">
           <h2 className="text-lg font-bold text-gray-900">
-            Задание подрядчику по холстам @{recipient}
+            Задание подрядчику по холстам{places.length === 1 && ` @${recipient}`}
           </h2>
           <button onClick={onClose} disabled={busy} aria-label="Закрыть" className="text-gray-400 hover:text-gray-600">
             <X size={20} />
           </button>
         </div>
+
+        {places.length > 1 && (
+          <fieldset className="space-y-1.5" disabled={busy}>
+            <legend className="text-xs font-medium text-gray-600">Куда отправить</legend>
+            {places.map((place) => (
+              <label key={place.channel} className="flex items-center gap-2 text-sm text-gray-800">
+                <input
+                  type="radio"
+                  name="contractor-channel"
+                  checked={channel === place.channel}
+                  onChange={() => setChannel(place.channel)}
+                />
+                {place.label}
+              </label>
+            ))}
+            {testing && (
+              <p className="text-xs text-gray-500">
+                Подрядчик этого не увидит, статус и суммы заказа не изменятся.
+              </p>
+            )}
+          </fieldset>
+        )}
 
         <Field label="Что печатать">
           <textarea
@@ -542,7 +599,7 @@ function PrinterTaskModal({
             disabled={busy || !canSend}
             className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-60"
           >
-            <Send size={14} /> Отправить
+            <Send size={14} /> {testing ? "Отправить на проверку" : "Отправить"}
           </button>
         </div>
       </div>

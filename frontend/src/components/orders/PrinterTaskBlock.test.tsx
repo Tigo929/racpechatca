@@ -2,17 +2,18 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import { PrinterTaskBlock } from './PrinterTaskBlock';
-import type { CanvasFolder, PrinterTaskOverview } from '../../api/printerTask';
+import type { CanvasFolder, ContractorDeal, PrinterTaskOverview } from '../../api/printerTask';
 
-const { overview, folder, folderLink, create, submit } = vi.hoisted(() => ({
+const { overview, folder, folderLink, create, submit, patchDeal } = vi.hoisted(() => ({
   overview: vi.fn(),
   folder: vi.fn(),
   folderLink: vi.fn(),
   create: vi.fn(async () => ({ id: 't1' })),
   submit: vi.fn(async () => ({})),
+  patchDeal: vi.fn(async () => ({})),
 }));
 vi.mock('../../api/printerTask', () => ({
-  printerTaskApi: { overview, folder, folderLink, create, submit, addFile: vi.fn() },
+  printerTaskApi: { overview, folder, folderLink, create, submit, patchDeal, addFile: vi.fn() },
 }));
 
 const base: PrinterTaskOverview = {
@@ -138,4 +139,59 @@ it('копируем текст уже с настоящей ссылкой', as
   fireEvent.click(screen.getByRole('button', { name: 'Скопировать текст' }));
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\n\nМакеты: https:\/\/disk\.yandex\.ru\/d\/a$/)));
   expect(folderLink).toHaveBeenCalledWith('o1');
+});
+
+const deal: ContractorDeal = {
+  chatTitle: 'Холсты',
+  test: false,
+  readyAt: '2026-12-24T10:00:00Z',
+  readyBy: 'Дао',
+  deliveredAt: null,
+  deliveredBy: null,
+  paidTo: null,
+  paidAmount: null,
+  paidAt: null,
+  paidBy: null,
+  due: 1570,
+  handsOver: true,
+  photoCount: 2,
+  photoUrl: 'https://t.me/c/1/20/5',
+  messageUrl: 'https://t.me/c/1/10/4',
+  bill: { cost: 1504, delivery: 700, taken: 0, owed: 2204, deliveryOverride: null, paid: false },
+};
+
+it('беседа подключена — она по умолчанию, проверка только по выбору', async () => {
+  await open({ chats: [{ mode: 'LIVE', title: 'Холсты' }, { mode: 'TEST', title: 'Проба' }] }, missing);
+  expect(screen.getByLabelText('Беседа «Холсты»')).toBeChecked();
+  expect(screen.getByRole('button', { name: 'Отправить' })).toBeDisabled();
+
+  // Проверке макеты не нужны, и кнопка говорит, что это проверка.
+  fireEvent.click(screen.getByLabelText(/Проверка: беседа «Проба»/));
+  fireEvent.click(screen.getByRole('button', { name: 'Отправить на проверку' }));
+  await waitFor(() => expect(submit).toHaveBeenCalled());
+  expect(create).toHaveBeenCalledWith('o1', expect.any(String), base.details, false, 'test');
+});
+
+it('есть только беседа для проверки — по умолчанию всё равно подрядчику лично', async () => {
+  await open({ chats: [{ mode: 'TEST', title: 'Проба' }] });
+  expect(screen.getByLabelText('Лично @daoartshop')).toBeChecked();
+});
+
+it('в карточке видно, что отметил подрядчик и сколько ему платить', async () => {
+  await open({ deal });
+  expect(screen.getByText(/подрядчик возьмёт 1\s570 ₽/)).toBeInTheDocument();
+  expect(screen.getByText(/^2\s204 ₽$/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'фото: 2' })).toHaveAttribute('href', deal.photoUrl);
+
+  fireEvent.click(screen.getByRole('button', { name: 'клиент оплатил нам' }));
+  await waitFor(() => expect(patchDeal).toHaveBeenCalledWith('o1', { paidInFull: true }));
+});
+
+it('деньги отмечены — менять сумму «взять с клиента» уже нечего', async () => {
+  await open({
+    deal: { ...deal, deliveredAt: '2026-12-24T12:00:00Z', paidTo: 'CONTRACTOR', paidAmount: 1570, bill: { ...deal.bill, taken: 1570, owed: 634 } },
+  });
+  expect(screen.getByText(/взял подрядчик — 1\s570 ₽/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'клиент оплатил нам' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'изменить' })).not.toBeInTheDocument();
 });

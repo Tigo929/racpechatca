@@ -388,6 +388,9 @@ model OrderPhoto {
   accruals       SalaryAccrual[]
   statusHistory  StatusHistory[]
   printerTasks   PrinterTask[]
+  /// Ход заказа у подрядчика по холстам: готов, доставлен, кто взял деньги.
+  contractorDeal   ContractorDeal?
+  contractorEvents ContractorDealEvent[]
   assignments    OrderAssignment[]
   stockMovements StockMovement[]
   tasks          Task[]
@@ -3225,18 +3228,142 @@ model PrinterTask {
   order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderId String
 
-  /// Никнейм подрядчика без @ на момент отправки.
+  /// Никнейм подрядчика без @ на момент отправки; у беседы — её название.
   recipient String
+  /// direct — в личку через greeter; chat — бот в рабочую беседу;
+  /// test — бот в беседу для проверки (статус заказа не меняется).
+  channel   String   @default("direct")
+  /// Сколько взять с клиента — у проверки, чтобы не менять заказ.
+  collect   Int?
   text      String
   /// Ссылка на папку заказа в «4холсты» на Яндекс.Диске, если она в тексте.
   folderUrl String?
   /// [{ stored, name, size }] — файлы в UPLOAD_DIR/printer-tasks/<id>/.
   files     Json     @default("[]")
   /// draft — собирается (файлы грузятся), queued — ждёт greeter,
-  /// sent — ушло; иначе причина отказа (not_found, privacy, blocked, flood, error).
+  /// sending — бот отправляет в беседу, sent — ушло; иначе причина отказа (not_found, privacy, blocked, flood, error).
   status    String   @default("draft")
   sentAt    DateTime?
 
   @@index([status])
   @@index([orderId])
+}
+
+/// Беседа с подрядчиком по холстам, куда бот шлёт заказы (24.12.2026).
+/// Подключает её владелец кнопкой в самой беседе, когда добавил туда бота.
+model ContractorChat {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chatId String @unique
+  title  String @default("")
+  /// LIVE — рабочая, TEST — для проверки, OFF — не используется.
+  mode   String @default("OFF")
+
+  /// Темы беседы. Пусто — тем нет, всё идёт общим потоком.
+  topicOrders   Int?
+  topicPhotos   Int?
+  topicDelivery Int?
+  topicMoney    Int?
+}
+
+/// Заказ холста у подрядчика — то, что он сам отметил кнопками в беседе.
+///
+/// Нужна из-за денег: подрядчик берёт с клиента остаток на свой счёт и в
+/// общем расчёте забывал его вычесть. Теперь сумма записана в заказе в
+/// минуту доставки, и видно, сколько остаётся заплатить подрядчику.
+model ContractorDeal {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String     @unique
+
+  chatId    String
+  messageId Int
+  /// Беседа для проверки: статус заказа по кнопкам не меняется.
+  test      Boolean @default(false)
+  /// Сколько взять с клиента в проверке: в настоящий заказ её не пишем.
+  testCollect Int?
+  /// Текст задания без строки об оплате: её бот пишет сам по заказу.
+  text      String
+
+  /// Сообщение ещё нужно держать в согласии с заказом.
+  active         Boolean @default(true)
+  /// Что показано в беседе сейчас — чтобы не править сообщение зря.
+  shownHash      String  @default("")
+  shownCollect   Int?
+  shownCancelled Boolean @default(false)
+
+  readyAt     DateTime?
+  readyBy     String?
+  deliveredAt DateTime?
+  deliveredBy String?
+
+  /// Кому заплатил клиент: CONTRACTOR | OWNER | NONE. Пусто — не отметили.
+  paidTo     String?
+  /// Сколько, ₽. У NONE — 0.
+  paidAmount Int?
+  paidAt     DateTime?
+  paidBy     String?
+
+  /// Вопрос «сколько взяли?», на который ждём ответ числом.
+  askMessageId Int?
+
+  /// Фото готовой работы: приглашение в теме, первое фото и их число.
+  photoHeaderId  Int?
+  photoMessageId Int?
+  photoCount     Int  @default(0)
+
+  /// Доставка подрядчику, ₽, если отличается от его обычного тарифа.
+  deliveryCost Int?
+
+  /// Расчёт, в котором заказ оплачен подрядчику, и сколько по нему вышло.
+  bill       ContractorBill? @relation(fields: [billId], references: [id], onDelete: SetNull)
+  billId     String?
+  billAmount Int?
+
+  @@index([active])
+  @@index([chatId])
+  @@index([billId])
+}
+
+/// Расчёт с подрядчиком: одно живое сообщение в теме «Расчёты». Бот сам
+/// дописывает туда сданные заказы; владелец отмечает «Оплачено».
+model ContractorBill {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chatId    String
+  messageId Int
+  shownHash String @default("")
+  /// OPEN — копится, PAID — оплачен.
+  status    String @default("OPEN")
+  /// Итог на момент оплаты, ₽.
+  total     Int?
+  paidAt    DateTime?
+  paidBy    String?
+
+  deals ContractorDeal[]
+
+  @@index([chatId, status])
+}
+
+/// Журнал нажатий подрядчика: кто, когда и что отметил, включая исправления.
+model ContractorDealEvent {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  order   OrderPhoto @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+
+  action String
+  amount Int?
+  by     String
+  test   Boolean @default(false)
+
+  @@index([orderId, createdAt])
 }

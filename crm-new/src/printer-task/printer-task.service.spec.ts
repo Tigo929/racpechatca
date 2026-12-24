@@ -5,6 +5,7 @@ import type { ConfigService } from '@nestjs/config';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { OrderPhotoService } from 'src/order-photo/order-photo.service';
 import type { TelegramService } from 'src/telegram/telegram.service';
+import type { ContractorChatService } from './contractor-chat.service';
 import type { CanvasFolderService } from './canvas-folder.service';
 import { DRAFT_TTL_MS, PrinterTaskService } from './printer-task.service';
 
@@ -26,6 +27,7 @@ function setup(
         ),
     ),
     deleteMany: jest.fn(() => Promise.resolve({ count: 0 })),
+    updateMany: jest.fn(() => Promise.resolve({ count: 0 })),
     create: jest.fn(() => Promise.resolve({ id: 'new-task' })),
   };
   const prisma = {
@@ -56,6 +58,9 @@ describe('PrinterTaskService.createDraft', () => {
   const link = jest.fn((number: string) =>
     Promise.resolve(`https://disk.yandex.ru/d/${number}`),
   );
+  const chatFor = jest.fn((mode: string) =>
+    Promise.resolve({ title: `Беседа ${mode}`, mode }),
+  );
   beforeEach(() => link.mockClear());
 
   function service(prisma: PrismaService) {
@@ -73,6 +78,7 @@ describe('PrinterTaskService.createDraft', () => {
       {} as OrderPhotoService,
       { link } as unknown as CanvasFolderService,
       config,
+      { chatFor } as unknown as ContractorChatService,
     );
   }
 
@@ -140,6 +146,28 @@ describe('PrinterTaskService.createDraft', () => {
     expect(printerTask.create).not.toHaveBeenCalled();
   });
 
+  it('проверка: сумма остаётся в задании, заказ не трогаем', async () => {
+    const { prisma, printerTask } = setup([]);
+    await service(prisma).createDraft(
+      'order-1',
+      'Заказ 1',
+      { collect: 1425 },
+      false,
+      'test',
+    );
+    // orderPhoto.update в заготовке нет: обращение к нему уронило бы тест.
+    expect(printerTask.create).toHaveBeenCalledWith({
+      data: {
+        orderId: 'order-1',
+        recipient: 'Беседа TEST',
+        text: 'Заказ 1',
+        folderUrl: null,
+        channel: 'test',
+        collect: 1425,
+      },
+    });
+  });
+
   it('сбой уборки не мешает отправить новое задание', async () => {
     const { prisma, printerTask } = setup([]);
     printerTask.findMany.mockRejectedValueOnce(new Error('db down'));
@@ -169,6 +197,7 @@ describe('PrinterTaskService: статус заказа', () => {
     delivered = 0,
     from = 'NEW',
     folderUrl: string | null = 'https://disk.yandex.ru/d/x',
+    channel = 'direct',
   ) {
     const task = {
       id: 't1',
@@ -178,12 +207,16 @@ describe('PrinterTaskService: статус заказа', () => {
       files: [],
       folderUrl,
       recipient: 'daoartshop',
+      channel,
+      collect: 1425,
       createdAt: new Date(),
       sentAt: null,
       order: { numberOrder: '1', status: orderStatus },
     };
     const updateStatusOrder = jest.fn(() => Promise.resolve({}));
     const sendToOwner = jest.fn((text: string) => Promise.resolve(text));
+    const send = jest.fn(() => Promise.resolve());
+    const chatFor = jest.fn((mode: string) => Promise.resolve({ mode }));
     const prisma = {
       printerTask: {
         findUnique: jest.fn(() => Promise.resolve(task)),
@@ -202,10 +235,52 @@ describe('PrinterTaskService: статус заказа', () => {
       { updateStatusOrder } as unknown as OrderPhotoService,
       {} as CanvasFolderService,
       { get: () => undefined } as unknown as ConfigService,
+      { chatFor, send } as unknown as ContractorChatService,
     );
-    return { service, updateStatusOrder, sendToOwner };
+    return { service, updateStatusOrder, sendToOwner, send };
   }
   const me = { id: 'admin', role: 'ADMIN' };
+
+  it('рабочая беседа: заказ уходит ботом, а не в очередь greeter', async () => {
+    const { service, updateStatusOrder, send } = build(
+      'NEW',
+      0,
+      'NEW',
+      'https://disk.yandex.ru/d/x',
+      'chat',
+    );
+    await expect(service.submit('t1', me)).resolves.toMatchObject({
+      status: 'sent',
+    });
+    expect(send).toHaveBeenCalledWith('o1', 'Заказ 1', { mode: 'LIVE' }, 1425);
+    expect(updateStatusOrder).toHaveBeenCalledTimes(1);
+  });
+
+  it('проверка: статус заказа прежний, макеты не обязательны', async () => {
+    const { service, updateStatusOrder, send } = build(
+      'NEW',
+      0,
+      'NEW',
+      null,
+      'test',
+    );
+    await service.submit('t1', me);
+    expect(send).toHaveBeenCalledWith('o1', 'Заказ 1', { mode: 'TEST' }, 1425);
+    expect(updateStatusOrder).not.toHaveBeenCalled();
+  });
+
+  it('бот не достучался — заказ остаётся как был', async () => {
+    const { service, updateStatusOrder, send } = build(
+      'NEW',
+      0,
+      'NEW',
+      'https://disk.yandex.ru/d/x',
+      'chat',
+    );
+    send.mockRejectedValueOnce(new Error('не ушло'));
+    await expect(service.submit('t1', me)).rejects.toThrow('не ушло');
+    expect(updateStatusOrder).not.toHaveBeenCalled();
+  });
 
   it.each(['LEAD', 'NEW', 'APPROVAL_SENT'])(
     'отправка переводит заказ %s в «У подрядчика»',

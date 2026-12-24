@@ -107,7 +107,9 @@ export class TelegramPollingService implements OnModuleInit, OnModuleDestroy {
           // Сообщения нужны одной команде — /id: по ней бот отвечает,
           // в какой чат и тему он пишет. Без неё настроить личку владельца
           // или тему исполнителя можно только угадыванием.
-          allowed_updates: ['callback_query', 'message'],
+          // my_chat_member — бота добавили в беседу с подрядчиком: там он
+          // спрашивает владельца, слать ли туда заказы.
+          allowed_updates: ['callback_query', 'message', 'my_chat_member'],
         });
         failuresInARow = 0;
 
@@ -120,7 +122,9 @@ export class TelegramPollingService implements OnModuleInit, OnModuleDestroy {
             update.callback_query?.from?.username ??
             update.callback_query?.from?.first_name ??
             'неизвестно';
-          this.logger.log(`Нажатие кнопки: ${data} от ${who}`);
+          if (update.callback_query) {
+            this.logger.log(`Нажатие кнопки: ${data} от ${who}`);
+          }
           try {
             await this.updates.handleUpdate(update);
           } catch (err) {

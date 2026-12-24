@@ -18,6 +18,11 @@ import { ChannelPostService } from './channel-post.service';
     TelegramPollingService,
     ChannelPostService,
   ],
-  exports: [TelegramService, TelegramStickerLinkService, ChannelPostService],
+  exports: [
+    TelegramService,
+    TelegramStickerLinkService,
+    TelegramUpdateService,
+    ChannelPostService,
+  ],
 })
 export class TelegramModule {}

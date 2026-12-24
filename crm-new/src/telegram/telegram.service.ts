@@ -34,7 +34,7 @@ export function describeTelegramError(status: number, body: string): string {
     ],
     [
       /chat not found/i,
-      'чат не найден: проверьте TSHIRT_PARTNER_TELEGRAM_CHAT_ID',
+      'чат не найден: проверьте, что бот в нём есть (у футболок — TSHIRT_PARTNER_TELEGRAM_CHAT_ID)',
     ],
     [
       /bot was kicked|bot is not a member|not enough rights/i,
@@ -182,6 +182,95 @@ export class TelegramService {
     } catch (err) {
       this.logger.error('Telegram sendMessage network error', err);
       return false;
+    }
+  }
+
+  /**
+   * Сообщение, номер которого нужен потом: править текст и кнопки, отвечать
+   * на него. replyTo — ответом на это сообщение (удалили — уйдёт обычным).
+   */
+  async postMessage(
+    chatId: string,
+    text: string,
+    options: {
+      replyMarkup?: unknown;
+      replyTo?: number;
+      threadId?: number | null;
+    } = {},
+  ): Promise<TelegramSendResult> {
+    const res = await this.callApi('sendMessage', {
+      chat_id: chatId,
+      ...(options.threadId ? { message_thread_id: options.threadId } : {}),
+      text,
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      ...(options.replyMarkup ? { reply_markup: options.replyMarkup } : {}),
+      ...(options.replyTo
+        ? {
+            reply_parameters: {
+              message_id: options.replyTo,
+              allow_sending_without_reply: true,
+            },
+          }
+        : {}),
+    });
+    if ('error' in res) return res;
+    const messageId = (res.result as { message_id?: number } | undefined)
+      ?.message_id;
+    return messageId
+      ? { messageId }
+      : { error: 'Telegram ответил без номера сообщения' };
+  }
+
+  /**
+   * Новый текст и кнопки у сообщения бота. null — получилось, в том числе
+   * когда менять было нечего; строка — почему нет.
+   */
+  async editMessageText(
+    chatId: string,
+    messageId: number,
+    text: string,
+    replyMarkup?: unknown,
+  ): Promise<string | null> {
+    const res = await this.callApi('editMessageText', {
+      chat_id: chatId,
+      message_id: messageId,
+      text,
+      parse_mode: 'HTML',
+      link_preview_options: { is_disabled: true },
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    });
+    if (!('error' in res)) return null;
+    return /message is not modified/i.test(res.error) ? null : res.error;
+  }
+
+  /** Любой метод Bot API: темы беседы, закрепление, реакции. */
+  async callApi(
+    method: string,
+    body: Record<string, unknown>,
+  ): Promise<{ result: unknown } | { error: string }> {
+    if (!this.token) return { error: 'TELEGRAM_BOT_TOKEN не задан' };
+    try {
+      const res = await telegramFetch(
+        `https://api.telegram.org/bot${this.token}/${method}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(20_000),
+        },
+      );
+      if (!res.ok) {
+        const raw = await res.text();
+        if (!/message is not modified/i.test(raw)) {
+          this.logger.warn(`Telegram ${method} [${res.status}]: ${raw}`);
+        }
+        return { error: describeTelegramError(res.status, raw) };
+      }
+      return { result: ((await res.json()) as { result?: unknown }).result };
+    } catch (err) {
+      this.logger.error(`Telegram ${method} network error`, err);
+      return { error: err instanceof Error ? err.message : 'сеть недоступна' };
     }
   }
 

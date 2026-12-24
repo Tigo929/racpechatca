@@ -24,6 +24,7 @@ import {
 } from './contractor-details';
 import { folderLine } from './canvas-folder';
 import { CanvasFolderService } from './canvas-folder.service';
+import { ContractorChatService } from './contractor-chat.service';
 import { buildPrinterTaskText } from './printer-task-text';
 
 /**
@@ -42,6 +43,9 @@ import { buildPrinterTaskText } from './printer-task-text';
  *     С 23.12.2026 вместо файлов обычно уходит ссылка на папку заказа
  *     в «4холсты» на Яндекс.Диске (canvas-folder.ts): макеты холстов
  *     тяжёлые. Файлы руками остались запасным путём.
+ *     С 24.12.2026 есть и второй путь — бот шлёт заказ в беседу с
+ *     подрядчиком (channel chat/test): там под заказом кнопки, а ответы
+ *     подрядчика сами ложатся в CRM (contractor-chat.service.ts).
  *  4. Итог возвращается сюда; файлы после удачной отправки стираем —
  *     у подрядчика они уже есть, а диск сервера не резиновый.
  */
@@ -59,6 +63,14 @@ const MAX_FILES = 300;
  */
 export const DRAFT_TTL_MS = 6 * 60 * 60 * 1000;
 
+/**
+ * Куда уходит задание: в личку подрядчику через greeter, ботом в рабочую
+ * беседу или ботом в беседу для проверки.
+ */
+export type PrinterTaskChannel = 'direct' | 'chat' | 'test';
+/** Бот не довёл отправку файлов до конца (перезапуск сервера). */
+const SENDING_TTL_MS = 30 * 60 * 1000;
+
 export interface PrinterTaskFile {
   stored: string;
   name: string;
@@ -69,6 +81,7 @@ export interface PrinterTaskView {
   id: string;
   createdAt: Date;
   recipient: string;
+  channel: string;
   status: string;
   sentAt: Date | null;
   fileCount: number;
@@ -105,6 +118,7 @@ export class PrinterTaskService {
     private readonly orders: OrderPhotoService,
     private readonly folders: CanvasFolderService,
     config: ConfigService,
+    private readonly chat: ContractorChatService,
   ) {
     this.recipient = (
       config.get<string>('PRINTER_TELEGRAM_USERNAME') ?? DEFAULT_RECIPIENT
@@ -162,9 +176,12 @@ export class PrinterTaskService {
       prepaidAmount: order.prepaidAmount,
       prepayAsked: order.prepayAsked,
       contractorCollect: order.contractorCollect,
+      // Проверка — не отправка: по ней нельзя решить, что заказ у подрядчика.
       tasks: order.printerTasks
-        .filter((t) => t.status !== 'draft')
+        .filter((t) => t.status !== 'draft' && t.channel !== 'test')
         .map((t) => this.view(t)),
+      chats: await this.chat.chats(),
+      deal: await this.chat.dealView(orderId),
     };
   }
 
@@ -196,6 +213,7 @@ export class PrinterTaskService {
     text: string,
     details?: Partial<ContractorDetails>,
     withFolder = false,
+    channel: PrinterTaskChannel = 'direct',
   ) {
     let clean = (text ?? '').trim();
     if (!clean) throw new BadRequestException('Пустой текст задания');
@@ -214,6 +232,10 @@ export class PrinterTaskService {
         'Задание подрядчику отправляется только по заказам холстов',
       );
     }
+    const chat =
+      channel === 'direct'
+        ? null
+        : await this.chat.chatFor(channel === 'test' ? 'TEST' : 'LIVE');
     // Ссылка — раньше всего остального: папка не та или пустая — в заказе
     // ничего не меняем и подрядчику не пишем.
     const folderUrl = withFolder
@@ -222,15 +244,22 @@ export class PrinterTaskService {
     if (folderUrl) clean = `${clean}\n\n${folderLine(folderUrl)}`;
     await this.dropStaleDrafts();
     // Поля окна остаются в заказе: повторная отправка и сообщение клиенту
-    // о готовности берут их отсюда.
-    if (details) {
+    // о готовности берут их отсюда. Проверка заказ не трогает.
+    if (details && channel !== 'test') {
       await this.prisma.orderPhoto.update({
         where: { id: orderId },
         data: contractorPatch(details),
       });
     }
     const task = await this.prisma.printerTask.create({
-      data: { orderId, recipient: this.recipient, text: clean, folderUrl },
+      data: {
+        orderId,
+        recipient: chat ? chat.title : this.recipient,
+        text: clean,
+        folderUrl,
+        ...(chat ? { channel } : {}),
+        ...(channel === 'test' ? { collect: details?.collect ?? 0 } : {}),
+      },
     });
     return { id: task.id };
   }
@@ -253,6 +282,13 @@ export class PrinterTaskService {
       }
       await this.prisma.printerTask.deleteMany({
         where: { id: { in: stale.map((t) => t.id) }, status: 'draft' },
+      });
+      await this.prisma.printerTask.updateMany({
+        where: {
+          status: 'sending',
+          updatedAt: { lt: new Date(Date.now() - SENDING_TTL_MS) },
+        },
+        data: { status: 'error' },
       });
     } catch (error) {
       this.logger.warn(
@@ -308,7 +344,8 @@ export class PrinterTaskService {
     }
     const count = filesOf(task.files).length;
     // Задание без макетов подрядчику бесполезно: печатать нечего.
-    if (count === 0 && !task.folderUrl) {
+    // Проверке они ни к чему.
+    if (count === 0 && !task.folderUrl && task.channel !== 'test') {
       throw new BadRequestException(
         'Нет макетов: ни папки заказа на Яндекс.Диске, ни приложенных файлов.',
       );
@@ -317,10 +354,24 @@ export class PrinterTaskService {
       count > 0 && !/Файлы для печати/i.test(task.text)
         ? `${task.text}\nФайлы для печати: ${count} шт — ниже`
         : task.text;
+    const viaBot = task.channel === 'chat' || task.channel === 'test';
+    if (viaBot) {
+      const chat = await this.chat.chatFor(
+        task.channel === 'test' ? 'TEST' : 'LIVE',
+      );
+      // Не ушло — ошибка сразу человеку: статус и заказ прежние.
+      await this.chat.send(task.orderId, text, chat, task.collect);
+    }
     const updated = await this.prisma.printerTask.update({
       where: { id: taskId },
-      data: { status: 'queued', text },
+      data: viaBot
+        ? count > 0
+          ? { status: 'sending', text }
+          : { status: 'sent', text, sentAt: new Date() }
+        : { status: 'queued', text },
     });
+    if (viaBot && count > 0) void this.sendFiles(taskId);
+    if (task.channel === 'test') return this.view(updated);
     // Повторная отправка готового заказа назад его не возвращает.
     if (beforeContractor(task.order.status)) {
       try {
@@ -339,6 +390,47 @@ export class PrinterTaskService {
       }
     }
     return this.view(updated);
+  }
+
+  /** Макеты в беседу, пока человек уже закрыл окно. */
+  private async sendFiles(taskId: string): Promise<void> {
+    const task = await this.prisma.printerTask.findUnique({
+      where: { id: taskId },
+      include: { order: { select: { numberOrder: true } } },
+    });
+    if (!task) return;
+    const failed: string[] = [];
+    try {
+      const chat = await this.chat.chatFor(
+        task.channel === 'test' ? 'TEST' : 'LIVE',
+      );
+      for (const file of filesOf(task.files)) {
+        const error = await this.chat.sendFile(chat, task.order.numberOrder, {
+          name: file.name,
+          body: await fs.readFile(path.join(this.dir, taskId, file.stored)),
+        });
+        if (error) failed.push(`${file.name}: ${error}`);
+      }
+    } catch (error) {
+      failed.push((error as Error).message);
+    }
+    await this.prisma.printerTask.update({
+      where: { id: taskId },
+      data:
+        failed.length > 0
+          ? { status: 'error' }
+          : { status: 'sent', sentAt: new Date() },
+    });
+    if (failed.length > 0) {
+      const list = failed.slice(0, 5).join('\n').replace(/[<&>]/g, ' ');
+      await this.telegram.sendToOwner(
+        `⚠️ <b>Макеты подрядчику ушли не все</b>\n\nЗаказ: <code>${task.order.numberOrder}</code>\n${list}\n\nСам заказ в беседе есть. Пришлите туда эти файлы руками.`,
+      );
+      return;
+    }
+    await fs
+      .rm(path.join(this.dir, taskId), { recursive: true, force: true })
+      .catch(() => undefined);
   }
 
   // ── очередь greeter ────────────────────────────────────────────────
@@ -430,7 +522,7 @@ export class PrinterTaskService {
   ): Promise<string | null> {
     if (status !== EnumStatus.SENT) return null;
     const delivered = await this.prisma.printerTask.count({
-      where: { orderId, status: 'sent' },
+      where: { orderId, status: 'sent', channel: { not: 'test' } },
     });
     if (delivered > 0) return null;
     try {
@@ -460,6 +552,7 @@ export class PrinterTaskService {
     id: string;
     createdAt: Date;
     recipient: string;
+    channel: string;
     status: string;
     sentAt: Date | null;
     files: unknown;
@@ -470,6 +563,7 @@ export class PrinterTaskService {
       id: t.id,
       createdAt: t.createdAt,
       recipient: t.recipient,
+      channel: t.channel,
       status: t.status,
       sentAt: t.sentAt,
       fileCount: filesOf(t.files).length,

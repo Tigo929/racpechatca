@@ -5,7 +5,9 @@ export interface PrinterTask {
   id: string;
   createdAt: string;
   recipient: string;
-  /** queued — ждёт отправки; sent — ушло; иначе причина отказа. */
+  /** direct — в личку, chat — в беседу с подрядчиком. */
+  channel?: string;
+  /** queued — ждёт отправки; sending — бот шлёт файлы; sent — ушло; иначе причина отказа. */
   status: string;
   sentAt: string | null;
   fileCount: number;
@@ -38,6 +40,47 @@ export interface ContractorDetails {
   collect: number;
 }
 
+/** Куда отправить задание. */
+export type PrinterTaskChannel = 'direct' | 'chat' | 'test';
+
+/** Что подрядчик отметил кнопками в беседе и сколько ему платить. */
+export interface ContractorDeal {
+  chatTitle: string;
+  /** Беседа для проверки: статус заказа по кнопкам не меняется. */
+  test: boolean;
+  readyAt: string | null;
+  readyBy: string | null;
+  deliveredAt: string | null;
+  deliveredBy: string | null;
+  paidTo: 'CONTRACTOR' | 'OWNER' | 'NONE' | null;
+  paidAmount: number | null;
+  paidAt: string | null;
+  paidBy: string | null;
+  /** Сколько подрядчик должен взять с клиента сейчас. */
+  due: number;
+  /** Холст клиенту отдаёт подрядчик. */
+  handsOver: boolean;
+  photoCount: number;
+  photoUrl: string | null;
+  messageUrl: string | null;
+  bill: {
+    cost: number;
+    delivery: number;
+    taken: number;
+    /** Сколько заплатить подрядчику. Меньше нуля — должен он. */
+    owed: number;
+    /** Сумма доставки, вписанная руками. null — по обычному тарифу. */
+    deliveryOverride: number | null;
+    paid: boolean;
+  };
+}
+
+export interface ContractorDealPatch {
+  collect?: number;
+  paidInFull?: boolean;
+  deliveryCost?: number | null;
+}
+
 export interface PrinterTaskOverview {
   recipient: string;
   /** Способ получения заказа: от него зависят поля окна. */
@@ -58,6 +101,10 @@ export interface PrinterTaskOverview {
   /** Сколько велели взять с клиента. null — задание ещё не отправляли. */
   contractorCollect: number | null;
   tasks: PrinterTask[];
+  /** Подключённые беседы: рабочая и для проверки. */
+  chats?: { mode: 'LIVE' | 'TEST'; title: string }[];
+  /** null — в беседу этот заказ не отправляли. */
+  deal?: ContractorDeal | null;
 }
 
 export const printerTaskApi = {
@@ -72,10 +119,24 @@ export const printerTaskApi = {
     text: string,
     details?: ContractorDetails,
     withFolder = false,
+    channel: PrinterTaskChannel = 'direct',
   ): Promise<{ id: string }> => {
     const { data } = await api.post<{ id: string }>(
       `/order-photo/printer-task/order/${orderId}`,
-      { text, ...(details ? { details } : {}), ...(withFolder ? { withFolder } : {}) },
+      {
+        text,
+        ...(details ? { details } : {}),
+        ...(withFolder ? { withFolder } : {}),
+        ...(channel !== 'direct' ? { channel } : {}),
+      },
+    );
+    return data;
+  },
+  /** Заказ уже в беседе: бот сам поправит в ней сумму и расчёт. */
+  patchDeal: async (orderId: string, patch: ContractorDealPatch): Promise<ContractorDeal> => {
+    const { data } = await api.patch<ContractorDeal>(
+      `/order-photo/printer-task/order/${orderId}/deal`,
+      patch,
     );
     return data;
   },
