@@ -64,6 +64,11 @@ function table(
       rows.filter((r) => fits(r, where)).forEach((r) => apply(r, data));
       return Promise.resolve({});
     },
+    deleteMany: ({ where }: { where: Row }) => {
+      const kept = rows.filter((r) => !fits(r, where));
+      rows.splice(0, rows.length, ...kept);
+      return Promise.resolve({});
+    },
     upsert: (args: { where: Row; create: Row; update: Row }) => {
       const row = find(args.where);
       return Promise.resolve(
@@ -129,7 +134,9 @@ function build(mode: 'LIVE' | 'TEST' = 'LIVE', orderPatch: Row = {}) {
     postMessage: jest.fn((..._args: unknown[]) =>
       Promise.resolve({ messageId: ++message }),
     ),
-    editMessageText: jest.fn((..._args: unknown[]) => Promise.resolve(null)),
+    editMessageText: jest.fn((..._args: unknown[]) =>
+      Promise.resolve<string | null>(null),
+    ),
     editMessageReplyMarkup: jest.fn(() => Promise.resolve()),
     answerCallbackQuery: jest.fn((_id: string, _text: string) =>
       Promise.resolve(),
@@ -378,6 +385,22 @@ describe('ContractorChatService', () => {
     await t.press(`holstbill:${id}:yes_291`, OWNER);
     expect(t.bills[0]).toMatchObject({ status: 'PAID', total: 291 });
     expect(t.deals[0]).toMatchObject({ billId: id, billAmount: 291 });
+  });
+
+  it('сообщение с расчётом удалили — бот выкладывает новое', async () => {
+    const t = build();
+    await t.send();
+    await t.press('delivered');
+    const old = t.bills[0].messageId;
+    t.telegram.editMessageText.mockImplementation((_chat, id) =>
+      Promise.resolve(
+        id === old ? 'Bad Request: message to edit not found' : null,
+      ),
+    );
+    await t.press('took-1425');
+    await t.service.tick();
+    expect(t.bills).toHaveLength(1);
+    expect(t.bills[0].messageId).not.toBe(old);
   });
 
   it('проба не затирает заказ из рабочей беседы', async () => {

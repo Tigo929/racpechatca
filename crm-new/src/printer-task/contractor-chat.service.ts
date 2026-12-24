@@ -22,6 +22,7 @@ import {
   type TelegramUser,
   type TgUpdate,
 } from 'src/telegram/telegram-update.service';
+import { GENERAL_NAME, generalGuide, TOPICS } from './contractor-chat-guide';
 import {
   BILL_CB,
   billRow,
@@ -88,33 +89,6 @@ const ORDER_SELECT = {
     orderBy: { createdAt: 'asc' },
   },
 } as const;
-
-const TOPICS = [
-  {
-    field: 'topicOrders',
-    name: '📦 Заказы',
-    intro:
-      '📦 <b>Заказы</b>\nСюда бот присылает заказы. Сделали — нажмите под заказом «✅ Заказ готов», отвезли — «🚚 Заказ доставлен». Потом бот спросит, кто получил деньги: вы или Распечатка.',
-  },
-  {
-    field: 'topicPhotos',
-    name: '📸 Готовые работы',
-    intro:
-      '📸 <b>Готовые работы</b>\nФото готовых холстов. Бот напишет номер заказа — пришлите фото ответом на его сообщение.',
-  },
-  {
-    field: 'topicDelivery',
-    name: '🚚 Доставка: даты и места',
-    intro:
-      '🚚 <b>Доставка</b>\nНа какой день есть места, брони, адреса за МКАД и доплаты за километры.',
-  },
-  {
-    field: 'topicMoney',
-    name: '💰 Расчёты',
-    intro:
-      '💰 <b>Расчёты</b>\nСколько Распечатка должна за сданные холсты. Бот считает сам: холст + доставка − деньги, которые вы взяли с клиента.',
-  },
-] as const;
 
 type DealWithOrder = Prisma.ContractorDealGetPayload<{
   include: { order: { select: typeof ORDER_SELECT } };
@@ -575,8 +549,12 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
       if (!failed) {
         await this.telegram.callApi('editGeneralForumTopic', {
           chat_id: row.chatId,
-          name: '💬 Общение',
+          name: GENERAL_NAME,
         });
+        await this.telegram.postMessage(
+          row.chatId,
+          generalGuide(row.mode === 'TEST'),
+        );
       }
     }
     if (failed && explain) {
@@ -1196,7 +1174,7 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
       if (error) {
         // Сообщение удалили — править больше нечего. Остальное (сеть
         // моргнула) попробуем на следующем круге: отпечаток не меняем.
-        if (/message to edit not found|MESSAGE_ID_INVALID/i.test(error)) {
+        if (isGone(error)) {
           await this.prisma.contractorDeal.update({
             where: { orderId },
             data: { active: false },
@@ -1347,7 +1325,15 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
       text,
       keyboard,
     );
-    if (error) return;
+    if (error) {
+      // Сообщение удалили из беседы — забываем его, и расчёт выйдет новым.
+      if (isGone(error)) {
+        await this.prisma.contractorBill.deleteMany({
+          where: { id: bill.id, status: 'OPEN' },
+        });
+      }
+      return;
+    }
     await this.prisma.contractorBill.update({
       where: { id: bill.id },
       data: { shownHash: hash },
@@ -1506,6 +1492,11 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
     const path = topic ? `${topic}/${messageId}` : String(messageId);
     return `https://t.me/c/${chatId.slice(4)}/${path}`;
   }
+}
+
+/** Сообщения в беседе больше нет — править нечего. */
+function isGone(error: string): boolean {
+  return /message to edit not found|MESSAGE_ID_INVALID/i.test(error);
 }
 
 function canBecomeReady(status: string): boolean {
