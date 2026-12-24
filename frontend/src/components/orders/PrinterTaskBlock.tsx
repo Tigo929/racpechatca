@@ -154,7 +154,13 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           {last ? "Отправить подрядчику ещё раз" : "Отправить подрядчику"}
         </button>
       </div>
-      {data.deal && <ContractorDealPanel orderId={orderId} deal={data.deal} />}
+      {data.deal && (
+        <ContractorDealPanel
+          orderId={orderId}
+          deal={data.deal}
+          pickup={data.deliveryMethod === "PICKUP"}
+        />
+      )}
       {open && (
         <PrinterTaskModal
           orderId={orderId}

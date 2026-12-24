@@ -36,9 +36,9 @@ function paidText(deal: ContractorDeal): string {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex flex-wrap gap-x-2 text-sm">
+    <div className="flex gap-x-2 text-sm">
       <dt className="w-28 shrink-0 text-gray-500">{label}</dt>
-      <dd className="min-w-0 text-gray-800">{children}</dd>
+      <dd className="min-w-0 flex-1 text-gray-800">{children}</dd>
     </div>
   );
 }
@@ -94,7 +94,16 @@ function AmountEdit({
 
 const linkButton = "text-sm text-indigo-700 underline disabled:opacity-60";
 
-export function ContractorDealPanel({ orderId, deal }: { orderId: string; deal: ContractorDeal }) {
+export function ContractorDealPanel({
+  orderId,
+  deal,
+  pickup,
+}: {
+  orderId: string;
+  deal: ContractorDeal;
+  /** Клиент забирает холст у подрядчика сам. */
+  pickup: boolean;
+}) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<"collect" | "delivery" | null>(null);
   const save = useMutation({
@@ -152,7 +161,7 @@ export function ContractorDealPanel({ orderId, deal }: { orderId: string; deal: 
         </Row>
         {deal.handsOver && (
           <>
-            <Row label="Доставлен">
+            <Row label={pickup ? "Забрали" : "Доставлен"}>
               {deal.deliveredAt ? stamp(deal.deliveredAt, deal.deliveredBy) : "ещё нет"}
             </Row>
             <Row label="Оплата клиента">
