@@ -3,9 +3,9 @@ import { deadlineOnAccept, URGENT_DEADLINE_MS } from './deadline-start';
 import { EnumProductCategory, EnumStatus } from 'src/generated/prisma/enums';
 
 describe('срочная заявка с сайта', () => {
-  it('надбавка 30% от печати, как на сайте', () => {
-    expect(urgentLeadFee(1000)).toBe(300);
-    expect(urgentLeadFee(115)).toBe(35);
+  it('надбавка 60% от печати, как на сайте', () => {
+    expect(urgentLeadFee(1000)).toBe(600);
+    expect(urgentLeadFee(112)).toBe(67);
     expect(urgentLeadFee(0)).toBe(0);
   });
 

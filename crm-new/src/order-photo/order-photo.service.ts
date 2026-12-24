@@ -1029,7 +1029,7 @@ export class OrderPhotoService {
         throw err;
       }
       const total = money.pricePosition;
-      // +30% к печати за срочность — от нашей суммы, доставку не трогает.
+      // +60% к печати за срочность — от нашей суммы, доставку не трогает.
       const leadUrgencyFee = isUrgentLead ? urgentLeadFee(total) : 0;
 
       /*

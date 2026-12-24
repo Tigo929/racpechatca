@@ -108,16 +108,16 @@ const manual = (over: Partial<DtoCreateOrder> = {}): DtoCreateOrder =>
   }) as unknown as DtoCreateOrder;
 
 describe('новые заказы: происхождение ставит сервер', () => {
-  it('срочная заявка: +30% к печати, срочно, получение согласовать', async () => {
+  it('срочная заявка: +60% к печати, срочно, получение согласовать', async () => {
     const { service, create } = serviceWithTx();
     await service.createLead(
       lead({ urgent: true, delivery: 'ozon_pvz', pickupPointId: '123' }),
     );
     const data = create.mock.calls[0][0].data;
     expect(data.isUrgent).toBe(true);
-    expect(data.urgencyFee).toBe(120);
+    expect(data.urgencyFee).toBe(240);
     expect(data.deliveryMethod).toBe('PICKUP');
-    expect(data.totalOrder).toBe(520);
+    expect(data.totalOrder).toBe(640);
     expect(String(data.note)).toContain('СРОЧНАЯ ПЕЧАТЬ');
   });
 
