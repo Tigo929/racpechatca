@@ -29,9 +29,9 @@ function build(
 ) {
   const events = new OrderEventsService();
   const ship = jest.fn().mockResolvedValue('shipped');
-  const get = jest.fn().mockResolvedValue(
-    opts.posting === undefined ? POSTING : opts.posting,
-  );
+  const get = jest
+    .fn()
+    .mockResolvedValue(opts.posting === undefined ? POSTING : opts.posting);
   const order =
     opts.order === undefined
       ? {
@@ -41,7 +41,6 @@ function build(
           marketplacePostingNumber: '1234-0001-1',
           marketplaceAccountId: 'acc-1',
           marketplaceShipRequestedAt: null,
-          approvals: [],
         }
       : opts.order;
 
@@ -72,10 +71,7 @@ describe('передан в производство → собрать в ка�
     events.emitSentToProduction(EVENT);
     await settle();
 
-    expect(get).toHaveBeenCalledWith(
-      { clientId: '1' },
-      '1234-0001-1',
-    );
+    expect(get).toHaveBeenCalledWith({ clientId: '1' }, '1234-0001-1');
     expect(ship).toHaveBeenCalledTimes(1);
     expect(ship.mock.calls[0]![0]).toMatchObject({
       id: 'o1',
@@ -109,7 +105,6 @@ describe('передан в производство → собрать в ка�
         marketplacePostingNumber: '1234-0001-1',
         marketplaceAccountId: 'acc-1',
         marketplaceShipRequestedAt: new Date(),
-        approvals: [],
       },
     });
 
@@ -137,7 +132,6 @@ describe('передан в производство → собрать в ка�
         marketplacePostingNumber: null,
         marketplaceAccountId: null,
         marketplaceShipRequestedAt: null,
-        approvals: [],
       },
     });
 
@@ -154,34 +148,20 @@ describe('передан в производство → собрать в ка�
       ни ронять процесс, ни откатывать статус: статус уже записан, а
       несобранное подберёт сверка.
     */
-    const { events } = build({ posting: Promise.reject(new Error('Ozon 429')) });
+    const { events } = build({
+      posting: Promise.reject(new Error('Ozon 429')),
+    });
 
     expect(() => events.emitSentToProduction(EVENT)).not.toThrow();
     await settle();
   });
 
-  it('кастомный склад: ждём, пока клиент подтвердит макет', async () => {
-    // 01.12.2026: с «Кастом Первомай» не собираем по неподтверждённому макету.
-    const custom = { ...(POSTING as object), warehouseId: '1020005039002830' };
-    const waiting = build({ posting: custom });
-    waiting.events.emitSentToProduction(EVENT);
-    await settle();
-    expect(waiting.ship).not.toHaveBeenCalled();
-
-    const approved = build({
-      posting: custom,
-      order: {
-        id: 'o1',
-        numberOrder: '20261104-001',
-        status: 'SENT',
-        marketplacePostingNumber: '1234-0001-1',
-        marketplaceAccountId: 'acc-1',
-        marketplaceShipRequestedAt: null,
-        approvals: [{ id: 'a1' }],
-      },
+  it('кастомный склад собирают руками: «Передан в производство» его не трогает', async () => {
+    const { events, ship } = build({
+      posting: { ...(POSTING as object), warehouseId: '1020005039002830' },
     });
-    approved.events.emitSentToProduction(EVENT);
+    events.emitSentToProduction(EVENT);
     await settle();
-    expect(approved.ship).toHaveBeenCalledTimes(1);
+    expect(ship).not.toHaveBeenCalled();
   });
 });

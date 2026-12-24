@@ -54,11 +54,6 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplacePostingNumber: true,
         marketplaceAccountId: true,
         marketplaceShipRequestedAt: true,
-        approvals: {
-          where: { status: 'APPROVED' },
-          select: { id: true },
-          take: 1,
-        },
       },
     });
     if (
@@ -70,7 +65,10 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
     }
 
     const creds = await this.accounts.credentials(order.marketplaceAccountId);
-    const posting = await this.orders.get(creds, order.marketplacePostingNumber);
+    const posting = await this.orders.get(
+      creds,
+      order.marketplacePostingNumber,
+    );
     if (!posting) {
       /*
        * Площадка не отдала отправление: оно могло быть отменено или
@@ -91,7 +89,6 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplaceStatus: posting.status,
         items: posting.items,
         warehouseId: posting.warehouseId,
-        approved: order.approvals.length > 0,
       })
     ) {
       return;

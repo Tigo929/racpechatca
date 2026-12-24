@@ -8,7 +8,7 @@ import {
   type OzonOrderView,
 } from './ozon/ozon-orders.service';
 import { OzonAutoshipService } from './ozon-autoship.service';
-import { requiresApproval, shouldShipToAssembly } from './ozon/ozon-autoship';
+import { shouldShipToAssembly } from './ozon/ozon-autoship';
 import { marketplaceStage } from './ozon/marketplace-stage';
 import {
   isMarketplaceDelivered,
@@ -130,11 +130,6 @@ export class OzonShippedCloseService {
           marketplaceShipRequestedAt: true,
           marketplacePostingNumber: true,
           marketplaceAccountId: true,
-          approvals: {
-            where: { status: 'APPROVED' },
-            select: { id: true },
-            take: 1,
-          },
           marketplaceTracking: {
             select: {
               stage: true,
@@ -183,11 +178,6 @@ export class OzonShippedCloseService {
            */
           if (
             this.autoship.enabled &&
-            // Заказные футболки (склад «Кастом Первомай») здесь не собираем:
-            // владелец просил, чтобы они сами в сборку не уходили
-            // (22.12.2026). Их собирает только нажатие «Передан в
-            // производство» — ozon-autoship-trigger.
-            !requiresApproval(posting?.warehouseId) &&
             shouldShipToAssembly({
               status: order.status,
               marketplaceShipRequestedAt: order.marketplaceShipRequestedAt,
@@ -195,7 +185,6 @@ export class OzonShippedCloseService {
               marketplaceStatus: posting?.status,
               items: posting?.items,
               warehouseId: posting?.warehouseId,
-              approved: order.approvals.length > 0,
             })
           ) {
             const result = await this.autoship.ship({

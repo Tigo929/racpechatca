@@ -14,7 +14,6 @@ const order = (over: Record<string, unknown> = {}) => ({
   marketplaceShipRequestedAt: null,
   marketplacePostingNumber: 'P-1',
   marketplaceAccountId: 'acc',
-  approvals: [],
   marketplaceTracking: null,
   ...over,
 });
@@ -121,11 +120,7 @@ describe('посылка Ozon на пути к покупателю', () => {
   });
 
   it('заказные футболки в сборку сама не отправляет (решение 22.12.2026)', async () => {
-    const waiting = order({
-      status: 'SENT',
-      closedAt: null,
-      approvals: [{ id: 'a' }],
-    });
+    const waiting = order({ status: 'SENT', closedAt: null });
     const toPack = {
       status: 'awaiting_packaging',
       substatus: null,
