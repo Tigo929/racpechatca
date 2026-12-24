@@ -250,16 +250,36 @@ describe('ContractorChatService', () => {
     await t.send();
     await t.press('delivered');
     await t.press('other');
-    const ask = { message_id: Number(t.deals[0].askMessageId) };
-    await t.say({ text: 'не помню', reply_to_message: ask });
+    const ask = () => ({ message_id: Number(t.deals[0].askMessageId) });
+    const first = ask();
+    await t.say({ text: 'не помню', reply_to_message: first });
     expect(t.deals[0].paidTo).toBeNull();
-    await t.say({ text: '1 000 ₽', reply_to_message: ask });
+    // Переспросил новым сообщением: прежнее Telegram править не даёт.
+    expect(ask()).not.toEqual(first);
+    await t.say({ text: '1 000 ₽', reply_to_message: ask() });
     expect(t.deals[0]).toMatchObject({
       paidTo: 'CONTRACTOR',
       paidAmount: 1000,
     });
     expect(t.order.status).toBe('READY');
     expect(t.toOwner().join()).toMatch(/Не хватает 425/);
+  });
+
+  it('число без «ответить» понимаем, но только в теме заказов', async () => {
+    const t = build();
+    await t.send();
+    await t.press('delivered');
+    await expect(t.say({ text: '1425' })).resolves.toBe(false); // не спрашивали
+    await t.press('other');
+    await expect(t.say({ text: '1425' })).resolves.toBe(false); // «Общение»
+    await t.say({ text: 'завтра 5 мест', message_thread_id: 10 });
+    expect(t.deals[0].paidTo).toBeNull();
+    await t.say({ text: '1425', message_thread_id: 10 });
+    expect(t.deals[0]).toMatchObject({
+      paidTo: 'CONTRACTOR',
+      paidAmount: 1425,
+    });
+    expect(t.order.status).toBe('PAID');
   });
 
   it('перевели Распечатке: закрывает только владелец', async () => {

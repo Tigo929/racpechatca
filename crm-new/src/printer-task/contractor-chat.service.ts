@@ -701,15 +701,23 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
     } else {
       return '⚠️ Неизвестная кнопка';
     }
+    // Ответили кнопкой или отменили доставку — вопрос про сумму больше не нужен.
+    if (/^(took-|owner$|none$|undeliver$)/.test(action))
+      await this.dropQuestion(deal);
     await this.refresh(orderId);
     await this.refreshBill(deal.chatId);
     return toast;
   }
 
-  /** Вопрос с полем ответа: в беседе бот видит только ответы себе. */
+  /**
+   * Вопрос с полем ответа: в беседе без прав администратора бот видит только
+   * ответы себе. Такое сообщение Telegram править не даёт — переспрашиваем
+   * новым.
+   */
   private async askAmount(
     deal: DealWithOrder,
     from: TelegramUser | undefined,
+    again?: { problem: string; replyTo: number },
   ): Promise<string> {
     const chat = await this.prisma.contractorChat.findUnique({
       where: { chatId: deal.chatId },
@@ -717,11 +725,14 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
     const mention = from
       ? `<a href="tg://user?id=${from.id}">${escapeHtml(nameOf(from))}</a>, `
       : '';
+    const number = shortNumber(deal.order.numberOrder);
     const asked = await this.telegram.postMessage(
       deal.chatId,
-      `✏️ ${mention}сколько вы взяли с клиента по заказу <b>${shortNumber(deal.order.numberOrder)}</b>? Ответьте на это сообщение числом, например 1425`,
+      again
+        ? `✏️ Заказ <b>${number}</b>. ${again.problem}`
+        : `✏️ ${mention}сколько вы взяли с клиента по заказу <b>${number}</b>? Ответьте числом, например 1425`,
       {
-        replyTo: deal.messageId,
+        replyTo: again?.replyTo ?? deal.messageId,
         threadId: chat?.topicOrders,
         replyMarkup: {
           force_reply: true,
@@ -731,11 +742,21 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
       },
     );
     if ('error' in asked) return '❌ Не получилось спросить, нажмите ещё раз';
+    await this.dropQuestion(deal);
     await this.prisma.contractorDeal.update({
       where: { orderId: deal.orderId },
       data: { askMessageId: asked.messageId },
     });
     return 'Напишите сумму ответом на сообщение бота';
+  }
+
+  /** Вопрос уже не нужен — убираем, чтобы на него не ответили ещё раз. */
+  private async dropQuestion(deal: DealWithOrder): Promise<void> {
+    if (!deal.askMessageId) return;
+    await this.telegram.callApi('deleteMessage', {
+      chat_id: deal.chatId,
+      message_id: deal.askMessageId,
+    });
   }
 
   private async onMessage(message: TelegramMessage): Promise<boolean> {
@@ -760,12 +781,8 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
     chatId: string,
     message: TelegramMessage,
   ): Promise<boolean> {
-    const replied = message.reply_to_message?.message_id;
-    if (!replied || !message.text) return false;
-    const found = await this.prisma.contractorDeal.findFirst({
-      where: { chatId, askMessageId: replied },
-      select: { orderId: true },
-    });
+    if (!message.text) return false;
+    const found = await this.askedDeal(chatId, message);
     const deal = found ? await this.load(found.orderId) : null;
     if (!deal) return false;
     const amount = parseAmount(message.text);
@@ -776,24 +793,58 @@ export class ContractorChatService implements OnModuleInit, OnModuleDestroy {
           ? `${rub(amount)} — это больше, чем стоит весь заказ. Проверьте и напишите ещё раз`
           : null;
     if (problem || amount === null) {
-      await this.telegram.callApi('editMessageText', {
-        chat_id: chatId,
-        message_id: replied,
-        text: `✏️ Заказ <b>${shortNumber(deal.order.numberOrder)}</b>. ${problem}. Отвечайте на это сообщение.`,
-        parse_mode: 'HTML',
+      await this.askAmount(deal, message.from, {
+        problem: problem ?? '',
+        replyTo: message.message_id,
       });
       return true;
     }
     const who = nameOf(message.from);
     await this.pay(deal, amount > 0 ? 'CONTRACTOR' : 'NONE', amount, who);
-    await this.telegram.editMessageText(
+    const chat = await this.prisma.contractorChat.findUnique({
+      where: { chatId },
+    });
+    await this.telegram.postMessage(
       chatId,
-      replied,
-      `✏️ Заказ <b>${shortNumber(deal.order.numberOrder)}</b>: записал — ${amount > 0 ? `вы взяли с клиента ${rub(amount)}` : 'оплаты не было'}.`,
+      `✅ Заказ <b>${shortNumber(deal.order.numberOrder)}</b>: записал — ${amount > 0 ? `вы взяли с клиента ${rub(amount)}` : 'оплаты не было'}.`,
+      { replyTo: message.message_id, threadId: chat?.topicOrders },
     );
+    await this.dropQuestion(deal);
     await this.refresh(deal.orderId);
     await this.refreshBill(chatId);
     return true;
+  }
+
+  /**
+   * На чей вопрос ответили. Одно число без «ответить» тоже годится, если бот
+   * ждёт сумму ровно по одному заказу и написали там же, где он спросил.
+   */
+  private async askedDeal(
+    chatId: string,
+    message: TelegramMessage,
+  ): Promise<{ orderId: string } | null> {
+    const replied = message.reply_to_message?.message_id;
+    if (replied) {
+      const byReply = await this.prisma.contractorDeal.findFirst({
+        where: { chatId, askMessageId: replied },
+        select: { orderId: true },
+      });
+      if (byReply) return byReply;
+    }
+    if (!/^\s*\d[\d\s.]*(₽|р|руб)?\.?\s*$/i.test(message.text ?? ''))
+      return null;
+    const waiting = await this.prisma.contractorDeal.findMany({
+      where: { chatId, askMessageId: { not: null } },
+      select: { orderId: true },
+      take: 2,
+    });
+    if (waiting.length !== 1) return null;
+    const chat = await this.prisma.contractorChat.findUnique({
+      where: { chatId },
+    });
+    return (message.message_thread_id ?? null) === (chat?.topicOrders ?? null)
+      ? waiting[0]
+      : null;
   }
 
   // ── фото готовых работ ─────────────────────────────────────────────
