@@ -1,5 +1,6 @@
 import type { ConfigService } from '@nestjs/config';
 import type { ContractorChat } from 'src/generated/prisma/client';
+import { fulfillmentError } from 'src/order-photo/fulfillment';
 import type { OrderPhotoService } from 'src/order-photo/order-photo.service';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type {
@@ -411,5 +412,22 @@ describe('ContractorChatService', () => {
     await choose(OWNER);
     // Рабочая беседа всегда одна.
     expect(await t.service.chats()).toEqual([{ mode: 'LIVE', title: 'Новая' }]);
+  });
+
+  it.each([
+    ['SENT', 'READY'],
+    ['READY', 'SENT'],
+    ['READY', 'PAID'],
+    ['APPROVAL_SENT', 'READY'],
+  ])('настоящие правила заказа пускают холст %s → %s', (status, next) => {
+    for (const deliveryMethod of ['PRODUCTION_MSK', 'PICKUP']) {
+      const order = { status, deliveryMethod, productCategory: 'CANVAS' };
+      expect(
+        fulfillmentError(
+          order as unknown as Parameters<typeof fulfillmentError>[0],
+          next,
+        ),
+      ).toBeNull();
+    }
   });
 });
