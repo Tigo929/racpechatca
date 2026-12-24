@@ -26,9 +26,18 @@ import { statusStyle } from '../ui/StatusBadge';
 import { Check, ChevronRight } from 'lucide-react';
 import { getErrorMessage } from '../../utils/get-error-message';
 
-interface Props { order: OrderPhoto }
+interface Props {
+  order: OrderPhoto;
+  /**
+   * Заказ продвинули вперёд — с ним на этом шаге закончили.
+   *
+   * Шаг назад сюда не попадает намеренно: статус возвращают, когда по заказу
+   * надо что-то переделать, и уводить человека с этой карточки нельзя.
+   */
+  onMovedForward?: () => void;
+}
 
-export function StatusStepper({ order }: Props) {
+export function StatusStepper({ order, onMovedForward }: Props) {
   const qc = useQueryClient();
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
@@ -97,14 +106,17 @@ export function StatusStepper({ order }: Props) {
         status,
         ...(clientPaidAt ? { clientPaidAt } : {}),
       }),
-    onSuccess: (updated) => {
+    onSuccess: (updated, { status }) => {
       qc.setQueryData(['order', order.id], updated);
       qc.invalidateQueries({ queryKey: ['orders'] });
+      // Список отправлений площадки показывает этап по этому же статусу.
+      qc.invalidateQueries({ queryKey: ['ozon-orders'] });
       // Переход в «Отправлен» создаёт начисление — счётчик в шапке должен
       // обновиться сразу, а не через 30 секунд.
       qc.invalidateQueries({ queryKey: ['salary', 'me'] });
       setPaidDraft(null);
       toast.success(`Статус: ${labels[updated.status] ?? updated.status}`);
+      if (flow.indexOf(status) > currentIdx) onMovedForward?.();
     },
     onError: (error: unknown) =>
       toast.error(getErrorMessage(error, 'Ошибка обновления статуса')),

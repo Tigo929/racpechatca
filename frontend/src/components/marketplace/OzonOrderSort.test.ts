@@ -129,4 +129,19 @@ describe('ход по списку из открытой карточки', () =
     expect(neighbourPosting(list, 'чужое', 1)).toBeNull();
     expect(neighbourPosting(list, null, 1)).toBeNull();
   });
+
+  it('ушло прямо под рукой — ход продолжается с прежнего места', () => {
+    // Открыли «b» в списке a, b, c, d; завели — и «b» из фильтра ушло.
+    const before = ['a', 'b', 'c', 'd'];
+    const left = list.filter((o) => o.postingNumber !== 'b');
+    expect(neighbourPosting(left, 'b', 1, before)?.postingNumber).toBe('c');
+    expect(neighbourPosting(left, 'b', -1, before)?.postingNumber).toBe('a');
+  });
+
+  it('сосед тоже ушёл — берём ближайшего из оставшихся', () => {
+    const before = ['a', 'b', 'x', 'c'];
+    const left = list.filter((o) => o.postingNumber === 'c');
+    expect(neighbourPosting(left, 'b', 1, before)?.postingNumber).toBe('c');
+    expect(neighbourPosting(left, 'b', -1, before)).toBeNull();
+  });
 });

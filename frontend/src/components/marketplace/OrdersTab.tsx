@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import toast from 'react-hot-toast';
 import { AlertTriangle, ArrowDown, ArrowUp, Package, RefreshCw, Search, X } from 'lucide-react';
 import { ozonOrdersApi, type OzonOrder, type OzonOrderGroup } from '../../api/ozonOrders';
 import { FilterChip } from '../ui/FilterChip';
@@ -207,7 +208,17 @@ function OrderRow({
 
 export function OrdersTab({ accountId }: { accountId: string }) {
   const [group, setGroup] = useState<OzonOrderGroup | 'all'>('to_ship');
-  const [openPosting, setOpenPosting] = useState<string | null>(null);
+  /*
+   * Открытое отправление и список, каким он был в этот момент.
+   *
+   * Список нужен, чтобы не потерять место: завели заказ под фильтром
+   * «Не заведён» — и он из этого фильтра ушёл. Без памяти о соседях стрелки
+   * пропадали, и следующий заказ приходилось искать заново.
+   */
+  const [open, setOpen] = useState<{
+    postingNumber: string;
+    trail: string[];
+  } | null>(null);
   /*
    * По умолчанию показываем только заказные футболки («Папа», «Глаза»,
    * кастом): в кабинете лежат и другие товары, и вперемешку их искать неудобно. Скрытые не пропадают —
@@ -278,6 +289,33 @@ export function OrdersTab({ accountId }: { accountId: string }) {
         : byGroup.filter((o) => marketplaceStage(o.crm).key === stage)),
     sort,
   );
+
+  const place = (postingNumber: string) => ({
+    postingNumber,
+    trail: visible.map((o) => o.postingNumber),
+  });
+
+  /*
+   * С заказом закончили — открываем следующий по списку.
+   *
+   * Заказы разбирают подряд: завёл — следующий, отдал в производство —
+   * следующий. Раньше карточка оставалась на том же заказе, и ради каждого
+   * следующего её закрывали и снова искали место в списке.
+   *
+   * Следующий — тот, что ниже на экране, с тем же фильтром и порядком.
+   * Список кончился — остаёмся: с последним заказом ещё могут работать.
+   */
+  const goNextAfter = (done: string) => {
+    const next = neighbourPosting(visible, done, 1, open?.trail);
+    if (!next) {
+      if (visible.length > 1) toast('Дальше по списку заказов нет');
+      return;
+    }
+    // Пока ответ шёл, человек мог сам уйти стрелкой или закрыть карточку.
+    setOpen((now) =>
+      now?.postingNumber === done ? place(next.postingNumber) : now,
+    );
+  };
 
   const overdueCount = all.filter((o) => o.shipmentOverdue).length;
   const hidden = data?.hiddenByCatalog ?? 0;
@@ -535,7 +573,7 @@ export function OrdersTab({ accountId }: { accountId: string }) {
                   key={o.postingNumber}
                   order={o}
                   index={index}
-                  onOpen={() => setOpenPosting(o.postingNumber)}
+                  onOpen={() => setOpen(place(o.postingNumber))}
                 />
               ))}
             </tbody>
@@ -548,47 +586,43 @@ export function OrdersTab({ accountId }: { accountId: string }) {
                 key={o.postingNumber}
                 order={o}
                 index={index}
-                onOpen={() => setOpenPosting(o.postingNumber)}
+                onOpen={() => setOpen(place(o.postingNumber))}
               />
             ))}
           </div>
         </div>
       )}
 
-      {openPosting && (() => {
-        const posting = all.find((o) => o.postingNumber === openPosting);
+      {open && (() => {
+        const current = open.postingNumber;
+        const posting = all.find((o) => o.postingNumber === current);
         if (!posting) return null;
         /*
          * Ход по отправлениям из открытой карточки — как в заказах.
          *
          * Идём по тому же списку, который на экране: с выбранной группой,
          * этапом и порядком. Иначе «следующий» означал бы не то, что видит
-         * человек. Отправление открыто из другого фильтра — стрелки прячутся
-         * сами: место в списке не определено.
+         * человек. Отправление ушло из фильтра, пока было открыто, — ход
+         * продолжается с его прежнего места.
          */
-        const index = visible.findIndex(
-          (o) => o.postingNumber === openPosting,
-        );
-        const goTo = (shift: number) => {
-          const next = neighbourPosting(visible, openPosting, shift);
-          if (next) setOpenPosting(next.postingNumber);
-        };
+        const index = visible.findIndex((o) => o.postingNumber === current);
+        const prev = neighbourPosting(visible, current, -1, open.trail);
+        const next = neighbourPosting(visible, current, 1, open.trail);
         return (
           <OzonOrderModal
             accountId={accountId}
             order={posting}
-            onClose={() => setOpenPosting(null)}
+            onClose={() => setOpen(null)}
+            onDone={() => goNextAfter(current)}
             navigator={
-              index >= 0 ? (
-                <OrderNavigator
-                  position={index + 1}
-                  total={visible.length}
-                  canPrev={index > 0}
-                  canNext={index < visible.length - 1}
-                  onPrev={() => goTo(-1)}
-                  onNext={() => goTo(1)}
-                />
-              ) : null
+              <OrderNavigator
+                position={index + 1}
+                total={visible.length}
+                canPrev={prev !== null}
+                canNext={next !== null}
+                onPrev={() => prev && setOpen(place(prev.postingNumber))}
+                onNext={() => next && setOpen(place(next.postingNumber))}
+              />
             }
           />
         );

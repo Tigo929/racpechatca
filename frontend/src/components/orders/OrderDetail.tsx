@@ -249,9 +249,15 @@ function AssignPanel({ order, onAssigned }: AssignPanelProps) {
 interface Props {
   orderId: string;
   onDeleted: () => void;
+  /**
+   * Заказ ушёл на следующий этап: сменили статус или отдали исполнителю.
+   * Там, где заказы разбирают подряд, карточка по этому сигналу переходит
+   * к следующему.
+   */
+  onStatusDone?: () => void;
 }
 
-export function OrderDetail({ orderId, onDeleted }: Props) {
+export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
   const { user } = useAuth();
   // Менеджер по оформлению управляет заказами как админ (и видит суммы заказа).
   const isAdmin = user?.role === "ADMIN" || user?.role === "ORDER_MANAGER";
@@ -263,6 +269,10 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
   const qc = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<UpdateOrderDto>({});
+  // Открыта правка — уходить нельзя: несохранённое пропало бы молча.
+  const statusDone = () => {
+    if (!editing) onStatusDone?.();
+  };
 
   const {
     data: order,
@@ -391,6 +401,8 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       qc.invalidateQueries({ queryKey: ["ozon-orders"] });
       if (updated.partnerSyncStatus === "SENT") {
         toast.success("ТЗ отправлено в Telegram");
+        // Повторная отправка статус не меняет — и с карточки не уводит.
+        if (updated.status !== order?.status) statusDone();
       } else {
         toast.error(updated.partnerSyncError ?? "Не удалось отправить ТЗ");
       }
@@ -915,7 +927,7 @@ export function OrderDetail({ orderId, onDeleted }: Props) {
       {/* Status flow */}
       <div className="bg-gray-50 rounded-xl p-4 space-y-3">
         <p className="text-xs font-medium text-gray-500">Прогресс статуса</p>
-        <StatusStepper order={order} />
+        <StatusStepper order={order} onMovedForward={statusDone} />
         {/* Дата оплаты: показываем честно, что её нет, и даём указать (D1). */}
         <PaidAtBlock order={order} />
         {/* Внешние продукты печатает подрядчик — своего исполнителя на них не назначаем. */}

@@ -17,7 +17,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
  */
 
 interface Props {
-  /** Место заказа во всей выборке, начиная с 1. */
+  /** Место заказа во всей выборке, начиная с 1. Ноль — в списке его нет. */
   position: number;
   /** Сколько заказов в выборке целиком, со всеми страницами. */
   total: number;
@@ -46,10 +46,14 @@ export function OrderNavigator({
   canNext,
   busy = false,
 }: Props) {
-  // Ноль — открытого заказа в текущем списке нет: сменили фильтр или поиск,
-  // пока карточка была открыта. Показывать «0 из 37» и мёртвые стрелки
-  // незачем — ход по списку в этот момент не имеет смысла.
-  if (total <= 1 || position < 1) return null;
+  /*
+   * Ноль — открытого заказа в текущем списке нет. Если идти от него некуда,
+   * мёртвые стрелки незачем. Но бывает, что заказ ушёл из фильтра прямо под
+   * рукой (отправили макет — и он больше не «Новый»), а его место известно:
+   * тогда стрелки остаются, а вместо «0 из 37» стоит, сколько ещё осталось.
+   */
+  const inList = position >= 1;
+  if (inList ? total <= 1 : !canPrev && !canNext) return null;
   return (
     <div className="flex items-center gap-1.5" aria-label="Переход между заказами">
       <button
@@ -70,7 +74,7 @@ export function OrderNavigator({
         // экрана объявляют новое место, не перехватывая фокус.
         aria-live="polite"
       >
-        {busy ? '…' : `${position} из ${total}`}
+        {busy ? '…' : inList ? `${position} из ${total}` : `осталось ${total}`}
       </span>
       <button
         type="button"

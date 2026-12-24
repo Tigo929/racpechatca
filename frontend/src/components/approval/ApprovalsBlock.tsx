@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Download, FileImage, Pencil, Plus, Trash2, Send } from 'lucide-react';
@@ -93,11 +93,26 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
     .map((approval) => approval.telegramDelivery!.id)
     .join(',');
 
+  // Что было отправлено, когда карточку открыли: по нему видно, что лист
+  // ушёл именно сейчас, а не неделю назад.
+  const sentBefore = useRef<{ orderId: string; sent: string } | null>(null);
+
   useEffect(() => {
+    if (isLoading) return;
+    const before = sentBefore.current;
+    sentBefore.current = { orderId, sent: sentDeliveries };
+    /*
+     * Лист ушёл — заказ стал «На согласовании», и список отправлений
+     * площадки должен показать это сам. Только по факту отправки: список
+     * большой, и перечитывать его на каждое открытие карточки незачем.
+     */
+    if (before?.orderId === orderId && before.sent !== sentDeliveries) {
+      void qc.invalidateQueries({ queryKey: ['ozon-orders'] });
+    }
     if (!sentDeliveries) return;
     void qc.invalidateQueries({ queryKey: ['order', orderId] });
     void qc.invalidateQueries({ queryKey: ['orders'] });
-  }, [sentDeliveries, orderId, qc]);
+  }, [isLoading, sentDeliveries, orderId, qc]);
 
   const sendMutation = useMutation({
     mutationFn: (id: string) => approvalsApi.sendTelegram(id),

@@ -82,16 +82,28 @@ export function formatAccepted(iso: string | null): string {
  * группой, этапом и порядком. Иначе «следующий» означал бы не то, что
  * видит человек.
  *
- * `null` — идти некуда: мы на краю списка либо открытого отправления
- * в нём нет вовсе (например, оно ушло из фильтра, пока карточка открыта).
+ * Открытое отправление могло из списка уйти: стоял фильтр «Не заведён»,
+ * заказ завели — и под фильтр он больше не подходит. Место при этом не
+ * теряется: `trail` — номера списка, каким он был, когда карточку открыли.
+ * Соседом становится ближайший из тех, кто стоял рядом и остался на экране.
+ *
+ * `null` — идти некуда: мы на краю списка либо места в нём никогда не было.
  */
 export function neighbourPosting<T extends { postingNumber: string }>(
   list: readonly T[],
   current: string | null,
-  shift: number,
+  shift: 1 | -1,
+  trail: readonly string[] = [],
 ): T | null {
   if (!current) return null;
   const index = list.findIndex((o) => o.postingNumber === current);
-  if (index < 0) return null;
-  return list[index + shift] ?? null;
+  if (index >= 0) return list[index + shift] ?? null;
+
+  const place = trail.indexOf(current);
+  if (place < 0) return null;
+  for (let i = place + shift; i >= 0 && i < trail.length; i += shift) {
+    const stayed = list.find((o) => o.postingNumber === trail[i]);
+    if (stayed) return stayed;
+  }
+  return null;
 }
