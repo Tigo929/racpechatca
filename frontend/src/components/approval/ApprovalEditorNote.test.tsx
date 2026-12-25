@@ -23,7 +23,7 @@ vi.mock('../../api/approvals', () => ({
 }));
 vi.mock('../print-editor/render', () => ({ saveBlob: vi.fn() }));
 
-/** Исполнителю — красное примечание, клиенту — чистый лист. */
+/** Исполнителю — сторона, размер и примечание у принта, клиенту — чистый лист. */
 const row = {
   id: 'approval', orderId: 'order', version: 1, status: 'DRAFT', shirtColor: 'Чёрный', shirtSize: 'L',
   createdAt: '2026-12-25T09:00:00Z', updatedAt: '2026-12-25T09:00:00Z', finalizedAt: null,
@@ -40,7 +40,7 @@ const row = {
 const show = async (over: Partial<PrintApproval>, clientByHand = false) => {
   vi.mocked(approvalsApi.get).mockResolvedValue({ ...row, ...over });
   vi.mocked(approvalsApi.finalize).mockResolvedValue({
-    ...row, ...over, previewFile: 'c.png', partnerFile: over.comment ? 'p.png' : null,
+    ...row, ...over, previewFile: 'c.png', partnerFile: 'p.png',
   });
   const onClose = vi.fn();
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
@@ -66,7 +66,7 @@ beforeEach(() => {
 const saved = () => vi.mocked(saveBlob).mock.calls.map(([, filename]) => filename);
 
 it.each([
-  { name: 'без примечания — один лист', comment: null, byHand: true, files: ['client.png'] },
+  { name: 'без примечания у исполнителя всё равно свой лист', comment: null, byHand: false, files: ['partner.png'] },
   { name: 'клиенту шлёт CRM — скачивается лист исполнителя', comment: 'Отступ 7 см', byHand: false, files: ['partner.png'] },
   { name: 'клиенту шлёт человек — скачиваются оба', comment: 'Отступ 7 см', byHand: true, files: ['client.png', 'partner.png'] },
 ])('«Готово»: $name', async ({ comment, byHand, files }) => {
@@ -95,10 +95,9 @@ it('предпросмотр открывает лист клиента, лис�
   await waitFor(() => expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'partner'));
 });
 
-it('без примечания в предпросмотре выбирать нечего', async () => {
+it('без примечания в предпросмотре тоже оба листа', async () => {
   await show({});
   fireEvent.click(screen.getByRole('button', { name: 'Предпросмотр' }));
-  await screen.findByAltText('Предпросмотр согласования');
-  expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'client');
-  expect(screen.queryByRole('button', { name: 'Увидит исполнитель' })).toBeNull();
+  fireEvent.click(await screen.findByRole('button', { name: 'Увидит исполнитель' }));
+  await waitFor(() => expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'partner'));
 });

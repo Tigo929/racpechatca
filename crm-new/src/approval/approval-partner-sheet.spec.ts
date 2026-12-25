@@ -1,7 +1,8 @@
 import { ApprovalService } from './approval.service';
 
 /**
- * Два листа из одного макета: клиенту чистый, исполнителю — с примечанием.
+ * Два листа из одного макета: клиенту чистый, исполнителю — со стороной,
+ * размером и примечанием у принта.
  *
  * Примечание пишут для производства. Попади оно клиенту — это неловкость,
  * не попади исполнителю — испорченная футболка, поэтому обе стороны
@@ -90,8 +91,8 @@ function build(row: Record<string, unknown> = {}) {
     copyPrint: jest.fn().mockResolvedValue('print-copy.webp'),
   };
   const render = {
-    renderSheet: jest.fn((input: { note?: string | null }) =>
-      Promise.resolve(Buffer.from(input.note ? 'partner' : 'client')),
+    renderSheet: jest.fn((input: { partner?: boolean; note?: string | null }) =>
+      Promise.resolve(Buffer.from(input.partner ? 'partner' : 'client')),
     ),
   };
   const service = new ApprovalService(
@@ -122,7 +123,7 @@ describe('лист для исполнителя', () => {
   });
 
   it.each([null, '', '   '])(
-    'без примечания (%p) лист один, а прежний с примечанием убирается',
+    'без примечания (%p) у исполнителя всё равно свой лист, прежний убирается',
     async (comment) => {
       const { service, saved, storage } = build({
         comment,
@@ -131,7 +132,7 @@ describe('лист для исполнителя', () => {
       await service.finalize('approval');
       expect(saved[0]).toMatchObject({
         previewFile: 'client.png',
-        partnerFile: null,
+        partnerFile: 'partner.png',
       });
       expect(storage.removeSheet).toHaveBeenCalledWith('old-partner.png');
     },
@@ -151,7 +152,7 @@ describe('лист для исполнителя', () => {
     expect(partner.filename).toBe('Исполнителю_20261225-400_v2.png');
   });
 
-  it('примечания не было — исполнителю тот же лист, что и клиенту', async () => {
+  it('старый макет без листа исполнителя — отдаём общий', async () => {
     const { service } = build({ previewFile: 'client.png' });
     const partner = await service.readSheet('approval', 'partner');
     expect(partner.buffer.toString()).toBe('client.png');

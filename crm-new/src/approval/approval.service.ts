@@ -65,8 +65,8 @@ import { decodeOriginalName } from '../utils/original-name';
 import { printInsteadOfArticle } from '../order-photo/tshirt-template';
 
 /**
- * Для кого лист. Отличаются они только примечанием: исполнителю оно нужно,
- * клиенту — нет.
+ * Для кого лист. У исполнителя рядом с принтом стоят сторона, размер
+ * и примечание, у клиента — только сам принт.
  */
 export type SheetReader = 'client' | 'partner';
 
@@ -408,15 +408,14 @@ export class ApprovalService {
     return this.storage.readPrint(file);
   }
 
-  /**
-   * Предпросмотр листа: рисуем, но никуда не сохраняем. Без примечания лист
-   * один на всех, и читатель разницы не увидит.
-   */
+  /** Предпросмотр листа: рисуем, но никуда не сохраняем. */
   async preview(id: string, reader: SheetReader = 'client'): Promise<Buffer> {
     const approval = await this.load(id);
     const input = await this.buildRenderInput(approval);
     return this.render.renderSheet(
-      reader === 'partner' ? { ...input, note: approval.comment } : input,
+      reader === 'partner'
+        ? { ...input, partner: true, note: approval.comment }
+        : input,
     );
   }
 
@@ -424,17 +423,18 @@ export class ApprovalService {
    * Кнопка «Готово»: проверяем данные, рисуем лист, кладём его в заказ.
    * Версию не меняем — файл принадлежит той версии, из которой сделан.
    *
-   * С примечанием листов два: клиенту чистый, исполнителю — с красной
-   * рамкой над принтом. Рисуются вместе, чтобы макет в них не разошёлся.
+   * Листов всегда два: клиенту чистый, исполнителю — со стороной, размером
+   * и примечанием у принта. Рисуются вместе, чтобы макет в них не разошёлся.
    */
   async finalize(id: string) {
     const approval = await this.load(id);
     const input = await this.buildRenderInput(approval);
-    const note = approval.comment?.trim();
     const png = await this.render.renderSheet(input);
-    const partnerPng = note
-      ? await this.render.renderSheet({ ...input, note })
-      : null;
+    const partnerPng = await this.render.renderSheet({
+      ...input,
+      partner: true,
+      note: approval.comment?.trim(),
+    });
     // Immutable filename: a concurrent send must never read a half-written or
     // replaced sheet. Old sheets are removed once the new reference is saved.
     const filename = await this.storage.saveSheet(
@@ -442,9 +442,11 @@ export class ApprovalService {
       approval.version,
       png,
     );
-    const partnerFile = partnerPng
-      ? await this.storage.saveSheet(randomUUID(), approval.version, partnerPng)
-      : null;
+    const partnerFile = await this.storage.saveSheet(
+      randomUUID(),
+      approval.version,
+      partnerPng,
+    );
 
     const finalizedAt = new Date();
     const updated = await this.prisma.printApproval

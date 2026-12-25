@@ -416,7 +416,7 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
                   {approval.partnerFile && (
                     <button
                       onClick={() => void handleDownload(approval, 'partner')}
-                      title={`С красным примечанием: ${approval.comment ?? ''}`}
+                      title={approval.comment ? `С примечанием: ${approval.comment}` : 'Со стороной печати и размером у принта'}
                       className={`${btn} text-red-700`}
                     >
                       <Download size={13} aria-hidden="true" />

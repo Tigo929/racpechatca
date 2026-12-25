@@ -315,7 +315,7 @@ describe('отрисовка согласования', () => {
     expect(await pixelAt(front, ...mark)).toEqual({ r: 255, g: 255, b: 255 });
   });
 
-  it('страница принта: спина красной плашкой в самом поле, у груди красного нет', async () => {
+  it('у исполнителя спина красной плашкой на фоне принта, у клиента её нет', async () => {
     const base = {
       numberOrder: '20261226-1',
       version: 1,
@@ -324,16 +324,23 @@ describe('отрисовка согласования', () => {
       date: new Date('2026-12-26T10:00:00Z'),
     };
     const grey = side({ printFile: greyFile });
-    const back = await render.renderSheet({
+    const sides = [{ ...grey, side: 'BACK' as const }];
+    const partner = await render.renderSheet({ ...base, partner: true, sides });
+    const client = await render.renderSheet({ ...base, sides });
+    const front = await render.renderSheet({
       ...base,
-      sides: [{ ...grey, side: 'BACK' }],
+      partner: true,
+      sides: [grey],
     });
-    const front = await render.renderSheet({ ...base, sides: [grey] });
-    // Верхняя рамка плашки: поле начинается на 256, плашка — на 28 ниже.
-    const edge = [1169, 1654 + 287] as const;
-    expect(await pixelAt(back, ...edge)).toEqual({ r: 220, g: 38, b: 38 });
-    expect((await pixelAt(front, ...edge)).r).toBeGreaterThan(200);
-    expect((await pixelAt(front, ...edge)).g).toBeGreaterThan(200);
+    // Верхняя рамка плашки: поле начинается на 256, плашка — на 36 ниже.
+    const edge = [1169, 1654 + 295] as const;
+    const isRed = async (sheet: Buffer) => {
+      const { r, g } = await pixelAt(sheet, ...edge);
+      return r > 200 && g < 60;
+    };
+    expect(await isRed(partner)).toBe(true);
+    expect(await isRed(client)).toBe(false);
+    expect(await isRed(front)).toBe(false);
   });
 
   it('примечание — красным над принтом у исполнителя, у клиента его нет', async () => {
@@ -349,6 +356,7 @@ describe('отрисовка согласования', () => {
     const client = await render.renderSheet(base);
     const partner = await render.renderSheet({
       ...base,
+      partner: true,
       note: 'Отступ от горловины 7 см',
     });
 
@@ -374,7 +382,7 @@ describe('отрисовка согласования', () => {
     expect((await redRows(partner, 1654, 228)).length).toBeGreaterThan(50);
     const rows = await redRows(partner, 1654 + 228, 1654 - 228);
     expect(rows.length).toBeGreaterThan(80);
-    // Всё красное — выше подложки: на сам принт примечание не ложится.
+    // Принт широкий, поэтому всё красное — над ним.
     expect(Math.max(...rows)).toBeLessThan(500);
   });
 
@@ -385,6 +393,7 @@ describe('отрисовка согласования', () => {
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
       clientItem: true,
+      partner: true,
       note: `${'ШИРИНА ЩИТА & <край> '.repeat(40)}\n${'строка\n'.repeat(25)}`,
       date: new Date('2026-12-25T10:00:00Z'),
       sides: [side()],
@@ -395,10 +404,13 @@ describe('отрисовка согласования', () => {
     const center = await pixelAt(sheet, 1169, 1654 + 1200);
     expect(center.r).toBeGreaterThan(240);
     expect(center.g).toBeLessThan(20);
-    // Между рамкой примечания и плашкой размера — чистое поле.
-    expect(
-      await pixelAt(sheet, 1169, 1654 + 256 + 108 + 28 + 422 + 14),
-    ).toEqual({ r: 0xe2, g: 0xe8, b: 0xf0 });
+    // Между рамкой примечания и принтом — чистый фон.
+    const under = 256 + 108 + 36 + 132 + 24 + 422 + 12;
+    expect(await pixelAt(sheet, 1169, 1654 + under)).toEqual({
+      r: 0xf8,
+      g: 0xfa,
+      b: 0xfc,
+    });
   });
 
   it('стикер попадает на лист: заказ с площадки печатник находит по хвосту номера', async () => {

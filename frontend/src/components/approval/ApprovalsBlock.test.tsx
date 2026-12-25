@@ -47,7 +47,7 @@ it.each([{ ...approval, fileOutdated: true }, { ...approval, previewFile: null }
   expect(await screen.findByRole('button', { name: 'Отправить клиенту на согласование' })).toBeDisabled();
 });
 
-it('с примечанием листа два, и каждая кнопка скачивает свой', async () => {
+it('листа два, и каждая кнопка скачивает свой', async () => {
   vi.mocked(approvalsApi.download).mockResolvedValue({ blob: new Blob(['x']), filename: 'x.png' });
   show({ ...approval, comment: 'Отступ 7 см', partnerFile: 'partner.png' });
   fireEvent.click(await screen.findByRole('button', { name: 'Скачать для исполнителя' }));
@@ -56,7 +56,7 @@ it('с примечанием листа два, и каждая кнопка с
   await waitFor(() => expect(approvalsApi.download).toHaveBeenLastCalledWith('approval', 'client'));
 });
 
-it('без примечания кнопка одна', async () => {
+it('у старого макета без листа исполнителя кнопка одна', async () => {
   show();
   expect(await screen.findByRole('button', { name: 'Скачать' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /для исполнителя/ })).toBeNull();

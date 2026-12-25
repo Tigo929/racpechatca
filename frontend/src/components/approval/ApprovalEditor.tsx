@@ -75,7 +75,7 @@ const SIDE_LABELS: Record<EnumApprovalSide, string> = {
   BACK: 'Спина',
 };
 
-/** Два вида одного листа — в предпросмотре, когда есть примечание. */
+/** Два вида одного листа: у клиента на фоне только принт. */
 const SHEET_READERS: [SheetReader, string][] = [
   ['client', 'Увидит клиент'],
   ['partner', 'Увидит исполнитель'],
@@ -438,9 +438,9 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
       await flushDraft();
       const finalized = await approvalsApi.finalize(approvalId);
       /*
-       * С примечанием листов два. В задание исполнителю прикладывают лист
-       * с примечанием — его и скачиваем. Чистый нужен файлом, только когда
-       * клиенту его пересылает человек: иначе CRM отправит его сама.
+       * Листов два. В задание исполнителю прикладывают его лист — его
+       * и скачиваем. Клиентский нужен файлом, только когда его пересылает
+       * человек: иначе CRM отправит его сама.
        */
       const readers: SheetReader[] = !finalized.partnerFile
         ? ['client']
@@ -460,8 +460,8 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
         !updated.partnerFile
           ? 'Согласование сформировано и скачано'
           : clientByHand
-            ? 'Скачаны два листа: клиенту — чистый, исполнителю — с примечанием'
-            : 'Скачан лист для исполнителя с примечанием. Клиенту уйдёт чистый',
+            ? 'Скачаны два листа: для клиента и для исполнителя'
+            : 'Скачан лист для исполнителя. Клиенту — свой, без пометок',
       );
       onClose();
     },
@@ -486,8 +486,6 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
     },
     [editDraft, activeSide],
   );
-
-  const hasNote = Boolean(draft?.comment.trim());
 
   const handlePreview = async (reader: SheetReader) => {
     setPreviewLoading(true);
@@ -869,8 +867,8 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
                 onChange={(e) => patchDraft({ comment: e.target.value })}
               />
               <p className="text-xs text-gray-500">
-                Встанет красным над принтом на листе «Для исполнителя». Клиент
-                его не увидит: ему уйдёт такой же лист без примечания.
+                Встанет красным рядом с принтом на листе «Для исполнителя».
+                Клиент его не увидит: на его листе только принт.
               </p>
             </Block>
           </div>
@@ -977,24 +975,23 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
       {previewUrl && (
         <div className="fixed inset-0 z-[70] flex flex-col bg-black/80">
           <div className="flex items-center justify-end gap-2 p-3">
-            {hasNote &&
-              SHEET_READERS.map(([reader, label]) => (
-                <button
-                  key={reader}
-                  aria-pressed={previewReader === reader}
-                  disabled={previewLoading}
-                  onClick={() => {
-                    if (previewReader !== reader) void handlePreview(reader);
-                  }}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
-                    previewReader === reader
-                      ? 'bg-white text-gray-900'
-                      : 'text-white hover:bg-white/10'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+            {SHEET_READERS.map(([reader, label]) => (
+              <button
+                key={reader}
+                aria-pressed={previewReader === reader}
+                disabled={previewLoading}
+                onClick={() => {
+                  if (previewReader !== reader) void handlePreview(reader);
+                }}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
+                  previewReader === reader
+                    ? 'bg-white text-gray-900'
+                    : 'text-white hover:bg-white/10'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
             <button
               onClick={() => {
                 URL.revokeObjectURL(previewUrl);

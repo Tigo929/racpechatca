@@ -2365,8 +2365,8 @@ model PrintApproval {
 
   /// Готовый лист согласования (PNG) в UPLOAD_DIR/approvals. Пусто у черновика.
   previewFile String?
-  /// Тот же лист с примечанием — для исполнителя. Пусто, когда примечания нет:
-  /// тогда лист один на всех.
+  /// Лист для исполнителя: у принта стоят сторона, размер и примечание.
+  /// Пусто у макетов, собранных до 26.12.2026 без примечания.
   partnerFile String?
   finalizedAt DateTime?
   telegramDelivery ApprovalTelegramDelivery?
