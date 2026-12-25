@@ -42,6 +42,7 @@ import {
   type PartnerPayout,
 } from './freePresets';
 import { TemplateSelect } from './TemplateSelect';
+import { TSHIRT_TEMPLATES } from '../../utils/tshirt-template';
 import { PartnerPayoutPicker } from './PartnerPayoutPicker';
 
 const photoItemSchema = z.object({
@@ -64,7 +65,7 @@ const tshirtItemSchema = z.object({
   color: z.string().min(1, 'Укажите цвет'),
   size: z.enum(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL']),
   printLocation: z.enum(['FRONT', 'BACK', 'FRONT_BACK', 'BY_TZ']),
-  template: z.enum(['eyes']).nullable().optional(),
+  template: z.enum(TSHIRT_TEMPLATES).nullable().optional(),
   quantity: z.coerce.number().int().positive(),
   price: z.coerce.number().int().min(0),
   clientItem: z.boolean().optional(),

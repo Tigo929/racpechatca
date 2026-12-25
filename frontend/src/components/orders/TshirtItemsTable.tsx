@@ -7,6 +7,7 @@ import { partnerSettingsApi } from '../../api/partnerSettings';
 import { computePositionSettlement } from '../../utils/settlement';
 import { isMarketplaceTshirt } from '../../utils/marketplace-tshirt';
 import { tshirtColorLabel } from '../../utils/tshirt-color';
+import { TEMPLATE_LABELS } from '../../utils/tshirt-template';
 import { useAuth } from '../../context/useAuth';
 import { usePersistentState } from '../../hooks/usePersistentState';
 import {
@@ -90,17 +91,15 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 /** Поля обычной футболочной позиции (фрагмент строк таблицы). */
 function TshirtRows({ state, onChange, article }: {
   state: EditState; onChange: (s: EditState) => void;
-  /** Артикул площадки: с ним дизайн уже известен, шаблон не выбирают. */
+  /** Артикул площадки: шаблон по умолчанию берётся из него. */
   article?: string | null;
 }) {
   return (
     <>
-      {!article && (
-        <Row label="Шаблон">
-          <TemplateSelect className={selectCls} value={state.template}
-            onChange={(choice) => onChange({ ...state, ...choice })} />
-        </Row>
-      )}
+      <Row label="Шаблон">
+        <TemplateSelect className={selectCls} value={state.template} article={article}
+          onChange={(choice) => onChange({ ...state, ...choice })} />
+      </Row>
       <Row label="Цвет">
         <select className={selectCls} value={state.color} onChange={(e) => onChange({ ...state, color: e.target.value })}>
           {TSHIRT_COLORS.map((c) => <option key={c}>{c}</option>)}
@@ -274,6 +273,8 @@ export function TshirtItemsTable({ order }: Props) {
   const invalidate = (updated: OrderPhoto) => {
     qc.setQueryData(['order', order.id], updated);
     qc.invalidateQueries({ queryKey: ['orders'] });
+    // Текст просьбы клиенту собран по шаблону — он мог смениться.
+    qc.invalidateQueries({ queryKey: ['layout-ask', order.id] });
   };
 
   const updateMutation = useMutation({
@@ -463,6 +464,9 @@ export function TshirtItemsTable({ order }: Props) {
                         {item.marketplaceArticle}
                       </span>
                     </Row>
+                  )}
+                  {item.template && (
+                    <Row label="Шаблон">{TEMPLATE_LABELS[item.template]}</Row>
                   )}
                   <Row label="Место печати">{PRINT_LOCATION_LABELS[item.printLocation]}</Row>
                   <Row label="Количество">{item.quantity} шт.</Row>

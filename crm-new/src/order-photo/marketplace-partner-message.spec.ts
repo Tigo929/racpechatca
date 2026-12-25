@@ -31,6 +31,19 @@ describe('задание исполнителю по заказу с марке�
     expect(text).toContain('×2');
   });
 
+  it('принт подписан, только если он не тот, что в артикуле', () => {
+    expect(buildMarketplacePartnerMessage(order)).not.toContain('Принт');
+    const [item] = order.tshirtItems;
+    const text = buildMarketplacePartnerMessage({
+      ...order,
+      tshirtItems: [
+        { ...item, marketplaceArticle: 'eyes-black-S', template: 'papa-ru' },
+      ],
+    });
+    expect(text).toContain('eyes-black-S');
+    expect(text).toContain('Принт: <b>ПАПА (русскими буквами)</b>');
+  });
+
   it('внутренний номер заказа тоже на месте — по нему ищут в CRM', () => {
     expect(buildMarketplacePartnerMessage(order)).toContain('20260929-3');
   });

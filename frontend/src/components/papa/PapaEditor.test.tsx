@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import toast from 'react-hot-toast';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
 import type { ItemTshirt } from '../../types/index';
 import { PapaEditor } from './PapaEditor';
@@ -109,6 +109,64 @@ it('фото меняются местами, «Отменить» возвра�
   await waitFor(() =>
     expect(saved().photos).toEqual(['1.jpg', '2.jpg', '3.jpg', '4.jpg']),
   );
+});
+
+describe('фото перетаскивают мышью на другую букву', () => {
+  const transfer = { dataTransfer: { types: ['text/plain'], setData: vi.fn() } };
+  const four = async () => {
+    show();
+    fireEvent.drop(
+      zone(),
+      drag(jpg('1.jpg'), jpg('2.jpg'), jpg('3.jpg'), jpg('4.jpg')),
+    );
+    await screen.findByText('Фотографии: 4 из 4');
+  };
+  const thumb = (n: number) => screen.getByRole('button', { name: new RegExp(`^Буква ${n},`) });
+  const carry = (from: Element, to: Element) => {
+    fireEvent.dragStart(from, transfer);
+    fireEvent.dragOver(to, transfer);
+    fireEvent.drop(to, transfer);
+    fireEvent.dragEnd(from, transfer);
+  };
+
+  it('с миниатюры на миниатюру — меняются только эти двое', async () => {
+    await four();
+    carry(thumb(1), thumb(3));
+    await waitFor(() =>
+      expect(saved().photos).toEqual(['3.jpg', '2.jpg', '1.jpg', '4.jpg']),
+    );
+    expect(eyesLayoutsApi.addLetterPhoto).toHaveBeenCalledTimes(4);
+    fireEvent.click(screen.getByLabelText('Отменить'));
+    await waitFor(() =>
+      expect(saved().photos).toEqual(['1.jpg', '2.jpg', '3.jpg', '4.jpg']),
+    );
+  });
+
+  it('с миниатюры прямо на букву в макете', async () => {
+    await four();
+    carry(thumb(1), document.querySelector('svg [data-letter="1"] path')!);
+    await waitFor(() =>
+      expect(saved().photos).toEqual(['2.jpg', '1.jpg', '3.jpg', '4.jpg']),
+    );
+  });
+
+  it('мимо букв — ничего не меняется', async () => {
+    await four();
+    carry(thumb(1), screen.getByText('Фотографии: 4 из 4'));
+    expect(screen.getByLabelText('Поменять с буквой слева')).toBeDisabled();
+    expect(thumb(1)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('пустую букву тянуть нечем, а фото в неё перенести можно', async () => {
+    show();
+    fireEvent.drop(zone(), drag(jpg('1.jpg')));
+    await screen.findByText('Фотографии: 1 из 4');
+    expect(thumb(2)).toHaveAttribute('draggable', 'false');
+    carry(thumb(1), thumb(4));
+    await waitFor(() =>
+      expect(saved().photos).toEqual([null, null, null, '1.jpg']),
+    );
+  });
 });
 
 it('одно фото не загрузилось — остальные на месте', async () => {

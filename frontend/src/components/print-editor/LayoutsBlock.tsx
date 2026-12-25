@@ -9,6 +9,7 @@ import type { ItemTshirt } from '../../types/index';
 import { PRINT_LOCATION_LABELS } from '../../constants';
 import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
+import { templateOf } from '../../utils/tshirt-template';
 import { ApprovalEditor } from '../approval/ApprovalEditor';
 import { EYES_DESIGN } from '../eyes/design';
 import { TemplateSelect, type TemplateChoice } from '../orders/TemplateSelect';
@@ -42,8 +43,7 @@ function Needs({ design, layout }: { design: LayoutDesign; layout?: EyesLayout }
 }
 
 /** Кастом: клиент присылает свою картинку, собирать в редакторе нечего. */
-const isCustom = (item: ItemTshirt) =>
-  /^custom/i.test(item.marketplaceArticle?.trim() ?? '');
+const isCustom = (item: ItemTshirt) => templateOf(item) === 'custom';
 
 interface Props {
   orderId: string;
@@ -59,9 +59,10 @@ const link =
 /**
  * Макеты, которые собирает редактор, — в карточке заказа.
  *
- * Заказанный на площадке дизайн узнаём по артикулу: его блок стоит крупно
- * с готовой кнопкой на каждую футболку. В обычном заказе артикула нет —
- * там дизайн выбирают в поле «Шаблон», дальше всё так же.
+ * Дизайн решает поле «Шаблон»: у заказа с площадки оно заполнено по
+ * артикулу, но его можно сменить, если покупатель взял карточку подешевле,
+ * а принт просит другой. Блок дизайна стоит крупно, с готовой кнопкой на
+ * каждую футболку.
  */
 export function LayoutsBlock({
   orderId,
@@ -104,6 +105,9 @@ export function LayoutsBlock({
     onSuccess: (updated, { choice }) => {
       qc.setQueryData(['order', orderId], updated);
       void qc.invalidateQueries({ queryKey: ['orders'] });
+      // Текст просьбы клиенту и стороны листа зависят от шаблона.
+      void qc.invalidateQueries({ queryKey: ['layout-ask', orderId] });
+      void qc.invalidateQueries({ queryKey: ['approvals', orderId] });
       toast.success(
         choice.printLocation
           ? `Шаблон выбран, место печати: ${PRINT_LOCATION_LABELS[choice.printLocation].toLowerCase()}`
@@ -184,26 +188,37 @@ export function LayoutsBlock({
     items: tshirtItems.filter(design.isOrdered),
     rows: layouts.filter((row) => row.kind === design.kind),
   }));
-  const large = sections.filter((s) => s.items.length > 0 || s.rows.length > 0);
-  // Футболка, у которой дизайн по артикулу не узнали: собрать можно любой.
+  const large = sections
+    .filter((s) => s.items.length > 0 || s.rows.length > 0)
+    .map((s) => ({
+      ...s,
+      // Макет собрали, а потом выбрали другой шаблон: он уходит вниз.
+      outdated:
+        s.items.length === 0 &&
+        s.rows.every((row) => Boolean(itemOf(row.itemId)?.template)),
+    }))
+    .sort((a, b) => Number(a.outdated) - Number(b.outdated));
+  // Обычная футболка без шаблона: собрать можно любой макет. В заказе с
+  // площадки лишних кнопок нет — там дизайн меняют полем «Шаблон».
   const free = tshirtItems.find(
-    (item) => !DESIGNS.some((d) => d.isOrdered(item)),
+    (item) =>
+      !item.marketplaceArticle && !DESIGNS.some((d) => d.isOrdered(item)),
   );
   // «Глаза» выбирают шаблоном, кнопка нужна только заказу без футболок.
   const small =
     free || tshirtItems.length === 0
       ? sections.filter(
           (s) =>
-            !large.includes(s) && !(free && s.design.kind === EYES_DESIGN.kind),
+            !large.some((l) => l.design === s.design) &&
+            !(free && s.design.kind === EYES_DESIGN.kind),
         )
       : [];
-  const direct = tshirtItems.filter((item) => !item.marketplaceArticle);
 
   return (
     <>
-      {direct.length > 0 && (
+      {tshirtItems.length > 0 && (
         <div className="space-y-2 rounded-xl border border-gray-200 bg-white p-4">
-          {direct.map((item) => (
+          {tshirtItems.map((item) => (
             <div
               key={item.id}
               className="flex flex-wrap items-center gap-x-3 gap-y-1"
@@ -213,6 +228,7 @@ export function LayoutsBlock({
               </span>
               <TemplateSelect
                 value={item.template}
+                article={item.marketplaceArticle}
                 label={`Шаблон: ${positionLabel(item)}`}
                 disabled={templateMutation.isPending}
                 onChange={(choice) =>
@@ -229,7 +245,7 @@ export function LayoutsBlock({
         </div>
       )}
 
-      {large.map(({ design, items, rows }) => {
+      {large.map(({ design, items, rows, outdated }) => {
         const covered = new Set(rows.map((row) => itemOf(row.itemId)?.id));
         const waiting = items.filter((item) => !covered.has(item.id));
         return (
@@ -243,8 +259,14 @@ export function LayoutsBlock({
                 Макет «{design.name}»
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                <AskClientButton orderId={orderId} kind={design.kind} />
-                {waiting.length === 0 && (
+                {outdated ? (
+                  <span className="text-xs text-amber-900">
+                    От прежнего шаблона, можно удалить
+                  </span>
+                ) : (
+                  <AskClientButton orderId={orderId} kind={design.kind} />
+                )}
+                {waiting.length === 0 && !outdated && (
                   <button
                     onClick={() =>
                       createMutation.mutate({

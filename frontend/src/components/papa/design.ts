@@ -3,17 +3,17 @@ import { Images } from 'lucide-react';
 import type { LayoutDesign } from '../print-editor/layout-design';
 import { sheetMm } from '../print-editor/render';
 import { SHEET, WORD_LABEL } from './papa-letters';
-import {
-  LETTER_COUNT,
-  isPapaArticle,
-  parsePapaState,
-} from './papa-state';
+import { isPapaArticle } from '../../utils/tshirt-template';
+import { LETTER_COUNT, parsePapaState } from './papa-state';
 
 export const PAPA_DESIGN: LayoutDesign = {
   kind: 'papa',
   name: 'Папа',
   Icon: Images,
-  isOrdered: (item) => isPapaArticle(item.marketplaceArticle),
+  isOrdered: (item) =>
+    item.template
+      ? item.template.startsWith('papa')
+      : isPapaArticle(item.marketplaceArticle),
   title: (layout) => WORD_LABEL[parsePapaState(layout.state, 'ru').word],
   needs: (layout) => {
     const { letters } = parsePapaState(layout?.state, 'ru');

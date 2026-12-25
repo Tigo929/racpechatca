@@ -101,10 +101,65 @@ it('обычная футболка с шаблоном: видно, что ну
   ).toBeInTheDocument();
 });
 
-it('у заказа с площадки шаблон не выбирают: он в артикуле', async () => {
+const choose = async (value: string) =>
+  fireEvent.change(await screen.findByLabelText('Шаблон: Чёрный M(48)'), {
+    target: { value },
+  });
+
+it('заказ с площадки: шаблон стоит по артикулу, его можно сменить', async () => {
+  vi.mocked(ordersApi.updateTshirtItem).mockReturnValue(
+    new Promise(() => undefined),
+  );
   show([item('a', 'eyes-black-M')]);
+  expect(await screen.findByLabelText('Шаблон: Чёрный M(48)')).toHaveValue(
+    'eyes',
+  );
+  await choose('papa-ru');
+  await waitFor(() =>
+    expect(ordersApi.updateTshirtItem).toHaveBeenCalledWith('a', {
+      template: 'papa-ru',
+      printLocation: 'FRONT',
+    }),
+  );
+});
+
+it('вернули шаблон из артикула — ручной выбор снят, сторона прежняя', async () => {
+  vi.mocked(ordersApi.updateTshirtItem).mockReturnValue(
+    new Promise(() => undefined),
+  );
+  show([{ ...item('a', 'eyes-black-M'), template: 'papa-ru' }]);
+  await choose('eyes');
+  await waitFor(() =>
+    expect(ordersApi.updateTshirtItem).toHaveBeenCalledWith('a', {
+      template: null,
+      printLocation: 'BACK',
+    }),
+  );
+});
+
+it('купили «Глаза», выбрали «Папу»: собираем «Папу», прежний макет помечен', async () => {
+  show(
+    [{ ...item('a', 'eyes-black-M'), template: 'papa-en' }],
+    [{ id: 'l1', kind: 'eyes', itemId: 'a', photoFile: null, state: {} }],
+  );
+  expect(await screen.findByText('Макет «Папа»')).toBeInTheDocument();
+  expect(
+    screen.getByText('От прежнего шаблона, можно удалить'),
+  ).toBeInTheDocument();
+  expect(eyesLayoutsApi.askOverview).toHaveBeenCalledWith('o1', 'papa');
+  expect(eyesLayoutsApi.askOverview).not.toHaveBeenCalledWith('o1', 'eyes');
+});
+
+it('купили «Глаза», а нужен свой принт — просим фото клиента', async () => {
+  show([{ ...item('a', 'eyes-black-M'), template: 'custom' }]);
+  expect(await screen.findByText('Принт клиента')).toBeInTheDocument();
+  expect(screen.queryByText('Макет «Глаза»')).toBeNull();
+});
+
+it('купили кастом, выбрали «Глаза»: макет собирают в редакторе', async () => {
+  show([{ ...item('a', 'customer-black-1-M'), template: 'eyes' }]);
   expect(await screen.findByText('Макет «Глаза»')).toBeInTheDocument();
-  expect(screen.queryByLabelText(/Шаблон/)).toBeNull();
+  expect(screen.queryByText('Принт клиента')).toBeNull();
 });
 
 it('у обычной футболки без шаблона большого блока нет', async () => {

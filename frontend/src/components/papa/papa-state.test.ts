@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { isPapaArticle } from '../../utils/tshirt-template';
 import type { PlacedPhoto, PhotoWindow } from '../print-editor/photo-window';
 import { LETTERS, SHEET, type PapaWord } from './papa-letters';
 import {
-  isPapaArticle,
   orderedWord,
   parsePapaState,
   placeInLetter,
@@ -120,12 +120,19 @@ describe('куда встанут загруженные фото', () => {
   });
 });
 
-it('слово заказа читается из артикула', () => {
-  expect(orderedWord('papa-black-L')).toBe('en');
-  expect(orderedWord('ПАПА-black-XL')).toBe('ru');
-  expect(orderedWord('eyes-black-M')).toBeNull();
-  expect(orderedWord(null)).toBeNull();
+it('слово заказа — по артикулу, а выбранный шаблон важнее', () => {
+  const word = (
+    marketplaceArticle: string | null,
+    template?: 'papa-ru' | 'eyes',
+  ) => orderedWord({ marketplaceArticle, template });
+  expect(word('papa-black-L')).toBe('en');
+  expect(word('ПАПА-black-XL')).toBe('ru');
+  expect(word('eyes-black-M')).toBeNull();
+  expect(word('eyes-black-M', 'papa-ru')).toBe('ru');
+  expect(word('papa-black-L', 'papa-ru')).toBe('ru');
+  expect(word('papa-black-L', 'eyes')).toBeNull();
+  expect(orderedWord(undefined)).toBeNull();
   // Буквы вперемешку: «Папа» это точно, а на каком языке — не видно.
   expect(isPapaArticle('pаpa-black-M')).toBe(true);
-  expect(orderedWord('pаpa-black-M')).toBeNull();
+  expect(word('pаpa-black-M')).toBeNull();
 });

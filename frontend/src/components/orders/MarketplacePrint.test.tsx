@@ -121,6 +121,16 @@ describe('полоса макета в карточке', () => {
     expect(screen.queryByText(/разные макеты/)).not.toBeInTheDocument();
   });
 
+  it('шаблон сменили руками — крупно стоит он, а не артикул', () => {
+    const changed = order('eyes-black-XXL');
+    changed.tshirtItems![0].template = 'papa-ru';
+    render(<MarketplacePrintStrip order={changed} />);
+    expect(screen.getByText('ПАПА')).toBeInTheDocument();
+    expect(screen.getByText('кириллица')).toBeInTheDocument();
+    expect(screen.queryByText('eyes')).not.toBeInTheDocument();
+    expect(screen.getByText(/выбран вручную.*eyes-black-XXL/)).toBeInTheDocument();
+  });
+
   it('без артикула полоса не выдумывает подпись', () => {
     const { container } = render(
       <MarketplacePrintStrip order={order('sticker-pack')} />,

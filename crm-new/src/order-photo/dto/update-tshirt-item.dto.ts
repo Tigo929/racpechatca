@@ -9,7 +9,7 @@ import {
   Min,
 } from 'class-validator';
 import { EnumPrintLocation, EnumTshirtSize } from 'src/generated/prisma/enums';
-import { TSHIRT_TEMPLATES, type TshirtTemplate } from './create-tshirt-item.dto';
+import { TSHIRT_TEMPLATES, type TshirtTemplate } from '../tshirt-template';
 
 export class DtoUpdateTshirtItem {
   @IsOptional() @IsString() color?: string;

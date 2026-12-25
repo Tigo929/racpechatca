@@ -28,7 +28,7 @@ export interface LayoutDesign {
   kind: LayoutKind;
   name: string;
   Icon: LucideIcon;
-  /** Этот ли дизайн заказан — по артикулу площадки или выбранному шаблону. */
+  /** Этот ли дизайн печатаем: по выбранному шаблону, иначе по артикулу. */
   isOrdered: (item: ItemTshirt) => boolean;
   /** Как назвать макет в списке. */
   title: (layout: EyesLayout) => string;

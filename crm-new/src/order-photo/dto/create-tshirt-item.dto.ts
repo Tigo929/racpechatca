@@ -9,10 +9,7 @@ import {
   Min,
 } from 'class-validator';
 import { EnumPrintLocation, EnumTshirtSize } from 'src/generated/prisma/enums';
-
-/** Шаблоны, которые выбирают в обычном заказе футболки. */
-export const TSHIRT_TEMPLATES = ['eyes'] as const;
-export type TshirtTemplate = (typeof TSHIRT_TEMPLATES)[number];
+import { TSHIRT_TEMPLATES, type TshirtTemplate } from '../tshirt-template';
 
 export class DtoCreateTshirtItem {
   @IsString()
@@ -33,7 +30,7 @@ export class DtoCreateTshirtItem {
   @IsString()
   marketplaceArticle?: string;
 
-  /** Шаблон принта; пусто — принт клиента. */
+  /** Шаблон принта; пусто — по артикулу или принт клиента. */
   @IsOptional()
   @IsIn(TSHIRT_TEMPLATES)
   template?: TshirtTemplate | null;

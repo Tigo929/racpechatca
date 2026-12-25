@@ -123,6 +123,8 @@ export interface RenderSheetInput {
    * взять неоткуда.
    */
   article?: string | null;
+  /** Принт, если печатаем не то, что названо в артикуле. */
+  print?: string | null;
   /**
    * Лист заказа с площадки. Его читает печатник, а не покупатель, и часть
    * подписей ему не нужна: размер принта он видит на самом макете, а
@@ -470,6 +472,7 @@ export class ApprovalRenderService {
       // дороже отдать артикулу: его на макете нет, а найти по нему заказ
       // в кабинете площадки получится, по «20 × 25 см» — нет.
       if (input.article) rows.push(['Артикул', input.article]);
+      if (input.print) rows.push(['Принт', input.print]);
     } else {
       rows.push([
         'Размер печати',
@@ -565,11 +568,16 @@ export class ApprovalRenderService {
           anchor: 'middle',
           fill: MUTED,
         }),
-        text(`Размер печати: ${sizeLabel}`, centerX, box.top + box.height + 80, {
-          size: 50,
-          weight: 700,
-          anchor: 'middle',
-        }),
+        text(
+          `Размер печати: ${sizeLabel}`,
+          centerX,
+          box.top + box.height + 80,
+          {
+            size: 50,
+            weight: 700,
+            anchor: 'middle',
+          },
+        ),
       );
       if (notes.length) {
         parts.push(
@@ -584,6 +592,7 @@ export class ApprovalRenderService {
 
     const footer = [
       input.article ? `Артикул: ${input.article}` : null,
+      input.print ? `Принт: ${input.print}` : null,
       `Заказ № ${input.numberOrder}`,
     ].filter((v): v is string => Boolean(v));
     parts.push(
@@ -742,8 +751,8 @@ function rect(
  */
 function clientItemBanner(x: number, y: number, width: number): string {
   return [
-    `<rect x="${x}" y="${y}" width="${width}" height="${CLIENT_ITEM_H}" rx="8"`
-      + ` fill="${CLIENT_ITEM_BG}" stroke="${CLIENT_ITEM_BORDER}" stroke-width="4"/>`,
+    `<rect x="${x}" y="${y}" width="${width}" height="${CLIENT_ITEM_H}" rx="8"` +
+      ` fill="${CLIENT_ITEM_BG}" stroke="${CLIENT_ITEM_BORDER}" stroke-width="4"/>`,
     text(CLIENT_ITEM_TEXT, x + width / 2, y + 52, {
       size: 38,
       weight: 700,

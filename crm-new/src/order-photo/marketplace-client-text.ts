@@ -1,7 +1,9 @@
 import {
   marketplaceLine,
   MARKETPLACE_LINE_TITLE,
+  type MarketplaceLine,
 } from 'src/marketplace/ozon/article-lineup';
+import { lineOf, type TemplatedItem } from './tshirt-template';
 
 /**
  * Что пишем в Telegram покупателю футболки с площадки (23.12.2026, просьба
@@ -16,21 +18,35 @@ import {
 export interface MarketplaceProduct {
   offerId: string;
   sku: string | null;
+  /** Что напечатали, если шаблон в заказе сменили руками. */
+  line?: MarketplaceLine;
 }
 
 /** Общий список заказов — когда страницу товара назвать не по чему. */
 export const OZON_ORDERS_URL = 'https://www.ozon.ru/my/orderlist';
 
-/** Json из базы → позиции. Непонятное пропускаем, а не падаем. */
-export function parseProducts(value: unknown): MarketplaceProduct[] {
+/**
+ * Json из базы → позиции. Непонятное пропускаем, а не падаем.
+ *
+ * Футболки заказа нужны ради шаблона: купили карточку «Глаза», а попросили
+ * «Папу» — человеку пишем про то, что он получил.
+ */
+export function parseProducts(
+  value: unknown,
+  items: readonly TemplatedItem[] = [],
+): MarketplaceProduct[] {
   if (!Array.isArray(value)) return [];
   const products: MarketplaceProduct[] = [];
   for (const row of value as unknown[]) {
     if (!row || typeof row !== 'object') continue;
     const { offerId, sku } = row as Record<string, unknown>;
     if (typeof offerId !== 'string' || !offerId.trim()) continue;
+    const changed = items.find(
+      (item) => item.marketplaceArticle === offerId && item.template,
+    );
     products.push({
       offerId,
+      ...(changed ? { line: lineOf(changed) } : {}),
       // Номер товара идёт в ссылку — берём только цифры.
       sku: typeof sku === 'string' && /^\d+$/.test(sku) ? sku : null,
     });
@@ -44,6 +60,10 @@ export function productTitle(offerId: string): string {
   if (line === 'papa' && !/[а-яё]/i.test(offerId)) return 'футболка «Papa»';
   return MARKETPLACE_LINE_TITLE[line];
 }
+
+/** Как назвать человеку то, что ему напечатали. */
+const printedTitle = ({ offerId, line }: MarketplaceProduct): string =>
+  line ? MARKETPLACE_LINE_TITLE[line] : productTitle(offerId);
 
 export function productUrl(sku: string): string {
   return `https://www.ozon.ru/product/${sku}/`;
@@ -83,7 +103,7 @@ export function buildMarketplaceReviewText(
     products.length > 1
       ? 'футболки'
       : products[0]
-        ? productTitle(products[0].offerId)
+        ? printedTitle(products[0])
         : 'футболка';
   const where =
     links.length > 1
@@ -115,7 +135,7 @@ export function buildMarketplaceArrivalText(
 ): string {
   const many = parcels.length > 1;
   const list = parcels.map(({ orderNumber, products }) => {
-    const titles = [...new Set(products.map((p) => productTitle(p.offerId)))];
+    const titles = [...new Set(products.map(printedTitle))];
     const what = titles.length ? titles.join(', ') : 'футболка';
     // В обратных кавычках: greeter шлёт с разметкой Telegram, номер
     // становится моноширинным и копируется одним нажатием.

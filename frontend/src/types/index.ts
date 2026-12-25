@@ -24,8 +24,8 @@ export type EnumAccrualStatus = 'PENDING' | 'PARTIALLY_PAID' | 'PAID' | 'SETTLED
 /** Статус отправки заказа партнёру CoolABC (внешняя печать футболок). */
 export type EnumPartnerSyncStatus = 'PENDING' | 'SENT' | 'FAILED';
 
-/** Шаблоны, которые выбирают в обычном заказе футболки. */
-export type TshirtTemplate = 'eyes';
+/** Шаблоны принта, которые выбирают в заказе футболки. */
+export type TshirtTemplate = 'eyes' | 'papa-ru' | 'papa-en' | 'custom';
 
 export interface ItemTshirt {
   id: string;
@@ -47,7 +47,7 @@ export interface ItemTshirt {
    * выведены цвет, размер и принт, и по нему же позицию находят в кабинете.
    */
   marketplaceArticle?: string | null;
-  /** Шаблон принта в обычном заказе; пусто — принт клиента. */
+  /** Шаблон, выбранный руками: он главнее артикула; пусто — не выбирали. */
   template?: TshirtTemplate | null;
   designNote?: string | null;
   clientItem: boolean;

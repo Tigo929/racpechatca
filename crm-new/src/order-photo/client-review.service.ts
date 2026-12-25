@@ -197,7 +197,7 @@ export class ClientReviewService {
         urlCommunication: true,
         pickedUpAt: true,
         ozonShipment: { select: { status: true } },
-        tshirtItems: { select: { marketplaceArticle: true } },
+        tshirtItems: { select: { marketplaceArticle: true, template: true } },
         marketplaceTracking: { select: { products: true } },
       },
     });
@@ -252,7 +252,9 @@ export class ClientReviewService {
               rows
                 .filter((r) => r.isMarketplacePrint && r.marketplaceDeliveredAt)
                 .filter((r) => personOf(r) === person)
-                .flatMap((r) => parseProducts(r.marketplaceTracking?.products)),
+                .flatMap((r) =>
+                  parseProducts(r.marketplaceTracking?.products, r.tshirtItems),
+                ),
             )
           : buildReviewRequestText(
               order.productCategory,

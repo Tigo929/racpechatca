@@ -1,11 +1,12 @@
 import { TSHIRT_SIZE_LABELS } from '../../constants';
 import {
   hasConfusablePrints,
-  marketplacePrint,
   pluralShirts,
   printScriptTone,
+  type MarketplacePrint,
   type PrintScript,
 } from '../../utils/marketplace-print';
+import { printOf } from '../../utils/tshirt-template';
 import type { OrderPhoto } from '../../types/index';
 
 /**
@@ -37,8 +38,8 @@ interface Props {
 export function MarketplacePrintStrip({ order }: Props) {
   const items = order.tshirtItems ?? [];
   const rows = items
-    .map((item) => ({ item, print: marketplacePrint(item.marketplaceArticle) }))
-    .filter((row): row is { item: (typeof items)[number]; print: NonNullable<ReturnType<typeof marketplacePrint>> } =>
+    .map((item) => ({ item, print: printOf(item) }))
+    .filter((row): row is { item: (typeof items)[number]; print: MarketplacePrint } =>
       row.print !== null,
     );
 
@@ -107,6 +108,11 @@ export function MarketplacePrintStrip({ order }: Props) {
           <span className="text-sm font-medium opacity-80">
             {item.color} · {TSHIRT_SIZE_LABELS[item.size] ?? item.size} · {item.quantity} шт
           </span>
+          {item.template && (
+            <span className="w-full text-xs font-semibold">
+              Шаблон выбран вручную. В артикуле другой: {item.marketplaceArticle}
+            </span>
+          )}
           {print.script === 'mixed' && (
             <span className="w-full text-xs font-semibold">
               В коде артикула буквы двух алфавитов — похоже на опечатку

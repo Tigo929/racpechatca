@@ -1,7 +1,4 @@
-import {
-  marketplaceLine,
-  type MarketplaceLine,
-} from 'src/marketplace/ozon/article-lineup';
+import { lineOf, templateOf } from 'src/order-photo/tshirt-template';
 import type { AskKind } from './dto/eyes-layout.dto';
 
 /**
@@ -12,7 +9,7 @@ import type { AskKind } from './dto/eyes-layout.dto';
 
 export interface AskItem {
   marketplaceArticle?: string | null;
-  /** Шаблон обычного заказа: артикула площадки у него нет. */
+  /** Шаблон, выбранный руками: он главнее артикула. */
   template?: string | null;
   color: string;
   size: string;
@@ -25,18 +22,12 @@ export interface AskOrder {
   items: AskItem[];
 }
 
-/** Дизайн футболки: с площадки — по артикулу, в обычном заказе — по шаблону. */
-function designOf(item: AskItem): MarketplaceLine {
-  if (!item.marketplaceArticle && item.template === 'eyes') return 'eyes';
-  return marketplaceLine(item.marketplaceArticle);
-}
-
-/** Футболки под этот макет. По артикулу не узнали — берём все неизвестные. */
+/** Футболки под этот макет. Дизайн не узнали — берём все неизвестные. */
 function itemsFor(items: AskItem[], kind: AskKind): AskItem[] {
-  const own = items.filter((item) => designOf(item) === kind);
+  const own = items.filter((item) => lineOf(item) === kind);
   return own.length > 0
     ? own
-    : items.filter((item) => ['other', 'custom'].includes(designOf(item)));
+    : items.filter((item) => ['other', 'custom'].includes(lineOf(item)));
 }
 
 const EYES = [
@@ -51,13 +42,11 @@ const NUMBERS = ['1️⃣', '2️⃣', '3️⃣', '4️⃣'];
 /** Слово на футболке; null — в заказе есть и ПАПА, и PAPA либо не сказано. */
 function papaWord(items: AskItem[]): string | null {
   const words = new Set(
-    items.map((item) =>
-      marketplaceLine(item.marketplaceArticle) !== 'papa'
-        ? null
-        : /^[а-яё]/i.test(item.marketplaceArticle?.trim() ?? '')
-          ? 'ПАПА'
-          : 'PAPA',
-    ),
+    items.map((item) => {
+      const template = templateOf(item);
+      if (template === 'papa-ru') return 'ПАПА';
+      return template === 'papa-en' ? 'PAPA' : null;
+    }),
   );
   return words.size === 1 ? [...words][0] : null;
 }

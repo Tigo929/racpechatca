@@ -66,6 +66,9 @@ export class MarketplaceArrivalService {
             numberOrder: true,
             marketplaceOrderNumber: true,
             clientTelegram: true,
+            tshirtItems: {
+              select: { marketplaceArticle: true, template: true },
+            },
           },
         },
       },
@@ -101,7 +104,7 @@ export class MarketplaceArrivalService {
         text: buildMarketplaceArrivalText(
           rows.map((r) => ({
             orderNumber: r.order.marketplaceOrderNumber ?? r.order.numberOrder,
-            products: parseProducts(r.products),
+            products: parseProducts(r.products, r.order.tshirtItems),
           })),
         ),
       }));

@@ -61,6 +61,7 @@ const approvalInclude = {
 
 import { displayOrderNumber } from '../order-photo/order-number';
 import { stickerCode } from '../marketplace/ozon/ozon-article';
+import { printInsteadOfArticle } from '../order-photo/tshirt-template';
 
 @Injectable()
 export class ApprovalService {
@@ -588,6 +589,7 @@ export class ApprovalService {
             color: true,
             size: true,
             marketplaceArticle: true,
+            template: true,
             // Сторона печати из заказа: по ней собирается лист.
             printLocation: true,
           },
@@ -656,6 +658,17 @@ export class ApprovalService {
       a.side === 'FRONT' ? -1 : b.side === 'FRONT' ? 1 : 0,
     );
 
+    // Футболка, к которой относится лист. У листов, заведённых до привязки
+    // к позиции, узнаём её по цвету и размеру; одна позиция — она и есть.
+    const own =
+      order.tshirtItems.find((item) => item.id === approval.itemId) ??
+      order.tshirtItems.find(
+        (item) =>
+          tshirtColorKey(item.color) === tshirtColorKey(approval.shirtColor) &&
+          item.size === approval.shirtSize,
+      ) ??
+      (order.tshirtItems.length === 1 ? order.tshirtItems[0] : undefined);
+
     return {
       // Лист уходит покупателю: заказ с площадки подписывается её номером.
       numberOrder: displayOrderNumber(order),
@@ -663,18 +676,8 @@ export class ApprovalService {
       // готовую футболку к нужной посылке.
       sticker: stickerCode(order.marketplacePostingNumber),
       marketplace: order.isMarketplacePrint,
-      // Артикул берём у позиции, к которой относится лист: цвет и размер
-      // согласования выбраны из неё же. Одна позиция — она и есть.
-      article:
-        order.tshirtItems.find(
-          (item) =>
-            tshirtColorKey(item.color) ===
-              tshirtColorKey(approval.shirtColor) &&
-            item.size === approval.shirtSize,
-        )?.marketplaceArticle ??
-        (order.tshirtItems.length === 1
-          ? order.tshirtItems[0].marketplaceArticle
-          : null),
+      article: own?.marketplaceArticle ?? null,
+      print: own ? printInsteadOfArticle(own) : null,
       version: approval.version,
       shirtColor: approval.shirtColor,
       shirtSizeLabel: tshirtSizeLabel(approval.shirtSize),

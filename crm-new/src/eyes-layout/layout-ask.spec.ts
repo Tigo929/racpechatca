@@ -59,6 +59,14 @@ describe('текст просьбы', () => {
     expect(text).not.toContain('размер L');
   });
 
+  it('шаблон сменили: просим данные для него, а не для артикула', () => {
+    const items = [{ ...shirt('eyes-black-M'), template: 'papa-ru' }];
+    const text = buildLayoutAsk({ number: '1', items }, 'papa');
+    expect(text).toContain('футболка «ПАПА»');
+    expect(text).toContain('Фото для первой буквы «П»');
+    expect(text).not.toMatch(/глаз/i);
+  });
+
   it('кастом: какую футболку заказали, условия печати и просьба прислать фото', () => {
     const text = buildLayoutAsk(
       {

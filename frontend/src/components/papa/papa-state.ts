@@ -1,4 +1,5 @@
-import { marketplacePrint, printKey } from '../../utils/marketplace-print';
+import type { ItemTshirt } from '../../types/index';
+import { templateOf } from '../../utils/tshirt-template';
 import {
   isRaw,
   keepCovered,
@@ -127,22 +128,15 @@ export function slotsFor(
   return [...new Set(order)].slice(0, count);
 }
 
-/** Футболка «Папа» с площадки: papa-black-M и ПАПА-black-M. */
-export function isPapaArticle(article: string | null | undefined): boolean {
-  const print = marketplacePrint(article);
-  return print !== null && printKey(print.slug) === 'papa';
-}
-
 /**
- * На каком языке заказано слово. null — в артикуле этого не видно: нет
- * артикула или буквы в нём вперемешку.
+ * На каком языке нужно слово: по выбранному шаблону, иначе по артикулу.
+ * null — в заказе этого не видно.
  */
 export function orderedWord(
-  article: string | null | undefined,
+  item: Pick<ItemTshirt, 'marketplaceArticle' | 'template'> | undefined,
 ): PapaWord | null {
-  if (!isPapaArticle(article)) return null;
-  const script = marketplacePrint(article)?.script;
-  return script === 'cyrillic' ? 'ru' : script === 'latin' ? 'en' : null;
+  const template = item ? templateOf(item) : null;
+  return template === 'papa-ru' ? 'ru' : template === 'papa-en' ? 'en' : null;
 }
 
 /** Над какой буквой событие; null — мимо букв. */

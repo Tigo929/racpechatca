@@ -1,17 +1,14 @@
 import { lazy } from 'react';
 import { Eye } from 'lucide-react';
 import type { LayoutDesign } from '../print-editor/layout-design';
+import { templateOf } from '../../utils/tshirt-template';
 import { SHEET_MM, parseEyesState } from './eyes-state';
 
 export const EYES_DESIGN: LayoutDesign = {
   kind: 'eyes',
   name: 'Глаза',
   Icon: Eye,
-  // Артикул вида eyes-black-M; в обычном заказе — выбранный шаблон.
-  isOrdered: (item) =>
-    item.marketplaceArticle
-      ? /^eyes-/i.test(item.marketplaceArticle.trim())
-      : item.template === 'eyes',
+  isOrdered: (item) => templateOf(item) === 'eyes',
   title: (layout) => {
     const state = parseEyesState(layout.state, 'white');
     const title = [state.name.text, state.date.text]

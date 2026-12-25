@@ -13,6 +13,7 @@
  */
 
 import { stickerCode } from '../marketplace/ozon/ozon-article';
+import { printInsteadOfArticle } from './tshirt-template';
 
 const PRINT_LOCATION_LABELS: Record<string, string> = {
   FRONT: 'Грудь',
@@ -38,6 +39,7 @@ export interface MarketplacePartnerItem {
   printLocation: string;
   printType: string;
   marketplaceArticle?: string | null;
+  template?: string | null;
 }
 
 export interface MarketplacePartnerOrder {
@@ -73,6 +75,8 @@ export function buildMarketplacePartnerMessage(
     if (item.marketplaceArticle) {
       lines.push(`   Артикул: <code>${esc(item.marketplaceArticle)}</code>`);
     }
+    const print = printInsteadOfArticle(item);
+    if (print) lines.push(`   ⚠️ Принт: <b>${esc(print)}</b>, не по артикулу`);
     return lines;
   });
 

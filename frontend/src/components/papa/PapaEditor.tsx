@@ -38,6 +38,7 @@ import {
   swapLetters,
   type PapaState,
 } from './papa-state';
+import { useLetterDrag } from './useLetterDrag';
 
 const LANGUAGE: Record<PapaWord, string> = {
   ru: 'на русском',
@@ -62,8 +63,8 @@ export function PapaEditor({
   onClose,
   onToApproval,
 }: LayoutEditorProps) {
-  /** Слово из артикула заказа; null — в заказе не сказано. */
-  const ordered = orderedWord(item?.marketplaceArticle);
+  /** Слово из заказа: шаблон или артикул; null — не сказано. */
+  const ordered = orderedWord(item);
   const editor = useLayoutEditor<PapaState>(layout, () =>
     parsePapaState(layout.state, ordered ?? 'ru'),
   );
@@ -153,6 +154,14 @@ export function PapaEditor({
     void takePhotos(files, letterAt(over));
   });
 
+  /** Меняет фото двух букв местами; выбранным остаётся то, что двигали. */
+  const swap = (a: number, b: number) => {
+    remember();
+    change((prev) => swapLetters(prev, a, b));
+    setSelected(b);
+  };
+  const letterDrag = useLetterDrag(swap);
+
   const pick = (index: number | null) => {
     pickFor.current = index;
     input.current?.click();
@@ -213,7 +222,10 @@ export function PapaEditor({
           if (files.length > 0) void takePhotos(files, pickFor.current);
         }}
       />
-      <div className="mx-auto grid max-w-7xl gap-5 p-4 lg:grid-cols-[360px_1fr]">
+      <div
+        className="mx-auto grid max-w-7xl gap-5 p-4 lg:grid-cols-[360px_1fr]"
+        {...letterDrag.area}
+      >
         <div className="space-y-3">
           <div className="space-y-2 rounded-xl border border-gray-200 p-3">
             <p className="text-sm font-semibold text-gray-900">Слово</p>
@@ -258,6 +270,8 @@ export function PapaEditor({
                 return (
                   <button
                     key={i}
+                    data-letter={i}
+                    {...letterDrag.source(i, Boolean(own) && loading.length === 0)}
                     aria-label={`Буква ${i + 1}, ${letter.char}${own ? '' : ' — выбрать фото'}`}
                     aria-pressed={selected === i}
                     onClick={() => {
@@ -265,15 +279,18 @@ export function PapaEditor({
                       if (!own) pick(i);
                     }}
                     className={`relative flex aspect-[2/3] items-center justify-center overflow-hidden rounded-lg border-2 bg-gray-50 text-2xl font-black text-gray-400 ${
-                      selected === i
-                        ? 'border-amber-500'
-                        : 'border-gray-200 hover:border-amber-300'
-                    }`}
+                      letterDrag.over === i
+                        ? 'border-sky-500 ring-2 ring-sky-300'
+                        : selected === i
+                          ? 'border-amber-500'
+                          : 'border-gray-200 hover:border-amber-300'
+                    } ${letterDrag.from === i ? 'opacity-40' : ''} ${own ? 'cursor-grab' : ''}`}
                   >
                     {own && urls[own.photoId] ? (
                       <img
                         src={urls[own.photoId]}
                         alt=""
+                        draggable={false}
                         className={`h-full w-full object-cover ${own.gray ? 'grayscale' : ''}`}
                       />
                     ) : (
@@ -286,6 +303,11 @@ export function PapaEditor({
                 );
               })}
             </div>
+            {count > 0 && (
+              <p className="text-xs text-gray-500">
+                Перетащите фото на другое — они поменяются местами.
+              </p>
+            )}
             <button
               onClick={() => pick(null)}
               disabled={loading.length > 0}
@@ -317,11 +339,7 @@ export function PapaEditor({
                   <button
                     key={step}
                     disabled={!(selected + step in letters)}
-                    onClick={() => {
-                      remember();
-                      change(swapLetters(state, selected, selected + step));
-                      setSelected(selected + step);
-                    }}
+                    onClick={() => swap(selected, selected + step)}
                     aria-label={
                       step < 0
                         ? 'Поменять с буквой слева'

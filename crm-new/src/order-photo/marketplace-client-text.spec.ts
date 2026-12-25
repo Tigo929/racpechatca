@@ -1,4 +1,5 @@
 import {
+  buildMarketplaceArrivalText,
   buildMarketplaceReviewText,
   parseProducts,
   productTitle,
@@ -44,6 +45,22 @@ describe('просьба об отзыве покупателю Ozon', () => {
     expect(productTitle('ПАПА-black-M')).toBe('футболка «Папа»');
     expect(productTitle('customer-black-1-M')).toBe('футболка с вашим принтом');
     expect(productTitle('JDM-1-1-white-M')).toBe('футболка');
+  });
+
+  it('шаблон в заказе сменили — пишем про то, что человек получил', () => {
+    const products = parseProducts(
+      [{ offerId: 'eyes-black-M', sku: '123' }],
+      [{ marketplaceArticle: 'eyes-black-M', template: 'papa-ru' }],
+    );
+    const arrival = buildMarketplaceArrivalText([
+      { orderNumber: '1', products },
+    ]);
+    expect(arrival).toContain('Футболка «Папа»');
+    const review = buildMarketplaceReviewText(products);
+    expect(review).toContain('футболка «Папа»');
+    expect(review).not.toMatch(/глаз/i);
+    // Отзыв оставляют на карточке, которую купили.
+    expect(review).toContain('/product/123/');
   });
 
   it('чужие данные вместо позиций не ломают текст', () => {
