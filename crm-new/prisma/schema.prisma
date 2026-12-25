@@ -2353,6 +2353,8 @@ model PrintApproval {
   /// какой из заказанных футболок этот макет.
   shirtColor String
   shirtSize  EnumTshirtSize
+  /// Примечание для исполнителя. Клиент его не видит: оно есть только
+  /// в partnerFile, красным на странице с принтом.
   comment    String?
 
   /// Размещение принта по сторонам: { "FRONT": {...}, "BACK": {...} }.
@@ -2363,6 +2365,9 @@ model PrintApproval {
 
   /// Готовый лист согласования (PNG) в UPLOAD_DIR/approvals. Пусто у черновика.
   previewFile String?
+  /// Тот же лист с примечанием — для исполнителя. Пусто, когда примечания нет:
+  /// тогда лист один на всех.
+  partnerFile String?
   finalizedAt DateTime?
   telegramDelivery ApprovalTelegramDelivery?
 

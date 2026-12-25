@@ -5,7 +5,8 @@ import { ApprovalsBlock } from './ApprovalsBlock';
 import { approvalsApi } from '../../api/approvals';
 import type { ItemTshirt, PrintApproval } from '../../types';
 
-vi.mock('../../api/approvals', () => ({ approvalsApi: { list: vi.fn(), sendTelegram: vi.fn(), create: vi.fn() } }));
+vi.mock('../../api/approvals', () => ({ approvalsApi: { list: vi.fn(), sendTelegram: vi.fn(), create: vi.fn(), download: vi.fn() } }));
+vi.mock('../print-editor/render', () => ({ saveBlob: vi.fn() }));
 vi.mock('./ApprovalEditor', () => ({ ApprovalEditor: () => null }));
 
 const approval: PrintApproval = {
@@ -44,6 +45,21 @@ it('hides sending for other communication channels', async () => {
 it.each([{ ...approval, fileOutdated: true }, { ...approval, previewFile: null }])('disables sending without a current generated image', async (row) => {
   show(row);
   expect(await screen.findByRole('button', { name: 'Отправить клиенту на согласование' })).toBeDisabled();
+});
+
+it('с примечанием листа два, и каждая кнопка скачивает свой', async () => {
+  vi.mocked(approvalsApi.download).mockResolvedValue({ blob: new Blob(['x']), filename: 'x.png' });
+  show({ ...approval, comment: 'Отступ 7 см', partnerFile: 'partner.png' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Скачать для исполнителя' }));
+  await waitFor(() => expect(approvalsApi.download).toHaveBeenLastCalledWith('approval', 'partner'));
+  fireEvent.click(screen.getByRole('button', { name: 'Скачать для клиента' }));
+  await waitFor(() => expect(approvalsApi.download).toHaveBeenLastCalledWith('approval', 'client'));
+});
+
+it('без примечания кнопка одна', async () => {
+  show();
+  expect(await screen.findByRole('button', { name: 'Скачать' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /для исполнителя/ })).toBeNull();
 });
 
 it('disables sending without a customer contact', async () => {

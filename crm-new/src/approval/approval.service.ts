@@ -63,6 +63,12 @@ import { displayOrderNumber } from '../order-photo/order-number';
 import { stickerCode } from '../marketplace/ozon/ozon-article';
 import { printInsteadOfArticle } from '../order-photo/tshirt-template';
 
+/**
+ * Для кого лист. Отличаются они только примечанием: исполнителю оно нужно,
+ * клиенту — нет.
+ */
+export type SheetReader = 'client' | 'partner';
+
 @Injectable()
 export class ApprovalService {
   constructor(
@@ -133,8 +139,14 @@ export class ApprovalService {
     }
 
     let sides: ApprovalSides = {};
+    let comment: string | null = null;
     if (dto.copyFromId) {
-      sides = await this.copySides(dto.copyFromId, dto.orderId);
+      // Примечание едет вместе с раскладкой: новая версия — тот же заказ,
+      // и просьба к исполнителю никуда не делась.
+      ({ sides, comment } = await this.copyVersion(
+        dto.copyFromId,
+        dto.orderId,
+      ));
     }
     sides = await this.syncTemplates(sides, shirtColor);
 
@@ -145,6 +157,7 @@ export class ApprovalService {
         version: (last?.version ?? 0) + 1,
         shirtColor,
         shirtSize,
+        comment,
         sides: sides as unknown as Prisma.InputJsonObject,
         createdById: userId,
       },
@@ -392,21 +405,33 @@ export class ApprovalService {
     return this.storage.readPrint(file);
   }
 
-  /** Предпросмотр листа: рисуем, но никуда не сохраняем. */
-  async preview(id: string): Promise<Buffer> {
+  /**
+   * Предпросмотр листа: рисуем, но никуда не сохраняем. Без примечания лист
+   * один на всех, и читатель разницы не увидит.
+   */
+  async preview(id: string, reader: SheetReader = 'client'): Promise<Buffer> {
     const approval = await this.load(id);
-    return this.render.renderSheet(await this.buildRenderInput(approval));
+    const input = await this.buildRenderInput(approval);
+    return this.render.renderSheet(
+      reader === 'partner' ? { ...input, note: approval.comment } : input,
+    );
   }
 
   /**
    * Кнопка «Готово»: проверяем данные, рисуем лист, кладём его в заказ.
    * Версию не меняем — файл принадлежит той версии, из которой сделан.
+   *
+   * С примечанием листов два: клиенту чистый, исполнителю — с красной
+   * рамкой над принтом. Рисуются вместе, чтобы макет в них не разошёлся.
    */
   async finalize(id: string) {
     const approval = await this.load(id);
-    const png = await this.render.renderSheet(
-      await this.buildRenderInput(approval),
-    );
+    const input = await this.buildRenderInput(approval);
+    const note = approval.comment?.trim();
+    const png = await this.render.renderSheet(input);
+    const partnerPng = note
+      ? await this.render.renderSheet({ ...input, note })
+      : null;
     // Immutable filename: a concurrent send must never read a half-written or
     // replaced sheet. Old sheets are removed once the new reference is saved.
     const filename = await this.storage.saveSheet(
@@ -414,6 +439,9 @@ export class ApprovalService {
       approval.version,
       png,
     );
+    const partnerFile = partnerPng
+      ? await this.storage.saveSheet(randomUUID(), approval.version, partnerPng)
+      : null;
 
     const finalizedAt = new Date();
     const updated = await this.prisma.printApproval
@@ -421,6 +449,7 @@ export class ApprovalService {
         where: { id, updatedAt: approval.updatedAt },
         data: {
           previewFile: filename,
+          partnerFile,
           finalizedAt,
           updatedAt: finalizedAt,
           status: approval.status === 'DRAFT' ? 'READY' : approval.status,
@@ -429,6 +458,7 @@ export class ApprovalService {
       })
       .catch(async (error: unknown) => {
         await this.storage.removeSheet(filename);
+        await this.storage.removeSheet(partnerFile);
         if (
           typeof error === 'object' &&
           error &&
@@ -443,10 +473,14 @@ export class ApprovalService {
       });
     if (approval.previewFile !== filename)
       await this.storage.removeSheet(approval.previewFile);
+    await this.storage.removeSheet(approval.partnerFile);
     return this.toView(updated);
   }
 
-  async readSheet(id: string): Promise<{ buffer: Buffer; filename: string }> {
+  async readSheet(
+    id: string,
+    reader: SheetReader = 'client',
+  ): Promise<{ buffer: Buffer; filename: string }> {
     const approval = await this.load(id);
     if (!approval.previewFile) {
       throw new NotFoundException('Файл ещё не сформирован — нажмите «Готово»');
@@ -455,11 +489,14 @@ export class ApprovalService {
       where: { id: approval.orderId },
       select: { numberOrder: true, marketplaceOrderNumber: true },
     });
+    // Примечания нет — отдельного листа для исполнителя тоже: он тот же.
+    const partnerFile = reader === 'partner' ? approval.partnerFile : null;
     // Файл называется тем же номером, что и лист: у заказа с площадки его
-    // ищут по номеру кабинета, а не по внутреннему.
+    // ищут по номеру кабинета, а не по внутреннему. Лист с примечанием
+    // назван иначе, чтобы в «Загрузках» его не спутали с клиентским.
     return {
-      buffer: await this.storage.readSheet(approval.previewFile),
-      filename: `Согласование_${order ? displayOrderNumber(order) : approval.orderId}_v${approval.version}.png`,
+      buffer: await this.storage.readSheet(partnerFile ?? approval.previewFile),
+      filename: `${partnerFile ? 'Исполнителю' : 'Согласование'}_${order ? displayOrderNumber(order) : approval.orderId}_v${approval.version}.png`,
     };
   }
 
@@ -482,6 +519,7 @@ export class ApprovalService {
       await this.storage.removePrint(state.printFile);
     }
     await this.storage.removeSheet(approval.previewFile);
+    await this.storage.removeSheet(approval.partnerFile);
     await this.prisma.printApproval.delete({ where: { id } });
     return { ok: true };
   }
@@ -525,14 +563,14 @@ export class ApprovalService {
     return result;
   }
 
-  /** Копирует стороны прошлой версии вместе с независимыми копиями файлов. */
-  private async copySides(
+  /** Прошлая версия: стороны с независимыми копиями файлов и примечание. */
+  private async copyVersion(
     sourceId: string,
     orderId: string,
-  ): Promise<ApprovalSides> {
+  ): Promise<{ sides: ApprovalSides; comment: string | null }> {
     const source = await this.prisma.printApproval.findUnique({
       where: { id: sourceId },
-      select: { orderId: true, sides: true },
+      select: { orderId: true, sides: true, comment: true },
     });
     if (!source || source.orderId !== orderId) {
       throw new BadRequestException(
@@ -547,7 +585,7 @@ export class ApprovalService {
         printFile: await this.storage.copyPrint(state.printFile),
       };
     }
-    return result;
+    return { sides: result, comment: source.comment };
   }
 
   /**
@@ -561,7 +599,6 @@ export class ApprovalService {
     version: number;
     shirtColor: string;
     shirtSize: EnumTshirtSize;
-    comment: string | null;
     itemId: string | null;
     sides: unknown;
   }) {
@@ -682,7 +719,6 @@ export class ApprovalService {
       shirtColor: approval.shirtColor,
       shirtSizeLabel: tshirtSizeLabel(approval.shirtSize),
       clientItem,
-      comment: approval.comment,
       date: new Date(),
       sides: renderSides,
     };

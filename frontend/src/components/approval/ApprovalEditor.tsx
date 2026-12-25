@@ -12,7 +12,11 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { approvalsApi, mockupsApi } from '../../api/approvals';
+import {
+  approvalsApi,
+  mockupsApi,
+  type SheetReader,
+} from '../../api/approvals';
 import { useBlobUrl } from '../../hooks/useBlobUrl';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { tshirtColorKey, tshirtColorLabel } from '../../utils/tshirt-color';
@@ -36,6 +40,7 @@ import type {
 import { CmField, dropBox } from '../print-editor/controls';
 import { DropVeil } from '../print-editor/DropVeil';
 import { photoProblem } from '../print-editor/photo-files';
+import { saveBlob } from '../print-editor/render';
 import { useFileDrop } from '../print-editor/useFileDrop';
 import { PrintStage } from './PrintStage';
 import {
@@ -48,6 +53,8 @@ import {
 interface Props {
   approvalId: string;
   orderNumber: string;
+  /** Клиенту лист отдаёт человек (Авито, MAX): CRM сама его не отправит. */
+  clientByHand?: boolean;
   onClose: () => void;
 }
 
@@ -68,6 +75,12 @@ const SIDE_LABELS: Record<EnumApprovalSide, string> = {
   BACK: 'Спина',
 };
 
+/** Два вида одного листа — в предпросмотре, когда есть примечание. */
+const SHEET_READERS: [SheetReader, string][] = [
+  ['client', 'Клиенту'],
+  ['partner', 'Исполнителю'],
+];
+
 /** Пауза автосохранения. Достаточно, чтобы не писать на каждый пиксель. */
 const AUTOSAVE_MS = 700;
 
@@ -83,11 +96,12 @@ const btn =
  * или перезагрузка страницы ничего не теряют — согласование открывается там
  * же, где его оставили.
  */
-export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
+export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, onClose }: Props) {
   const qc = useQueryClient();
   const [chosenSide, setChosenSide] = useState<EnumApprovalSide>('FRONT');
   const [localDraft, setLocalDraft] = useState<Draft | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewReader, setPreviewReader] = useState<SheetReader>('client');
   const [previewLoading, setPreviewLoading] = useState(false);
   /** Есть ли несохранённые правки. Ref, а не состояние: перерисовки не требует. */
   const dirty = useRef(false);
@@ -423,14 +437,32 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
       // а не из прошлой автозаписи.
       await flushDraft();
       const finalized = await approvalsApi.finalize(approvalId);
-      const { blob, filename } = await approvalsApi.download(approvalId);
-      downloadBlob(blob, filename);
+      /*
+       * С примечанием листов два. В задание исполнителю прикладывают лист
+       * с примечанием — его и скачиваем. Чистый нужен файлом, только когда
+       * клиенту его пересылает человек: иначе CRM отправит его сама.
+       */
+      const readers: SheetReader[] = !finalized.partnerFile
+        ? ['client']
+        : clientByHand
+          ? ['client', 'partner']
+          : ['partner'];
+      for (const reader of readers) {
+        const { blob, filename } = await approvalsApi.download(approvalId, reader);
+        saveBlob(blob, filename);
+      }
       return finalized;
     },
     onSuccess: (updated) => {
       qc.setQueryData(['approval', approvalId], updated);
       qc.invalidateQueries({ queryKey: ['approvals', updated.orderId] });
-      toast.success('Согласование сформировано и скачано');
+      toast.success(
+        !updated.partnerFile
+          ? 'Согласование сформировано и скачано'
+          : clientByHand
+            ? 'Скачаны два листа: клиенту — чистый, исполнителю — с примечанием'
+            : 'Скачан лист для исполнителя с примечанием. Клиенту уйдёт чистый',
+      );
       onClose();
     },
     onError: (error) =>
@@ -455,12 +487,16 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
     [editDraft, activeSide],
   );
 
-  const handlePreview = async () => {
+  const hasNote = Boolean(draft?.comment.trim());
+
+  const handlePreview = async (reader: SheetReader) => {
     setPreviewLoading(true);
     try {
       await flushDraft();
-      const blob = await approvalsApi.preview(approvalId);
+      const blob = await approvalsApi.preview(approvalId, reader);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
       setPreviewUrl(URL.createObjectURL(blob));
+      setPreviewReader(reader);
     } catch (error) {
       toast.error(getErrorMessage(error, 'Не удалось сформировать предпросмотр'));
     } finally {
@@ -822,14 +858,20 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
               )}
             </Block>
 
-            <Block title="Комментарий">
+            <Block title="Примечание для исполнителя">
               <textarea
                 rows={3}
-                className={field}
+                maxLength={1000}
+                aria-label="Примечание для исполнителя"
+                className={`${field} font-medium text-red-600 placeholder:font-normal placeholder:text-gray-400`}
                 placeholder="Например: отступ от горловины 7 см"
                 value={draft.comment}
                 onChange={(e) => patchDraft({ comment: e.target.value })}
               />
+              <p className="text-xs text-gray-500">
+                Встанет красным над принтом на листе для исполнителя. Клиент
+                получит такой же лист без примечания.
+              </p>
             </Block>
           </div>
 
@@ -914,7 +956,7 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
         )}
         <div className="flex items-center gap-2">
           <button
-            onClick={handlePreview}
+            onClick={() => void handlePreview(hasNote ? 'partner' : 'client')}
             disabled={previewLoading || filled.length === 0 || blocked}
             className={btn}
           >
@@ -934,7 +976,25 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
 
       {previewUrl && (
         <div className="fixed inset-0 z-[70] flex flex-col bg-black/80">
-          <div className="flex justify-end p-3">
+          <div className="flex items-center justify-end gap-2 p-3">
+            {hasNote &&
+              SHEET_READERS.map(([reader, label]) => (
+                <button
+                  key={reader}
+                  aria-pressed={previewReader === reader}
+                  disabled={previewLoading}
+                  onClick={() => {
+                    if (previewReader !== reader) void handlePreview(reader);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-60 ${
+                    previewReader === reader
+                      ? 'bg-white text-gray-900'
+                      : 'text-white hover:bg-white/10'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             <button
               onClick={() => {
                 URL.revokeObjectURL(previewUrl);
@@ -966,15 +1026,4 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
       {children}
     </section>
   );
-}
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }

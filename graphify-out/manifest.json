@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1798196474.6229858,
-    "ast_hash": "a068b8b8f1025339249d0c8ca1552240",
+    "mtime": 1798203764.7742708,
+    "ast_hash": "132951933c036e58a0bd930f1515105f",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -1705,13 +1705,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.service.ts": {
-    "mtime": 1798199218.0716083,
-    "ast_hash": "d08af46be91e0ff38330bd65779a9908",
+    "mtime": 1798203901.4780066,
+    "ast_hash": "ee07be018e5de4be97adc7041f1cf347",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.spec.ts": {
-    "mtime": 1798199176.3230085,
-    "ast_hash": "0e70341ff5cd99147225b109f0e2fb32",
+    "mtime": 1798203899.613598,
+    "ast_hash": "9dbff7eb191d9cbf20734cc55bf33d0d",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-state.ts": {
@@ -1725,8 +1725,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.controller.ts": {
-    "mtime": 1797880544.7481072,
-    "ast_hash": "06284072c5b6626a9dff0ac512614a33",
+    "mtime": 1798203764.773271,
+    "ast_hash": "b880c4d5c4ae8dcc022927bac6ba2eb2",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.module.ts": {
@@ -1735,8 +1735,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.service.ts": {
-    "mtime": 1798196474.6169882,
-    "ast_hash": "2c41cabac0a672a8806e7c3097fcbcd3",
+    "mtime": 1798203730.0504663,
+    "ast_hash": "32de3137ad554d745a68b7a0daeb0d5c",
     "semantic_hash": ""
   },
   "crm-new/src/approval/dto/create-approval.dto.ts": {
@@ -1810,8 +1810,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/approvals.ts": {
-    "mtime": 1797880544.7501073,
-    "ast_hash": "456b908c11e6572f1d1f362b5ef78af7",
+    "mtime": 1798203764.7742708,
+    "ast_hash": "b494d6df4a75d78d54bbcdbe0b1c5b1d",
     "semantic_hash": ""
   },
   "frontend/src/api/canvasProduction.ts": {
@@ -1820,13 +1820,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditor.tsx": {
-    "mtime": 1798199469.137833,
-    "ast_hash": "4285a1ba7206c97b98d37ff5be9fed6c",
+    "mtime": 1798203801.2073193,
+    "ast_hash": "6579aae998bfd0d9f852e154538c4cd3",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalsBlock.tsx": {
-    "mtime": 1798113556.0815597,
-    "ast_hash": "17ff773dcea2934b28f9b9406914c6ac",
+    "mtime": 1798203801.2083192,
+    "ast_hash": "5eb28e7f61bac5839c941d8b975d687b",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/MockupTemplatesCard.tsx": {
@@ -3620,8 +3620,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalsBlock.test.tsx": {
-    "mtime": 1794142789.2897522,
-    "ast_hash": "6529bc22b938276ccc37d844146984d7",
+    "mtime": 1798203921.5851798,
+    "ast_hash": "74f4c10a985b478a071cc3e61b75047d",
     "semantic_hash": ""
   },
   "frontend/src/features/analytics/__tests__/growth.test.tsx": {
@@ -7182,6 +7182,16 @@
   "frontend/src/components/print-editor/usePrintFiles.tsx": {
     "mtime": 1798199280.0082047,
     "ast_hash": "68e8ef3453e4bf8122bf4b5d8357b3f2",
+    "semantic_hash": ""
+  },
+  "crm-new/src/approval/approval-partner-sheet.spec.ts": {
+    "mtime": 1798203899.613598,
+    "ast_hash": "bdbcbcbfba4f41f39a5b6c097499f9f2",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/approval/ApprovalEditorNote.test.tsx": {
+    "mtime": 1798203921.2243826,
+    "ast_hash": "ba72a261d2880420bb68fe5d2c4cd185",
     "semantic_hash": ""
   }
 }

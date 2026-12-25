@@ -38,6 +38,7 @@ describe('отрисовка согласования', () => {
   let render: ApprovalRenderService;
   let mockupFile: string;
   let printFile: string;
+  let greyFile: string;
 
   beforeAll(async () => {
     dir = await fs.mkdtemp(path.join(os.tmpdir(), 'approval-render-'));
@@ -83,6 +84,18 @@ describe('отрисовка согласования', () => {
         buffer: print,
         mimetype: 'image/png',
         size: print.length,
+      })
+    ).filename;
+    const grey = await sharp({
+      create: { width: 600, height: 300, channels: 3, background: '#555555' },
+    })
+      .png()
+      .toBuffer();
+    greyFile = (
+      await storage.savePrint({
+        buffer: grey,
+        mimetype: 'image/png',
+        size: grey.length,
       })
     ).filename;
   });
@@ -186,7 +199,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: 'Печать по центру груди',
       date: new Date('2026-08-24T10:00:00Z'),
       sides: [side(), { ...side(), side: 'BACK' }],
     });
@@ -218,7 +230,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: null,
       date: new Date('2026-08-24T10:00:00Z'),
       sides: [side()],
     });
@@ -247,7 +258,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: null,
       date: new Date('2026-08-24T10:00:00Z'),
       sides: [empty],
     });
@@ -265,7 +275,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: null,
       date: new Date('2026-08-24T10:00:00Z'),
     };
     const small = await render.renderSheet({
@@ -285,8 +294,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      // Самый длинный комментарий до метки не достаёт.
-      comment: 'очень длинный комментарий к печати '.repeat(20),
       date: new Date('2026-12-25T10:00:00Z'),
     };
     // Принт на силуэте футболки внутри метки.
@@ -306,6 +313,70 @@ describe('отрисовка согласования', () => {
     expect(await pixelAt(front, ...mark)).toEqual({ r: 255, g: 255, b: 255 });
   });
 
+  it('примечание — красным над принтом у исполнителя, у клиента его нет', async () => {
+    const base = {
+      numberOrder: '20261225-2',
+      version: 1,
+      shirtColor: 'Чёрный',
+      shirtSizeLabel: 'XL',
+      date: new Date('2026-12-25T10:00:00Z'),
+      // Серый принт: красное на странице — только примечание.
+      sides: [side({ printFile: greyFile })],
+    };
+    const client = await render.renderSheet(base);
+    const partner = await render.renderSheet({
+      ...base,
+      note: 'Отступ от горловины 7 см',
+    });
+
+    const redRows = async (sheet: Buffer, top: number, height: number) => {
+      const { data, info } = await sharp(sheet)
+        .extract({ left: 0, top, width: 2339, height })
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const rows = new Set<number>();
+      for (let i = 0; i < data.length; i += 3) {
+        if (data[i] === 220 && data[i + 1] === 38 && data[i + 2] === 38)
+          rows.add(Math.floor(i / 3 / info.width));
+      }
+      return [...rows];
+    };
+
+    expect(await redRows(client, 0, 1654 * 2)).toHaveLength(0);
+    // Первая страница у обоих одна и та же — футболка и данные заказа.
+    expect(await redRows(partner, 0, 1654)).toHaveLength(0);
+    const rows = await redRows(partner, 1654, 1654);
+    expect(rows.length).toBeGreaterThan(80);
+    // Всё красное — выше поля принта: на сам принт примечание не ложится.
+    expect(Math.max(...rows)).toBeLessThan(600);
+  });
+
+  it('длинное примечание помещается целиком: принт уступает место, но не пропадает', async () => {
+    const sheet = await render.renderSheet({
+      numberOrder: '20261225-3',
+      version: 1,
+      shirtColor: 'Чёрный',
+      shirtSizeLabel: 'XL',
+      clientItem: true,
+      note: `${'ШИРИНА ЩИТА & <край> '.repeat(40)}\n${'строка\n'.repeat(25)}`,
+      date: new Date('2026-12-25T10:00:00Z'),
+      sides: [side()],
+    });
+    const meta = await sharp(sheet).metadata();
+    expect(meta.height).toBe(1654 * 2);
+    // Принт красный (255, 0, 0) и стоит ниже рамки.
+    const center = await pixelAt(sheet, 1169, 1654 + 1200);
+    expect(center.r).toBeGreaterThan(240);
+    expect(center.g).toBeLessThan(20);
+    // Рамка кончилась раньше, чем началось поле принта.
+    expect(await pixelAt(sheet, 1169, 1654 + 890)).toEqual({
+      r: 255,
+      g: 255,
+      b: 255,
+    });
+  });
+
   it('стикер попадает на лист: заказ с площадки печатник находит по хвосту номера', async () => {
     // Сравниваем два листа, одинаковых во всём, кроме стикера. Разные
     // байты означают, что значение действительно нарисовано, а не молча
@@ -315,7 +386,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: null,
       date: new Date('2026-09-28T10:00:00Z'),
       sides: [side()],
     };
@@ -333,7 +403,6 @@ describe('отрисовка согласования', () => {
       version: 1,
       shirtColor: 'Чёрный',
       shirtSizeLabel: 'XL',
-      comment: null,
       date: new Date('2026-09-28T10:00:00Z'),
       sides: [side()],
     };

@@ -1038,9 +1038,12 @@ export interface PrintApproval {
   status: EnumApprovalStatus;
   shirtColor: string;
   shirtSize: EnumTshirtSize;
+  /** Примечание для исполнителя: клиент его не видит. */
   comment: string | null;
   sides: Partial<Record<EnumApprovalSide, ApprovalSideState>>;
   previewFile: string | null;
+  /** Лист с примечанием. Пусто — примечания нет, лист один на всех. */
+  partnerFile?: string | null;
   finalizedAt: string | null;
   createdBy?: { id: string; username: string } | null;
   /** Согласование правили после того, как файл был сформирован. */

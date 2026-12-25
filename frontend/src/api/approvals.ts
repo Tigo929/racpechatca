@@ -8,6 +8,9 @@ import type {
 } from '../types/index';
 import { api } from './client';
 
+/** Для кого лист: у исполнителя на нём есть красное примечание. */
+export type SheetReader = 'client' | 'partner';
+
 export const approvalsApi = {
   sendTelegram: async (id: string): Promise<ApprovalTelegramDelivery> => {
     const { data } = await api.post<ApprovalTelegramDelivery>(`/order-photo-approvals/${id}/send-telegram`);
@@ -96,8 +99,9 @@ export const approvalsApi = {
   },
 
   /** Предпросмотр листа: рисуется на сервере и никуда не сохраняется. */
-  preview: async (id: string): Promise<Blob> => {
+  preview: async (id: string, reader: SheetReader): Promise<Blob> => {
     const { data } = await api.post(`/order-photo-approvals/${id}/preview`, null, {
+      params: { reader },
       responseType: 'blob',
     });
     return data as Blob;
@@ -109,8 +113,12 @@ export const approvalsApi = {
   },
 
   /** Готовый файл вместе с именем из заголовка Content-Disposition. */
-  download: async (id: string): Promise<{ blob: Blob; filename: string }> => {
+  download: async (
+    id: string,
+    reader: SheetReader,
+  ): Promise<{ blob: Blob; filename: string }> => {
     const response = await api.get(`/order-photo-approvals/${id}/file`, {
+      params: { reader },
       responseType: 'blob',
     });
     const disposition = String(response.headers['content-disposition'] ?? '');

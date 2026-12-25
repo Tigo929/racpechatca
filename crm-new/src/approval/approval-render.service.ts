@@ -87,7 +87,7 @@ const CLIENT_ITEM_SHIFT = 108;
 
   Обычно печатают на груди, и слово «Спина» под фотографией исполнитель
   пропускал. Справа под данными заказа всё равно пусто: метка стоит там,
-  у нижнего края, и до неё не достаёт даже самый длинный комментарий.
+  у нижнего края.
   Буквы красные на светлом, а не белые на красном: на чёрно-белом принтере
   сплошная заливка стала бы серым пятном.
 */
@@ -95,9 +95,30 @@ const BACK_INK = '#dc2626';
 const BACK_BG = '#fef2f2';
 const BACK_MARK_H = 320;
 
+/*
+  Примечание для исполнителя (25.12.2026, просьба владельца).
+
+  Красная рамка над принтом, на странице, по которой и печатают. Клиенту
+  уходит такой же лист без неё: «отступ 7 см» и «размер 7 × 3» — разговор
+  с производством, а не с покупателем.
+
+  Кегль подбирается под длину: короткое «принт под сердцем» читается через
+  стол, длинное мельчает, но на лист попадает целиком.
+*/
+const NOTE_TITLE = 'ПРИМЕЧАНИЕ К ЗАКАЗУ';
+const NOTE_TOP = 250;
+const NOTE_PAD = 36;
+const NOTE_TITLE_H = 58;
+const NOTE_TEXT_MAX_H = 380;
+const NOTE_SIZES = [64, 54, 46, 38, 32, 27];
+/** Просвет между рамкой примечания и полем принта — сверх обычного отступа. */
+const NOTE_GAP = 24;
+
 const STICKER_BG = '#bfdbfe';
 const STICKER_BOX_W = 260;
 const STICKER_BOX_H = 56;
+/** На странице принта в плашке ещё и слово «Стикер» — ей нужно больше места. */
+const STICKER_WIDE_W = 370;
 const STICKER_LABEL = 'Стикер';
 const LINE = '#d1d5db';
 
@@ -149,7 +170,11 @@ export interface RenderSheetInput {
   shirtSizeLabel: string;
   /** Печать на изделии заказчика: своей футболки в заказе нет. */
   clientItem?: boolean;
-  comment: string | null;
+  /**
+   * Примечание для исполнителя. Заполнено — лист рисуется для него, пусто —
+   * для клиента. Клиентский лист с примечанием не бывает.
+   */
+  note?: string | null;
   date: Date;
   sides: RenderSideInput[];
 }
@@ -349,10 +374,22 @@ export class ApprovalRenderService {
     // на него принт, и только потом подписи, иначе поле закрыло бы оба.
     if (printSides.length > 0) {
       const pageTop = SHEET_H * sides.length;
+      const bannerShift = input.clientItem ? CLIENT_ITEM_SHIFT : 0;
+      const note = await noteBlock(input.note, NOTE_TOP + bannerShift);
       const boxes = printBoxes(
         printSides.length,
-        input.clientItem ? CLIENT_ITEM_SHIFT : 0,
+        bannerShift + (note ? note.height + NOTE_GAP : 0),
       );
+      if (note) {
+        composites.push(
+          { input: Buffer.from(note.frame), left: 0, top: pageTop },
+          {
+            input: note.text,
+            left: note.textLeft,
+            top: pageTop + note.textTop,
+          },
+        );
+      }
       for (const [index, side] of printSides.entries()) {
         const box = boxes[index];
         if (!box) break;
@@ -520,24 +557,6 @@ export class ApprovalRenderService {
       parts.push(text(value, VALUE_X, y, { size: 34, weight: 600 }));
     });
 
-    if (input.comment) {
-      const commentTop = infoTop + rows.length * ROW_H + 30;
-      parts.push(
-        text('Комментарий', LABEL_X, commentTop, { size: 32, fill: MUTED }),
-      );
-      // Под подписью, на всю ширину: справа от неё длинная строка уходила
-      // за край листа и обрезалась.
-      wrap(input.comment, 56)
-        .slice(0, 4)
-        .forEach((chunk, chunkIndex) => {
-          parts.push(
-            text(chunk, LABEL_X, commentTop + (chunkIndex + 1) * 46, {
-              size: 30,
-            }),
-          );
-        });
-    }
-
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${SHEET_H}">${parts.join('')}</svg>`;
   }
 
@@ -639,13 +658,13 @@ export class ApprovalRenderService {
     if (input.sticker) {
       // Та же плашка, что на страницах сторон: по ней готовую вещь кладут
       // к нужной посылке, и искать её глазами должно быть одинаково легко.
-      const boxLeft = SHEET_W - PADDING - STICKER_BOX_W;
+      const boxLeft = SHEET_W - PADDING - STICKER_WIDE_W;
       const boxTop = SHEET_H - 112;
       parts.push(
-        rect(boxLeft, boxTop, STICKER_BOX_W, STICKER_BOX_H, STICKER_BG),
+        rect(boxLeft, boxTop, STICKER_WIDE_W, STICKER_BOX_H, STICKER_BG),
         text(
           `${STICKER_LABEL} …${input.sticker}`,
-          boxLeft + STICKER_BOX_W / 2,
+          boxLeft + STICKER_WIDE_W / 2,
           boxTop + 40,
           { size: 36, weight: 700, anchor: 'middle' },
         ),
@@ -675,8 +694,8 @@ export interface Box {
 function printBoxes(count: number, shift = 0): Box[] {
   if (count <= 0) return [];
   /*
-    Полоса «изделие клиента» занимает место над полем принта, и поле
-    уезжает вниз ровно на её высоту. Нижний край при этом остаётся
+    Полоса «изделие клиента» и примечание занимают место над полем принта,
+    и поле уезжает вниз ровно на их высоту. Нижний край при этом остаётся
     на месте — высота уменьшается на столько же: под полем подписаны
     размер печати и dpi, и сдвинуть их значило бы увести за край листа.
   */
@@ -838,21 +857,66 @@ function escapeXml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** Простой перенос по словам: у SVG-текста своего переноса нет. */
-function wrap(value: string, limit: number): string[] {
-  const words = value.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    if (current && current.length + word.length + 1 > limit) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = current ? `${current} ${word}` : word;
-    }
+/**
+ * Рамка с примечанием: сама рамка с заголовком — SVG, текст — картинкой.
+ *
+ * Строки переносит Pango по настоящей ширине букв. У SVG-текста переноса
+ * нет, а считать его по числу знаков нельзя: «ШИРИНА ЩИТА» вдвое шире, чем
+ * «лист для них», и строка уходила бы за край рамки.
+ */
+async function noteBlock(value: string | null | undefined, top: number) {
+  const note = value?.trim().replace(/\n{3,}/g, '\n\n');
+  if (!note) return null;
+
+  const width = CONTENT_W - NOTE_PAD * 2;
+  let fitted: Awaited<ReturnType<typeof noteText>> | null = null;
+  for (const size of NOTE_SIZES) {
+    fitted = await noteText(note, size, width);
+    if (fitted.info.height <= NOTE_TEXT_MAX_H) break;
   }
-  if (current) lines.push(current);
-  return lines;
+  if (fitted && fitted.info.height > NOTE_TEXT_MAX_H) {
+    // Десятки коротких строк не влезают и мелко — уменьшаем картинку, но
+    // не обрезаем: пропавший хвост примечания исполнитель не заметит.
+    fitted = await sharp(fitted.data)
+      .resize({ height: NOTE_TEXT_MAX_H })
+      .png()
+      .toBuffer({ resolveWithObject: true });
+  }
+
+  const height = NOTE_PAD * 2 + NOTE_TITLE_H + fitted!.info.height;
+  return {
+    height,
+    text: fitted!.data,
+    textLeft: PADDING + NOTE_PAD,
+    textTop: top + NOTE_PAD + NOTE_TITLE_H,
+    frame:
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${SHEET_H}">` +
+      `<rect x="${PADDING}" y="${top}" width="${CONTENT_W}" height="${height}" rx="16"` +
+      ` fill="${BACK_BG}" stroke="${BACK_INK}" stroke-width="6"/>` +
+      text(NOTE_TITLE, PADDING + NOTE_PAD, top + NOTE_PAD + 30, {
+        size: 34,
+        weight: 700,
+        fill: BACK_INK,
+        spacing: 3,
+      }) +
+      `</svg>`,
+  };
+}
+
+function noteText(value: string, size: number, width: number) {
+  return sharp({
+    text: {
+      text: `<span foreground="${BACK_INK}">${escapeXml(value)}</span>`,
+      font: `${FONT.replace(/'/g, '')} Bold ${size}`,
+      width,
+      wrap: 'word-char',
+      rgba: true,
+      // При 72 точках на дюйм кегль — это пиксели, как и во всём листе.
+      dpi: 72,
+    },
+  })
+    .png()
+    .toBuffer({ resolveWithObject: true });
 }
 
 function formatDate(date: Date): string {

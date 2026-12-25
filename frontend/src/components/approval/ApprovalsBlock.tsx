@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Download, FileImage, Pencil, Plus, Trash2, Send } from 'lucide-react';
-import { approvalsApi } from '../../api/approvals';
+import { approvalsApi, type SheetReader } from '../../api/approvals';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { formatSizeCm } from '../../utils/approval-geometry';
 import {
@@ -16,6 +16,7 @@ import type {
   ItemTshirt,
   PrintApproval,
 } from '../../types/index';
+import { saveBlob } from '../print-editor/render';
 import { ApprovalEditor } from './ApprovalEditor';
 
 interface Props {
@@ -79,6 +80,7 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
    * Решение то же, что на сервере (approval-delivery-state.ts).
    */
   const nick = telegramNick(clientTelegram);
+  const canSend = Boolean(nick) || SENDABLE_PLATFORMS.includes(communicationPlatform);
   const qc = useQueryClient();
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -169,17 +171,10 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
       toast.error(getErrorMessage(error, 'Не удалось удалить согласование')),
   });
 
-  const handleDownload = async (approval: PrintApproval) => {
+  const handleDownload = async (approval: PrintApproval, reader: SheetReader) => {
     try {
-      const { blob, filename } = await approvalsApi.download(approval.id);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      const { blob, filename } = await approvalsApi.download(approval.id, reader);
+      saveBlob(blob, filename);
     } catch (error) {
       toast.error(getErrorMessage(error, 'Не удалось скачать файл'));
     }
@@ -383,7 +378,7 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
                 )}
 
                 <span className="ml-auto flex flex-wrap items-center gap-1.5">
-                  {(nick || SENDABLE_PLATFORMS.includes(communicationPlatform)) && (
+                  {canSend && (
                     <button
                       onClick={() => sendMutation.mutate(approval.id)}
                       disabled={sendMutation.isPending || (!nick && !communicationUrl) || !approval.previewFile || approval.fileOutdated ||
@@ -411,11 +406,21 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
                   </button>
                   {approval.previewFile && (
                     <button
-                      onClick={() => void handleDownload(approval)}
+                      onClick={() => void handleDownload(approval, 'client')}
                       className={btn}
                     >
                       <Download size={13} aria-hidden="true" />
-                      Скачать
+                      {approval.partnerFile ? 'Скачать для клиента' : 'Скачать'}
+                    </button>
+                  )}
+                  {approval.partnerFile && (
+                    <button
+                      onClick={() => void handleDownload(approval, 'partner')}
+                      title={`С красным примечанием: ${approval.comment ?? ''}`}
+                      className={`${btn} text-red-700`}
+                    >
+                      <Download size={13} aria-hidden="true" />
+                      Скачать для исполнителя
                     </button>
                   )}
                   <button
@@ -444,6 +449,7 @@ export function ApprovalsBlock({ orderId, orderNumber, tshirtItems, communicatio
         <ApprovalEditor
           approvalId={editingId}
           orderNumber={orderNumber}
+          clientByHand={!marketplace && !canSend}
           onClose={() => setEditingId(null)}
         />
       )}

@@ -22,7 +22,7 @@ import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from 'src/auth/authenticated-request';
-import { ApprovalService } from './approval.service';
+import { ApprovalService, type SheetReader } from './approval.service';
 import { ApprovalDeliveryService } from './approval-delivery.service';
 import { APPROVAL_MAX_BYTES } from './approval-storage.service';
 import { DtoCreateApproval } from './dto/create-approval.dto';
@@ -163,9 +163,10 @@ export class ApprovalController {
   @Post(':id/preview')
   async preview(
     @Param('id', ParseUUIDPipe) id: string,
+    @Query('reader') reader: string | undefined,
     @Res() res: Response,
   ): Promise<void> {
-    const buffer = await this.approvals.preview(id);
+    const buffer = await this.approvals.preview(id, parseReader(reader));
     res.setHeader('Content-Type', 'image/png');
     res.end(buffer);
   }
@@ -180,9 +181,13 @@ export class ApprovalController {
   @Get(':id/file')
   async file(
     @Param('id', ParseUUIDPipe) id: string,
+    @Query('reader') reader: string | undefined,
     @Res() res: Response,
   ): Promise<void> {
-    const { buffer, filename } = await this.approvals.readSheet(id);
+    const { buffer, filename } = await this.approvals.readSheet(
+      id,
+      parseReader(reader),
+    );
     res.setHeader('Content-Type', 'image/png');
     // filename* с UTF-8: в имени кириллица, и без этого браузер сохранит
     // файл как «_____.png».
@@ -198,6 +203,11 @@ function parseSide(value: string): EnumApprovalSide {
   const side = SIDES[value?.toUpperCase()];
   if (!side) throw new BadRequestException('Неизвестная сторона печати');
   return side;
+}
+
+/** Всё незнакомое — лист клиента: примечание по ошибке не покажем. */
+function parseReader(value?: string): SheetReader {
+  return value === 'partner' ? 'partner' : 'client';
 }
 
 /** Число из поля формы. Мусор и ноль — как будто не присылали. */
