@@ -5,6 +5,10 @@ export const field =
 export const btn =
   'inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50';
 
+/** Пустое место под файл: и кнопка, и цель для перетаскивания. */
+export const dropBox =
+  'flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white px-3 py-6 text-center text-sm font-medium text-gray-700 transition-colors hover:border-amber-400 hover:bg-amber-50';
+
 export function Card({
   title,
   active,

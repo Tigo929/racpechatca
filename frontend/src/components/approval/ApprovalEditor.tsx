@@ -35,6 +35,10 @@ import type {
   MockupTemplate,
   PrintApproval,
 } from '../../types/index';
+import { dropBox } from '../print-editor/controls';
+import { DropVeil } from '../print-editor/DropVeil';
+import { photoProblem } from '../print-editor/photo-files';
+import { useFileDrop } from '../print-editor/useFileDrop';
 import { MAX_MM, MIN_MM, PrintStage } from './PrintStage';
 import {
   isPdfFile,
@@ -358,6 +362,29 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
     }
   };
 
+  const uploading = preparing !== null || uploadMutation.isPending;
+
+  /** Принт принимаем одинаково — выбранный кнопкой и брошенный мышью. */
+  const takePrint = (files: File[]) => {
+    // Пока грузится прежний файл или меняется сторона, новый лёг бы не туда.
+    if (uploading || switchSideMutation.isPending || previewUrl) return;
+    const [file] = files;
+    const problem = !template
+      ? `Нет шаблона мокапа для футболки «${draft?.shirtColor}»`
+      : files.length > 1
+        ? 'Перетащите один файл: на сторону ставится один принт'
+        : isPdfFile(file)
+          ? null
+          : photoProblem(file, 'Нужен файл PNG, JPG, WEBP или PDF');
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    pushHistory();
+    void uploadPrintFile(file);
+  };
+  const drop = useFileDrop(takePrint);
+
   const removePrintMutation = useMutation({
     mutationFn: async () => {
       await flushDraft();
@@ -462,7 +489,21 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-white">
+    <div
+      role="dialog"
+      aria-label={`Согласование печати, заказ ${orderNumber}`}
+      className="fixed inset-0 z-[60] flex flex-col bg-white"
+      {...drop.handlers}
+    >
+      {drop.over && !previewUrl && (
+        <DropVeil
+          text={
+            side?.printFile
+              ? `Отпустите — принт заменится: ${SIDE_LABELS[activeSide].toLowerCase()}`
+              : `Отпустите — принт загрузится: ${SIDE_LABELS[activeSide].toLowerCase()}`
+          }
+        />
+      )}
       <header className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:px-6">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold text-gray-900">
@@ -573,15 +614,17 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
 
             <Block title={`Принт · ${SIDE_LABELS[activeSide]}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <label className={`${btn} cursor-pointer`}>
-                  <Upload size={14} aria-hidden="true" />
+                <label
+                  className={side?.printFile ? `${btn} cursor-pointer` : dropBox}
+                >
+                  <Upload size={side?.printFile ? 14 : 22} aria-hidden="true" />
                   {preparing
                     ? PDF_STAGE_LABELS[preparing]
                     : uploadMutation.isPending
                       ? 'Загружаем…'
                       : side?.printFile
                         ? 'Заменить файл'
-                        : 'Загрузить принт'}
+                        : 'Перетащите принт сюда или нажмите'}
                   <input
                     type="file"
                     /* PDF принимаем наравне с картинками: макеты приходят
@@ -591,15 +634,10 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
                     accept="image/png,image/jpeg,image/webp,application/pdf,.pdf"
                     title="PNG, JPEG, WEBP или PDF. Из PDF берётся первая страница"
                     className="hidden"
-                    disabled={
-                      preparing !== null || uploadMutation.isPending || !template
-                    }
+                    disabled={uploading || !template}
                     onChange={(e) => {
                       const file = e.target.files?.[0];
-                      if (file) {
-                        pushHistory();
-                        void uploadPrintFile(file);
-                      }
+                      if (file) takePrint([file]);
                       e.target.value = '';
                     }}
                   />
@@ -617,6 +655,11 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
                   </button>
                 )}
               </div>
+              {side?.printFile && (
+                <p className="text-xs text-gray-500">
+                  Заменить можно и мышью: бросьте новый файл в любое место окна.
+                </p>
+              )}
               {side?.printOriginalName && (
                 <p className="truncate text-xs text-gray-500">
                   Файл: {side.printOriginalName} · {side.printWidthPx} ×{' '}
@@ -851,8 +894,8 @@ export function ApprovalEditor({ approvalId, orderNumber, onClose }: Props) {
 
             {!side?.printFile && (
               <p className="text-center text-sm text-gray-500">
-                Загрузите принт — он появится на футболке, и его можно будет
-                перетащить мышью.
+                Перетащите файл принта прямо сюда — он появится на футболке, и
+                его можно будет двигать мышью.
               </p>
             )}
           </div>

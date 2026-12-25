@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Download, FileImage, FolderOpen, Redo2, Undo2, X } from 'lucide-react';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { btn } from './controls';
+import { DropVeil } from './DropVeil';
 import { FolderPrompt } from './FolderPrompt';
 import {
   allowWriting,
@@ -154,14 +155,7 @@ export function EditorShell({
       className="fixed inset-0 z-[60] flex flex-col bg-white"
       {...drop.handlers}
     >
-      {drop.over && (
-        <div
-          role="status"
-          className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-2xl border-4 border-dashed border-amber-400 bg-amber-50/90 text-xl font-semibold text-amber-900"
-        >
-          {dropText}
-        </div>
-      )}
+      {drop.over && <DropVeil text={dropText} />}
       {asking && (
         <FolderPrompt
           onPick={() => void choose(asking)}

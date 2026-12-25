@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditor.tsx": {
-    "mtime": 1798030860.3590505,
-    "ast_hash": "a5318dbfc3678b846cd0d89c7a6a6c4e",
+    "mtime": 1798193760.893744,
+    "ast_hash": "7165ee62ad093704cbdd0bbbcf9f9931",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalsBlock.tsx": {
@@ -6360,8 +6360,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/PrinterTaskBlock.tsx": {
-    "mtime": 1798142349.0710955,
-    "ast_hash": "895bf9e07ad8bc53dce792ebb9a78b48",
+    "mtime": 1798143527.8876493,
+    "ast_hash": "f6b2a0575f9160f0c79a8551710b8061",
     "semantic_hash": ""
   },
   "greeter/printer_queue.py": {
@@ -6825,8 +6825,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/EyesEditor.tsx": {
-    "mtime": 1798037313.3009639,
-    "ast_hash": "68f82caf18ae4545906461baafd64269",
+    "mtime": 1798193768.0616295,
+    "ast_hash": "4821a46300079ea9b566ed06865af686",
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/EyesEditorDrop.test.tsx": {
@@ -6985,8 +6985,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/EditorShell.tsx": {
-    "mtime": 1798036480.553388,
-    "ast_hash": "bf58e4d55e13ea36ff91d6f104417818",
+    "mtime": 1798193760.8917437,
+    "ast_hash": "45636dfd5c64a6fd1e44fd6bc7eeacb7",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/FolderPrompt.tsx": {
@@ -7015,8 +7015,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/controls.tsx": {
-    "mtime": 1798026533.9817288,
-    "ast_hash": "1cd1729c689b67dc691904554bbd2d14",
+    "mtime": 1798193760.8832955,
+    "ast_hash": "9e9aa7c48668d282ec52d947b286a0d9",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/layout-design.ts": {
@@ -7030,8 +7030,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/photo-files.ts": {
-    "mtime": 1798026533.8263557,
-    "ast_hash": "16c276b147f48bbe6b7275687ad55890",
+    "mtime": 1798193760.892744,
+    "ast_hash": "d5a0bc5c9c9f5ee8808708b99416d30e",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/photo-window.ts": {
@@ -7090,18 +7090,38 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/contractor-chat.service.spec.ts": {
-    "mtime": 1798142488.6068172,
-    "ast_hash": "7ff1b8c3c7281c4110347638bb354657",
+    "mtime": 1798144998.7974074,
+    "ast_hash": "1ff0419380241ce8ee36ef8e68a1c628",
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/contractor-chat.service.ts": {
-    "mtime": 1798142488.7603002,
-    "ast_hash": "3fb83b488961396dd01537de42f9fe07",
+    "mtime": 1798144982.6357946,
+    "ast_hash": "65ed6057835e8108445d510abd5b56ac",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/ContractorDealPanel.tsx": {
-    "mtime": 1798142389.2937596,
-    "ast_hash": "68312f15043b69ca90e7e2756c3c71d4",
+    "mtime": 1798143527.8866477,
+    "ast_hash": "bf48c1ae97b3cdb613c722c4e2d6164d",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat-guide.spec.ts": {
+    "mtime": 1798145000.6766603,
+    "ast_hash": "b8c5be882fd2c7e8d7c8e9643e58d09f",
+    "semantic_hash": ""
+  },
+  "crm-new/src/printer-task/contractor-chat-guide.ts": {
+    "mtime": 1798144982.4765582,
+    "ast_hash": "7218e7d900a4b4ab113c4e00ddd49b48",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/approval/ApprovalEditorDrop.test.tsx": {
+    "mtime": 1798193760.4458666,
+    "ast_hash": "ecae97db982f1400d322c3d43dee1b82",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/print-editor/DropVeil.tsx": {
+    "mtime": 1798193760.4088678,
+    "ast_hash": "eb2f593fd2db9538ef754f90d29b90bc",
     "semantic_hash": ""
   }
 }

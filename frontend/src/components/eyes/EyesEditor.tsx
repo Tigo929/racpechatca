@@ -9,7 +9,7 @@ import { getErrorMessage } from '../../utils/get-error-message';
 import { EditorShell } from '../print-editor/EditorShell';
 import { GrayButton } from '../print-editor/GrayButton';
 import { PhotoTools } from '../print-editor/PhotoTools';
-import { Card, btn } from '../print-editor/controls';
+import { Card, btn, dropBox } from '../print-editor/controls';
 import { PHOTO_TYPES, photoProblem } from '../print-editor/photo-files';
 import type { LayoutEditorProps } from '../print-editor/layout-design';
 import { loadImage } from '../print-editor/render';
@@ -239,7 +239,7 @@ export function EyesEditor({
                 className={
                   photo
                     ? `${btn} cursor-pointer`
-                    : 'flex w-full cursor-pointer flex-col items-center gap-1.5 rounded-lg border-2 border-dashed border-gray-300 bg-white px-3 py-6 text-center text-sm font-medium text-gray-700 transition-colors hover:border-amber-400 hover:bg-amber-50'
+                    : dropBox
                 }
               >
                 <Upload size={photo ? 14 : 22} aria-hidden="true" />
