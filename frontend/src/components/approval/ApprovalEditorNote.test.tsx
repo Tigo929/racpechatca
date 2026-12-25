@@ -86,13 +86,13 @@ it('только что набранное примечание уходит н�
     .toBeLessThan(vi.mocked(approvalsApi.finalize).mock.invocationCallOrder[0]);
 });
 
-it('предпросмотр с примечанием показывает оба листа, без него — один', async () => {
+it('предпросмотр открывает лист клиента, лист с примечанием — по кнопке', async () => {
   await show({ comment: 'Отступ 7 см' });
   fireEvent.click(screen.getByRole('button', { name: 'Предпросмотр' }));
-  expect(await screen.findByRole('button', { name: 'Исполнителю' })).toHaveAttribute('aria-pressed', 'true');
-  expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'partner');
-  fireEvent.click(screen.getByRole('button', { name: 'Клиенту' }));
-  await waitFor(() => expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'client'));
+  expect(await screen.findByRole('button', { name: 'Увидит клиент' })).toHaveAttribute('aria-pressed', 'true');
+  expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'client');
+  fireEvent.click(screen.getByRole('button', { name: 'Увидит исполнитель' }));
+  await waitFor(() => expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'partner'));
 });
 
 it('без примечания в предпросмотре выбирать нечего', async () => {
@@ -100,5 +100,5 @@ it('без примечания в предпросмотре выбирать �
   fireEvent.click(screen.getByRole('button', { name: 'Предпросмотр' }));
   await screen.findByAltText('Предпросмотр согласования');
   expect(approvalsApi.preview).toHaveBeenLastCalledWith('approval', 'client');
-  expect(screen.queryByRole('button', { name: 'Исполнителю' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Увидит исполнитель' })).toBeNull();
 });

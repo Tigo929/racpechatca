@@ -77,8 +77,8 @@ const SIDE_LABELS: Record<EnumApprovalSide, string> = {
 
 /** Два вида одного листа — в предпросмотре, когда есть примечание. */
 const SHEET_READERS: [SheetReader, string][] = [
-  ['client', 'Клиенту'],
-  ['partner', 'Исполнителю'],
+  ['client', 'Увидит клиент'],
+  ['partner', 'Увидит исполнитель'],
 ];
 
 /** Пауза автосохранения. Достаточно, чтобы не писать на каждый пиксель. */
@@ -869,8 +869,8 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
                 onChange={(e) => patchDraft({ comment: e.target.value })}
               />
               <p className="text-xs text-gray-500">
-                Встанет красным над принтом на листе для исполнителя. Клиент
-                получит такой же лист без примечания.
+                Встанет красным над принтом на листе «Для исполнителя». Клиент
+                его не увидит: ему уйдёт такой же лист без примечания.
               </p>
             </Block>
           </div>
@@ -956,7 +956,7 @@ export function ApprovalEditor({ approvalId, orderNumber, clientByHand = false, 
         )}
         <div className="flex items-center gap-2">
           <button
-            onClick={() => void handlePreview(hasNote ? 'partner' : 'client')}
+            onClick={() => void handlePreview('client')}
             disabled={previewLoading || filled.length === 0 || blocked}
             className={btn}
           >

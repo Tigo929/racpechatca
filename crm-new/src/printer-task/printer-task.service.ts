@@ -26,6 +26,7 @@ import { folderLine } from './canvas-folder';
 import { CanvasFolderService } from './canvas-folder.service';
 import { ContractorChatService } from './contractor-chat.service';
 import { buildPrinterTaskText } from './printer-task-text';
+import { decodeOriginalName } from '../utils/original-name';
 
 /**
  * Задание подрядчику по холстам (10.12.2026). Только для заказов холстов:
@@ -97,9 +98,7 @@ function filesOf(value: unknown): PrinterTaskFile[] {
 
 /** Имя файла без путей и управляющих символов — таким его и увидит подрядчик. */
 function cleanName(name: string): string {
-  // multer отдаёт имя в latin1 — русские имена превращаются в кракозябры.
-  const decoded = Buffer.from(name, 'latin1').toString('utf8');
-  const base = path.basename(decoded.includes('�') ? name : decoded);
+  const base = path.basename(decodeOriginalName(name));
   const safe = Array.from(base, (ch) =>
     ch.charCodeAt(0) < 32 || ch === '/' || ch === '\\' ? '_' : ch,
   ).join('');

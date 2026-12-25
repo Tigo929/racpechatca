@@ -1705,13 +1705,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.service.ts": {
-    "mtime": 1798203901.4780066,
-    "ast_hash": "ee07be018e5de4be97adc7041f1cf347",
+    "mtime": 1798239201.3871539,
+    "ast_hash": "c1bcc0b0bb4cd81512bc871869cad358",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.spec.ts": {
-    "mtime": 1798203899.613598,
-    "ast_hash": "9dbff7eb191d9cbf20734cc55bf33d0d",
+    "mtime": 1798239201.3881536,
+    "ast_hash": "73360d84c3b441ad92a84f62795c4bd8",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-state.ts": {
@@ -1735,8 +1735,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.service.ts": {
-    "mtime": 1798203730.0504663,
-    "ast_hash": "32de3137ad554d745a68b7a0daeb0d5c",
+    "mtime": 1798239034.7649424,
+    "ast_hash": "343130bde661c20066c227acf12e230d",
     "semantic_hash": ""
   },
   "crm-new/src/approval/dto/create-approval.dto.ts": {
@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditor.tsx": {
-    "mtime": 1798203801.2073193,
-    "ast_hash": "6579aae998bfd0d9f852e154538c4cd3",
+    "mtime": 1798239148.8118427,
+    "ast_hash": "70b03e4af0e3a60cd5931055d0ce6c7c",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalsBlock.tsx": {
@@ -4130,8 +4130,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-client-item.spec.ts": {
-    "mtime": 1793787910.8792672,
-    "ast_hash": "f9418bfb00899e44bb70750890f85b2f",
+    "mtime": 1798239203.2237315,
+    "ast_hash": "bb11f6654704f96ebda433c926b4e052",
     "semantic_hash": ""
   },
   "crm-new/src/deploy-auto-update.spec.ts": {
@@ -6350,8 +6350,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/printer-task/printer-task.service.ts": {
-    "mtime": 1798142264.5598805,
-    "ast_hash": "ddbb3e7606b9d7c5e0dbc31d1c3232a8",
+    "mtime": 1798239151.0705607,
+    "ast_hash": "de67889a64c58631bd41b2984ef11b55",
     "semantic_hash": ""
   },
   "frontend/src/api/printerTask.ts": {
@@ -7190,8 +7190,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditorNote.test.tsx": {
-    "mtime": 1798203921.2243826,
-    "ast_hash": "ba72a261d2880420bb68fe5d2c4cd185",
+    "mtime": 1798239148.812843,
+    "ast_hash": "cb2107a442f0a14773f169b14745b6c1",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/BulkShipmentBar.test.tsx": {
@@ -7217,6 +7217,26 @@
   "frontend/src/utils/bulk-shipment.ts": {
     "mtime": 1798218258.6419513,
     "ast_hash": "216d60c78a8e84a8182c3210738b9c64",
+    "semantic_hash": ""
+  },
+  "crm-new/src/approval/print-backdrop.spec.ts": {
+    "mtime": 1798239148.8457785,
+    "ast_hash": "86cbec404fc1e669a4ac1550dfe263a7",
+    "semantic_hash": ""
+  },
+  "crm-new/src/approval/print-backdrop.ts": {
+    "mtime": 1798239034.5299091,
+    "ast_hash": "017c0d82578e77f55837e71dbaf2fa90",
+    "semantic_hash": ""
+  },
+  "crm-new/src/utils/original-name.spec.ts": {
+    "mtime": 1798239151.0185626,
+    "ast_hash": "5fa9ec8d7c0b3d72494e3926cffd97e4",
+    "semantic_hash": ""
+  },
+  "crm-new/src/utils/original-name.ts": {
+    "mtime": 1798239034.4759088,
+    "ast_hash": "655e02cbf6cc6c3c8f7c261448ae035a",
     "semantic_hash": ""
   }
 }

@@ -243,11 +243,13 @@ describe('отрисовка согласования', () => {
     expect(center.r).toBeGreaterThan(180);
     expect(center.g).toBeLessThan(120);
 
-    // Поле вокруг принта серое: белый принт на белой бумаге был бы не виден.
-    const backdrop = await pixelAt(sheet, 120, 1654 + 380);
-    expect(backdrop.r).toBeGreaterThan(220);
-    expect(backdrop.r).toBeLessThan(250);
-    expect(Math.abs(backdrop.r - backdrop.b)).toBeLessThan(20);
+    // Вокруг принта — подложка, подобранная под него: красный на обычном
+    // серо-синем рябит, ему достаётся светлая.
+    expect(await pixelAt(sheet, 150, 1654 + 800)).toEqual({
+      r: 0xf8,
+      g: 0xfa,
+      b: 0xfc,
+    });
   });
 
   it('без принта второй страницы нет: печатать нечего', async () => {
@@ -313,6 +315,27 @@ describe('отрисовка согласования', () => {
     expect(await pixelAt(front, ...mark)).toEqual({ r: 255, g: 255, b: 255 });
   });
 
+  it('страница принта: спина красной плашкой в самом поле, у груди красного нет', async () => {
+    const base = {
+      numberOrder: '20261226-1',
+      version: 1,
+      shirtColor: 'Чёрный',
+      shirtSizeLabel: 'XL',
+      date: new Date('2026-12-26T10:00:00Z'),
+    };
+    const grey = side({ printFile: greyFile });
+    const back = await render.renderSheet({
+      ...base,
+      sides: [{ ...grey, side: 'BACK' }],
+    });
+    const front = await render.renderSheet({ ...base, sides: [grey] });
+    // Верхняя рамка плашки: поле начинается на 256, плашка — на 28 ниже.
+    const edge = [1169, 1654 + 287] as const;
+    expect(await pixelAt(back, ...edge)).toEqual({ r: 220, g: 38, b: 38 });
+    expect((await pixelAt(front, ...edge)).r).toBeGreaterThan(200);
+    expect((await pixelAt(front, ...edge)).g).toBeGreaterThan(200);
+  });
+
   it('примечание — красным над принтом у исполнителя, у клиента его нет', async () => {
     const base = {
       numberOrder: '20261225-2',
@@ -344,12 +367,15 @@ describe('отрисовка согласования', () => {
     };
 
     expect(await redRows(client, 0, 1654 * 2)).toHaveLength(0);
-    // Первая страница у обоих одна и та же — футболка и данные заказа.
-    expect(await redRows(partner, 0, 1654)).toHaveLength(0);
-    const rows = await redRows(partner, 1654, 1654);
+    // Лист исполнителя подписан на каждой странице, чтобы его не переслали
+    // клиенту; ниже шапки первая страница у обоих одна и та же.
+    expect((await redRows(partner, 0, 228)).length).toBeGreaterThan(50);
+    expect(await redRows(partner, 228, 1654 - 228)).toHaveLength(0);
+    expect((await redRows(partner, 1654, 228)).length).toBeGreaterThan(50);
+    const rows = await redRows(partner, 1654 + 228, 1654 - 228);
     expect(rows.length).toBeGreaterThan(80);
-    // Всё красное — выше поля принта: на сам принт примечание не ложится.
-    expect(Math.max(...rows)).toBeLessThan(600);
+    // Всё красное — выше подложки: на сам принт примечание не ложится.
+    expect(Math.max(...rows)).toBeLessThan(500);
   });
 
   it('длинное примечание помещается целиком: принт уступает место, но не пропадает', async () => {
@@ -369,12 +395,10 @@ describe('отрисовка согласования', () => {
     const center = await pixelAt(sheet, 1169, 1654 + 1200);
     expect(center.r).toBeGreaterThan(240);
     expect(center.g).toBeLessThan(20);
-    // Рамка кончилась раньше, чем началось поле принта.
-    expect(await pixelAt(sheet, 1169, 1654 + 890)).toEqual({
-      r: 255,
-      g: 255,
-      b: 255,
-    });
+    // Между рамкой примечания и плашкой размера — чистое поле.
+    expect(
+      await pixelAt(sheet, 1169, 1654 + 256 + 108 + 28 + 422 + 14),
+    ).toEqual({ r: 0xe2, g: 0xe8, b: 0xf0 });
   });
 
   it('стикер попадает на лист: заказ с площадки печатник находит по хвосту номера', async () => {

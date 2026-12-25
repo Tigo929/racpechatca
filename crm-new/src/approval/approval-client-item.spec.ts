@@ -1,4 +1,4 @@
-import { ApprovalRenderService } from './approval-render.service';
+import { ApprovalRenderService, printsLayout } from './approval-render.service';
 
 /**
  * Печать на изделии клиента — предупреждение на листе согласования.
@@ -29,7 +29,7 @@ type Layers = {
   buildPrintsPageLayer: (
     input: unknown,
     sides: unknown[],
-    boxes: unknown[],
+    layout: unknown,
     pages: number,
   ) => string;
 };
@@ -70,10 +70,38 @@ describe('лист согласования: изделие клиента', () 
     const svg = service.buildPrintsPageLayer(
       sheet(true),
       [side],
-      [{ left: 90, top: 428, width: 2159, height: 922 }],
+      printsLayout(1, 108, 0),
       2,
     );
     expect(svg).toContain(WARNING);
+    // Своей футболки у заказа нет — её цвет и размер только запутали бы.
+    expect(svg).toContain('>Клиента</text>');
+    expect(svg).not.toContain('Чёрная');
+  });
+
+  it('всё для печати стоит внутри поля принта: смотрят именно туда', () => {
+    const layout = printsLayout(1, 0, 0);
+    const svg = service.buildPrintsPageLayer(
+      { ...sheet(false), article: 'eyes-black-L', print: 'Папа' },
+      [{ ...side, side: 'BACK' }],
+      layout,
+      2,
+    );
+    const { top, height } = layout.field;
+    for (const value of [
+      'ПРИНТ НА СПИНЕ',
+      'Размер 20 × 25 см',
+      '20261102-017',
+      '…0040',
+      'Чёрная · L',
+      'eyes-black-L',
+      'Папа',
+    ]) {
+      const y = svg.match(new RegExp(`y="([\\d.]+)"[^>]*>${value}</text>`));
+      expect([value, Number(y?.[1])]).toEqual([value, expect.any(Number)]);
+      expect(Number(y![1])).toBeGreaterThan(top);
+      expect(Number(y![1])).toBeLessThan(top + height);
+    }
   });
 
   it('у обычного заказа его нет', () => {
@@ -109,7 +137,10 @@ describe('лист согласования: изделие клиента', () 
     const svg = service.buildSidePageLayer(sheet(true), side, 0, 2);
     expect(svg).toContain('fill="#fde68a"');
     expect(svg).toContain('stroke="#b45309"');
-    const warningText = svg.slice(svg.indexOf(WARNING) - 200, svg.indexOf(WARNING));
+    const warningText = svg.slice(
+      svg.indexOf(WARNING) - 200,
+      svg.indexOf(WARNING),
+    );
     expect(warningText).not.toContain('fill="#ffffff"');
   });
 });

@@ -13,6 +13,8 @@ import {
 } from './approval-geometry';
 import type { ApprovalSideState } from './approval-state';
 import { ApprovalStorageService } from './approval-storage.service';
+import { pickBackdrop } from './print-backdrop';
+import { decodeOriginalName } from '../utils/original-name';
 
 /**
  * Отрисовка листа согласования.
@@ -98,27 +100,32 @@ const BACK_MARK_H = 320;
 /*
   Примечание для исполнителя (25.12.2026, просьба владельца).
 
-  Красная рамка над принтом, на странице, по которой и печатают. Клиенту
-  уходит такой же лист без неё: «отступ 7 см» и «размер 7 × 3» — разговор
-  с производством, а не с покупателем.
+  Красная рамка над принтом, в том же поле. Клиенту уходит такой же лист
+  без неё: «отступ 7 см» и «размер 7 × 3» — разговор с производством,
+  а не с покупателем.
 
   Кегль подбирается под длину: короткое «принт под сердцем» читается через
   стол, длинное мельчает, но на лист попадает целиком.
 */
-const NOTE_TITLE = 'ПРИМЕЧАНИЕ К ЗАКАЗУ';
-const NOTE_TOP = 250;
-const NOTE_PAD = 36;
+const NOTE_TITLE = 'ПРИМЕЧАНИЕ ДЛЯ ИСПОЛНИТЕЛЯ';
+const NOTE_PAD = 32;
 const NOTE_TITLE_H = 58;
-const NOTE_TEXT_MAX_H = 380;
+const NOTE_TEXT_MAX_H = 300;
 const NOTE_SIZES = [64, 54, 46, 38, 32, 27];
-/** Просвет между рамкой примечания и полем принта — сверх обычного отступа. */
-const NOTE_GAP = 24;
+
+/*
+  Пометка на листе исполнителя. Два листа из одного макета отличаются только
+  примечанием, и переслать клиенту не тот проще простого — поэтому лист
+  сам говорит, чей он.
+*/
+const PARTNER_MARK = 'ДЛЯ ИСПОЛНИТЕЛЯ';
+const PARTNER_MARK_HINT = 'клиенту не отправлять';
+const PARTNER_MARK_W = 620;
+const PARTNER_MARK_H = 124;
 
 const STICKER_BG = '#bfdbfe';
 const STICKER_BOX_W = 260;
 const STICKER_BOX_H = 56;
-/** На странице принта в плашке ещё и слово «Стикер» — ей нужно больше места. */
-const STICKER_WIDE_W = 370;
 const STICKER_LABEL = 'Стикер';
 const LINE = '#d1d5db';
 
@@ -188,21 +195,36 @@ export interface RenderSheetInput {
  * складках и под цветом ткани; мелкие надписи и тонкие линии на нём не
  * разобрать, а ошибиться в принте дороже, чем в цвете футболки.
  *
- * Поэтому принт повторяется отдельной страницей — один, крупно, на сером
- * поле (белый принт на белой бумаге иначе не виден) и с подписанным
- * реальным размером печати. Первая страница при этом не меняется.
+ * Поэтому принт повторяется отдельной страницей — один, крупно, на фоне,
+ * который подобран под него (см. pickBackdrop), и с подписанным реальным
+ * размером печати. Первая страница при этом не меняется.
  *
  * Страниц столько, сколько сторон с принтом: у заказа с печатью на спине
  * будет три страницы — согласование, перед, спина.
  */
-// Поля принтов начинаются ниже линии заголовка: над каждым стоит подпись
-// стороны, и ей нужно место, иначе она ложится прямо на линию.
-const PRINTS_TOP = 320;
-const PRINTS_BOX_H = 1030;
-/** Серое поле под принтом: без него белый принт на листе не разглядеть. */
-const PRINT_BACKDROP = '#eef1f5';
-/** Отступ принта от края своего поля — чтобы он не упирался в рамку. */
-const PRINT_INSET = 40;
+/*
+  Поле страницы принта (26.12.2026, просьба владельца).
+
+  Смотрят на листе именно сюда, поэтому всё, что нужно для печати, стоит
+  внутри поля: сторона, размер, примечание, сам принт, номер и футболка.
+  Раньше подписи жили вокруг, и на снимке одного поля их не было.
+*/
+const FIELD_TOP = 256;
+const FIELD_BOTTOM = SHEET_H - 56;
+const FIELD_BG = '#e2e8f0';
+const FIELD_PAD = 28;
+/** Плашка над принтом: сторона и размер. */
+const CAPTION_H = 132;
+/** Строка под принтом: заказ, стикер, футболка, артикул. */
+const FACTS_H = 150;
+/** Отступ принта от края своей подложки — чтобы он не упирался в рамку. */
+const PRINT_INSET = 36;
+
+/** Подпись над принтом. Сторону пишем словами, а не «лицевая/спина» мелко. */
+const PRINT_CAPTIONS: Record<EnumApprovalSide, string> = {
+  FRONT: 'ПРИНТ СПЕРЕДИ',
+  BACK: 'ПРИНТ НА СПИНЕ',
+};
 
 const SIDE_LABELS: Record<EnumApprovalSide, string> = {
   FRONT: 'Лицевая сторона',
@@ -370,35 +392,23 @@ export class ApprovalRenderService {
       });
     }
 
-    // Последняя страница — принты. Порядок слоёв важен: сначала серое поле,
-    // на него принт, и только потом подписи, иначе поле закрыло бы оба.
+    // Последняя страница — принты. Порядок слоёв важен: сначала поле
+    // с подложками, на них принты, и только потом подписи.
     if (printSides.length > 0) {
       const pageTop = SHEET_H * sides.length;
-      const bannerShift = input.clientItem ? CLIENT_ITEM_SHIFT : 0;
-      const note = await noteBlock(input.note, NOTE_TOP + bannerShift);
-      const boxes = printBoxes(
+      const note = await noteBlock(input.note, CONTENT_W - FIELD_PAD * 2);
+      const layout = printsLayout(
         printSides.length,
-        bannerShift + (note ? note.height + NOTE_GAP : 0),
+        input.clientItem ? CLIENT_ITEM_SHIFT : 0,
+        note?.height ?? 0,
       );
-      if (note) {
-        composites.push(
-          { input: Buffer.from(note.frame), left: 0, top: pageTop },
-          {
-            input: note.text,
-            left: note.textLeft,
-            top: pageTop + note.textTop,
-          },
-        );
-      }
+      const prints: sharp.OverlayOptions[] = [];
+      const backdrops: string[] = [];
       for (const [index, side] of printSides.entries()) {
-        const box = boxes[index];
+        const box = layout.columns[index]?.print;
         if (!box) break;
-        composites.push({
-          input: Buffer.from(backdropLayer(box)),
-          left: 0,
-          top: pageTop,
-        });
         const printBuf = await this.storage.readPrint(side.state.printFile!);
+        backdrops.push(await pickBackdrop(printBuf));
         const fitted = await sharp(printBuf)
           .resize(box.width - PRINT_INSET * 2, box.height - PRINT_INSET * 2, {
             fit: 'inside',
@@ -406,7 +416,7 @@ export class ApprovalRenderService {
           })
           .png()
           .toBuffer({ resolveWithObject: true });
-        composites.push({
+        prints.push({
           input: fitted.data,
           left: Math.round(box.left + (box.width - fitted.info.width) / 2),
           top:
@@ -414,9 +424,31 @@ export class ApprovalRenderService {
             pageTop,
         });
       }
+      composites.push(
+        {
+          input: Buffer.from(fieldLayer(layout, backdrops)),
+          left: 0,
+          top: pageTop,
+        },
+        ...prints,
+      );
+      if (note) {
+        composites.push(
+          {
+            input: Buffer.from(note.frame),
+            left: layout.field.left + FIELD_PAD,
+            top: pageTop + layout.noteTop,
+          },
+          {
+            input: note.text,
+            left: layout.field.left + FIELD_PAD + NOTE_PAD,
+            top: pageTop + layout.noteTop + NOTE_PAD + NOTE_TITLE_H,
+          },
+        );
+      }
       layers.push({
         input: Buffer.from(
-          this.buildPrintsPageLayer(input, printSides, boxes, pages),
+          this.buildPrintsPageLayer(input, printSides, layout, pages),
         ),
         left: 0,
         top: pageTop,
@@ -474,6 +506,7 @@ export class ApprovalRenderService {
         { size: 30, fill: MUTED },
       ),
       line(PADDING, 228, SHEET_W - PADDING, 228),
+      input.note?.trim() ? partnerMark() : '',
       text(
         SIDE_LABELS[side.side],
         SIDE_MOCKUP_LEFT + SIDE_MOCKUP_W / 2,
@@ -571,7 +604,7 @@ export class ApprovalRenderService {
   private buildPrintsPageLayer(
     input: RenderSheetInput,
     sides: RenderSideInput[],
-    boxes: Box[],
+    layout: PrintsLayout,
     pages: number,
   ): string {
     const parts: string[] = [];
@@ -586,90 +619,53 @@ export class ApprovalRenderService {
         { size: 30, fill: MUTED },
       ),
       line(PADDING, 228, SHEET_W - PADDING, 228),
+      input.note?.trim() ? partnerMark() : '',
     );
 
     // На этой странице печатник и работает — значит предупреждение нужно
     // здесь в первую очередь, а не только на страницах сторон.
     if (input.clientItem) {
-      parts.push(clientItemBanner(PADDING, 238, CONTENT_W));
+      parts.push(clientItemBanner(PADDING, 246, CONTENT_W));
     }
 
     for (const [index, side] of sides.entries()) {
-      const box = boxes[index];
-      if (!box) break;
-      const centerX = box.left + box.width / 2;
-      const sizeLabel = formatSizeCm(side.state.widthMm, side.state.heightMm);
+      const column = layout.columns[index];
+      if (!column) break;
       const dpi = printDpi(side.state.printWidthPx, side.state.widthMm);
-      const notes = [
-        dpi ? `${dpi} dpi` : null,
-        side.state.printOriginalName,
-      ].filter((v): v is string => Boolean(v));
-
       parts.push(
-        `<rect x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}" rx="12" fill="none" stroke="${LINE}" stroke-width="2"/>`,
-        side.side === 'BACK'
-          ? text('ПРИНТ НА СПИНЕ', centerX, box.top - 24, {
-              size: 46,
-              weight: 700,
-              anchor: 'middle',
-              fill: BACK_INK,
-              spacing: 2,
-            })
-          : text(SIDE_LABELS[side.side], centerX, box.top - 26, {
-              size: 34,
-              weight: 600,
-              anchor: 'middle',
-              fill: MUTED,
-            }),
-        text(
-          `Размер печати: ${sizeLabel}`,
-          centerX,
-          box.top + box.height + 80,
-          {
-            size: 50,
-            weight: 700,
-            anchor: 'middle',
-          },
+        printCaption(
+          column.caption,
+          side.side,
+          formatSizeCm(side.state.widthMm, side.state.heightMm),
+          [
+            dpi ? `${dpi} dpi` : null,
+            side.state.printOriginalName
+              ? shorten(decodeOriginalName(side.state.printOriginalName), 30)
+              : null,
+          ]
+            .filter((v): v is string => Boolean(v))
+            .join('  ·  '),
         ),
       );
-      if (notes.length) {
-        parts.push(
-          text(notes.join('  ·  '), centerX, box.top + box.height + 134, {
-            size: 28,
-            fill: MUTED,
-            anchor: 'middle',
-          }),
-        );
-      }
     }
 
-    const footer = [
-      input.article ? `Артикул: ${input.article}` : null,
-      input.print ? `Принт: ${input.print}` : null,
-      `Заказ № ${input.numberOrder}`,
-    ].filter((v): v is string => Boolean(v));
     parts.push(
-      text(footer.join('  ·  '), PADDING, SHEET_H - 72, {
-        size: 30,
-        fill: MUTED,
-      }),
+      factsRow(layout.facts, [
+        { label: 'Заказ №', value: input.numberOrder },
+        ...(input.sticker
+          ? [{ label: STICKER_LABEL, value: `…${input.sticker}`, mark: true }]
+          : []),
+        // Своей футболки у такого заказа нет, и её цвет только запутал бы.
+        input.clientItem
+          ? { label: 'Изделие', value: 'Клиента' }
+          : {
+              label: 'Футболка',
+              value: `${input.shirtColor} · ${input.shirtSizeLabel}`,
+            },
+        ...(input.article ? [{ label: 'Артикул', value: input.article }] : []),
+        ...(input.print ? [{ label: 'Принт', value: input.print }] : []),
+      ]),
     );
-
-    if (input.sticker) {
-      // Та же плашка, что на страницах сторон: по ней готовую вещь кладут
-      // к нужной посылке, и искать её глазами должно быть одинаково легко.
-      const boxLeft = SHEET_W - PADDING - STICKER_WIDE_W;
-      const boxTop = SHEET_H - 112;
-      parts.push(
-        rect(boxLeft, boxTop, STICKER_WIDE_W, STICKER_BOX_H, STICKER_BG),
-        text(
-          `${STICKER_LABEL} …${input.sticker}`,
-          boxLeft + STICKER_WIDE_W / 2,
-          boxTop + 40,
-          { size: 36, weight: 700, anchor: 'middle' },
-        ),
-      );
-    }
 
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${SHEET_H}">${parts.join('')}</svg>`;
   }
@@ -683,33 +679,65 @@ export interface Box {
   height: number;
 }
 
+/** Где что стоит на странице принта. */
+export interface PrintsLayout {
+  field: Box;
+  noteTop: number;
+  columns: { caption: Box; print: Box }[];
+  facts: Box;
+}
+
 /**
- * Куда встают принты на последней странице.
+ * Раскладка поля: примечание, под ним колонки принтов, внизу строка данных.
  *
- * Один занимает всю ширину листа — именно ради этого лист и стал альбомным.
- * Два делят её пополам: слева перед, справа спина, в том же порядке, что и
- * страницы сторон. Порядок важнее симметрии: перепутанные местами принты
- * означают футболку с чужим рисунком на спине.
+ * Один принт занимает всю ширину листа — именно ради этого лист и стал
+ * альбомным. Два делят её пополам: слева перед, справа спина, в том же
+ * порядке, что и страницы сторон. Порядок важнее симметрии: перепутанные
+ * местами принты означают футболку с чужим рисунком на спине.
+ *
+ * Полоса «изделие клиента» и примечание забирают высоту у принта: низ поля
+ * с номером заказа и футболкой остаётся на месте.
  */
-function printBoxes(count: number, shift = 0): Box[] {
-  if (count <= 0) return [];
-  /*
-    Полоса «изделие клиента» и примечание занимают место над полем принта,
-    и поле уезжает вниз ровно на их высоту. Нижний край при этом остаётся
-    на месте — высота уменьшается на столько же: под полем подписаны
-    размер печати и dpi, и сдвинуть их значило бы увести за край листа.
-  */
-  const top = PRINTS_TOP + shift;
-  const height = PRINTS_BOX_H - shift;
-  if (count === 1) {
-    return [{ left: PADDING, top, width: CONTENT_W, height }];
-  }
-  const gap = 60;
-  const width = Math.round((CONTENT_W - gap) / 2);
-  return [
-    { left: PADDING, top, width, height },
-    { left: PADDING + width + gap, top, width, height },
-  ];
+export function printsLayout(
+  count: number,
+  shift: number,
+  noteHeight: number,
+): PrintsLayout {
+  const field: Box = {
+    left: PADDING,
+    top: FIELD_TOP + shift,
+    width: CONTENT_W,
+    height: FIELD_BOTTOM - FIELD_TOP - shift,
+  };
+  const left = field.left + FIELD_PAD;
+  const inner = field.width - FIELD_PAD * 2;
+  const noteTop = field.top + FIELD_PAD;
+  const captionTop = noteTop + (noteHeight ? noteHeight + FIELD_PAD : 0);
+  const facts: Box = {
+    left,
+    top: field.top + field.height - FIELD_PAD - FACTS_H,
+    width: inner,
+    height: FACTS_H,
+  };
+  const printTop = captionTop + CAPTION_H + 16;
+  const width = Math.floor((inner - FIELD_PAD * (count - 1)) / count);
+  return {
+    field,
+    noteTop,
+    facts,
+    columns: Array.from({ length: count }, (_, index) => {
+      const x = left + index * (width + FIELD_PAD);
+      return {
+        caption: { left: x, top: captionTop, width, height: CAPTION_H },
+        print: {
+          left: x,
+          top: printTop,
+          width,
+          height: facts.top - FIELD_PAD - printTop,
+        },
+      };
+    }),
+  };
 }
 
 /**
@@ -737,13 +765,137 @@ function scaleCalibration(
   };
 }
 
-/** Серое поле под принт: отдельным слоем, потому что ложится ПОД изображение. */
-function backdropLayer(box: Box): string {
+/** Поле и подложки под принты: отдельным слоем, он ложится ПОД изображения. */
+function fieldLayer(layout: PrintsLayout, backdrops: string[]): string {
+  const { field } = layout;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${SHEET_H}">` +
-    `<rect x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}" rx="12" fill="${PRINT_BACKDROP}"/>` +
+    `<rect x="${field.left}" y="${field.top}" width="${field.width}" height="${field.height}" rx="20" fill="${FIELD_BG}"/>` +
+    layout.columns
+      .map(({ print }, index) =>
+        rect(
+          print.left,
+          print.top,
+          print.width,
+          print.height,
+          backdrops[index] ?? FIELD_BG,
+        ),
+      )
+      .join('') +
     `</svg>`
   );
+}
+
+/**
+ * Плашка над принтом: слева сторона, справа размер печати.
+ *
+ * Спина — красная, как и метка на странице изделия: обычно печатают спереди,
+ * и сторону пропускают.
+ */
+function printCaption(
+  box: Box,
+  side: EnumApprovalSide,
+  size: string,
+  details: string,
+): string {
+  const back = side === 'BACK';
+  // У двусторонней печати плашка вдвое уже — и буквы мельче.
+  const wide = box.width > 1500;
+  const right = box.left + box.width - 32;
+  return [
+    `<rect x="${box.left + 3}" y="${box.top + 3}" width="${box.width - 6}" height="${box.height - 6}" rx="14"` +
+      ` fill="${back ? BACK_BG : '#ffffff'}" stroke="${back ? BACK_INK : LINE}" stroke-width="${back ? 6 : 2}"/>`,
+    text(
+      PRINT_CAPTIONS[side],
+      box.left + 32,
+      box.top + box.height / 2 + (wide ? 24 : 15),
+      {
+        size: wide ? 66 : 42,
+        weight: 700,
+        fill: back ? BACK_INK : INK,
+        spacing: wide ? 2 : 0,
+      },
+    ),
+    text(wide ? `Размер ${size}` : size, right, box.top + 70, {
+      size: wide ? 58 : 42,
+      weight: 700,
+      anchor: 'end',
+    }),
+    text(details, right, box.top + 110, {
+      size: wide ? 28 : 22,
+      fill: MUTED,
+      anchor: 'end',
+    }),
+  ].join('');
+}
+
+/**
+ * Строка данных под принтом: подпись мелко, значение крупно.
+ *
+ * Ширину букв SVG не считает, поэтому место делим по числу знаков с запасом
+ * на широкую кириллицу, а кегль уменьшаем, пока всё не встанет в строку.
+ */
+function factsRow(
+  box: Box,
+  facts: { label: string; value: string; mark?: boolean }[],
+): string {
+  const GAP = 56;
+  const LABEL = 26;
+  const free = box.width - 64 - GAP * (facts.length - 1);
+  const widths = (size: number) =>
+    facts.map(({ label, value }) =>
+      Math.max(value.length * size * 0.74, label.length * LABEL * 0.66),
+    );
+  const total = (size: number) => widths(size).reduce((sum, w) => sum + w, 0);
+  let size = 54;
+  while (size > 22 && total(size) > free) size -= 1;
+
+  const parts = [rect(box.left, box.top, box.width, box.height, '#ffffff')];
+  let x = box.left + 32;
+  widths(size).forEach((width, index) => {
+    const { label, value, mark } = facts[index];
+    // Стикер — единственное, что ищут глазами, не читая: по нему готовую
+    // вещь кладут к нужной посылке.
+    if (mark) {
+      parts.push(rect(x - 14, box.top + 62, width + 28, size + 24, STICKER_BG));
+    }
+    parts.push(
+      text(label, x, box.top + 44, { size: LABEL, fill: MUTED }),
+      text(value, x, box.top + 68 + size, { size, weight: 700 }),
+    );
+    x += width + GAP;
+  });
+  return parts.join('');
+}
+
+/** Красная пометка в шапке листа исполнителя. */
+function partnerMark(): string {
+  const x = SHEET_W - PADDING - PARTNER_MARK_W;
+  const middle = x + PARTNER_MARK_W / 2;
+  return [
+    `<rect x="${x}" y="78" width="${PARTNER_MARK_W}" height="${PARTNER_MARK_H}" rx="16"` +
+      ` fill="${BACK_BG}" stroke="${BACK_INK}" stroke-width="5"/>`,
+    text(PARTNER_MARK, middle, 138, {
+      size: 48,
+      weight: 700,
+      anchor: 'middle',
+      fill: BACK_INK,
+      spacing: 1,
+    }),
+    text(PARTNER_MARK_HINT, middle, 180, {
+      size: 30,
+      weight: 700,
+      anchor: 'middle',
+      fill: BACK_INK,
+    }),
+  ].join('');
+}
+
+/** Длинное имя файла укорачиваем в середине: расширение важнее. */
+function shorten(value: string, max: number): string {
+  if (value.length <= max) return value;
+  const tail = 9;
+  return `${value.slice(0, max - tail - 1)}…${value.slice(-tail)}`;
 }
 
 /**
@@ -864,11 +1016,11 @@ function escapeXml(value: string): string {
  * нет, а считать его по числу знаков нельзя: «ШИРИНА ЩИТА» вдвое шире, чем
  * «лист для них», и строка уходила бы за край рамки.
  */
-async function noteBlock(value: string | null | undefined, top: number) {
+async function noteBlock(value: string | null | undefined, boxWidth: number) {
   const note = value?.trim().replace(/\n{3,}/g, '\n\n');
   if (!note) return null;
 
-  const width = CONTENT_W - NOTE_PAD * 2;
+  const width = boxWidth - NOTE_PAD * 2;
   let fitted: Awaited<ReturnType<typeof noteText>> | null = null;
   for (const size of NOTE_SIZES) {
     fitted = await noteText(note, size, width);
@@ -887,13 +1039,11 @@ async function noteBlock(value: string | null | undefined, top: number) {
   return {
     height,
     text: fitted!.data,
-    textLeft: PADDING + NOTE_PAD,
-    textTop: top + NOTE_PAD + NOTE_TITLE_H,
     frame:
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${SHEET_W}" height="${SHEET_H}">` +
-      `<rect x="${PADDING}" y="${top}" width="${CONTENT_W}" height="${height}" rx="16"` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${boxWidth}" height="${height}">` +
+      `<rect x="3" y="3" width="${boxWidth - 6}" height="${height - 6}" rx="14"` +
       ` fill="${BACK_BG}" stroke="${BACK_INK}" stroke-width="6"/>` +
-      text(NOTE_TITLE, PADDING + NOTE_PAD, top + NOTE_PAD + 30, {
+      text(NOTE_TITLE, NOTE_PAD, NOTE_PAD + 30, {
         size: 34,
         weight: 700,
         fill: BACK_INK,

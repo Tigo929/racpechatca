@@ -61,6 +61,7 @@ const approvalInclude = {
 
 import { displayOrderNumber } from '../order-photo/order-number';
 import { stickerCode } from '../marketplace/ozon/ozon-article';
+import { decodeOriginalName } from '../utils/original-name';
 import { printInsteadOfArticle } from '../order-photo/tshirt-template';
 
 /**
@@ -322,7 +323,9 @@ export class ApprovalService {
     const next: ApprovalSideState = {
       templateKey: template.key,
       printFile: saved.filename,
-      printOriginalName: file.originalname ?? null,
+      printOriginalName: file.originalname
+        ? decodeOriginalName(file.originalname)
+        : null,
       printWidthPx: saved.sourceWidth,
       printHeightPx: saved.sourceHeight,
       widthMm: real.widthMm,
