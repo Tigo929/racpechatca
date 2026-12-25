@@ -28,8 +28,11 @@ import { nextSort, type OrdersSortField } from '../utils/orders-sort';
 import { DeliveryBadge } from '../components/ui/DeliveryBadge';
 import { BulkAssignBar } from '../components/orders/BulkAssignBar';
 import { BulkShipBar } from '../components/orders/BulkShipBar';
+import { BulkShipmentBar } from '../components/orders/BulkShipmentBar';
+import { PaymentBadge } from '../components/orders/PaymentBadge';
 import { BULK_SHIP_LIMIT, bulkShipBlocker } from '../utils/bulk-ship';
 import { bulkAssignBlocker } from '../utils/bulk-assign';
+import { bulkShipmentBlocker } from '../utils/bulk-shipment';
 import {
   CANVAS_STATUS_FLOW,
   CANVAS_STATUS_LABELS,
@@ -89,6 +92,18 @@ function ProductBadge({ productCategory }: { productCategory: EnumProductCategor
     </span>
   );
 }
+
+/**
+ * Действия пачкой. У каждого свой набор заказов, поэтому один заказ
+ * подходит только под одно: назначить, создать отгрузку, отметить отправленным.
+ */
+type PickKind = 'assign' | 'shipment' | 'ship';
+
+const PICK_TEXT: Record<PickKind, { one: string; all: string }> = {
+  assign: { one: 'Выбрать, чтобы назначить исполнителя', all: 'Выбрать все заказы без исполнителя' },
+  shipment: { one: 'Выбрать, чтобы создать отгрузку', all: 'Выбрать все заказы, готовые к отгрузке' },
+  ship: { one: 'Выбрать для отметки «Отправлен»', all: 'Выбрать все заказы, готовые к отметке «Отправлен»' },
+};
 
 interface Props {
   section: OrdersSection;
@@ -201,6 +216,7 @@ export function OrdersPage({ section }: Props) {
 
   /*
    * Пачка «Отправлен» — у фотозаказов из «Отгрузка создана»,
+   * пачка «Создать отгрузки» — у готовых с доставкой Ozon,
    * пачка «Назначить исполнителя» — у фотозаказов без исполнителя.
    *
    * Посылки сдают в пункт выдачи разом, и отмечать их по одной через
@@ -222,27 +238,34 @@ export function OrdersPage({ section }: Props) {
       return { key: queryKey, ids: typeof update === 'function' ? update(base) : update };
     });
   // Заказ подходит только под одно действие: назначают тех, у кого
-  // исполнителя нет, отправляют — у кого он есть. Выбрали первый — второй
-  // вид галочек ждёт: у пачки одна кнопка, и она относится ко всем выбранным.
-  const pickKind = (o: (typeof orders)[number]): 'assign' | 'ship' | null =>
+  // исполнителя нет, отгружают и отправляют — у кого он есть. Выбрали первый —
+  // другие галочки ждут: у пачки одна кнопка, и она относится ко всем выбранным.
+  const pickKind = (o: (typeof orders)[number]): PickKind | null =>
     !bulkEnabled
       ? null
       : bulkAssignBlocker(o) === null
         ? 'assign'
-        : bulkShipBlocker(o) === null
-          ? 'ship'
-          : null;
+        : bulkShipmentBlocker(o) === null
+          ? 'shipment'
+          : bulkShipBlocker(o) === null
+            ? 'ship'
+            : null;
   const firstPicked = orders.find(o => picked.has(o.id) && pickKind(o) !== null);
   const activeKind = firstPicked ? pickKind(firstPicked) : null;
-  const pickTitle = (kind: 'assign' | 'ship') =>
+  const pickTitle = (kind: PickKind) =>
     activeKind && activeKind !== kind
       ? 'Выбраны заказы для другого действия — сначала снимите их'
-      : kind === 'assign'
-        ? 'Выбрать, чтобы назначить исполнителя'
-        : 'Выбрать для отметки «Отправлен»';
-  // «Выбрать все» — все заказы того же вида; пока не выбран ни один —
-  // сначала неназначенные.
-  const allKind = activeKind ?? (orders.some(o => pickKind(o) === 'assign') ? 'assign' : 'ship');
+      : PICK_TEXT[kind].one;
+  // «Выбрать все» — все заказы того же вида. Пока не выбран ни один: в отборе
+  // «Готов» — отгрузки, иначе сначала неназначенные.
+  const kindOrder: PickKind[] =
+    query.status === 'READY' ? ['shipment', 'assign', 'ship'] : ['assign', 'ship', 'shipment'];
+  const allKind =
+    activeKind ?? kindOrder.find(kind => orders.some(o => pickKind(o) === kind)) ?? 'assign';
+  // Кому ещё платить, важно знать до отправки: в «Готов» показываем оплату
+  // у всего, что поедет к клиенту. На самовывозе остаток берут при выдаче.
+  const showsPayment = (o: (typeof orders)[number]) =>
+    bulkEnabled && o.status === 'READY' && o.deliveryMethod !== 'PICKUP';
   const pickableOrders = orders.filter(o => pickKind(o) === allKind);
   const pickedOrders = pickableOrders.filter(o => picked.has(o.id));
   const allPicked = pickableOrders.length > 0 && pickedOrders.length === pickableOrders.length;
@@ -258,7 +281,7 @@ export function OrdersPage({ section }: Props) {
   const pageSize = query.limit ?? PAGE_SIZE;
 
   const bulkLimit = (status?: EnumStatus, executorId?: string) =>
-    bulkEnabled && (status === 'SHIPMENT_CREATED' || executorId === 'none')
+    bulkEnabled && (status === 'READY' || status === 'SHIPMENT_CREATED' || executorId === 'none')
       ? BULK_SHIP_LIMIT
       : PAGE_SIZE;
   const setStatus = (status: EnumStatus | undefined) =>
@@ -266,7 +289,7 @@ export function OrdersPage({ section }: Props) {
       ...q,
       status,
       page: 1,
-      // Все ждущие отправки — на одной странице: их отмечают пачкой,
+      // Все ждущие отгрузки и отправки — на одной странице: их отмечают пачкой,
       // и листать ради этого по десять было бы тем же хождением по одному.
       limit: bulkLimit(status, q.executorId),
     }));
@@ -657,7 +680,8 @@ export function OrdersPage({ section }: Props) {
                         )}
                       </div>
                       {isAdmin && (
-                        <span className="text-sm font-bold text-gray-900 tabular-nums">
+                        <span className="flex items-center gap-2 text-sm font-bold text-gray-900 tabular-nums">
+                          {showsPayment(order) && <PaymentBadge order={order} />}
                           {(order.totalOrder ?? 0).toLocaleString()} ₽
                         </span>
                       )}
@@ -682,8 +706,8 @@ export function OrdersPage({ section }: Props) {
                             className="h-4 w-4 accent-emerald-600 cursor-pointer"
                             checked={allPicked}
                             onChange={toggleAll}
-                            aria-label={allKind === 'assign' ? 'Выбрать все заказы без исполнителя' : 'Выбрать все заказы, готовые к отметке «Отправлен»'}
-                            title={allKind === 'assign' ? 'Выбрать все без исполнителя на этой странице' : 'Выбрать все готовые к отправке на этой странице'}
+                            aria-label={PICK_TEXT[allKind].all}
+                            title={`${PICK_TEXT[allKind].all} на этой странице`}
                           />
                         )}
                       </th>
@@ -862,6 +886,11 @@ export function OrdersPage({ section }: Props) {
                           <span className="text-sm font-bold text-gray-900 tabular-nums">
                             {(order.totalOrder ?? 0).toLocaleString()} ₽
                           </span>
+                          {showsPayment(order) && (
+                            <div className="mt-1">
+                              <PaymentBadge order={order} />
+                            </div>
+                          )}
                         </td>
                       )}
                     </tr>
@@ -874,12 +903,17 @@ export function OrdersPage({ section }: Props) {
           )}
         </div>
 
-        {/* Обе полосы держим в разметке всегда: в них живёт окно
-            «не прошли», и оно не должно пропасть вместе с выбором. */}
+        {/* Полосы держим в разметке всегда: в них живёт окно
+            с результатом, и оно не должно пропасть вместе с выбором. */}
         {bulkEnabled && (
           <>
             <BulkAssignBar
               selected={activeKind === 'assign' ? pickedOrders : []}
+              onClear={() => setPicked(new Set())}
+              onFinished={(failedIds) => setPicked(new Set(failedIds))}
+            />
+            <BulkShipmentBar
+              selected={activeKind === 'shipment' ? pickedOrders : []}
               onClear={() => setPicked(new Set())}
               onFinished={(failedIds) => setPicked(new Set(failedIds))}
             />

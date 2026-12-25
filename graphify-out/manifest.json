@@ -775,8 +775,8 @@
     "semantic_hash": ""
   },
   "frontend/src/pages/OrdersPage.tsx": {
-    "mtime": 1797946475.575702,
-    "ast_hash": "86652a0111551657ee4360e94be4e6b9",
+    "mtime": 1798218258.844262,
+    "ast_hash": "d93fa7493a747bc2e77662e5f73dac00",
     "semantic_hash": ""
   },
   "frontend/src/pages/ReportsPage.tsx": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1798203764.7742708,
-    "ast_hash": "132951933c036e58a0bd930f1515105f",
+    "mtime": 1798218258.841261,
+    "ast_hash": "6464c7877148f9d091c3d720269a5029",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -7192,6 +7192,31 @@
   "frontend/src/components/approval/ApprovalEditorNote.test.tsx": {
     "mtime": 1798203921.2243826,
     "ast_hash": "ba72a261d2880420bb68fe5d2c4cd185",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/BulkShipmentBar.test.tsx": {
+    "mtime": 1798218312.4758775,
+    "ast_hash": "bf561f67f02a81836328a1a8344a9a75",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/BulkShipmentBar.tsx": {
+    "mtime": 1798218396.1783848,
+    "ast_hash": "ff8a648c69b267c6b56f526eb46cc692",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/PaymentBadge.tsx": {
+    "mtime": 1798218258.6830442,
+    "ast_hash": "b97d280c11110fe8db02758d925691aa",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/bulk-shipment.test.ts": {
+    "mtime": 1798218258.6639578,
+    "ast_hash": "e2ab2d1e3b50825ba7feadfbd5e40906",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/bulk-shipment.ts": {
+    "mtime": 1798218258.6419513,
+    "ast_hash": "216d60c78a8e84a8182c3210738b9c64",
     "semantic_hash": ""
   }
 }

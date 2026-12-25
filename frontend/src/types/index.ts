@@ -124,6 +124,10 @@ export interface OrderPhoto {
   urlCommunication: string;
   deliveryMethod: EnumDeliveryMethod;
   deliveryCost: number;
+  /** Пункт Ozon и получатель: без них отправление не создать. */
+  pickupPointId?: string | null;
+  recipientName?: string | null;
+  recipientPhone?: string | null;
   /** Доставка холста до двери: адрес, точка и км за МКАД. */
   recipientAddress?: string | null;
   deliveryLat?: number | null;
