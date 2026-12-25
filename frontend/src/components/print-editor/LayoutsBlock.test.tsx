@@ -137,14 +137,15 @@ it('вернули шаблон из артикула — ручной выбо�
   );
 });
 
-it('купили «Глаза», выбрали «Папу»: собираем «Папу», прежний макет помечен', async () => {
+it('купили «Глаза», выбрали «Папу»: прежний макет с глаз убран, новый — с начала', async () => {
   show(
     [{ ...item('a', 'eyes-black-M'), template: 'papa-en' }],
     [{ id: 'l1', kind: 'eyes', itemId: 'a', photoFile: null, state: {} }],
   );
   expect(await screen.findByText('Макет «Папа»')).toBeInTheDocument();
+  expect(screen.queryByText('Макет «Глаза»')).toBeNull();
   expect(
-    screen.getByText('От прежнего шаблона, можно удалить'),
+    screen.getByRole('button', { name: 'Создать макет' }),
   ).toBeInTheDocument();
   expect(eyesLayoutsApi.askOverview).toHaveBeenCalledWith('o1', 'papa');
   expect(eyesLayoutsApi.askOverview).not.toHaveBeenCalledWith('o1', 'eyes');

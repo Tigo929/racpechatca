@@ -59,7 +59,7 @@ export function photoStrip(
   return canvas;
 }
 
-function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
+export function toBlob(canvas: HTMLCanvasElement, type: string, quality?: number) {
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) =>
@@ -95,6 +95,7 @@ const CRC = Array.from({ length: 256 }, (_, n) => {
  *
  * Браузер сохраняет картинку без него, и программа печати открыла бы макет
  * в 72 точках на дюйм — больше двух метров шириной вместо 28,8 см.
+ * Прежнюю запись убираем: файл клиента мог прийти со своей.
  */
 export function withDpi(png: Uint8Array, dpi: number): Uint8Array {
   const chunk = new Uint8Array(21);
@@ -111,10 +112,26 @@ export function withDpi(png: Uint8Array, dpi: number): Uint8Array {
   view.setUint32(17, (crc ^ 0xffffffff) >>> 0);
 
   const afterHeader = 33; // подпись 8 + блок IHDR 25
-  const out = new Uint8Array(png.length + chunk.length);
-  out.set(png.subarray(0, afterHeader));
-  out.set(chunk, afterHeader);
-  out.set(png.subarray(afterHeader), afterHeader + chunk.length);
+  const source = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  const rest: Uint8Array[] = [];
+  for (let at = afterHeader; at + 8 <= png.length; ) {
+    const end = at + 12 + source.getUint32(at);
+    const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    if (type === 'IDAT') {
+      // Запись о размере бывает только перед самой картинкой.
+      rest.push(png.subarray(at));
+      break;
+    }
+    if (type !== 'pHYs') rest.push(png.subarray(at, end));
+    at = end;
+  }
+  const parts = [png.subarray(0, afterHeader), chunk, ...rest];
+  const out = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
+  let offset = 0;
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
   return out;
 }
 

@@ -6,6 +6,7 @@ import {
   settlementPositions,
   type FreePositionSource,
 } from 'src/partner/settlement-positions';
+import { partnerPrintPlace } from './partner-print-place';
 
 export const STATUS_LABELS: Partial<Record<EnumStatus, string>> = {
   [EnumStatus.NEW]: '🆕 Новый',
@@ -46,16 +47,6 @@ export type PartnerOrderData = {
    * и превращался в пустой бланк с номером.
    */
   items?: (FreePositionSource & { formatPaper: string })[] | null;
-};
-
-const PRINT_LOCATION_LABELS: Record<string, string> = {
-  FRONT: 'Грудь',
-  BACK: 'Спина',
-  FRONT_BACK: 'Грудь + спина',
-  SLEEVE_LEFT: 'Левый рукав',
-  SLEEVE_RIGHT: 'Правый рукав',
-  FULL: 'Полная запечатка',
-  BY_TZ: 'По ТЗ',
 };
 
 const PRINT_TYPE_LABELS: Record<string, string> = {
@@ -118,7 +109,7 @@ export function buildPartnerCaption(
     const reward = Math.round((share * rateBasisPoints) / 10000);
     return [
       `${i + 1}) <b>${esc(item.color)} / ${esc(item.size)}</b> ×${item.quantity}`,
-      `   ${esc(PRINT_LOCATION_LABELS[item.printLocation] ?? item.printLocation)} · ${esc(PRINT_TYPE_LABELS[item.printType] ?? item.printType)}`,
+      `   ${partnerPrintPlace(item.printLocation)} · ${esc(PRINT_TYPE_LABELS[item.printType] ?? item.printType)}`,
       `   Без дизайна: ${rub(production)}  |  Ваша доля: <b>${rub(reward)}</b>`,
     ];
   });

@@ -139,7 +139,12 @@ export function isOutsidePrintArea(
 }
 
 /** Фактический DPI печати по худшей стороне исходника. */
-export function estimateDpi(state: ApprovalSideState): number {
+export function estimateDpi(
+  state: Pick<
+    ApprovalSideState,
+    'printWidthPx' | 'printHeightPx' | 'widthMm' | 'heightMm'
+  >,
+): number {
   if (!state.printWidthPx || !state.printHeightPx) return 0;
   if (state.widthMm <= 0 || state.heightMm <= 0) return 0;
   return Math.round(
@@ -163,6 +168,10 @@ export const QUALITY_LABEL: Record<PrintQuality, string> = {
 };
 
 /** Миллиметры в сантиметры для полей ввода: там человек пишет «28», а не «280». */
+/** Меньше и больше не печатаем: границы размера принта. */
+export const MIN_MM = 20;
+export const MAX_MM = 600;
+
 export function mmToCm(mm: number): number {
   return Math.round(mm) / 10;
 }

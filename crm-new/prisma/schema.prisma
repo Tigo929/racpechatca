@@ -2257,11 +2257,12 @@ model EyesLayout {
   item   ItemTshirt? @relation(fields: [itemId], references: [id], onDelete: SetNull)
   itemId String?
 
-  /// Какой макет: eyes — «Глаза», papa — «ПАПА» и «PAPA» буквами из фото.
+  /// Какой макет: eyes — «Глаза», papa — «ПАПА» и «PAPA» буквами из фото,
+  /// custom — принт клиента: фото и размер печати, без редактора.
   kind String @default("eyes")
 
   /// Тексты, шрифт, положение и цвет. Разбор — в редакторе (eyes-state.ts,
-  /// у «Папы» — papa-state.ts).
+  /// у «Папы» — papa-state.ts, у принта клиента — custom-print/print-size.ts).
   state Json @default("{}")
 
   /// Исходное фото клиента в UPLOAD_DIR/eyes — без пережатия.

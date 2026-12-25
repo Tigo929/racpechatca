@@ -12,7 +12,7 @@ export function FolderPrompt({
   onClose: () => void;
 }) {
   return (
-    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
       <div
         role="dialog"
         aria-label="Куда сохранять макеты"

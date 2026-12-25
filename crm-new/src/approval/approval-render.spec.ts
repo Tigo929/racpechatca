@@ -279,6 +279,33 @@ describe('отрисовка согласования', () => {
     expect(small.equals(large)).toBe(false);
   });
 
+  it('печать на спине помечена красным справа, у груди метки нет', async () => {
+    const base = {
+      numberOrder: '20261225-1',
+      version: 1,
+      shirtColor: 'Чёрный',
+      shirtSizeLabel: 'XL',
+      // Самый длинный комментарий до метки не достаёт.
+      comment: 'очень длинный комментарий к печати '.repeat(20),
+      date: new Date('2026-12-25T10:00:00Z'),
+    };
+    // Принт на силуэте футболки внутри метки.
+    const mark = [1299, 1330] as const;
+    const back = await render.renderSheet({
+      ...base,
+      sides: [{ ...side(), side: 'BACK' }],
+    });
+    expect(await pixelAt(back, ...mark)).toEqual({ r: 220, g: 38, b: 38 });
+    // Полоска над меткой чистая: текст в неё не упирается.
+    const above = await sharp(back)
+      .extract({ left: 1140, top: 1156, width: 1100, height: 6 })
+      .toBuffer();
+    expect((await sharp(above).stats()).channels[0].min).toBe(255);
+
+    const front = await render.renderSheet({ ...base, sides: [side()] });
+    expect(await pixelAt(front, ...mark)).toEqual({ r: 255, g: 255, b: 255 });
+  });
+
   it('стикер попадает на лист: заказ с площадки печатник находит по хвосту номера', async () => {
     // Сравниваем два листа, одинаковых во всём, кроме стикера. Разные
     // байты означают, что значение действительно нарисовано, а не молча

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
 
 const hasFile = (e: DragEvent) => e.dataTransfer.types.includes('Files');
@@ -34,4 +34,24 @@ export function useFileDrop(onFiles: (files: File[], over: Element) => void) {
       },
     },
   };
+}
+
+/**
+ * Файл, брошенный мимо, браузер открыл бы вместо страницы. Для мест, где
+ * приёмник занимает не всё окно, такой промах просто гасим.
+ */
+export function useDropGuard() {
+  useEffect(() => {
+    const ignore = (e: globalThis.DragEvent) => {
+      if (e.defaultPrevented || !e.dataTransfer?.types.includes('Files')) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'none';
+    };
+    window.addEventListener('dragover', ignore);
+    window.addEventListener('drop', ignore);
+    return () => {
+      window.removeEventListener('dragover', ignore);
+      window.removeEventListener('drop', ignore);
+    };
+  }, []);
 }

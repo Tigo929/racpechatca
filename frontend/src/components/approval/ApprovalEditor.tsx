@@ -18,13 +18,11 @@ import { getErrorMessage } from '../../utils/get-error-message';
 import { tshirtColorKey, tshirtColorLabel } from '../../utils/tshirt-color';
 import {
   QUALITY_LABEL,
-  cmToMm,
   estimateDpi,
   formatSizeCm,
   fullWidthPlacement,
   isCalibrated,
   isOutsidePrintArea,
-  mmToCm,
   printQuality,
 } from '../../utils/approval-geometry';
 import { TSHIRT_SIZE_LABELS } from '../../constants';
@@ -35,11 +33,11 @@ import type {
   MockupTemplate,
   PrintApproval,
 } from '../../types/index';
-import { dropBox } from '../print-editor/controls';
+import { CmField, dropBox } from '../print-editor/controls';
 import { DropVeil } from '../print-editor/DropVeil';
 import { photoProblem } from '../print-editor/photo-files';
 import { useFileDrop } from '../print-editor/useFileDrop';
-import { MAX_MM, MIN_MM, PrintStage } from './PrintStage';
+import { PrintStage } from './PrintStage';
 import {
   isPdfFile,
   pdfFirstPageToImage,
@@ -967,59 +965,6 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
       <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
       {children}
     </section>
-  );
-}
-
-/**
- * Поле размера в сантиметрах. Значение применяется по уходу из поля, а не на
- * каждое нажатие: иначе «28» по дороге успевает побывать двойкой и принт
- * прыгает.
- */
-function CmField({
-  label,
-  valueMm,
-  onCommit,
-}: {
-  label: string;
-  valueMm: number;
-  onCommit: (mm: number) => void;
-}) {
-  const [text, setText] = useState(String(mmToCm(valueMm)));
-  // Размер меняют не только этим полем — ещё и углом принта на холсте.
-  // Подстраиваемся прямо в рендере: эффект здесь дал бы лишний проход и
-  // мигание старым числом.
-  const [shownMm, setShownMm] = useState(valueMm);
-  if (shownMm !== valueMm) {
-    setShownMm(valueMm);
-    setText(String(mmToCm(valueMm)));
-  }
-
-  const commit = () => {
-    const cm = Number(text.replace(',', '.'));
-    if (!Number.isFinite(cm) || cm <= 0) {
-      setText(String(mmToCm(valueMm)));
-      return;
-    }
-    const mm = Math.min(MAX_MM, Math.max(MIN_MM, cmToMm(cm)));
-    if (mm !== valueMm) onCommit(mm);
-    setText(String(mmToCm(mm)));
-  };
-
-  return (
-    <label className="block">
-      <span className="text-sm font-medium text-gray-700">{label}</span>
-      <input
-        type="text"
-        inputMode="decimal"
-        className={`mt-1 ${field}`}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-        }}
-      />
-    </label>
   );
 }
 

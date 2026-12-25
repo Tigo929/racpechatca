@@ -1,10 +1,10 @@
 import { api } from './client';
 
-/** «Глаза» — одно фото полосой, «Папа» — четыре фото в буквах. */
-export type LayoutKind = 'eyes' | 'papa';
-
-/** О чём просим клиента. У кастома редактора нет: печатаем фото как есть. */
-export type AskKind = LayoutKind | 'custom';
+/**
+ * «Глаза» — одно фото полосой, «Папа» — четыре фото в буквах, custom —
+ * принт клиента: печатаем фото как есть, редактора у него нет.
+ */
+export type LayoutKind = 'eyes' | 'papa' | 'custom';
 
 /** Фото для буквы. Какое в какой стоит — в раскладке. */
 export interface LetterPhotoFile {
@@ -48,7 +48,7 @@ export interface LayoutAskOverview {
 export const eyesLayoutsApi = {
   askOverview: async (
     orderId: string,
-    kind: AskKind,
+    kind: LayoutKind,
   ): Promise<LayoutAskOverview> =>
     (
       await api.get<LayoutAskOverview>(`${BASE}/ask`, {
@@ -57,7 +57,7 @@ export const eyesLayoutsApi = {
     ).data,
 
   /** Отправить клиенту в Telegram список нужного для макета. */
-  ask: async (orderId: string, kind: AskKind): Promise<LayoutAsk> =>
+  ask: async (orderId: string, kind: LayoutKind): Promise<LayoutAsk> =>
     (await api.post<LayoutAsk>(`${BASE}/ask`, { orderId, kind })).data,
 
   list: async (orderId: string): Promise<EyesLayout[]> =>

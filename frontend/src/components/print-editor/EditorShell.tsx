@@ -1,20 +1,11 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import toast from 'react-hot-toast';
 import { Download, FileImage, FolderOpen, Redo2, Undo2, X } from 'lucide-react';
-import { getErrorMessage } from '../../utils/get-error-message';
 import { btn } from './controls';
 import { DropVeil } from './DropVeil';
-import { FolderPrompt } from './FolderPrompt';
-import {
-  allowWriting,
-  canUseFolder,
-  pickFolder,
-  rememberedFolder,
-  saveToOrderFolder,
-  type Folder,
-} from './order-folder';
-import { PRINT_DPI, saveBlob } from './render';
+import { PRINT_DPI } from './render';
 import type { useFileDrop } from './useFileDrop';
+import { usePrintFiles } from './usePrintFiles';
 
 interface Props {
   /** «Глаза», «Папа» — в заголовок. */
@@ -68,84 +59,12 @@ export function EditorShell({
   onClose,
   children,
 }: Props) {
-  const [busy, setBusy] = useState<'pdf' | 'png' | 'sheet' | null>(null);
+  const { folder, busy, run, save, changeFolder, prompt } =
+    usePrintFiles(output.folder);
 
-  // Папка для готовых файлов: undefined — ещё вспоминаем.
-  const [folder, setFolder] = useState<Folder | null | undefined>(undefined);
-  /** Какой файл ждёт, пока человек выберет папку. */
-  const [asking, setAsking] = useState<'pdf' | 'png' | null>(null);
-
-  useEffect(() => {
-    void rememberedFolder().then(setFolder);
-  }, []);
-
-  /**
-   * Файл — в папку заказа. Не вышло (папку удалили, доступ не дали) — в
-   * «Загрузки», как раньше: собранный макет не должен пропасть.
-   */
-  const deliver = async (
-    kind: 'pdf' | 'png',
-    blob: Blob,
-    target: Folder | null,
-  ) => {
-    const file = `${output.name}.${kind}`;
-    if (target) {
-      try {
-        const where = await saveToOrderFolder(
-          target,
-          output.folder,
-          file,
-          blob,
-        );
-        toast.success(`Сохранено: ${where}`);
-        return;
-      } catch {
-        setFolder(null);
-        toast.error('В папку не записалось, файл в «Загрузках»');
-      }
-    }
-    saveBlob(blob, file);
-  };
-
-  /** Нажали PNG или PDF: сначала папка, потом сборка — она долгая. */
-  const save = async (kind: 'pdf' | 'png') => {
-    if (!canUseFolder()) return produce(kind, null);
-    if (!folder) return setAsking(kind);
-    const allowed = await allowWriting(folder).catch(() => false);
-    if (!allowed) toast('Доступа к папке нет, файл будет в «Загрузках»');
-    return produce(kind, allowed ? folder : null);
-  };
-
-  const choose = async (kind: 'pdf' | 'png' | null) => {
-    setAsking(null);
-    try {
-      const picked = await pickFolder();
-      if (!picked) return;
-      setFolder(picked);
-      if (kind) await produce(kind, picked);
-      else toast.success(`Макеты будут в папке «${picked.name}»`);
-    } catch (error) {
-      toast.error(getErrorMessage(error, 'Папку выбрать не вышло'));
-    }
-  };
-
-  const produce = async (
-    kind: 'pdf' | 'png' | 'sheet',
-    target: Folder | null = null,
-  ) => {
-    if (!ready) return;
-    if (kind !== 'sheet' && missing) toast(missing);
-    setBusy(kind);
-    try {
-      if (kind === 'pdf') await deliver(kind, await renderPdf(), target);
-      else if (kind === 'png')
-        await deliver(kind, await renderPng(PRINT_DPI), target);
-      else await onToApproval(await renderPng(PRINT_DPI));
-    } catch (error) {
-      toast.error(getErrorMessage(error, 'Не удалось собрать файл'));
-    } finally {
-      setBusy(null);
-    }
+  const saveAs = (kind: 'pdf' | 'png', render: () => Promise<Blob>) => {
+    if (missing) toast(missing);
+    void save({ name: output.name, kind, render });
   };
 
   return (
@@ -156,16 +75,7 @@ export function EditorShell({
       {...drop.handlers}
     >
       {drop.over && <DropVeil text={dropText} />}
-      {asking && (
-        <FolderPrompt
-          onPick={() => void choose(asking)}
-          onDownload={() => {
-            setAsking(null);
-            void produce(asking, null);
-          }}
-          onClose={() => setAsking(null)}
-        />
-      )}
+      {prompt}
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 px-4 py-2.5 sm:px-6">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold text-gray-900">
@@ -197,26 +107,26 @@ export function EditorShell({
             <Redo2 size={15} aria-hidden="true" />
           </button>
           <button
-            onClick={() => void save('png')}
+            onClick={() => saveAs('png', () => renderPng(PRINT_DPI))}
             disabled={!ready || busy !== null}
             title={`${PRINT_DPI} точек на дюйм, прозрачный фон${folder ? `. В папку «${folder.name}»` : ''}`}
             className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:opacity-50"
           >
             <Download size={15} aria-hidden="true" />
-            {busy === 'png' ? 'Собираем…' : 'PNG'}
+            {busy?.kind === 'png' ? 'Собираем…' : 'PNG'}
           </button>
           <button
-            onClick={() => void save('pdf')}
+            onClick={() => saveAs('pdf', renderPdf)}
             disabled={!ready || busy !== null}
             title={`Буквы кривыми, фото ${PRINT_DPI} точек на дюйм`}
             className={btn}
           >
             <Download size={15} aria-hidden="true" />
-            {busy === 'pdf' ? 'Собираем…' : 'PDF'}
+            {busy?.kind === 'pdf' ? 'Собираем…' : 'PDF'}
           </button>
           {folder && (
             <button
-              onClick={() => void choose(null)}
+              onClick={changeFolder}
               disabled={busy !== null}
               title={`Файлы ложатся в папку «${folder.name}». Нажмите, чтобы сменить`}
               aria-label="Сменить папку для макетов"
@@ -226,7 +136,11 @@ export function EditorShell({
             </button>
           )}
           <button
-            onClick={() => void produce('sheet')}
+            onClick={() =>
+              void run(output.name, 'sheet', async () =>
+                onToApproval(await renderPng(PRINT_DPI)),
+              )
+            }
             disabled={!ready || missing !== null || busy !== null}
             title={
               missing
@@ -236,7 +150,7 @@ export function EditorShell({
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 disabled:opacity-50"
           >
             <FileImage size={15} aria-hidden="true" />
-            {busy === 'sheet' ? 'Ставим…' : 'В согласование'}
+            {busy?.kind === 'sheet' ? 'Ставим…' : 'В согласование'}
           </button>
           <button
             onClick={onClose}

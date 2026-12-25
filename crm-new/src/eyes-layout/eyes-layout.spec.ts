@@ -173,6 +173,9 @@ describe('раскладка макета «Глаза»', () => {
       service.create({ orderId: 'o1', kind: 'papa' }),
     ).resolves.toEqual({ orderId: 'o1', itemId: null, kind: 'papa' });
     await expect(
+      service.create({ orderId: 'o1', kind: 'custom' }),
+    ).resolves.toEqual({ orderId: 'o1', itemId: null, kind: 'custom' });
+    await expect(
       service.create({ orderId: 'o1', itemId: 'чужая' }),
     ).rejects.toThrow('Позиция не принадлежит этому заказу');
   });

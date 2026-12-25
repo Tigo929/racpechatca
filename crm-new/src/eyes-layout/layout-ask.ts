@@ -1,5 +1,5 @@
 import { lineOf, templateOf } from 'src/order-photo/tshirt-template';
-import type { AskKind } from './dto/eyes-layout.dto';
+import type { LayoutKind } from './dto/eyes-layout.dto';
 
 /**
  * «Пришлите данные для макета» — сообщение клиенту (23.12.2026, просьба
@@ -23,7 +23,7 @@ export interface AskOrder {
 }
 
 /** Футболки под этот макет. Дизайн не узнали — берём все неизвестные. */
-function itemsFor(items: AskItem[], kind: AskKind): AskItem[] {
+function itemsFor(items: AskItem[], kind: LayoutKind): AskItem[] {
   const own = items.filter((item) => lineOf(item) === kind);
   return own.length > 0
     ? own
@@ -70,7 +70,7 @@ function customOrdered(items: AskItem[], total: number): string {
 
 export function buildLayoutAsk(
   order: AskOrder,
-  kind: AskKind,
+  kind: LayoutKind,
   /** Telegram набирает номер моноширинным: он копируется одним нажатием. */
   channel: 'telegram' | 'other' = 'telegram',
 ): string {

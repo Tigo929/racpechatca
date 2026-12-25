@@ -1,16 +1,17 @@
 import { Suspense, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { Check, ImageUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Check, Pencil, Plus, Trash2 } from 'lucide-react';
 import { approvalsApi } from '../../api/approvals';
 import { eyesLayoutsApi, type EyesLayout } from '../../api/eyesLayouts';
 import { ordersApi } from '../../api/orders';
-import type { ItemTshirt } from '../../types/index';
+import type { EnumApprovalSide, ItemTshirt } from '../../types/index';
 import { PRINT_LOCATION_LABELS } from '../../constants';
 import { positionLabel } from '../../utils/approval-coverage';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { templateOf } from '../../utils/tshirt-template';
 import { ApprovalEditor } from '../approval/ApprovalEditor';
+import { CustomPrints } from '../custom-print/CustomPrints';
 import { EYES_DESIGN } from '../eyes/design';
 import { TemplateSelect, type TemplateChoice } from '../orders/TemplateSelect';
 import { PAPA_DESIGN } from '../papa/design';
@@ -42,8 +43,15 @@ function Needs({ design, layout }: { design: LayoutDesign; layout?: EyesLayout }
   );
 }
 
-/** Кастом: клиент присылает свою картинку, собирать в редакторе нечего. */
-const isCustom = (item: ItemTshirt) => templateOf(item) === 'custom';
+/** Готовый принт — всё, что нужно листу согласования. */
+interface Print {
+  item: ItemTshirt | undefined;
+  /** Обычная сторона. Другую берём, только если в заказе её нет. */
+  side: EnumApprovalSide;
+  sheet: { widthMm: number; heightMm: number };
+  image: Blob;
+  name: string;
+}
 
 interface Props {
   orderId: string;
@@ -62,7 +70,8 @@ const link =
  * Дизайн решает поле «Шаблон»: у заказа с площадки оно заполнено по
  * артикулу, но его можно сменить, если покупатель взял карточку подешевле,
  * а принт просит другой. Блок дизайна стоит крупно, с готовой кнопкой на
- * каждую футболку.
+ * каждую футболку. Макет прежнего шаблона не показываем, но и не удаляем:
+ * вернут шаблон — вернётся и он.
  */
 export function LayoutsBlock({
   orderId,
@@ -75,7 +84,7 @@ export function LayoutsBlock({
   const [approvalId, setApprovalId] = useState<string | null>(null);
   const queryKey = layoutsKey(orderId);
 
-  const { data: layouts = [], isLoading } = useQuery({
+  const { data: saved = [], isLoading } = useQuery({
     queryKey,
     queryFn: () => eyesLayoutsApi.list(orderId),
   });
@@ -122,24 +131,32 @@ export function LayoutsBlock({
     mutationFn: (id: string) => eyesLayoutsApi.remove(id),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey });
-      toast.success('Макет удалён');
+      toast.success('Удалено');
     },
     onError: (error) =>
-      toast.error(getErrorMessage(error, 'Не удалось удалить макет')),
+      toast.error(getErrorMessage(error, 'Не удалось удалить')),
   });
 
   const itemOf = (itemId: string | null) =>
     tshirtItems.find((item) => item.id === itemId) ??
     (tshirtItems.length === 1 ? tshirtItems[0] : undefined);
+  const layouts = saved.filter((row) => {
+    const item = itemOf(row.itemId);
+    if (!item?.template) return true;
+    return row.kind === 'custom'
+      ? item.template === 'custom'
+      : DESIGNS.some((d) => d.kind === row.kind && d.isOrdered(item));
+  });
   const editing = layouts.find((row) => row.id === editingId);
   const editingItem = editing ? itemOf(editing.itemId) : undefined;
   /*
    * Файл зовётся номером заказа: по нему его ищут на диске и у исполнителя.
    * Второй макет того же заказа получает «(2)», иначе он затёр бы первый.
    */
-  const place = layouts.findIndex((row) => row.id === editingId);
-  const fileName =
-    place > 0 ? `${displayNumber} (${place + 1})` : displayNumber;
+  const nameOf = (row: EyesLayout) => {
+    const place = layouts.indexOf(row);
+    return place > 0 ? `${displayNumber} (${place + 1})` : displayNumber;
+  };
   const editingDesign = DESIGNS.find((d) => d.kind === editing?.kind);
 
   /**
@@ -148,11 +165,11 @@ export function LayoutsBlock({
    * Лист, который клиент ещё не видел, обновляем на месте. Отправленный не
    * трогаем: по нему видно, что клиент подтвердил, — делаем новую версию.
    */
-  const toApproval = async (design: LayoutDesign, png: Blob) => {
+  const toApproval = async ({ item, side: usual, sheet, image, name }: Print) => {
     const list = await approvalsApi.list(orderId);
     const open = list.find(
       (row) =>
-        (editingItem ? row.itemId === editingItem.id : true) &&
+        (item ? row.itemId === item.id : true) &&
         ['DRAFT', 'READY'].includes(row.status) &&
         !row.telegramDelivery,
     );
@@ -160,20 +177,18 @@ export function LayoutsBlock({
       open ??
       (await approvalsApi.create({
         orderId,
-        ...(editingItem
-          ? { itemId: editingItem.id }
+        ...(item
+          ? { itemId: item.id }
           : { shirtColor: 'Чёрный', shirtSize: 'M' as const }),
       }));
     const sides = target.requiredSides ?? [];
     const side =
-      sides.length === 0 || sides.includes(design.side)
-        ? design.side
-        : sides[0];
+      sides.length === 0 || sides.includes(usual) ? usual : sides[0];
     await approvalsApi.uploadPrint(
       target.id,
       side,
-      new File([png], `${fileName}.png`, { type: 'image/png' }),
-      design.sheet,
+      new File([image], `${name}.png`, { type: image.type }),
+      sheet,
     );
     void qc.invalidateQueries({ queryKey: ['approvals', orderId] });
     void qc.invalidateQueries({ queryKey: ['approval', target.id] });
@@ -188,21 +203,13 @@ export function LayoutsBlock({
     items: tshirtItems.filter(design.isOrdered),
     rows: layouts.filter((row) => row.kind === design.kind),
   }));
-  const large = sections
-    .filter((s) => s.items.length > 0 || s.rows.length > 0)
-    .map((s) => ({
-      ...s,
-      // Макет собрали, а потом выбрали другой шаблон: он уходит вниз.
-      outdated:
-        s.items.length === 0 &&
-        s.rows.every((row) => Boolean(itemOf(row.itemId)?.template)),
-    }))
-    .sort((a, b) => Number(a.outdated) - Number(b.outdated));
+  const large = sections.filter((s) => s.items.length > 0 || s.rows.length > 0);
+  // Кастом: клиент присылает свою картинку, собирать в редакторе нечего.
+  const custom = tshirtItems.filter((item) => templateOf(item) === 'custom');
   // Обычная футболка без шаблона: собрать можно любой макет. В заказе с
   // площадки лишних кнопок нет — там дизайн меняют полем «Шаблон».
   const free = tshirtItems.find(
-    (item) =>
-      !item.marketplaceArticle && !DESIGNS.some((d) => d.isOrdered(item)),
+    (item) => !item.marketplaceArticle && !templateOf(item),
   );
   // «Глаза» выбирают шаблоном, кнопка нужна только заказу без футболок.
   const small =
@@ -245,7 +252,7 @@ export function LayoutsBlock({
         </div>
       )}
 
-      {large.map(({ design, items, rows, outdated }) => {
+      {large.map(({ design, items, rows }) => {
         const covered = new Set(rows.map((row) => itemOf(row.itemId)?.id));
         const waiting = items.filter((item) => !covered.has(item.id));
         return (
@@ -259,14 +266,8 @@ export function LayoutsBlock({
                 Макет «{design.name}»
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                {outdated ? (
-                  <span className="text-xs text-amber-900">
-                    От прежнего шаблона, можно удалить
-                  </span>
-                ) : (
-                  <AskClientButton orderId={orderId} kind={design.kind} />
-                )}
-                {waiting.length === 0 && !outdated && (
+                <AskClientButton orderId={orderId} kind={design.kind} />
+                {waiting.length === 0 && (
                   <button
                     onClick={() =>
                       createMutation.mutate({
@@ -349,19 +350,21 @@ export function LayoutsBlock({
         );
       })}
 
-      {tshirtItems.some(isCustom) && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-amber-300 bg-amber-50 p-4">
-          <div>
-            <p className="inline-flex items-center gap-2 text-sm font-semibold text-amber-900">
-              <ImageUp size={16} aria-hidden="true" />
-              Принт клиента
-            </p>
-            <p className="text-xs text-amber-900">
-              Готовое фото загрузите ниже, в «Создать согласование».
-            </p>
-          </div>
-          <AskClientButton orderId={orderId} kind="custom" />
-        </div>
+      {custom.length > 0 && (
+        <CustomPrints
+          orderId={orderId}
+          folder={displayNumber}
+          items={custom}
+          rowsOf={(item) =>
+            layouts.filter(
+              (row) =>
+                row.kind === 'custom' && itemOf(row.itemId)?.id === item.id,
+            )
+          }
+          nameOf={nameOf}
+          onRemove={(id) => removeMutation.mutate(id)}
+          onToApproval={toApproval}
+        />
       )}
 
       {small.length > 0 && (
@@ -397,13 +400,21 @@ export function LayoutsBlock({
             key={editing.id}
             layout={editing}
             orderNumber={orderNumber}
-            output={{ folder: displayNumber, name: fileName }}
+            output={{ folder: displayNumber, name: nameOf(editing) }}
             item={editingItem}
             ask={
               <AskClientButton orderId={orderId} kind={editingDesign.kind} />
             }
             onClose={() => setEditingId(null)}
-            onToApproval={(png) => toApproval(editingDesign, png)}
+            onToApproval={(image) =>
+              toApproval({
+                item: editingItem,
+                side: editingDesign.side,
+                sheet: editingDesign.sheet,
+                image,
+                name: nameOf(editing),
+              })
+            }
           />
         </Suspense>
       )}

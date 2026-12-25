@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { Copy, Send } from 'lucide-react';
 import {
   eyesLayoutsApi,
-  type AskKind,
+  type LayoutKind,
   type LayoutAsk,
   type LayoutAskOverview,
 } from '../../api/eyesLayouts';
@@ -61,7 +61,7 @@ export function AskClientButton({
   kind,
 }: {
   orderId: string;
-  kind: AskKind;
+  kind: LayoutKind;
 }) {
   const qc = useQueryClient();
   const [fallback, setFallback] = useState<string | null>(null);

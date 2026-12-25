@@ -29,16 +29,7 @@ import {
   settlementPositions,
 } from 'src/partner/settlement-positions';
 import { buildMarketplacePartnerMessage } from './marketplace-partner-message';
-
-const PRINT_LOCATION_LABELS: Record<EnumPrintLocation, string> = {
-  FRONT: 'Грудь',
-  BACK: 'Спина',
-  FRONT_BACK: 'Грудь + спина',
-  SLEEVE_LEFT: 'Левый рукав',
-  SLEEVE_RIGHT: 'Правый рукав',
-  FULL: 'Полная запечатка',
-  BY_TZ: 'По ТЗ',
-};
+import { partnerPrintPlace } from './partner-print-place';
 
 const PRINT_TYPE_LABELS: Record<EnumPrintType, string> = {
   DTF: 'DTF',
@@ -381,7 +372,7 @@ export class TshirtPartnerTelegramService {
         ? '<b>изделие клиента</b> — заготовку не берём'
         : money(item.blankCost * item.quantity);
       return [
-        `${index + 1}) ${item.clientItem ? '🎽 только нанесение · ' : ''}${escapeHtml(item.color)} ${escapeHtml(item.size)} ×${item.quantity}, ${escapeHtml(PRINT_LOCATION_LABELS[item.printLocation] ?? item.printLocation)}, ${escapeHtml(PRINT_TYPE_LABELS[item.printType] ?? item.printType)}`,
+        `${index + 1}) ${item.clientItem ? '🎽 только нанесение · ' : ''}${escapeHtml(item.color)} ${escapeHtml(item.size)} ×${item.quantity}, ${partnerPrintPlace(item.printLocation)}, ${escapeHtml(PRINT_TYPE_LABELS[item.printType] ?? item.printType)}`,
         `   Без дизайна: <b>${money(productionPrice)}</b>; футболка: ${blankLine}; печать: ${money(item.thermalCost * item.quantity)}; доля: ${money(positionSettlement.partnerProfit)}`,
       ];
     });

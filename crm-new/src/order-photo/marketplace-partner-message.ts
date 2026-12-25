@@ -13,17 +13,8 @@
  */
 
 import { stickerCode } from '../marketplace/ozon/ozon-article';
+import { partnerPrintPlace } from './partner-print-place';
 import { printInsteadOfArticle } from './tshirt-template';
-
-const PRINT_LOCATION_LABELS: Record<string, string> = {
-  FRONT: 'Грудь',
-  BACK: 'Спина',
-  FRONT_BACK: 'Грудь + спина',
-  SLEEVE_LEFT: 'Левый рукав',
-  SLEEVE_RIGHT: 'Правый рукав',
-  FULL: 'Полная запечатка',
-  BY_TZ: 'По ТЗ',
-};
 
 const PRINT_TYPE_LABELS: Record<string, string> = {
   DTF: 'DTF',
@@ -69,7 +60,7 @@ export function buildMarketplacePartnerMessage(
   const items = order.tshirtItems.flatMap((item, index) => {
     const lines = [
       `${index + 1}) <b>${esc(item.color)} / ${esc(item.size)}</b> ×${item.quantity}` +
-        ` — ${esc(PRINT_LOCATION_LABELS[item.printLocation] ?? item.printLocation)}` +
+        ` — ${partnerPrintPlace(item.printLocation)}` +
         ` · ${esc(PRINT_TYPE_LABELS[item.printType] ?? item.printType)}`,
     ];
     if (item.marketplaceArticle) {

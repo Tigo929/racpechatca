@@ -1180,8 +1180,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/partner-telegram-format.ts": {
-    "mtime": 1794496835.4052618,
-    "ast_hash": "ceafe413df2e85c029aea6c026bd5428",
+    "mtime": 1798199090.4256623,
+    "ast_hash": "cfe6705ae740a241e7061292accd0cae",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/shipment-lead.service.ts": {
@@ -1200,8 +1200,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/tshirt-partner-telegram.service.ts": {
-    "mtime": 1794495624.2525158,
-    "ast_hash": "392195beeeeffa4cfb45c1165cf6dc72",
+    "mtime": 1798199090.426662,
+    "ast_hash": "9cb48fa3fd752218b01db69371fd65c4",
     "semantic_hash": ""
   },
   "crm-new/src/partner/tech-spec-paths.ts": {
@@ -1705,13 +1705,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.service.ts": {
-    "mtime": 1798196620.91751,
-    "ast_hash": "72de03b0a869373a18bd5f10924d497d",
+    "mtime": 1798199218.0716083,
+    "ast_hash": "d08af46be91e0ff38330bd65779a9908",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.spec.ts": {
-    "mtime": 1791635808.6222205,
-    "ast_hash": "536b3a0f226a9b481e9780cc342105e2",
+    "mtime": 1798199176.3230085,
+    "ast_hash": "0e70341ff5cd99147225b109f0e2fb32",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-state.ts": {
@@ -1820,8 +1820,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditor.tsx": {
-    "mtime": 1798193760.893744,
-    "ast_hash": "7165ee62ad093704cbdd0bbbcf9f9931",
+    "mtime": 1798199469.137833,
+    "ast_hash": "4285a1ba7206c97b98d37ff5be9fed6c",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalsBlock.tsx": {
@@ -1835,8 +1835,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/approval/PrintStage.tsx": {
-    "mtime": 1788278761.6039732,
-    "ast_hash": "a4be155d32a26f5ef2b066270301876a",
+    "mtime": 1798199279.7511854,
+    "ast_hash": "f654badc6dede4c25510f15fbfddf579",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/ShopSwitcher.tsx": {
@@ -1855,8 +1855,8 @@
     "semantic_hash": ""
   },
   "frontend/src/utils/approval-geometry.ts": {
-    "mtime": 1798027701.9701064,
-    "ast_hash": "733b868b1abac3e0792a5d3f4d7340f2",
+    "mtime": 1798199304.7820296,
+    "ast_hash": "c35b6cd465fb39724caff7c4a6e2875b",
     "semantic_hash": ""
   },
   "docs/tz-holst-site.md": {
@@ -4705,8 +4705,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/marketplace-partner-message.ts": {
-    "mtime": 1798196621.1757262,
-    "ast_hash": "ccef94ef44fa249be94d0fbd617fe263",
+    "mtime": 1798199090.4246607,
+    "ast_hash": "361b933b366bc80059a93aa7c06d355a",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/marketplace-tshirt.spec.ts": {
@@ -6655,8 +6655,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/dto/eyes-layout.dto.ts": {
-    "mtime": 1798109522.3763936,
-    "ast_hash": "96ffd12707e6c254ca32095a05a09192",
+    "mtime": 1798199090.4276648,
+    "ast_hash": "96ab76e42a7f17b45a79ab14a25f45b9",
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/eyes-layout-storage.service.ts": {
@@ -6680,8 +6680,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/eyes-layout.spec.ts": {
-    "mtime": 1798026531.968473,
-    "ast_hash": "d3825b5d9b17174dfaff3a7b1d8f4462",
+    "mtime": 1798199107.589952,
+    "ast_hash": "fd276a3e1a27ddd26f3b7c89706ed545",
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/layout-ask.controller.ts": {
@@ -6690,8 +6690,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/layout-ask.service.ts": {
-    "mtime": 1798115985.2134528,
-    "ast_hash": "b515894685db19feea00896cc8ef554a",
+    "mtime": 1798199090.4667294,
+    "ast_hash": "5f5b35b074dffb933f6ed304f3bb3ab2",
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/layout-ask.spec.ts": {
@@ -6700,8 +6700,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/eyes-layout/layout-ask.ts": {
-    "mtime": 1798196474.6139889,
-    "ast_hash": "fdec434bd0dab8cd1b316780f6dc4d6e",
+    "mtime": 1798199090.4747336,
+    "ast_hash": "90602098908224ba7ef198ef62abb4e4",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/dto/ozon-card-ai-check.dto.ts": {
@@ -6800,8 +6800,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/eyesLayouts.ts": {
-    "mtime": 1798109522.380394,
-    "ast_hash": "b4fc67b6e6b891585370efe70a7d5bf8",
+    "mtime": 1798199218.0824513,
+    "ast_hash": "168a6e35672bbfabbd6e6cbbbf73127b",
     "semantic_hash": ""
   },
   "frontend/src/components/approval/ApprovalEditorColor.test.tsx": {
@@ -6975,8 +6975,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/AskClientButton.tsx": {
-    "mtime": 1798109522.38138,
-    "ast_hash": "2a2f143a7ab00005b3ccf05d40e8f46f",
+    "mtime": 1798199218.0824513,
+    "ast_hash": "828c3515e66396daf6d2c8fcf8c4f678",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/EditorShell.test.tsx": {
@@ -6985,13 +6985,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/EditorShell.tsx": {
-    "mtime": 1798193760.8917437,
-    "ast_hash": "45636dfd5c64a6fd1e44fd6bc7eeacb7",
+    "mtime": 1798199280.0092063,
+    "ast_hash": "71492bffbf585b362cf19029633ffc2c",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/FolderPrompt.tsx": {
-    "mtime": 1798028115.5039737,
-    "ast_hash": "03b370303aa67532266ad21495691a48",
+    "mtime": 1798199169.5229614,
+    "ast_hash": "124eac307648ef0263c112161bf07dae",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/GrayButton.tsx": {
@@ -7000,13 +7000,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/LayoutsBlock.test.tsx": {
-    "mtime": 1798196513.1384723,
-    "ast_hash": "f9f4836b5e88998e32db4c473742adef",
+    "mtime": 1798199469.4403908,
+    "ast_hash": "8093a01f3c4daed784ff0a6b1c61c999",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/LayoutsBlock.tsx": {
-    "mtime": 1798196737.5178707,
-    "ast_hash": "2a1f7e215a6b9add724fab610049199c",
+    "mtime": 1798199304.7953258,
+    "ast_hash": "b47dfb95dc634e50cb24d145dbddcb99",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/PhotoTools.tsx": {
@@ -7015,8 +7015,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/controls.tsx": {
-    "mtime": 1798193760.8832955,
-    "ast_hash": "9e9aa7c48668d282ec52d947b286a0d9",
+    "mtime": 1798199280.0082047,
+    "ast_hash": "2612a836d2ebc3f66a018742dfd46fe0",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/layout-design.ts": {
@@ -7030,8 +7030,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/photo-files.ts": {
-    "mtime": 1798193760.892744,
-    "ast_hash": "d5a0bc5c9c9f5ee8808708b99416d30e",
+    "mtime": 1798199169.5239615,
+    "ast_hash": "a0624abb40aeed01c14cc6dd397e9ee8",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/photo-window.ts": {
@@ -7040,8 +7040,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/render.ts": {
-    "mtime": 1798036480.5523891,
-    "ast_hash": "42f047d637c136ced7200de94bc09886",
+    "mtime": 1798199169.5239615,
+    "ast_hash": "69aa76a2a40bd3364836c1b3d145a7c1",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/useEditorKeys.ts": {
@@ -7050,8 +7050,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/useFileDrop.ts": {
-    "mtime": 1798026850.2750952,
-    "ast_hash": "b54cf56c526d806a23db6343d5b64a0e",
+    "mtime": 1798199280.0212038,
+    "ast_hash": "bdcfab09e08d305f1778a327ebc72b51",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/useLayoutEditor.ts": {
@@ -7142,6 +7142,46 @@
   "frontend/src/utils/tshirt-template.ts": {
     "mtime": 1798196474.3400364,
     "ast_hash": "14cd362d878d1e6d680228d83c5314ac",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/partner-print-place.spec.ts": {
+    "mtime": 1798199090.1634803,
+    "ast_hash": "6d5a7adda091dab68a77222e7c668356",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/partner-print-place.ts": {
+    "mtime": 1798199090.1385155,
+    "ast_hash": "345a5512df6e39bbf3cd2ef97f4f24e3",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/custom-print/CustomPrints.test.tsx": {
+    "mtime": 1798199614.3334136,
+    "ast_hash": "fec422f47d7ef426edf6d57994bf8f9b",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/custom-print/CustomPrints.tsx": {
+    "mtime": 1798199614.332414,
+    "ast_hash": "abfce9b53935e388a22ccd39df6c6eab",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/custom-print/print-file.ts": {
+    "mtime": 1798199218.0744438,
+    "ast_hash": "79f7b3bb54bbb41a95ed426f5fd74520",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/custom-print/print-size.test.ts": {
+    "mtime": 1798199469.202874,
+    "ast_hash": "1f04da62a91c612d19e6e938e56febd3",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/custom-print/print-size.ts": {
+    "mtime": 1798199218.0744438,
+    "ast_hash": "e95992102690affa7cfabce190b52c25",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/print-editor/usePrintFiles.tsx": {
+    "mtime": 1798199280.0082047,
+    "ast_hash": "68e8ef3453e4bf8122bf4b5d8357b3f2",
     "semantic_hash": ""
   }
 }

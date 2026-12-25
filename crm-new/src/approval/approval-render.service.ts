@@ -82,6 +82,19 @@ const CLIENT_ITEM_TEXT = 'ПЕЧАТЬ НА ИЗДЕЛИИ КЛИЕНТА · З�
 /** На столько уезжают строки данных, когда над ними встаёт полоса. */
 const CLIENT_ITEM_SHIFT = 108;
 
+/*
+  Метка «принт на спине» (25.12.2026, просьба владельца).
+
+  Обычно печатают на груди, и слово «Спина» под фотографией исполнитель
+  пропускал. Справа под данными заказа всё равно пусто: метка стоит там,
+  у нижнего края, и до неё не достаёт даже самый длинный комментарий.
+  Буквы красные на светлом, а не белые на красном: на чёрно-белом принтере
+  сплошная заливка стала бы серым пятном.
+*/
+const BACK_INK = '#dc2626';
+const BACK_BG = '#fef2f2';
+const BACK_MARK_H = 320;
+
 const STICKER_BG = '#bfdbfe';
 const STICKER_BOX_W = 260;
 const STICKER_BOX_H = 56;
@@ -431,6 +444,15 @@ export class ApprovalRenderService {
         { size: 36, weight: 600, anchor: 'middle' },
       ),
     );
+    if (side.side === 'BACK') {
+      parts.push(
+        backMark(
+          INFO_X - 16,
+          SIDE_MOCKUP_TOP + SIDE_MOCKUP_H - BACK_MARK_H,
+          SHEET_W - PADDING - INFO_X + 16,
+        ),
+      );
+    }
 
     /*
       Полоса стоит над строками данных, а строки уезжают ниже на её высоту.
@@ -503,11 +525,15 @@ export class ApprovalRenderService {
       parts.push(
         text('Комментарий', LABEL_X, commentTop, { size: 32, fill: MUTED }),
       );
-      wrap(input.comment, 46)
-        .slice(0, 5)
+      // Под подписью, на всю ширину: справа от неё длинная строка уходила
+      // за край листа и обрезалась.
+      wrap(input.comment, 56)
+        .slice(0, 4)
         .forEach((chunk, chunkIndex) => {
           parts.push(
-            text(chunk, VALUE_X, commentTop + chunkIndex * 46, { size: 30 }),
+            text(chunk, LABEL_X, commentTop + (chunkIndex + 1) * 46, {
+              size: 30,
+            }),
           );
         });
     }
@@ -562,12 +588,20 @@ export class ApprovalRenderService {
 
       parts.push(
         `<rect x="${box.left}" y="${box.top}" width="${box.width}" height="${box.height}" rx="12" fill="none" stroke="${LINE}" stroke-width="2"/>`,
-        text(SIDE_LABELS[side.side], centerX, box.top - 26, {
-          size: 34,
-          weight: 600,
-          anchor: 'middle',
-          fill: MUTED,
-        }),
+        side.side === 'BACK'
+          ? text('ПРИНТ НА СПИНЕ', centerX, box.top - 24, {
+              size: 46,
+              weight: 700,
+              anchor: 'middle',
+              fill: BACK_INK,
+              spacing: 2,
+            })
+          : text(SIDE_LABELS[side.side], centerX, box.top - 26, {
+              size: 34,
+              weight: 600,
+              anchor: 'middle',
+              fill: MUTED,
+            }),
         text(
           `Размер печати: ${sizeLabel}`,
           centerX,
@@ -758,6 +792,36 @@ function clientItemBanner(x: number, y: number, width: number): string {
       weight: 700,
       anchor: 'middle',
       spacing: 1,
+    }),
+  ].join('');
+}
+
+/** Футболка со спины с красным принтом и крупные слова рядом. */
+function backMark(x: number, y: number, width: number): string {
+  const middle = y + BACK_MARK_H / 2;
+  // Силуэт нарисован в квадрате 100 × 100, дальше его только увеличивают.
+  const shirt =
+    'M34 8 Q50 17 66 8 L78 12 L97 32 L84 45 L76 38 L76 93 L24 93 L24 38 L16 45 L3 32 L22 12 Z';
+  const words = x + 330 + (width - 330 - 30) / 2;
+  return [
+    `<rect x="${x}" y="${y}" width="${width}" height="${BACK_MARK_H}" rx="24"` +
+      ` fill="${BACK_BG}" stroke="${BACK_INK}" stroke-width="6"/>`,
+    `<g transform="translate(${x + 50} ${middle - 125}) scale(2.5)">` +
+      `<path d="${shirt}" fill="#ffffff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<rect x="33" y="30" width="34" height="38" rx="3" fill="${BACK_INK}"/></g>`,
+    text('ПРИНТ', words, middle - 14, {
+      size: 104,
+      weight: 700,
+      anchor: 'middle',
+      fill: BACK_INK,
+      spacing: 4,
+    }),
+    text('НА СПИНЕ', words, middle + 104, {
+      size: 104,
+      weight: 700,
+      anchor: 'middle',
+      fill: BACK_INK,
+      spacing: 4,
     }),
   ].join('');
 }

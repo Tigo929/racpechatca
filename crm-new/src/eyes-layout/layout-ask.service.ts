@@ -12,7 +12,7 @@ import {
 } from 'src/order-photo/client-greeting';
 import { reviewTelegramContact } from 'src/order-photo/client-review.service';
 import { displayOrderNumber } from 'src/order-photo/order-number';
-import type { AskKind } from './dto/eyes-layout.dto';
+import type { LayoutKind } from './dto/eyes-layout.dto';
 import { buildLayoutAsk } from './layout-ask';
 
 /**
@@ -70,7 +70,7 @@ export class LayoutAskService {
   ) {}
 
   /** Для карточки: есть ли Telegram, текст на случай копирования, что ушло. */
-  async overview(orderId: string, kind: AskKind) {
+  async overview(orderId: string, kind: LayoutKind) {
     const { order, username } = await this.load(orderId);
     const asks = await this.prisma.layoutAsk.findMany({
       where: { orderId, kind },
@@ -84,7 +84,7 @@ export class LayoutAskService {
     };
   }
 
-  async request(orderId: string, kind: AskKind) {
+  async request(orderId: string, kind: LayoutKind) {
     const { order, username } = await this.load(orderId);
     if (!username) {
       throw new BadRequestException('В заказе нет Telegram клиента');

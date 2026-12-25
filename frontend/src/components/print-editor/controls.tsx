@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { MAX_MM, MIN_MM, cmToMm, mmToCm } from '../../utils/approval-geometry';
 
 export const field =
   'w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500';
@@ -79,6 +80,61 @@ export function Slider({
         {Number(shown.toFixed(1)).toLocaleString('ru-RU')}
         {unit}
       </span>
+    </label>
+  );
+}
+
+const cmText = (mm: number) => String(mmToCm(mm)).replace('.', ',');
+
+/**
+ * Поле размера в сантиметрах. Значение применяется по уходу из поля, а не на
+ * каждое нажатие: иначе «28» по дороге успевает побывать двойкой и принт
+ * прыгает.
+ */
+export function CmField({
+  label,
+  valueMm,
+  onCommit,
+}: {
+  label: string;
+  valueMm: number;
+  onCommit: (mm: number) => void;
+}) {
+  const [text, setText] = useState(cmText(valueMm));
+  // Размер меняют не только этим полем — ещё и углом принта на листе согласования.
+  // Подстраиваемся прямо в рендере: эффект здесь дал бы лишний проход и
+  // мигание старым числом.
+  const [shownMm, setShownMm] = useState(valueMm);
+  if (shownMm !== valueMm) {
+    setShownMm(valueMm);
+    setText(cmText(valueMm));
+  }
+
+  const commit = () => {
+    const cm = Number(text.replace(',', '.'));
+    if (!Number.isFinite(cm) || cm <= 0) {
+      setText(cmText(valueMm));
+      return;
+    }
+    const mm = Math.min(MAX_MM, Math.max(MIN_MM, cmToMm(cm)));
+    if (mm !== valueMm) onCommit(mm);
+    setText(cmText(mm));
+  };
+
+  return (
+    <label className="block">
+      <span className="text-sm font-medium text-gray-700">{label}</span>
+      <input
+        type="text"
+        inputMode="decimal"
+        className={`mt-1 ${field}`}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+        }}
+      />
     </label>
   );
 }
