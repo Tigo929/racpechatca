@@ -4725,13 +4725,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/OzonOrderModal.test.tsx": {
-    "mtime": 1790607954.9913404,
-    "ast_hash": "bc832198f45935b91ad9cd876e20b048",
+    "mtime": 1798198764.1520894,
+    "ast_hash": "800301b2a90b47be360237fe1d83b462",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/OzonOrderModal.tsx": {
-    "mtime": 1798113523.6655953,
-    "ast_hash": "6be611b790cf0ed37705b258caf7344c",
+    "mtime": 1798198824.7791836,
+    "ast_hash": "cfe5c6c5886ec4fcfab6caa42f2fcc3e",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CreateOrderFlow.test.tsx": {

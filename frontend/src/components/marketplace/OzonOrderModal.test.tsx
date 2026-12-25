@@ -87,6 +87,18 @@ describe('отправление Ozon в CRM', () => {
     expect(await screen.findByText('…0311')).toBeInTheDocument();
   });
 
+  it('кнопка открывает отправления в кабинете Ozon новой вкладкой', async () => {
+    show(order([item('JDM-1-1-black-S')]));
+    const link = await screen.findByRole('link', {
+      name: 'Открыть отправления в Ozon',
+    });
+    expect(link).toHaveAttribute(
+      'href',
+      'https://seller.ozon.ru/app/postings/fbs',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
   it('чужой артикул не даёт завести заказ', async () => {
     // Подставить цвет наугад нельзя: ошибку видно только после печати.
     show(order([item('JDM-1-1-black-S'), item('sticker-pack')]));

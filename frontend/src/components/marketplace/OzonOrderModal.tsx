@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { FileImage, PackageCheck } from 'lucide-react';
+import { ExternalLink, FileImage, PackageCheck } from 'lucide-react';
 import { Modal } from '../ui/Modal';
+import { platformStyle } from '../ui/PlatformBadge';
 import { OrderDetail } from '../orders/OrderDetail';
 import { ozonOrdersApi, type OzonOrder } from '../../api/ozonOrders';
 import { parseOzonArticle, stickerCode } from '../../utils/ozon-article';
 import { getErrorMessage } from '../../utils/get-error-message';
+
+/** Отправления в кабинете: оттуда открывают чат с покупателем. */
+const OZON_POSTINGS_URL = 'https://seller.ozon.ru/app/postings/fbs';
 
 /**
  * Отправление Ozon как заказ CRM.
@@ -186,9 +190,20 @@ function NewCrmOrder({
       </div>
 
       <div>
-        <label className="text-xs text-gray-400" htmlFor="ozon-chat-url">
-          Ссылка на переписку с покупателем — если она есть
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <label className="text-xs text-gray-400" htmlFor="ozon-chat-url">
+            Ссылка на переписку с покупателем — если она есть
+          </label>
+          <a
+            href={OZON_POSTINGS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:brightness-95 ${platformStyle('OZON').chip}`}
+          >
+            Открыть отправления в Ozon
+            <ExternalLink size={13} aria-hidden="true" />
+          </a>
+        </div>
         <input
           id="ozon-chat-url"
           type="url"
@@ -196,7 +211,7 @@ function NewCrmOrder({
           value={chatUrl}
           onChange={(e) => setChatUrl(e.target.value)}
           placeholder="https://seller.ozon.ru/app/chat/…"
-          className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="mt-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <p className="mt-1 text-xs text-gray-400">
           Не заполняйте, если переписки нет: контактом станет номер
