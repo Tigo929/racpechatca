@@ -51,6 +51,7 @@ export const productionOrderSelect = {
   tshirtModel: true,
   techSpecPhotoPath: true,
   techSpecPhotoPaths: true,
+  deliveryQrFile: true,
   partnerTgChatId: true,
   partnerTgMessageId: true,
   tshirtItems: { orderBy: { createdAt: 'asc' } },

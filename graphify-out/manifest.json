@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner.module.ts": {
-    "mtime": 1798290806.8652277,
-    "ast_hash": "f84ce5ac1a9487d7e02b9ed882b0952c",
+    "mtime": 1798311153.7834523,
+    "ast_hash": "c38a9a26d26e07c2595128a75f1893a3",
     "semantic_hash": ""
   },
   "crm-new/src/partner/tech-spec-storage.service.ts": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1798303088.9511008,
-    "ast_hash": "d0f88a17a69ae8dddab0c110a3ca18f9",
+    "mtime": 1798311241.2715685,
+    "ast_hash": "ee9b21681467c5e8867ded00ec653b30",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1798303088.9304483,
-    "ast_hash": "5254b0a30baf99004805bebf58c02502",
+    "mtime": 1798311241.2715685,
+    "ast_hash": "97f635078a7d0a96bf201373f7fbd82d",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -910,8 +910,8 @@
     "semantic_hash": ""
   },
   "docs/partner-integration.md": {
-    "mtime": 1798292901.8812847,
-    "ast_hash": "338eae4cefa3e51db9905eab9c6464cd",
+    "mtime": 1798311304.8517184,
+    "ast_hash": "c3a15041aed00ebb929924512d1e9cfc",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -1695,7 +1695,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-geometry.spec.ts": {
-    "mtime": 1794308999.8294575,
+    "mtime": 1798305576.646698,
     "ast_hash": "7f9875ebb045c571914a478a98b61687",
     "semantic_hash": ""
   },
@@ -1705,13 +1705,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.service.ts": {
-    "mtime": 1798240126.6563907,
-    "ast_hash": "af51e66ae86e4ede0d48c371964b24fe",
+    "mtime": 1798305480.8230982,
+    "ast_hash": "d30666e79dc597f1b159d42ea743cdde",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.spec.ts": {
-    "mtime": 1798240126.6563907,
-    "ast_hash": "108eab673f5b2929380184307f3dbafb",
+    "mtime": 1798305518.788072,
+    "ast_hash": "4b38a6534d5e61fd0956d7b0ad8775bd",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-state.ts": {
@@ -3575,8 +3575,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-delivery.spec.ts": {
-    "mtime": 1794311850.0982528,
-    "ast_hash": "0fdf59aee9fc7ab5c4995eca3c5a721b",
+    "mtime": 1798305576.6461787,
+    "ast_hash": "941d6a84e5b7e3228864edcaa28dd7b2",
     "semantic_hash": ""
   },
   "crm-new/src/approval/dto/approval-delivery.dto.ts": {
@@ -4130,8 +4130,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-client-item.spec.ts": {
-    "mtime": 1798240128.2709646,
-    "ast_hash": "1fa547100e434d09facabfab3de2fb18",
+    "mtime": 1798305516.9149828,
+    "ast_hash": "4ab07f888d8110c08cc7a6ba07131c61",
     "semantic_hash": ""
   },
   "crm-new/src/deploy-auto-update.spec.ts": {
@@ -4605,7 +4605,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-required-sides.spec.ts": {
-    "mtime": 1793787911.337015,
+    "mtime": 1798305576.6477044,
     "ast_hash": "f2ce8cc4cda0fdf5397680475d5d436b",
     "semantic_hash": ""
   },
@@ -5520,8 +5520,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-coverage.spec.ts": {
-    "mtime": 1794069230.6302893,
-    "ast_hash": "1d8b648eb10690aa9b313beca3288b9b",
+    "mtime": 1798305576.644145,
+    "ast_hash": "57ac6f483f29cbd7cbf0d55bbdc5b57d",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-coverage.ts": {
@@ -5545,8 +5545,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-print-size.spec.ts": {
-    "mtime": 1794309483.0650551,
-    "ast_hash": "c450c9fc365e6ea420a55bafee297766",
+    "mtime": 1798305576.6477044,
+    "ast_hash": "e70d889d832ceea502cebcb31680e765",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-print-size.ts": {
@@ -7250,18 +7250,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-production.service.ts": {
-    "mtime": 1798291106.2029543,
-    "ast_hash": "f91117a526302a756ceae5e21609e8e6",
+    "mtime": 1798311153.7845027,
+    "ast_hash": "52c90d003c16ecd29e73d2dc60b3fdab",
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-production.spec.ts": {
-    "mtime": 1798291104.4178123,
-    "ast_hash": "e71f825c5a4ec8f1aa6e742adafbf120",
+    "mtime": 1798311177.8458242,
+    "ast_hash": "05bb0eb0b973bfdf230009b433b5f7bb",
     "semantic_hash": ""
   },
   "crm-new/src/partner/production-order.ts": {
-    "mtime": 1798291166.8106506,
-    "ast_hash": "f8c747d1bdd66892debaff728c0af0bf",
+    "mtime": 1798311153.7839785,
+    "ast_hash": "fc83be743fea13c0fa0212562100d889",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/partner-action.service.ts": {
@@ -7292,6 +7292,36 @@
   "frontend/src/utils/ozon-assembly.ts": {
     "mtime": 1798303088.9314494,
     "ast_hash": "2e5b7247b4f07d8b00a53e3a2091a7ef",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/delivery-qr-storage.service.ts": {
+    "mtime": 1798311153.7816393,
+    "ast_hash": "19716a4109f95ad9bb8c50e837e5a0b8",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/delivery-qr.controller.ts": {
+    "mtime": 1798311153.7829483,
+    "ast_hash": "623a584bcc2d015e12dde79c14cdcf55",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/delivery-qr.spec.ts": {
+    "mtime": 1798311243.2675955,
+    "ast_hash": "80a4d3121ff4a6006e21439616f70aa1",
+    "semantic_hash": ""
+  },
+  "frontend/src/api/deliveryQr.ts": {
+    "mtime": 1798311304.6712472,
+    "ast_hash": "d4b7a480c132e7e7f86309c5b49eb52f",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/DeliveryQrField.test.tsx": {
+    "mtime": 1798311241.2705686,
+    "ast_hash": "b477fdd48da9a263f54649b5b89dc87a",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/orders/DeliveryQrField.tsx": {
+    "mtime": 1798311241.2695682,
+    "ast_hash": "50494e22670c32ab7cb138e470706746",
     "semantic_hash": ""
   }
 }

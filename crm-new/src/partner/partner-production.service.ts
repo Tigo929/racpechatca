@@ -13,6 +13,10 @@ import {
   partnerActionStatus,
 } from 'src/telegram/partner-action.service';
 import { decodeOriginalName } from 'src/utils/original-name';
+import {
+  deliveryQrContentType,
+  DeliveryQrStorageService,
+} from './delivery-qr-storage.service';
 import { PartnerSettingsService } from './partner-settings.service';
 import {
   buildProductionOrder,
@@ -32,6 +36,8 @@ import { getTechSpecPaths } from './tech-spec-paths';
 import { TechSpecStorageService } from './tech-spec-storage.service';
 
 const DEFAULT_LIMIT = 100;
+/** Имя задал портал исполнителя: одно и то же и для типа, и для id. */
+const DELIVERY_QR = 'delivery_qr';
 const MM_PER_INCH = 25.4;
 
 export interface PartnerFile {
@@ -49,6 +55,7 @@ export class PartnerProductionService {
     private readonly prints: ApprovalStorageService,
     private readonly sticker: StickerService,
     private readonly actions: PartnerActionService,
+    private readonly deliveryQr: DeliveryQrStorageService,
   ) {}
 
   /**
@@ -210,6 +217,16 @@ export class PartnerProductionService {
               },
             ]
           : []),
+        ...(order.deliveryQrFile
+          ? [
+              {
+                id: DELIVERY_QR,
+                type: DELIVERY_QR,
+                content_type: deliveryQrContentType(order.deliveryQrFile),
+                url: url(DELIVERY_QR),
+              },
+            ]
+          : []),
       ],
     };
   }
@@ -220,6 +237,17 @@ export class PartnerProductionService {
     if (fileId === 'sticker') {
       const sticker = await this.sticker.generateTshirtSticker(order.id);
       return { ...sticker, contentType: 'application/pdf' };
+    }
+
+    if (fileId === DELIVERY_QR && order.deliveryQrFile) {
+      const { buffer, contentType } = await this.deliveryQr.read(
+        order.deliveryQrFile,
+      );
+      return {
+        buffer,
+        contentType,
+        filename: `${order.numberOrder}-${DELIVERY_QR}.${order.deliveryQrFile.split('.').pop()}`,
+      };
     }
 
     const sheet = /^sheet-(\d{1,2})$/.exec(fileId);

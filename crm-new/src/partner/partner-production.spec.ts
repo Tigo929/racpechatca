@@ -5,6 +5,7 @@ import type { ApprovalStorageService } from 'src/approval/approval-storage.servi
 import type { StickerService } from 'src/order-photo/sticker.service';
 import type { PrismaService } from 'src/prisma/prisma.service';
 import type { PartnerActionService } from 'src/telegram/partner-action.service';
+import type { DeliveryQrStorageService } from './delivery-qr-storage.service';
 import { DtoProductionStatus } from './dto/production-order.dto';
 import type { PartnerSettingsService } from './partner-settings.service';
 import { PartnerProductionService } from './partner-production.service';
@@ -135,6 +136,13 @@ function build(orders: ProductionOrder[], source?: Buffer, original = true) {
         Promise.resolve({ buffer: Buffer.from('pdf'), filename: 's.pdf' }),
     } as unknown as StickerService,
     { apply } as unknown as PartnerActionService,
+    {
+      read: (name: string) =>
+        Promise.resolve({
+          buffer: Buffer.from(name),
+          contentType: 'application/pdf',
+        }),
+    } as unknown as DeliveryQrStorageService,
   );
   return { service, apply, findMany, findFirst, findDeleted };
 }
@@ -351,6 +359,24 @@ describe('файлы заявки', () => {
     expect(meta.density).toBe(152);
   });
 
+  it('приложенный QR доставки идёт ещё одной записью', async () => {
+    const { service } = build([
+      order({ approvals: [], deliveryQrFile: 'qr-1.pdf', status: 'READY' }),
+    ]);
+
+    expect((await service.files('order-1')).files.at(-1)).toEqual({
+      id: 'delivery_qr',
+      type: 'delivery_qr',
+      content_type: 'application/pdf',
+      url: '/partner/production-orders/order-1/files/delivery_qr',
+    });
+    await expect(service.file('order-1', 'delivery_qr')).resolves.toEqual({
+      buffer: Buffer.from('qr-1.pdf'),
+      contentType: 'application/pdf',
+      filename: '20261225-356-delivery_qr.pdf',
+    });
+  });
+
   it('чужой файл и чужая заявка — 404', async () => {
     const { service } = build([order()], await png(1).png().toBuffer());
 
@@ -358,6 +384,8 @@ describe('файлы заявки', () => {
       ['order-1', 'sheet-2'],
       ['order-1', 'print-other-back'],
       ['order-1', '../../.env'],
+      // QR не приложен: в списке его нет, и по ссылке тоже.
+      ['order-1', 'delivery_qr'],
       ['order-2', 'sticker'],
     ]) {
       await expect(service.file(id, file)).rejects.toThrow(NotFoundException);

@@ -29,6 +29,7 @@ import { isMarketplaceTshirt } from "../../utils/marketplace-tshirt";
 import { MarketplacePrintStrip } from "./MarketplacePrintStrip";
 import { MarketplaceParcelStrip } from "./MarketplaceParcelStrip";
 import { GulianSyncBlock } from './GulianSyncBlock';
+import { DeliveryQrField } from './DeliveryQrField';
 import { DispatchToExecutorModal } from './DispatchToExecutorModal';
 import { awaitsAssembly, dispatchNotice } from '../../utils/ozon-assembly';
 import { DeleteOrderModal } from './DeleteOrderModal';
@@ -1073,6 +1074,14 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
             )}
           </div>
           </div>
+
+          {/* У заказов Ozon стикер отправления свой, в портал они не идут. */}
+          {!marketplace && (
+            <DeliveryQrField
+              orderId={order.id}
+              file={order.deliveryQrFile ?? null}
+            />
+          )}
 
           {/* Статус Telegram-отправки */}
           <div className="flex items-center justify-between gap-3 flex-wrap">

@@ -239,6 +239,8 @@ export interface OrderPhoto {
   techSpecPhotoPath?: string | null;
   /** Все прикреплённые ТЗ-файлы (согласованный макет + уточнения). */
   techSpecPhotoPaths?: string[] | null;
+  /** QR доставки Ozon для исполнителя: имя файла, null — не приложен. */
+  deliveryQrFile?: string | null;
   /** Отправка заказа исполнителю-партнёру (только TSHIRT). */
   partnerSyncStatus?: EnumPartnerSyncStatus | null;
   partnerSyncError?: string | null;
