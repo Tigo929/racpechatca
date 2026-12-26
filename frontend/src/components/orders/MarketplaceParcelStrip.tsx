@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { ClientTelegramForm } from './ClientTelegramForm';
+import { assemblyProblem, awaitsAssembly } from '../../utils/ozon-assembly';
 import type { OrderPhoto } from '../../types/index';
 
 /**
@@ -42,6 +43,7 @@ interface Props {
     | 'id'
     | 'marketplaceTracking'
     | 'marketplaceDeliveredAt'
+    | 'marketplaceShipError'
     | 'clientTelegram'
     | 'reviewRequestStatus'
     | 'reviewRequestSentAt'
@@ -62,7 +64,10 @@ export function MarketplaceParcelStrip({ order }: Props) {
 
   const received = order.marketplaceDeliveredAt;
   const arrived = tracking.arrivedAt ?? null;
+  const waiting = awaitsAssembly(order);
+  const problem = assemblyProblem(order);
   const steps = [
+    { label: waiting ? 'Ожидает сборки' : 'Собран', done: !waiting, at: null },
     { label: 'Отгружен', done: Boolean(tracking.shippedAt), at: tracking.shippedAt },
     { label: 'В пункте выдачи', done: Boolean(arrived || received), at: arrived },
     { label: 'Получен', done: Boolean(received), at: received },
@@ -97,6 +102,11 @@ export function MarketplaceParcelStrip({ order }: Props) {
           </li>
         ))}
       </ol>
+      {problem && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+          Ozon не собрал отправление: {problem} Соберите его в кабинете Ozon.
+        </p>
+      )}
       {messages.map((message) => (
         <p key={message.label} className="text-sm text-gray-600">
           {message.label}: {message.text}

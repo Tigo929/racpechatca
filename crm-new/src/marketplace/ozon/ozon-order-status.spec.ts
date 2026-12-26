@@ -30,7 +30,7 @@ describe('группировка статусов заказов Ozon', () => {
   });
 
   it('подпись неизвестного статуса не теряется', () => {
-    expect(statusLabel('awaiting_deliver')).toBe('Ждёт отгрузки');
+    expect(statusLabel('awaiting_deliver')).toBe('Ожидает отгрузки');
     expect(statusLabel('nonexistent')).toBe('nonexistent');
   });
 });

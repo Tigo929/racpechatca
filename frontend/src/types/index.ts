@@ -221,9 +221,13 @@ export interface OrderPhoto {
   marketplacePostingNumber?: string | null;
   /** Когда покупатель забрал посылку — по данным площадки. */
   marketplaceDeliveredAt?: string | null;
+  /** Почему Ozon не собрал отправление; пусто — отказа не было. */
+  marketplaceShipError?: string | null;
   /** Где посылка Ozon сейчас и что об этом написали покупателю. */
   marketplaceTracking?: {
     stage: string;
+    /** Статус отправления, как его назвал Ozon. */
+    status?: string | null;
     shippedAt?: string | null;
     arrivedAt?: string | null;
     arrivalNoticeStatus?: string | null;

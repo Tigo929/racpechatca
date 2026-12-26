@@ -22,6 +22,8 @@ type Props = {
    * только то, о чём и должно: отправлять ли задание.
    */
   marketplace?: boolean;
+  /** Отправление в «Ожидает сборки»: вместе с заданием уйдёт и сборка. */
+  assemblesOzon?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   isPending: boolean;
@@ -37,6 +39,7 @@ export function DispatchToExecutorModal({
   hasFreePositions = false,
   isResend,
   marketplace = false,
+  assemblesOzon = false,
   onConfirm,
   onCancel,
   isPending,
@@ -63,6 +66,13 @@ export function DispatchToExecutorModal({
         <p className="text-sm text-gray-700 mb-4">
           Отправить заказ <span className="font-bold">{orderNumber}</span> исполнителю?
         </p>
+
+        {assemblesOzon && (
+          <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
+            В Ozon заказ сразу перейдёт в «Ожидает отгрузки». Вернуть его в
+            «Ожидает сборки» нельзя.
+          </p>
+        )}
 
         {marketplace ? (
           <p className="bg-gray-50 rounded-xl p-4 text-sm text-gray-600 mb-6">

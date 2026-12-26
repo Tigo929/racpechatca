@@ -4,7 +4,8 @@ import { OrderEventsService } from 'src/events/order-events.service';
 import { OzonAutoshipService } from './ozon-autoship.service';
 import { MarketplaceAccountService } from './marketplace-account.service';
 import { OzonOrdersService } from './ozon/ozon-orders.service';
-import { shouldShipToAssembly } from './ozon/ozon-autoship';
+import { AWAITING_ASSEMBLY, shouldShipToAssembly } from './ozon/ozon-autoship';
+import { trackPosting } from './ozon/track-posting';
 import { groupForStatus } from './ozon/ozon-order-status';
 
 /**
@@ -24,10 +25,18 @@ import { groupForStatus } from './ozon/ozon-order-status';
  * Двух сборок одного отправления быть не может: и здесь, и в сверке
  * решение принимает `shouldShipToAssembly`, а первая же попытка ставит
  * в заказе `marketplaceShipRequestedAt`.
+ *
+ * После сборки перечитываем отправление и записываем его новый статус:
+ * карточка заказа сразу показывает «Ожидает отгрузки» (26.12.2026).
  */
 @Injectable()
 export class OzonAutoshipTriggerService implements OnModuleInit {
   private readonly logger = new Logger(OzonAutoshipTriggerService.name);
+  /** Кнопка шлёт событие дважды — сменой статуса и своим ожиданием. */
+  private readonly running = new Map<string, Promise<void>>();
+  /** Ozon собирает в фоне: статус меняется через секунду-другую. */
+  private static readonly STATUS_CHECKS = 4;
+  statusPauseMs = 1500;
 
   constructor(
     private readonly events: OrderEventsService,
@@ -40,8 +49,16 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
   onModuleInit(): void {
     this.events.onSentToProduction(async (event) => {
       if (!this.autoship.enabled) return;
-      await this.ship(event.orderId);
+      await this.shipOnce(event.orderId);
     });
+  }
+
+  private shipOnce(orderId: string): Promise<void> {
+    const running = this.running.get(orderId);
+    if (running) return running;
+    const run = this.ship(orderId).finally(() => this.running.delete(orderId));
+    this.running.set(orderId, run);
+    return run;
   }
 
   private async ship(orderId: string): Promise<void> {
@@ -54,6 +71,16 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplacePostingNumber: true,
         marketplaceAccountId: true,
         marketplaceShipRequestedAt: true,
+        executorSentAt: true,
+        marketplaceTracking: {
+          select: {
+            stage: true,
+            status: true,
+            substatus: true,
+            shippedAt: true,
+            arrivedAt: true,
+          },
+        },
       },
     });
     if (
@@ -89,17 +116,36 @@ export class OzonAutoshipTriggerService implements OnModuleInit {
         marketplaceStatus: posting.status,
         items: posting.items,
         warehouseId: posting.warehouseId,
+        sentToContractor: Boolean(order.executorSentAt),
       })
     ) {
       return;
     }
 
-    await this.autoship.ship({
+    const result = await this.autoship.ship({
       id: order.id,
       numberOrder: order.numberOrder,
       marketplacePostingNumber: order.marketplacePostingNumber,
       marketplaceAccountId: order.marketplaceAccountId,
       posting,
     });
+    if (result !== 'shipped') return;
+
+    for (let i = 0; i < OzonAutoshipTriggerService.STATUS_CHECKS; i += 1) {
+      const fresh = await this.orders.get(
+        creds,
+        order.marketplacePostingNumber,
+      );
+      if (fresh && fresh.status !== AWAITING_ASSEMBLY) {
+        await trackPosting(
+          this.prisma,
+          order.id,
+          order.marketplaceTracking,
+          fresh,
+        );
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, this.statusPauseMs));
+    }
   }
 }

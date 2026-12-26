@@ -12,6 +12,8 @@ const order = (over: Record<string, unknown> = {}) => ({
   closedAt: new Date(),
   marketplaceDeliveredAt: null,
   marketplaceShipRequestedAt: null,
+  marketplaceShipError: null,
+  executorSentAt: null,
   marketplacePostingNumber: 'P-1',
   marketplaceAccountId: 'acc',
   marketplaceTracking: null,
@@ -38,6 +40,7 @@ function build(
   const update = jest.fn().mockResolvedValue({});
   const upsert = jest.fn().mockResolvedValue({});
   const ship = jest.fn().mockResolvedValue('shipped');
+  const reportNotAssembled = jest.fn().mockResolvedValue(undefined);
   const prisma = {
     marketplaceAccount: { findMany: jest.fn().mockResolvedValue(accounts) },
     orderPhoto: { findMany, update },
@@ -48,14 +51,14 @@ function build(
     accounts: { credentials: jest.fn().mockResolvedValue({}) },
     orders: { list: jest.fn().mockResolvedValue({ orders: postings }) },
     metrikaOutbox: { enqueueTransition: jest.fn() },
-    autoship: { enabled: true, ship },
+    autoship: { enabled: true, ship, reportNotAssembled },
   };
   const service = Object.assign(
     Object.create(OzonShippedCloseService.prototype) as OzonShippedCloseService,
     { logger: { log: jest.fn(), warn: jest.fn() }, running: false },
     deps,
   );
-  return { service, findMany, update, upsert, ship };
+  return { service, findMany, update, upsert, ship, reportNotAssembled };
 }
 
 describe('посылка Ozon на пути к покупателю', () => {
@@ -119,7 +122,47 @@ describe('посылка Ozon на пути к покупателю', () => {
     );
   });
 
-  it('заказные футболки в сборку сама не отправляет (решение 22.12.2026)', async () => {
+  it('задание у исполнителя, а Ozon тогда не ответил — дособирает', async () => {
+    const { service, ship } = build(
+      [order({ status: 'SENT', closedAt: null, executorSentAt: new Date() })],
+      [
+        posting({
+          status: 'awaiting_packaging',
+          substatus: null,
+          group: 'to_ship',
+          warehouseId: '1020005039002830',
+        }),
+      ],
+    );
+    await service.pollOnce();
+    expect(ship).toHaveBeenCalledTimes(1);
+  });
+
+  it('Ozon принял сборку, но через полчаса не собрал — говорит об этом один раз', async () => {
+    const waiting = [
+      posting({ status: 'awaiting_packaging', group: 'to_ship' }),
+    ];
+    const accepted = (minutes: number, error: string | null = null) =>
+      order({
+        status: 'SENT',
+        closedAt: null,
+        executorSentAt: new Date(),
+        marketplaceShipRequestedAt: new Date(Date.now() - minutes * 60_000),
+        marketplaceShipError: error,
+      });
+    const late = build([accepted(40)], waiting);
+    await late.service.pollOnce();
+    expect(late.reportNotAssembled).toHaveBeenCalledTimes(1);
+    expect(late.ship).not.toHaveBeenCalled();
+
+    for (const quiet of [accepted(5), accepted(40, 'уже сказали')]) {
+      const { service, reportNotAssembled } = build([quiet], waiting);
+      await service.pollOnce();
+      expect(reportNotAssembled).not.toHaveBeenCalled();
+    }
+  });
+
+  it('без отправки исполнителю заказные футболки не собирает', async () => {
     const waiting = order({ status: 'SENT', closedAt: null });
     const toPack = {
       status: 'awaiting_packaging',

@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1798141910.459857,
-    "ast_hash": "bb1a05bd4264cfe0ba142fdda87d17e9",
+    "mtime": 1798303049.8220847,
+    "ast_hash": "912195763c9138ecb157fb4f84e03208",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1798113523.6625168,
-    "ast_hash": "e44850d7189596bc18baed74b33a1461",
+    "mtime": 1798303088.9511008,
+    "ast_hash": "d0f88a17a69ae8dddab0c110a3ca18f9",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "frontend/src/types/index.ts": {
-    "mtime": 1798218258.841261,
-    "ast_hash": "6464c7877148f9d091c3d720269a5029",
+    "mtime": 1798303088.9304483,
+    "ast_hash": "5254b0a30baf99004805bebf58c02502",
     "semantic_hash": ""
   },
   "frontend/src/utils/deadline.ts": {
@@ -910,8 +910,8 @@
     "semantic_hash": ""
   },
   "docs/partner-integration.md": {
-    "mtime": 1798291104.575584,
-    "ast_hash": "29a34a08a864586e25b4865bafcb3d44",
+    "mtime": 1798292901.8812847,
+    "ast_hash": "338eae4cefa3e51db9905eab9c6464cd",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -1255,8 +1255,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/DispatchToExecutorModal.tsx": {
-    "mtime": 1790607954.9933405,
-    "ast_hash": "3b7ed629469066e71dc1313fc5b21ed0",
+    "mtime": 1798303088.9511008,
+    "ast_hash": "cf5975e5022d9493cda71edfe7a3bee0",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/GulianSyncBlock.tsx": {
@@ -1560,18 +1560,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-order-status.spec.ts": {
-    "mtime": 1787209109.8865697,
-    "ast_hash": "8540f4fbcb383e5cc571d91691d497f5",
+    "mtime": 1798303027.6738327,
+    "ast_hash": "886c20e014ebcb60f9ef5d1640935261",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-order-status.ts": {
-    "mtime": 1797980768.8358054,
-    "ast_hash": "f050f792574617b7ad7029d4154e9204",
+    "mtime": 1798303027.6728315,
+    "ast_hash": "2dc540930ffefce95cd94c8eb5dd5566",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-orders.service.ts": {
-    "mtime": 1797980396.2404416,
-    "ast_hash": "c9aabdcb207386ee4d7dc0e3a4aabf86",
+    "mtime": 1798303158.4429135,
+    "ast_hash": "20b2c25a93bfdecbefcb25f412f61572",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-photo-storage.service.ts": {
@@ -4640,8 +4640,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-shipped-close.service.ts": {
-    "mtime": 1798109740.6729867,
-    "ast_hash": "307d02a6c8d6fcf0e5e89775383ab889",
+    "mtime": 1798303027.6748326,
+    "ast_hash": "62041833ab646e54220952ffaed82f58",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-article.spec.ts": {
@@ -5330,23 +5330,23 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-autoship.service.spec.ts": {
-    "mtime": 1793794212.4627864,
-    "ast_hash": "63f49b335cee3693819bfbec8e6166b8",
+    "mtime": 1798303156.2118206,
+    "ast_hash": "5ac4618c6f2a1b1dd43be52fc8155b1f",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-autoship.service.ts": {
-    "mtime": 1793794212.4617846,
-    "ast_hash": "7a60ceca66cd64debc3db6cdbd373d7a",
+    "mtime": 1798303027.6758323,
+    "ast_hash": "3936c3dd2d98cffc0224f8ee6be20ea0",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-autoship.spec.ts": {
-    "mtime": 1798109770.1247585,
-    "ast_hash": "f752ba50d836e2770a9b3fe15e52e757",
+    "mtime": 1798303156.2108166,
+    "ast_hash": "1228f372ceea10f615811118296a76b8",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-autoship.ts": {
-    "mtime": 1798109770.0858738,
-    "ast_hash": "5953d799be1f37b5e296af84a4006d4a",
+    "mtime": 1798303027.6728315,
+    "ast_hash": "c53500dc1901a38cf2f899cf85b5e83e",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/canvas-size-guard.spec.ts": {
@@ -5385,18 +5385,18 @@
     "semantic_hash": ""
   },
   "crm-new/src/events/order-events.service.ts": {
-    "mtime": 1793794078.9899025,
-    "ast_hash": "c739ffbb00d8de4276b84dd862225d49",
+    "mtime": 1798303049.8200836,
+    "ast_hash": "ce6af907be22f58bef1f291d74118691",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-autoship-trigger.service.spec.ts": {
-    "mtime": 1798109770.1547656,
-    "ast_hash": "b6f064dfa94b0656dad3c5cb60f0f2cc",
+    "mtime": 1798303158.121317,
+    "ast_hash": "fe371f56c69e8e495a1b99dc817a3b8f",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-autoship-trigger.service.ts": {
-    "mtime": 1798109770.1777637,
-    "ast_hash": "4e119771415ce10a2866a33680f3fa20",
+    "mtime": 1798303049.8200836,
+    "ast_hash": "4017ad725fb9acd180ffe4d9174a4b58",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-review.service.spec.ts": {
@@ -6720,8 +6720,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-shipped-close.service.spec.ts": {
-    "mtime": 1798109740.6759877,
-    "ast_hash": "eba54d9b56c2f426dad460c03b2b78d7",
+    "mtime": 1798303156.2128165,
+    "ast_hash": "b0c31243ed3d8902fa0ad0421473123a",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/marketplace-stage.ts": {
@@ -6905,13 +6905,13 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/MarketplaceParcelStrip.test.tsx": {
-    "mtime": 1798027990.6442225,
-    "ast_hash": "6ace7941705bc0f92cbfbbcd813f9642",
+    "mtime": 1798303156.2128165,
+    "ast_hash": "7989c12cb52d4d1b3092cdfff4586b5b",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/MarketplaceParcelStrip.tsx": {
-    "mtime": 1798027975.6624193,
-    "ast_hash": "3e63b9b3ef882d75d3ed543374fbf1cb",
+    "mtime": 1798303088.9314494,
+    "ast_hash": "d1079bd2105c34e4c8a8ce766ed62cbe",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/StatusMovedForward.test.tsx": {
@@ -7272,6 +7272,26 @@
   "crm-new/src/telegram/partner-action.spec.ts": {
     "mtime": 1798290892.4115784,
     "ast_hash": "89fff725852828ea2f97f67d1440cf3e",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon/track-posting.ts": {
+    "mtime": 1798303027.6748326,
+    "ast_hash": "d9460516ee4d34f01695b9955eb6d5e6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/dispatch-assembles-ozon.spec.ts": {
+    "mtime": 1798303227.705874,
+    "ast_hash": "c8a1d442aec4d8e251eefeed16ad84f6",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/ozon-assembly.test.ts": {
+    "mtime": 1798303156.2138207,
+    "ast_hash": "b1fa295fa5650e115c911f2c2bba9f6a",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/ozon-assembly.ts": {
+    "mtime": 1798303088.9314494,
+    "ast_hash": "2e5b7247b4f07d8b00a53e3a2091a7ef",
     "semantic_hash": ""
   }
 }

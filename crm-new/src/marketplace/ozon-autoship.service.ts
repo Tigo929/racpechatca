@@ -7,6 +7,17 @@ import { OzonApiClient, OzonApiError } from './ozon/ozon-api.client';
 import { packageProducts } from './ozon/ozon-autoship';
 import type { OzonOrderView } from './ozon/ozon-orders.service';
 
+/** retry — Ozon не ответил: заказ не отмечен, сверка попробует ещё раз. */
+export type ShipResult = 'shipped' | 'failed' | 'retry';
+
+interface ShipOrder {
+  id: string;
+  numberOrder: string;
+  marketplacePostingNumber: string;
+  marketplaceAccountId: string;
+  posting: OzonOrderView;
+}
+
 /**
  * Отправка отправления на сборку в кабинет Ozon.
  *
@@ -22,16 +33,21 @@ import type { OzonOrderView } from './ozon/ozon-orders.service';
  * выключатель остался: OZON_AUTOSHIP_ENABLED=false останавливает
  * автоматику без выкатки.
  *
- * Повторов нет. Отказ площадки почти всегда требует человека: не заполнены
+ * Отказ не повторяем: он почти всегда требует человека — не заполнены
  * данные об экземплярах, не тот склад, истёк срок. Попытка каждые 15 минут
  * дала бы поток одинаковых сообщений и ни одной собранной посылки.
  * Поэтому отказ записывается в заказ, уходит владельцу одним сообщением —
  * и автоматика к этому отправлению больше не возвращается.
+ *
+ * «Не дозвонились» — не отказ: сеть, лимит запросов, поломка на стороне
+ * Ozon проходят сами, и такое отправление дособирает сверка.
  */
 @Injectable()
 export class OzonAutoshipService {
   private readonly logger = new Logger(OzonAutoshipService.name);
   readonly enabled: boolean;
+  /** Сборки в пути: кнопка и сверка не должны отправить одно и то же. */
+  private readonly running = new Map<string, Promise<ShipResult>>();
 
   constructor(
     config: ConfigService,
@@ -52,13 +68,38 @@ export class OzonAutoshipService {
    * одному заказу не должен останавливать остальные. Всё, что случилось,
    * остаётся в заказе и в журнале.
    */
-  async ship(order: {
-    id: string;
-    numberOrder: string;
-    marketplacePostingNumber: string;
-    marketplaceAccountId: string;
-    posting: OzonOrderView;
-  }): Promise<'shipped' | 'failed'> {
+  ship(order: ShipOrder): Promise<ShipResult> {
+    const running = this.running.get(order.id);
+    if (running) return running;
+    const run = this.shipOnce(order).finally(() =>
+      this.running.delete(order.id),
+    );
+    this.running.set(order.id, run);
+    return run;
+  }
+
+  /**
+   * Ozon принял сборку, но отправление так и осталось несобранным.
+   * Отметка в заказе — чтобы предупредить один раз, а не каждые 15 минут.
+   */
+  async reportNotAssembled(
+    order: Pick<ShipOrder, 'id' | 'numberOrder' | 'marketplacePostingNumber'>,
+  ): Promise<void> {
+    const reason = 'запрос принят, но отправление осталось в «Ожидает сборки»';
+    await this.mark(order.id, reason);
+    await this.alert(order, reason);
+  }
+
+  private async shipOnce(order: ShipOrder): Promise<ShipResult> {
+    // Вызывающий прочитал заказ раньше: за это время его могли собрать.
+    const fresh = await this.prisma.orderPhoto.findUnique({
+      where: { id: order.id },
+      select: { marketplaceShipRequestedAt: true, marketplaceShipError: true },
+    });
+    if (fresh?.marketplaceShipRequestedAt) {
+      return fresh.marketplaceShipError ? 'failed' : 'shipped';
+    }
+
     const products = packageProducts(order.posting.items);
 
     try {
@@ -74,6 +115,12 @@ export class OzonAutoshipService {
       });
     } catch (error) {
       const reason = this.reason(error);
+      if (this.isTemporary(error)) {
+        this.logger.warn(
+          `Заказ ${order.numberOrder}: сборку ${order.marketplacePostingNumber} повторит сверка — ${reason}`,
+        );
+        return 'retry';
+      }
       await this.mark(order.id, reason);
       this.logger.error(
         `Заказ ${order.numberOrder}: отправление ${order.marketplacePostingNumber} не ушло на сборку — ${reason}`,
@@ -87,6 +134,14 @@ export class OzonAutoshipService {
       `Заказ ${order.numberOrder}: отправление ${order.marketplacePostingNumber} отправлено на сборку`,
     );
     return 'shipped';
+  }
+
+  /** Ozon не ответил по существу: заказ тут ни при чём, стоит повторить. */
+  private isTemporary(error: unknown): boolean {
+    return (
+      error instanceof OzonApiError &&
+      (error.status === 0 || error.status === 429 || error.status >= 500)
+    );
   }
 
   /** Попытка была — повторять не будем. Текст отказа тут же, рядом. */

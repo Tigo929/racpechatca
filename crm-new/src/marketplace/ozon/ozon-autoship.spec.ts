@@ -104,6 +104,40 @@ describe('отправка на сборку', () => {
   });
 });
 
+describe('задание у исполнителя', () => {
+  const sent = {
+    marketplaceGroup: groupForStatus('awaiting_packaging'),
+    marketplaceStatus: 'awaiting_packaging',
+    items: [{ sku: '123456789', quantity: 1 }],
+    warehouseId: '1020005039002830',
+    sentToContractor: true,
+  };
+
+  it('Ozon не ответил сразу, а печать уже идёт — сверка дособерёт', () => {
+    for (const status of ['SENT', 'IN_PROGRESS', 'PRINTED', 'READY']) {
+      expect(shouldShipToAssembly({ ...sent, status })).toBe(true);
+    }
+  });
+
+  it('вернули на согласование или закрыли — не собираем', () => {
+    for (const status of ['NEW', 'APPROVAL_SENT', 'COMPLETED', 'CANCELLED']) {
+      expect(shouldShipToAssembly({ ...sent, status })).toBe(false);
+    }
+  });
+
+  it('собираем только из «Ожидает сборки»', () => {
+    for (const marketplaceStatus of [
+      'awaiting_deliver',
+      'awaiting_registration',
+      'acceptance_in_progress',
+    ]) {
+      expect(
+        shouldShipToAssembly({ ...sent, status: 'SENT', marketplaceStatus }),
+      ).toBe(false);
+    }
+  });
+});
+
 describe('позиции упаковки', () => {
   it('product_id — это sku позиции, а не наш артикул', () => {
     expect(packageProducts([{ sku: '987654321', quantity: 2 }])).toEqual([
@@ -147,16 +181,20 @@ describe('позиции упаковки', () => {
     ]);
   });
 
-  it('Казань и «Кастом Первомай» собирает человек, остальные — CRM', () => {
-    const from = (warehouseId: string) =>
+  it('Казань и «Кастом Первомай» ждут отправки исполнителю, остальные — нет', () => {
+    const from = (warehouseId: string, sentToContractor = false) =>
       shouldShipToAssembly({
         status: 'SENT',
         marketplaceGroup: 'to_ship',
         items: [{ sku: '555', quantity: 1 }],
         warehouseId,
+        sentToContractor,
       });
     expect(from('1020005039002830')).toBe(false);
     expect(from('1020005039000140')).toBe(false);
     expect(from('1020005038136110')).toBe(true);
+    // 26.12.2026: «Отправить исполнителю» — и есть разрешение собирать.
+    expect(from('1020005039002830', true)).toBe(true);
+    expect(from('1020005039000140', true)).toBe(true);
   });
 });

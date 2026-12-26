@@ -394,7 +394,26 @@ export class OzonOrdersService {
     );
     const posting = res.result;
     if (!posting?.posting_number) return null;
+    this.refreshCached(creds.clientId, posting);
     return this.toView(posting);
+  }
+
+  /**
+   * Поштучный ответ свежее списка: переносим из него статус в кэш.
+   *
+   * Иначе после сборки список ещё шесть минут показывал бы «Ожидает
+   * сборки», а сверка по тому же кэшу вернула бы заказу старый статус.
+   */
+  private refreshCached(clientId: string, fresh: RawPosting): void {
+    for (const [key, entry] of this.cache) {
+      if ((JSON.parse(key) as unknown[])[0] !== clientId) continue;
+      const cached = entry.response.postings?.find(
+        (p) => p.posting_number === fresh.posting_number,
+      );
+      if (!cached) continue;
+      cached.status = fresh.status;
+      cached.substatus = fresh.substatus;
+    }
   }
 
   /**

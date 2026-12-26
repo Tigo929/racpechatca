@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EventEmitter } from 'node:events';
 
 /**
  * Внутренняя шина событий заказа.
@@ -28,28 +27,48 @@ export interface SentToProductionEvent {
 
 type Handler = (event: SentToProductionEvent) => void | Promise<void>;
 
+/** Дольше ждать Ozon кнопка не должна: остальное доделает сверка. */
+const WAIT_LIMIT_MS = 15_000;
+
 @Injectable()
 export class OrderEventsService {
   private readonly logger = new Logger(OrderEventsService.name);
-  private readonly emitter = new EventEmitter();
-
-  constructor() {
-    /*
-     * Подписчиков немного, но лимит по умолчанию (10) при добавлении
-     * нового слушателя дал бы предупреждение в журнал вместо ошибки —
-     * а молчаливое предупреждение о подписках никому не поможет.
-     */
-    this.emitter.setMaxListeners(50);
-  }
+  private readonly sentToProduction: Handler[] = [];
 
   onSentToProduction(handler: Handler): void {
-    this.emitter.on('sentToProduction', (event: SentToProductionEvent) => {
-      /*
-       * Обработчик не должен ронять ни смену статуса, ни процесс.
-       * Смена статуса уже произошла и записана — всё, что делает
-       * подписчик, это ускорение фоновой работы.
-       */
-      void (async () => {
+    this.sentToProduction.push(handler);
+  }
+
+  emitSentToProduction(event: SentToProductionEvent): void {
+    void this.runSentToProduction(event);
+  }
+
+  /**
+   * То же событие, но с ожиданием подписчиков.
+   *
+   * Для кнопки «Отправить исполнителю»: человек должен сразу увидеть, что
+   * отправление перешло в «Ожидает отгрузки», а не гадать до следующего
+   * обновления. Ошибок наружу не бросает и ждёт не дольше предела: задание
+   * исполнителю уже ушло, и сбой площадки его не отменяет.
+   */
+  async waitSentToProduction(event: SentToProductionEvent): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const limit = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, WAIT_LIMIT_MS);
+    });
+    await Promise.race([this.runSentToProduction(event), limit]);
+    clearTimeout(timer);
+  }
+
+  /**
+   * Обработчик не должен ронять ни смену статуса, ни процесс: статус уже
+   * записан, а всё, что делает подписчик, — ускорение фоновой работы.
+   */
+  private async runSentToProduction(
+    event: SentToProductionEvent,
+  ): Promise<void> {
+    await Promise.all(
+      this.sentToProduction.map(async (handler) => {
         try {
           await handler(event);
         } catch (error) {
@@ -58,11 +77,7 @@ export class OrderEventsService {
             error,
           );
         }
-      })();
-    });
-  }
-
-  emitSentToProduction(event: SentToProductionEvent): void {
-    this.emitter.emit('sentToProduction', event);
+      }),
+    );
   }
 }

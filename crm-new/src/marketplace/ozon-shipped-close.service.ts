@@ -8,8 +8,8 @@ import {
   type OzonOrderView,
 } from './ozon/ozon-orders.service';
 import { OzonAutoshipService } from './ozon-autoship.service';
-import { shouldShipToAssembly } from './ozon/ozon-autoship';
-import { marketplaceStage } from './ozon/marketplace-stage';
+import { AWAITING_ASSEMBLY, shouldShipToAssembly } from './ozon/ozon-autoship';
+import { trackPosting } from './ozon/track-posting';
 import {
   isMarketplaceDelivered,
   shouldCloseAsShipped,
@@ -33,7 +33,7 @@ import {
  * Отправляет на сборку. «Передан в производство» в CRM и «Собрать» в
  * кабинете — одно решение, которое принималось дважды; второй раз
  * забывалось, и отправление висело в «ждёт отгрузки» до сгоревшего срока.
- * Выключено по умолчанию: сборку в Ozon не отменить (OzonAutoshipService).
+ * Сборку в Ozon не отменить, поэтому есть выключатель (OzonAutoshipService).
  *
  * Отмечает выкуп. Заказ закрывается уже на «везут», а забирают
  * посылку днями позже — и только это значит, что товар у человека в руках.
@@ -77,6 +77,9 @@ export class OzonShippedCloseService {
   // Совпадает с экраном заказов: тогда фоновая сверка и интерфейс делят один
   // ответ Ozon через кэш OzonOrdersService, а не расходуют лимит дважды.
   private static readonly LOOKBACK_DAYS = 90;
+
+  /** Сколько ждём, пока Ozon соберёт принятое отправление. */
+  private static readonly ASSEMBLY_WAIT_MS = 30 * 60 * 1000;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -128,6 +131,8 @@ export class OzonShippedCloseService {
           closedAt: true,
           marketplaceDeliveredAt: true,
           marketplaceShipRequestedAt: true,
+          marketplaceShipError: true,
+          executorSentAt: true,
           marketplacePostingNumber: true,
           marketplaceAccountId: true,
           marketplaceTracking: {
@@ -167,7 +172,14 @@ export class OzonShippedCloseService {
           const posting = postings.get(order.marketplacePostingNumber!);
           const group = posting?.group;
 
-          if (posting) await this.track(order, posting);
+          if (posting) {
+            await trackPosting(
+              this.prisma,
+              order.id,
+              order.marketplaceTracking,
+              posting,
+            );
+          }
 
           /*
            * Сборка — первым делом и только если включена.
@@ -185,6 +197,7 @@ export class OzonShippedCloseService {
               marketplaceStatus: posting?.status,
               items: posting?.items,
               warehouseId: posting?.warehouseId,
+              sentToContractor: Boolean(order.executorSentAt),
             })
           ) {
             const result = await this.autoship.ship({
@@ -198,6 +211,25 @@ export class OzonShippedCloseService {
             // Состояние отправления только что изменилось: закрывать и
             // отмечать выкуп по устаревшему ответу нельзя.
             continue;
+          }
+
+          /*
+           * Ozon принял запрос, а отправление так и не собралось: сборка у
+           * него идёт в фоне и может сорваться уже после ответа «ок».
+           * Кроме нас, сказать об этом некому.
+           */
+          if (
+            posting?.status === AWAITING_ASSEMBLY &&
+            order.marketplaceShipRequestedAt &&
+            !order.marketplaceShipError &&
+            Date.now() - order.marketplaceShipRequestedAt.getTime() >
+              OzonShippedCloseService.ASSEMBLY_WAIT_MS
+          ) {
+            await this.autoship.reportNotAssembled({
+              id: order.id,
+              numberOrder: order.numberOrder,
+              marketplacePostingNumber: order.marketplacePostingNumber!,
+            });
           }
 
           // Выкуп отмечаем раньше закрытия: если следом что-то упадёт,
@@ -270,60 +302,6 @@ export class OzonShippedCloseService {
       );
       return null;
     }
-  }
-
-  /**
-   * Где посылка сейчас. Пишем только перемены: сверка ходит каждые 15
-   * минут, и переписывать одно и то же незачем.
-   *
-   * Даты — наши, а не площадки: Ozon отдаёт в списке только «передано в
-   * доставку», а когда посылка легла в пункт, не говорит. Погрешность —
-   * один проход сверки.
-   */
-  private async track(
-    order: {
-      id: string;
-      marketplaceTracking: {
-        stage: string;
-        status: string;
-        substatus: string | null;
-        shippedAt: Date | null;
-        arrivedAt: Date | null;
-      } | null;
-    },
-    posting: OzonOrderView,
-  ): Promise<void> {
-    const stage = marketplaceStage(posting);
-    const before = order.marketplaceTracking;
-    if (
-      before?.stage === stage &&
-      before.status === posting.status &&
-      before.substatus === posting.substatus
-    ) {
-      return;
-    }
-    const now = new Date();
-    const onTheWay =
-      stage === 'IN_TRANSIT' ||
-      stage === 'AT_PICKUP_POINT' ||
-      stage === 'DELIVERED';
-    const shipped = posting.deliveringDate
-      ? new Date(posting.deliveringDate)
-      : now;
-    const data = {
-      stage,
-      status: posting.status,
-      substatus: posting.substatus,
-      shippedAt: before?.shippedAt ?? (onTheWay ? shipped : null),
-      arrivedAt:
-        before?.arrivedAt ?? (stage === 'AT_PICKUP_POINT' ? now : null),
-      products: posting.items.map(({ offerId, sku }) => ({ offerId, sku })),
-    };
-    await this.prisma.marketplaceTracking.upsert({
-      where: { orderId: order.id },
-      create: { orderId: order.id, ...data },
-      update: data,
-    });
   }
 
   /**

@@ -26,6 +26,26 @@ import type { OzonOrderGroup } from './ozon-order-status';
 const SHIPPABLE_STATUS = 'SENT';
 
 /**
+ * Статусы, в которых заказ у исполнителя. Годятся, только если задание ему
+ * действительно ушло (sentToContractor): Ozon мог не ответить в минуту
+ * отправки, а исполнитель — уже нажать «В работе», и сверка должна
+ * дособрать такое отправление, а не забыть его.
+ */
+const CONTRACTOR_STATUSES: ReadonlySet<string> = new Set([
+  SHIPPABLE_STATUS,
+  'IN_PROGRESS',
+  'PRINTED',
+  'READY',
+]);
+
+/**
+ * «Ожидает сборки» — единственный статус площадки, из которого отправление
+ * собирают. «Ожидает отгрузки» — уже собрано, остальные ещё не готовы, и
+ * попытка вернула бы отказ и ложную тревогу владельцу.
+ */
+export const AWAITING_ASSEMBLY = 'awaiting_packaging';
+
+/**
  * Состояние отправления, из которого сборка возможна.
  *
  * Только «ждёт отгрузки». Везут, доставлено, отменено, арбитраж — сборка
@@ -34,12 +54,15 @@ const SHIPPABLE_STATUS = 'SENT';
 const SHIPPABLE_GROUP: OzonOrderGroup = 'to_ship';
 
 /**
- * Склады, с которых посылку собирает только человек в кабинете Ozon
- * (24.12.2026, решение владельца): заказ приходит в «Ожидает сборки», и в
- * «Ожидает отгрузки» его переводят руками. CRM не собирает их ни сверкой,
- * ни по «Передан в производство».
+ * Склады, где посылку собирают только после отправки задания исполнителю.
+ *
+ * 24.12.2026 владелец просил ничего здесь не собирать само: заказ ждёт
+ * согласования макета в «Ожидает сборки». 26.12.2026 уточнил момент:
+ * согласовал, прикрепил фото, нажал «Отправить исполнителю» — и заказ сразу
+ * в «Ожидает отгрузки». Один статус «Передан в производство», поставленный
+ * руками без отправки, здесь по-прежнему ничего не собирает.
  */
-export const MANUAL_ASSEMBLY_WAREHOUSE_IDS: ReadonlySet<string> = new Set([
+export const CONTRACTOR_ONLY_WAREHOUSE_IDS: ReadonlySet<string> = new Set([
   '1020005039002830', // Кастом Первомай: футболки «на заказ»
   '1020005039000140', // амир-казань: все заказы
 ]);
@@ -57,18 +80,29 @@ export interface AutoshipCandidate {
   items?: { sku: string | null; quantity: number }[];
   /** Склад отправления в Ozon (warehouse_id строкой). */
   warehouseId?: string | null;
+  /** Задание ушло исполнителю кнопкой (executorSentAt заполнен). */
+  sentToContractor?: boolean;
 }
 
 export function shouldShipToAssembly(order: AutoshipCandidate): boolean {
   if (order.marketplaceShipRequestedAt) return false;
-  if (order.status !== SHIPPABLE_STATUS) return false;
+  const inProduction = order.sentToContractor
+    ? CONTRACTOR_STATUSES.has(order.status)
+    : order.status === SHIPPABLE_STATUS;
+  if (!inProduction) return false;
   if (order.marketplaceGroup !== SHIPPABLE_GROUP) return false;
   // «Ждёт отгрузки» — это и «не собрано», и «уже собрано, ждёт курьера».
   // Собирать второй раз нечего: площадка ответит отказом, а владелец
   // получит ложную тревогу «не ушло на сборку».
-  if (order.marketplaceStatus === 'awaiting_deliver') return false;
-  if (order.warehouseId && MANUAL_ASSEMBLY_WAREHOUSE_IDS.has(order.warehouseId))
+  if (order.marketplaceStatus && order.marketplaceStatus !== AWAITING_ASSEMBLY)
     return false;
+  if (
+    !order.sentToContractor &&
+    order.warehouseId &&
+    CONTRACTOR_ONLY_WAREHOUSE_IDS.has(order.warehouseId)
+  ) {
+    return false;
+  }
   // Упаковка описывается позициями. Отправление без них — либо ответ
   // площадки не разобрался, либо это не наш товар: не угадываем.
   return packageProducts(order.items ?? []).length > 0;

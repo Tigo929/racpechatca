@@ -40,13 +40,13 @@ export function groupForStatus(status: string): OzonOrderGroup {
   return GROUP_BY_STATUS[status] ?? 'problem';
 }
 
-/** Человеческие подписи сырых статусов Ozon. */
+/** Подписи сырых статусов Ozon — теми же словами, что в его кабинете. */
 export const STATUS_LABELS: Record<string, string> = {
   acceptance_in_progress: 'Идёт приёмка',
   awaiting_approve: 'Ждёт подтверждения',
-  awaiting_packaging: 'Ждёт упаковки',
+  awaiting_packaging: 'Ожидает сборки',
   awaiting_registration: 'Ждёт регистрации',
-  awaiting_deliver: 'Ждёт отгрузки',
+  awaiting_deliver: 'Ожидает отгрузки',
   sent_by_seller: 'Отправлен продавцом',
   driver_pickup: 'У водителя',
   delivering: 'В доставке',

@@ -27,13 +27,19 @@ describe('автосборка Ozon', () => {
   const build = (opts: {
     enabled: boolean;
     post?: jest.Mock;
+    fresh?: Record<string, unknown>;
   }) => {
     const update = jest.fn().mockResolvedValue({});
     const post = opts.post ?? jest.fn().mockResolvedValue({});
     const sendToOwner = jest.fn().mockResolvedValue(true);
     const service = new OzonAutoshipService(
       { get: () => (opts.enabled ? 'true' : 'false') } as never,
-      { orderPhoto: { update } } as never,
+      {
+        orderPhoto: {
+          update,
+          findUnique: jest.fn().mockResolvedValue(opts.fresh ?? null),
+        },
+      } as never,
       { credentials: jest.fn().mockResolvedValue({ clientId: 'c' }) } as never,
       { post } as never,
       { sendToOwner } as never,
@@ -106,6 +112,43 @@ describe('автосборка Ozon', () => {
     expect(sendToOwner).toHaveBeenCalledWith(
       expect.stringContaining('не ушло на сборку'),
     );
+  });
+
+  it('Ozon не ответил — это не отказ: без отметки и тревоги, повторит сверка', async () => {
+    for (const status of [0, 429, 503]) {
+      const post = jest
+        .fn()
+        .mockRejectedValue(new OzonApiError(status, 'временно'));
+      const { service, update, sendToOwner } = build({ enabled: true, post });
+      await expect(service.ship(order)).resolves.toBe('retry');
+      expect(update).not.toHaveBeenCalled();
+      expect(sendToOwner).not.toHaveBeenCalled();
+    }
+  });
+
+  it('кнопка и сверка одновременно — в Ozon уходит один запрос', async () => {
+    const { service, post } = build({ enabled: true });
+    await Promise.all([service.ship(order), service.ship(order)]);
+    expect(post).toHaveBeenCalledTimes(1);
+
+    const done = build({
+      enabled: true,
+      fresh: {
+        marketplaceShipRequestedAt: new Date(),
+        marketplaceShipError: null,
+      },
+    });
+    await expect(done.service.ship(order)).resolves.toBe('shipped');
+    expect(done.post).not.toHaveBeenCalled();
+  });
+
+  it('принято, но не собралось — отметка и одно сообщение владельцу', async () => {
+    const { service, update, sendToOwner } = build({ enabled: true });
+    await service.reportNotAssembled(order);
+    expect(update.mock.calls[0]![0].data.marketplaceShipError).toContain(
+      'Ожидает сборки',
+    );
+    expect(sendToOwner).toHaveBeenCalledTimes(1);
   });
 
   it('недоставленное предупреждение не отменяет отметку', async () => {

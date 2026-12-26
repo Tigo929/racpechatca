@@ -38,6 +38,24 @@ describe('посылка Ozon в карточке заказа', () => {
     expect(screen.getByText(/не принимает сообщения от незнакомых/)).toBeInTheDocument();
   });
 
+  it('пока не собрано — «Ожидает сборки», после отправки исполнителю — «Собран»', () => {
+    const waiting = { stage: 'TO_SHIP', status: 'awaiting_packaging' };
+    const { rerender } = render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: waiting }} />);
+    expect(screen.getByText('Ожидает сборки')).toBeInTheDocument();
+    rerender(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: { ...waiting, status: 'awaiting_deliver' } }} />);
+    expect(screen.getByText('Собран')).toBeInTheDocument();
+  });
+
+  it('отказ Ozon виден, пока отправление не собрали руками', () => {
+    const failed = { id: 'o1', marketplaceShipError: 'Нет остатка' };
+    const { rerender } = render(
+      <MarketplaceParcelStrip order={{ ...failed, marketplaceTracking: { stage: 'TO_SHIP', status: 'awaiting_packaging' } }} />,
+    );
+    expect(screen.getByText(/не собрал отправление: Нет остатка\. Соберите/)).toBeInTheDocument();
+    rerender(<MarketplaceParcelStrip order={{ ...failed, marketplaceTracking: { stage: 'TO_SHIP', status: 'awaiting_deliver' } }} />);
+    expect(screen.queryByText(/Нет остатка/)).toBeNull();
+  });
+
   it('отменено — одной строкой', () => {
     render(<MarketplaceParcelStrip order={{ id: 'o1', marketplaceTracking: { ...tracking, stage: 'CANCELLED' } }} />);
     expect(screen.getByText('Ozon: отправление отменено')).toBeInTheDocument();

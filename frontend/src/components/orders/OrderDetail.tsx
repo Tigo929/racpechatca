@@ -30,6 +30,7 @@ import { MarketplacePrintStrip } from "./MarketplacePrintStrip";
 import { MarketplaceParcelStrip } from "./MarketplaceParcelStrip";
 import { GulianSyncBlock } from './GulianSyncBlock';
 import { DispatchToExecutorModal } from './DispatchToExecutorModal';
+import { awaitsAssembly, dispatchNotice } from '../../utils/ozon-assembly';
 import { DeleteOrderModal } from './DeleteOrderModal';
 import { PrinterTaskBlock } from './PrinterTaskBlock';
 import { GreetingCopyButton } from './GreetingCopyButton';
@@ -400,7 +401,9 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
       // показывал старый этап до перезагрузки страницы.
       qc.invalidateQueries({ queryKey: ["ozon-orders"] });
       if (updated.partnerSyncStatus === "SENT") {
-        toast.success("ТЗ отправлено в Telegram");
+        const notice = dispatchNotice(updated);
+        if (notice.ok) toast.success(notice.text);
+        else toast.error(notice.text, { duration: 12_000 });
         // Повторная отправка статус не меняет — и с карточки не уводит.
         if (updated.status !== order?.status) statusDone();
       } else {
@@ -1157,6 +1160,7 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
           payout={tshirtPayout}
           hasFreePositions={hasFreePositions}
           marketplace={marketplace}
+          assemblesOzon={awaitsAssembly(order)}
           isResend={order.executorSentAt != null}
           isPending={sendTshirtTelegramMutation.isPending}
           onConfirm={() => { setShowDispatchModal(false); sendTshirtTelegramMutation.mutate(); }}

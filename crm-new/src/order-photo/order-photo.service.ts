@@ -1723,6 +1723,7 @@ export class OrderPhotoService {
         marketplaceTracking: {
           select: {
             stage: true,
+            status: true,
             shippedAt: true,
             arrivedAt: true,
             arrivalNoticeStatus: true,
@@ -2682,6 +2683,21 @@ export class OrderPhotoService {
         // исполнителю, и подтверждение отправки уже получено выше.
         { automatic: true },
       );
+    }
+
+    /*
+     * Заказ с площадки: задание у исполнителя — отправление сразу переходит
+     * из «Ожидает сборки» в «Ожидает отгрузки» (26.12.2026). Ждём ответа
+     * Ozon, чтобы карточка показала новый статус сразу. Отдельно от смены
+     * статуса выше: заказ мог стоять в «Передан в производство» ещё до
+     * отправки, и тогда события от неё не было.
+     */
+    if (order.isMarketplacePrint) {
+      await this.orderEvents?.waitSentToProduction({
+        orderId: id,
+        numberOrder: order.numberOrder,
+        isMarketplacePrint: true,
+      });
     }
 
     // Enqueue Gulian CRM event
