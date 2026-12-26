@@ -7,6 +7,7 @@ import { TelegramStickerLinkService } from './telegram-sticker-link.service';
 import { TelegramUpdateService } from './telegram-update.service';
 import { TelegramPollingService } from './telegram-polling.service';
 import { ChannelPostService } from './channel-post.service';
+import { PartnerActionService } from './partner-action.service';
 
 @Module({
   imports: [StickerModule],
@@ -17,12 +18,14 @@ import { ChannelPostService } from './channel-post.service';
     TelegramUpdateService,
     TelegramPollingService,
     ChannelPostService,
+    PartnerActionService,
   ],
   exports: [
     TelegramService,
     TelegramStickerLinkService,
     TelegramUpdateService,
     ChannelPostService,
+    PartnerActionService,
   ],
 })
 export class TelegramModule {}

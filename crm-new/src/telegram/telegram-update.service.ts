@@ -1,13 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
 import { EnumProductCategory, EnumStatus } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { TelegramService } from './telegram.service';
-import { TelegramStickerLinkService } from './telegram-sticker-link.service';
+import {
+  PartnerActionService,
+  partnerActionStatus,
+  type PartnerAction,
+} from './partner-action.service';
 import { CHANNEL_POST_CB, ChannelPostService } from './channel-post.service';
-import { buildPartnerCaption, buildPartnerButtons } from 'src/order-photo/partner-telegram-format';
-import { calcGulianPayout } from 'src/gulian/gulian-payout';
-import { toGulianStatus } from 'src/gulian/gulian-status';
 
 export type TelegramCallback = {
   id: string;
@@ -60,14 +60,6 @@ export type TelegramUpdateHandler = (update: TgUpdate) => Promise<boolean>;
 // v1:orderId:action
 const CB_PREFIX = 'tshirt:';
 
-const ACTION_STATUS: Record<string, EnumStatus> = {
-  work: EnumStatus.IN_PROGRESS,
-  not_ready: EnumStatus.IN_PROGRESS,
-  printed: EnumStatus.PRINTED,
-  ready: EnumStatus.READY,
-  problem: EnumStatus.IN_PROGRESS, // PROBLEM status handled separately
-};
-
 const STATUS_TOAST: Partial<Record<string, string>> = {
   work: '🔄 В работе',
   printed: '🖨️ Напечатано',
@@ -82,7 +74,7 @@ export class TelegramUpdateService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly telegram: TelegramService,
-    private readonly stickerLinks: TelegramStickerLinkService,
+    private readonly partnerActions: PartnerActionService,
     private readonly channelPosts: ChannelPostService,
   ) {}
 
@@ -137,7 +129,7 @@ export class TelegramUpdateService {
     try {
       const order = await this.prisma.orderPhoto.findUnique({
         where: { id: orderId },
-        include: { tshirtItems: true },
+        select: { id: true, status: true, productCategory: true },
       });
 
       if (!order || order.productCategory !== EnumProductCategory.TSHIRT) {
@@ -149,99 +141,19 @@ export class TelegramUpdateService {
         return;
       }
 
-      let newStatus: EnumStatus | null = ACTION_STATUS[action] ?? null;
-
-      // Special: problem button sets status string 'PROBLEM'
-      const isProblem = action === 'problem';
-      if (isProblem) {
-        newStatus = EnumStatus.IN_PROGRESS; // fallback until PROBLEM in enum
-      }
-
-      if (!newStatus) {
+      if (!partnerActionStatus(action)) {
         await this.telegram.answerCallbackQuery(cb.id, '⚠️ Неизвестное действие');
         return;
       }
 
-      // Save to CRM first
-      const [, updated] = await this.prisma.$transaction([
-        this.prisma.statusHistory.create({
-          data: {
-            orderId,
-            fromStatus: order.status,
-            toStatus: isProblem ? 'PROBLEM' : newStatus,
-            changedBy: 'telegram-partner',
-          },
-        }),
-        this.prisma.orderPhoto.update({
-          where: { id: orderId },
-          data: {
-            status: newStatus,
-            statusChangedAt: new Date(),
-            sourceRevision: { increment: 1 },
-          },
-          // items тоже: свободные позиции — такая же работа исполнителя,
-          // и без них выплата по заказу без футболок считалась бы нулевой.
-          include: { tshirtItems: true, items: true },
-        }),
-      ]);
-
-      // Create Gulian outbox event
-      try {
-        const settings = await this.prisma.partnerSettings.findFirst();
-        const rate = settings?.partnerRateBasisPoints ?? 3000;
-        const payout = calcGulianPayout(updated, rate);
-        const prodStatus = isProblem ? 'problem' : toGulianStatus(newStatus, updated.executorSentAt as Date | null);
-        await this.prisma.gulianOutbox.create({
-          data: {
-            id: randomUUID(),
-            eventId: randomUUID(),
-            aggregateId: orderId,
-            externalOrderId: updated.numberOrder,
-            sourceRevision: updated.sourceRevision,
-            payloadJson: {
-              externalOrderId: updated.numberOrder,
-              externalInternalId: updated.id,
-              sourceRevision: updated.sourceRevision,
-              quantity: payout.quantity,
-              payoutCalculationMode: payout.mode,
-              unitPayoutAmountKopecks: payout.unitPayoutKopecks,
-              totalPayoutAmountKopecks: payout.totalPayoutKopecks,
-              productionStatus: prodStatus,
-              telegramChatId: updated.partnerTgChatId,
-              telegramMessageId: updated.partnerTgMessageId != null ? String(updated.partnerTgMessageId) : null,
-              sourceUrl: `/orders/${updated.id}`,
-              createdAt: updated.createdAt.toISOString(),
-              updatedAt: new Date().toISOString(),
-            } as any,
-            status: 'pending',
-            nextAttemptAt: new Date(),
-          },
-        });
-      } catch (gulianErr) {
-        this.logger.warn(`Gulian enqueue failed for ${orderId}: ${gulianErr}`);
-      }
-
-      // Update Telegram message
-      const msgId = cb.message?.message_id;
+      const messageId = cb.message?.message_id;
       const chatId = cb.message?.chat?.id;
-      if (msgId && chatId) {
-        try {
-          const settings = await this.prisma.partnerSettings.findFirst();
-          const rate = settings?.partnerRateBasisPoints ?? 3000;
-          const stickerUrl = this.stickerLinks.buildStickerUrl(orderId);
-          const caption = buildPartnerCaption(
-            {
-              ...updated,
-              status: isProblem ? ('PROBLEM' as any) : newStatus,
-            },
-            rate,
-          );
-          const buttons = buildPartnerButtons(orderId, stickerUrl);
-          await this.telegram.editMessageCaption(String(chatId), msgId, caption, buttons);
-        } catch (editErr) {
-          this.logger.warn(`editMessageCaption failed: ${editErr}`);
-        }
-      }
+      await this.partnerActions.apply(
+        order,
+        action as PartnerAction,
+        'telegram-partner',
+        messageId && chatId ? { chatId: String(chatId), messageId } : null,
+      );
 
       await this.telegram.answerCallbackQuery(cb.id, STATUS_TOAST[action] ?? '✅ Статус обновлён');
     } catch (err) {

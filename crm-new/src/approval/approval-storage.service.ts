@@ -67,6 +67,22 @@ const MOCKUP_MAX_DIMENSION = 3000;
 const MOCKUP_WEBP_QUALITY = 90;
 
 const PRINT_FILE_RE = /^print-[0-9a-f-]{36}\.webp$/;
+
+/**
+ * Исходник принта лежит рядом с копией под тем же номером:
+ * print-<номер>.webp — для листа, source-<номер>.<ext> — то, что загрузили.
+ * Копия сжата и не крупнее 4000 px, а исполнителю для печати нужен файл
+ * как есть. У принтов, загруженных до 26.12.2026, исходника нет.
+ */
+const SOURCE_EXTENSION: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/webp': 'webp',
+};
+
+function sourceName(printFile: string, ext: string): string {
+  return printFile.replace(/^print-/, 'source-').replace(/\.webp$/, `.${ext}`);
+}
 const MOCKUP_FILE_RE = /^mockup-[0-9a-f-]{36}\.webp$/;
 const SHEET_FILE_RE = /^approval-[0-9a-f-]{36}-v\d+\.png$/;
 
@@ -75,6 +91,12 @@ export interface UploadedImage {
   mimetype: string;
   size: number;
   originalname?: string;
+}
+
+/** Принт для печати. original — файл, который загрузили, а не сжатая копия. */
+export interface PrintSource {
+  buffer: Buffer;
+  original: boolean;
 }
 
 export interface SavedImage {
@@ -146,6 +168,13 @@ export class ApprovalStorageService {
       PRINT_WEBP_QUALITY,
       true,
     );
+    await fs.writeFile(
+      path.join(
+        this.approvalDir,
+        sourceName(filename, SOURCE_EXTENSION[source.mimetype]),
+      ),
+      source.buffer,
+    );
     return { filename, ...saved, ...declared };
   }
 
@@ -170,7 +199,9 @@ export class ApprovalStorageService {
       } catch {
         return {};
       } finally {
-        await fs.rm(dir, { recursive: true, force: true }).catch(() => undefined);
+        await fs
+          .rm(dir, { recursive: true, force: true })
+          .catch(() => undefined);
       }
     }
 
@@ -275,7 +306,30 @@ export class ApprovalStorageService {
     } catch {
       return null;
     }
+    // Исходник есть не у всех: у старых принтов хранится только копия.
+    for (const ext of Object.values(SOURCE_EXTENSION)) {
+      await fs
+        .copyFile(
+          path.join(this.approvalDir, sourceName(source, ext)),
+          path.join(this.approvalDir, sourceName(target, ext)),
+        )
+        .catch(() => undefined);
+    }
     return target;
+  }
+
+  /** Принт в лучшем качестве, какое есть: исходник, а без него — копия. */
+  async readPrintSource(filename: string): Promise<PrintSource> {
+    const safe = path.basename(filename);
+    if (PRINT_FILE_RE.test(safe)) {
+      for (const ext of Object.values(SOURCE_EXTENSION)) {
+        const buffer = await fs
+          .readFile(path.join(this.approvalDir, sourceName(safe, ext)))
+          .catch(() => null);
+        if (buffer) return { buffer, original: true };
+      }
+    }
+    return { buffer: await this.readPrint(filename), original: false };
   }
 
   readPrint(filename: string): Promise<Buffer> {
@@ -307,10 +361,14 @@ export class ApprovalStorageService {
 
   /** Удаляет файл принта. Молча: отсутствие файла — не ошибка при замене. */
   async removePrint(filename: string | null | undefined): Promise<void> {
-    if (!filename || !PRINT_FILE_RE.test(path.basename(filename))) return;
-    await fs
-      .unlink(path.join(this.approvalDir, path.basename(filename)))
-      .catch(() => undefined);
+    const safe = path.basename(filename ?? '');
+    if (!PRINT_FILE_RE.test(safe)) return;
+    const sources = Object.values(SOURCE_EXTENSION).map((ext) =>
+      sourceName(safe, ext),
+    );
+    for (const name of [safe, ...sources]) {
+      await fs.unlink(path.join(this.approvalDir, name)).catch(() => undefined);
+    }
   }
 
   /** Удаляет фотографию мокапа. */

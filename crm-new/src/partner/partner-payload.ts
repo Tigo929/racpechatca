@@ -15,7 +15,7 @@ import {
 import { computePrepayment } from 'src/order-photo/prepayment';
 
 // Человекочитаемые метки — дублируем к кодам, чтобы производство не ошиблось.
-const PRINT_LOCATION_LABELS: Record<EnumPrintLocation, string> = {
+export const PRINT_LOCATION_LABELS: Record<EnumPrintLocation, string> = {
   FRONT: 'Грудь',
   BACK: 'Спина',
   FRONT_BACK: 'Двусторонняя',
@@ -25,7 +25,7 @@ const PRINT_LOCATION_LABELS: Record<EnumPrintLocation, string> = {
   BY_TZ: 'По ТЗ',
 };
 
-const PRINT_TYPE_LABELS: Record<EnumPrintType, string> = {
+export const PRINT_TYPE_LABELS: Record<EnumPrintType, string> = {
   DTF: 'DTF',
   DTG: 'DTG',
   SILK: 'Шелкография',

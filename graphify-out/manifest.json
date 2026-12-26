@@ -385,8 +385,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-payload.ts": {
-    "mtime": 1797688454.234735,
-    "ast_hash": "3ef3cbc78bdae28d23f3c66e23892e87",
+    "mtime": 1798290762.0607197,
+    "ast_hash": "2e555e368ad36e2c73461143e075559f",
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-settings.controller.ts": {
@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner.module.ts": {
-    "mtime": 1792748294.733641,
-    "ast_hash": "b184f04c8a8af3950589987f442a964c",
+    "mtime": 1798290806.8652277,
+    "ast_hash": "f84ce5ac1a9487d7e02b9ed882b0952c",
     "semantic_hash": ""
   },
   "crm-new/src/partner/tech-spec-storage.service.ts": {
@@ -550,8 +550,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.module.ts": {
-    "mtime": 1798141759.268762,
-    "ast_hash": "b3ecb6780cf681522015378ab5826c2c",
+    "mtime": 1798290708.5645483,
+    "ast_hash": "aee9f117f415abd0236595a6e5c02d2a",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram.service.ts": {
@@ -910,8 +910,8 @@
     "semantic_hash": ""
   },
   "docs/partner-integration.md": {
-    "mtime": 1786461057.7084506,
-    "ast_hash": "e848b07543254dca5754b82500bf66b5",
+    "mtime": 1798291104.575584,
+    "ast_hash": "29a34a08a864586e25b4865bafcb3d44",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -1235,8 +1235,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-update.service.ts": {
-    "mtime": 1798142264.5573697,
-    "ast_hash": "f4d6424050b80a1b6230d0d0796354bf",
+    "mtime": 1798290708.563548,
+    "ast_hash": "cdf355a3edc2dab7741d59a387b5e2a5",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-webhook.controller.ts": {
@@ -1720,8 +1720,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-storage.service.ts": {
-    "mtime": 1794309081.0263343,
-    "ast_hash": "42e23f6c828578ce463cb69f95b1d300",
+    "mtime": 1798290806.8582213,
+    "ast_hash": "c0d9712e8c75aa3f3f661c8e5f1704ec",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.controller.ts": {
@@ -1730,8 +1730,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.module.ts": {
-    "mtime": 1793097077.4516537,
-    "ast_hash": "4df747aebdc75ccf5d9b6cb1aeb4cf71",
+    "mtime": 1798290762.0013633,
+    "ast_hash": "7e4f40dd9ed48bf546436995264b7e00",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval.service.ts": {
@@ -4805,8 +4805,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-pdf-print.spec.ts": {
-    "mtime": 1791635868.4409754,
-    "ast_hash": "d7dfa10c0030f0d990dd7fbb10b5a998",
+    "mtime": 1798290890.8011506,
+    "ast_hash": "21fdf01343824f5c8e724f9164c931e3",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/article-lineup.spec.ts": {
@@ -7237,6 +7237,41 @@
   "crm-new/src/utils/original-name.ts": {
     "mtime": 1798239034.4759088,
     "ast_hash": "655e02cbf6cc6c3c8f7c261448ae035a",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/dto/production-order.dto.ts": {
+    "mtime": 1798290805.0286107,
+    "ast_hash": "66bec28df1bdfea20c87e5a41ec3166b",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/partner-production.controller.ts": {
+    "mtime": 1798291166.8176525,
+    "ast_hash": "d140490613ca5b2cabf9565226fc4e50",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/partner-production.service.ts": {
+    "mtime": 1798291106.2029543,
+    "ast_hash": "f91117a526302a756ceae5e21609e8e6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/partner-production.spec.ts": {
+    "mtime": 1798291104.4178123,
+    "ast_hash": "e71f825c5a4ec8f1aa6e742adafbf120",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/production-order.ts": {
+    "mtime": 1798291166.8106506,
+    "ast_hash": "f8c747d1bdd66892debaff728c0af0bf",
+    "semantic_hash": ""
+  },
+  "crm-new/src/telegram/partner-action.service.ts": {
+    "mtime": 1798290806.8159082,
+    "ast_hash": "a73802715880f301cc1b7060e77cfe3a",
+    "semantic_hash": ""
+  },
+  "crm-new/src/telegram/partner-action.spec.ts": {
+    "mtime": 1798290892.4115784,
+    "ast_hash": "89fff725852828ea2f97f67d1440cf3e",
     "semantic_hash": ""
   }
 }

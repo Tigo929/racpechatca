@@ -39,5 +39,7 @@ import { PdfRasterService } from 'src/marketplace/image-cards/pdf-raster.service
     // Он без состояния, поэтому второй экземпляр ничего не стоит.
     PdfRasterService,
   ],
+  // Портал исполнителя отдаёт из этого хранилища файлы принтов.
+  exports: [ApprovalStorageService],
 })
 export class ApprovalModule {}

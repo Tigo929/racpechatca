@@ -102,6 +102,47 @@ describe('PDF как исходник принта', () => {
     expect(meta.hasAlpha).toBe(true);
   });
 
+  it('исходник хранится как есть, копируется и удаляется вместе с принтом', async () => {
+    const original = await pngPage(5000, 100);
+    const storage = service(raster(original));
+    const { filename } = await storage.savePrint({
+      buffer: original,
+      mimetype: 'image/png',
+      size: original.length,
+    });
+    // Копия для листа уменьшена, исполнителю уходит загруженный файл.
+    const saved = await storage.readPrintSource(filename);
+    expect(saved.original).toBe(true);
+    expect(saved.buffer.equals(original)).toBe(true);
+
+    const copy = (await storage.copyPrint(filename)) as string;
+    await storage.removePrint(filename);
+    await expect(storage.readPrintSource(filename)).rejects.toThrow();
+    const copied = await storage.readPrintSource(copy);
+    expect(copied.original).toBe(true);
+    expect(copied.buffer.equals(original)).toBe(true);
+  });
+
+  it('у старого принта исходника нет — отдаём копию', async () => {
+    const page = await pngPage(300, 200);
+    const storage = service(raster(page));
+    const { filename } = await storage.savePrint({
+      buffer: page,
+      mimetype: 'image/png',
+      size: page.length,
+    });
+    await fs.rm(
+      path.join(
+        dir,
+        'approvals',
+        filename.replace('print-', 'source-').replace('.webp', '.png'),
+      ),
+    );
+    const { original, buffer } = await storage.readPrintSource(filename);
+    expect(original).toBe(false);
+    expect((await sharp(buffer).metadata()).format).toBe('webp');
+  });
+
   it('рисуем под наш потолок хранения, а не под карточки Ozon', async () => {
     // У вектора своего разрешения нет: качество ограничивает то, в каком
     // размере мы его растрируем, и мельчить здесь нельзя — файл идёт в печать.
