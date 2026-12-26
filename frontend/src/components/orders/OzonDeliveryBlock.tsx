@@ -117,7 +117,9 @@ export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revi
   if (error || !data) {
     return <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">Доставка Ozon: {getErrorMessage(error, 'не загрузилась')}</div>;
   }
-  return <Inner orderId={orderId} data={data} put={put} />;
+  // key — чтобы при переходе стрелками поля начинались заново. Без него в них
+  // оставался получатель прежнего заказа, и «Сохранить» писал его в этот.
+  return <Inner key={orderId} orderId={orderId} data={data} put={put} />;
 }
 
 function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; put: (v: DeliveryView) => void }) {

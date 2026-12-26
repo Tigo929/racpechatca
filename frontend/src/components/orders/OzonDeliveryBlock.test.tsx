@@ -51,6 +51,31 @@ describe('блок «Доставка Ozon»', () => {
     expect(screen.getByPlaceholderText('Имя и фамилия')).toHaveValue('Виктория Смирнова');
   });
 
+  // Заказ 20261201-008 уехал на имя и телефон соседнего: правка осталась
+  // открытой, стрелкой перешли дальше, «Сохранить» записал прежние поля.
+  it('перешли на другой заказ — в полях его получатель, а не прежний', async () => {
+    const next: DeliveryView = { ...lead, recipientName: 'Второй Клиент', recipientPhone: '+79160000002' };
+    const qc = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+    // Оба заказа уже открывали: блок не показывает загрузку и не пересоздаётся сам.
+    qc.setQueryData(['ozon-delivery', 'o1'], lead);
+    qc.setQueryData(['ozon-delivery', 'o2'], next);
+    const card = (id: string) => (
+      <QueryClientProvider client={qc}>
+        <OzonDeliveryBlock orderId={id} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(card('o1'));
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить получателя' }));
+    fireEvent.change(screen.getByPlaceholderText('Имя и фамилия'), { target: { value: 'Правка первого' } });
+
+    rerender(card('o2'));
+    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull();
+    expect(screen.getByText('Второй Клиент')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить получателя' }));
+    expect(screen.getByPlaceholderText('Имя и фамилия')).toHaveValue('Второй Клиент');
+    expect(screen.getByPlaceholderText('+7 900 000-00-00')).toHaveValue('+79160000002');
+  });
+
   it('видно, в какой пункт нести посылку', async () => {
     show({ ...lead, dropoffAddress: 'Верхняя Первомайская улица, 47' });
     expect(await screen.findByText('Верхняя Первомайская улица, 47')).toBeInTheDocument();
