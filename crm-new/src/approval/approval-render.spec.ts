@@ -425,8 +425,12 @@ describe('отрисовка согласования', () => {
       date: new Date('2026-09-28T10:00:00Z'),
       sides: [side()],
     };
-    const without = await render.renderSheet(base);
-    const withSticker = await render.renderSheet({ ...base, sticker: '0311' });
+    const without = await render.renderSheet({ ...base, partner: true });
+    const withSticker = await render.renderSheet({
+      ...base,
+      partner: true,
+      sticker: '0311',
+    });
     expect(Buffer.compare(without, withSticker)).not.toBe(0);
   });
 
@@ -442,9 +446,10 @@ describe('отрисовка согласования', () => {
       date: new Date('2026-09-28T10:00:00Z'),
       sides: [side()],
     };
-    const usual = await render.renderSheet(base);
+    const usual = await render.renderSheet({ ...base, partner: true });
     const market = await render.renderSheet({
       ...base,
+      partner: true,
       marketplace: true,
       sticker: '0311',
       article: 'JDM-1-1-black-XL',

@@ -80,7 +80,7 @@ describe('лист согласования: изделие клиента', () 
     // Полоса на каждом листе перестала бы значить что-либо вовсе.
     const svg = service.buildSidePageLayer(sheet(false), side, 0, 2);
     expect(svg).not.toContain(WARNING);
-    expect(svg).toContain('Цвет футболки');
+    expect(svg).toContain('Размер футболки');
   });
 
   it('номер заказа не уезжает под полосу', () => {
@@ -114,6 +114,36 @@ describe('лист согласования: изделие клиента', () 
       svg.indexOf(WARNING),
     );
     expect(warningText).not.toContain('fill="#ffffff"');
+  });
+});
+
+describe('сведения о заказе', () => {
+  const printed = { ...side, state: { ...side.state, printFile: 'p.webp' } };
+  const market = {
+    ...sheet(false),
+    marketplace: true,
+    article: 'eyes-black-L',
+    print: 'Фото клиента',
+  };
+  const production = ['Стикер', 'Цвет футболки', 'Артикул', 'Принт<', 'Дата'];
+
+  it('клиент видит номер, размер футболки и размер принта, лишнего нет', () => {
+    const svg = service.buildSidePageLayer(market, printed, 0, 2);
+    expect(svg).toContain('20261102-017');
+    expect(svg).toContain('Размер футболки');
+    expect(svg).toContain('Размер принта');
+    expect(svg).toContain('20 × 25 см');
+    for (const label of production) expect(svg).not.toContain(label);
+  });
+
+  it('у исполнителя всё на месте', () => {
+    const svg = service.buildSidePageLayer(
+      { ...market, partner: true },
+      printed,
+      0,
+      2,
+    );
+    for (const label of production) expect(svg).toContain(label);
   });
 });
 

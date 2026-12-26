@@ -511,27 +511,31 @@ export class ApprovalRenderService {
       );
     }
 
-    const rows: [string, string][] = input.clientItem
-      ? [
-          ['Заказ №', input.numberOrder],
-          ...(input.sticker
-            ? ([[STICKER_LABEL, `…${input.sticker}`]] as [string, string][])
-            : []),
-          // Изделие принёс клиент — цвет и размер футболки тут ни при чём,
-          // на них печатник ориентироваться не должен. Строки «Работа»
-          // здесь больше нет: то же самое крупно сказано полосой выше,
-          // а освободившееся место уходит под размер печати.
-          ['Изделие', 'Клиента'],
-        ]
-      : [
-          ['Заказ №', input.numberOrder],
-          ...(input.sticker
-            ? ([[STICKER_LABEL, `…${input.sticker}`]] as [string, string][])
-            : []),
-          ['Цвет футболки', input.shirtColor],
-          ['Размер футболки', input.shirtSizeLabel],
-        ];
-    if (input.marketplace) {
+    const rows: [string, string][] = !input.partner
+      ? clientFacts(input, side).map(({ label, value }) => [label, value])
+      : input.clientItem
+        ? [
+            ['Заказ №', input.numberOrder],
+            ...(input.sticker
+              ? ([[STICKER_LABEL, `…${input.sticker}`]] as [string, string][])
+              : []),
+            // Изделие принёс клиент — цвет и размер футболки тут ни при чём,
+            // на них печатник ориентироваться не должен. Строки «Работа»
+            // здесь больше нет: то же самое крупно сказано полосой выше,
+            // а освободившееся место уходит под размер печати.
+            ['Изделие', 'Клиента'],
+          ]
+        : [
+            ['Заказ №', input.numberOrder],
+            ...(input.sticker
+              ? ([[STICKER_LABEL, `…${input.sticker}`]] as [string, string][])
+              : []),
+            ['Цвет футболки', input.shirtColor],
+            ['Размер футболки', input.shirtSizeLabel],
+          ];
+    if (!input.partner) {
+      // Клиенту — только то, что он проверяет: см. clientFacts.
+    } else if (input.marketplace) {
       // Размер печати подписан на странице принта, крупно. Здесь место
       // дороже отдать артикулу: его на макете нет, а найти по нему заказ
       // в кабинете площадки получится, по «20 × 25 см» — нет.
@@ -543,7 +547,7 @@ export class ApprovalRenderService {
         formatSizeCm(side.state.widthMm, side.state.heightMm),
       ]);
     }
-    rows.push(['Дата', formatDate(input.date)]);
+    if (input.partner) rows.push(['Дата', formatDate(input.date)]);
 
     rows.forEach(([label, value], rowIndex) => {
       const y = infoTop + rowIndex * ROW_H;
@@ -580,7 +584,7 @@ export class ApprovalRenderService {
       pickBackdrop(printBuf),
       sharp(printBuf).metadata(),
     ]);
-    const facts = sheetFacts(input);
+    const facts = input.partner ? sheetFacts(input) : clientFacts(input, side);
     const area = await planPrintArea({
       width: field.width,
       height: field.height,
@@ -866,6 +870,31 @@ interface SheetFact {
   value: string;
   /** Синяя плашка: это ищут на листе глазами, не читая. */
   mark?: boolean;
+}
+
+/**
+ * Что видит клиент (26.12.2026, просьба владельца): номер, размер футболки
+ * и размер принта. Стикер, артикул, принт и дата нужны производству, а цвет
+ * видно на макете. Размер у каждой стороны свой.
+ */
+function clientFacts(
+  input: RenderSheetInput,
+  side: RenderSideInput,
+): SheetFact[] {
+  return [
+    { label: 'Заказ №', value: input.numberOrder },
+    input.clientItem
+      ? { label: 'Изделие', value: 'Клиента' }
+      : { label: 'Размер футболки', value: input.shirtSizeLabel },
+    ...(side.state.printFile
+      ? [
+          {
+            label: 'Размер принта',
+            value: formatSizeCm(side.state.widthMm, side.state.heightMm),
+          },
+        ]
+      : []),
+  ];
 }
 
 /** Чей это заказ и на чём печатать. */
