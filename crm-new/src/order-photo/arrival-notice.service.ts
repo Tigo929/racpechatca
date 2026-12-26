@@ -6,6 +6,7 @@ import {
   type GreetingStatus,
 } from './client-greeting';
 import { reviewTelegramContact } from './client-review.service';
+import { formatPhoneForDisplay, normalizePhone } from './communication-url';
 
 /**
  * «Ваш заказ прибыл в пункт Ozon — можно забирать» (30.11.2026, просьба
@@ -35,10 +36,12 @@ const FLOOD_RETRY_MS = 60 * 60 * 1000;
 
 export function buildArrivalNoticeText(order: {
   numberOrder: string;
-  /** Номер заказа Ozon: по нему клиент получает посылку (04.12.2026). */
+  /** Номер заказа Ozon: по нему посылку узнают клиент и поддержка Ozon. */
   postingNumber?: string | null;
   pickupPointAddress?: string | null;
   pickupPointSchedule?: string | null;
+  /** Телефон, на который оформлена доставка: код виден только в его аккаунте. */
+  recipientPhone?: string | null;
 }): string {
   const posting = order.postingNumber?.trim();
   // Номер CRM клиенту в пункте Ozon ни о чём не говорит — называем номер
@@ -57,11 +60,16 @@ export function buildArrivalNoticeText(order: {
   if (address) lines.push('', `📍 ${address}`);
   const schedule = order.pickupPointSchedule?.trim();
   if (schedule) lines.push(`🕘 ${schedule}`);
+  // Раньше обещали выдачу по номеру заказа или телефону — в пунктах Ozon так
+  // не выдают, и клиентам отказывали (20261210-080). Нужен код из приложения,
+  // а он есть только в аккаунте с телефоном получателя.
+  const phone = order.recipientPhone
+    ? normalizePhone(order.recipientPhone)
+    : null;
   lines.push(
     '',
-    posting
-      ? 'При получении назовите этот номер или номер телефона, на который оформлена доставка, либо покажите код из приложения Ozon.'
-      : 'При получении назовите номер телефона, на который оформлена доставка, или покажите код из приложения Ozon.',
+    `📱 Для получения покажите код из приложения Ozon. Войдите в него по номеру телефона${phone ? ` ${formatPhoneForDisplay(phone)}` : ''}, на который оформлена доставка.`,
+    'По номеру заказа или телефона пункт посылку не выдаст. Если кода в приложении нет, напишите нам — поможем.',
   );
   return lines.join('\n');
 }
@@ -111,6 +119,7 @@ export class ArrivalNoticeService {
             urlCommunication: true,
             pickupPointAddress: true,
             pickupPointSchedule: true,
+            recipientPhone: true,
           },
         },
       },

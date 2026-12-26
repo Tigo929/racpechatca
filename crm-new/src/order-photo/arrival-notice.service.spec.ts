@@ -25,6 +25,7 @@ const row = (order: Record<string, unknown>) => ({
     urlCommunication: 'https://t.me/anna_photo',
     pickupPointAddress: 'Ростов-на-Дону, ул. Ленина, 1',
     pickupPointSchedule: 'Ежедневно 9:00–21:00',
+    recipientPhone: '+79990001122',
     ...order,
   },
 });
@@ -69,7 +70,26 @@ describe('«заказ прибыл в пункт Ozon» — клиенту в T
     });
     expect(text).toContain('Номер заказа Ozon: `3939YE8E0PP9-P97B`');
     expect(text).not.toContain('20261130-001');
-    expect(text).toContain('назовите этот номер');
+  });
+
+  it('получение — по коду из приложения, а не по номеру заказа или телефона', () => {
+    // В пункте Ozon по номеру не выдают: клиентам отказывали (20.12.2026).
+    const text = buildArrivalNoticeText({
+      numberOrder: '20261130-001',
+      postingNumber: '3939YE8E0PP9-P97B',
+      recipientPhone: '89990001122',
+    });
+    expect(text).toContain('покажите код из приложения Ozon');
+    expect(text).toMatch(
+      /по номеру телефона \+7.*999.*000.*11.*22, на который/,
+    );
+    expect(text).toContain('пункт посылку не выдаст');
+    expect(text).not.toContain('назовите');
+  });
+
+  it('телефона нет — текст без пустого места', () => {
+    const text = buildArrivalNoticeText({ numberOrder: '20261130-001' });
+    expect(text).toContain('по номеру телефона, на который');
   });
 
   it('без адреса текст всё равно понятный', () => {

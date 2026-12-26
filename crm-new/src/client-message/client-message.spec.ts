@@ -239,6 +239,7 @@ describe('сообщение клиенту', () => {
       const text = buildClientMessage(order(site), 'READY');
       expect(text).not.toContain('сообщите');
       expect(text).toContain('отслеживать в приложении Ozon');
+      expect(text).toContain('выдадут по коду из этого приложения');
     });
 
     it('ручная заявка без пункта — в подтверждении спрашиваем', () => {
@@ -314,7 +315,8 @@ describe('номер заказа Ozon вместо номера CRM (04.12.2026
     );
     expect(text).toContain('📌 Номер заказа Ozon: EBPPY3PY6Y44-P7BP');
     expect(text).not.toContain('20260920-001');
-    expect(text).toContain('по номеру заказа Ozon');
+    // Номер — для справки; выдают посылку по коду из приложения.
+    expect(text).toContain('выдадут по коду из этого приложения');
   });
 
   it('в Telegram номер Ozon моноширинный, как номер CRM', () => {

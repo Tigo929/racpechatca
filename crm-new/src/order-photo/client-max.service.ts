@@ -251,6 +251,7 @@ export class ClientMaxService {
             urlCommunication: true,
             pickupPointAddress: true,
             pickupPointSchedule: true,
+            recipientPhone: true,
           },
         },
       },
