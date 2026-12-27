@@ -102,8 +102,10 @@ describe('auto-update и compose: детерминированная выкла�
       .filter((l) => !/^\s*#/.test(l) && /docker compose .*up -d/.test(l));
     expect(ups.length).toBeGreaterThan(0);
     for (const line of ups) {
-      expect(line).toMatch(/--force-recreate/);
       expect(line).toMatch(/--no-deps/);
+      // Либо пересоздаём, либо ставим новую копию рядом со старой (замена без
+      // простоя). Просто «up -d» решал бы сам и однажды пропустил обновление.
+      expect(line).toMatch(/--force-recreate|--no-recreate --scale "\$svc=2"/);
     }
   });
 

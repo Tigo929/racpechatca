@@ -6933,6 +6933,19 @@
       "norm_label": "metrikadataset"
     },
     {
+      "label": "ClientMessageKind",
+      "file_type": "code",
+      "source_file": "crm-new/src/client-message/client-message.ts",
+      "source_location": "L38",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_client_message_client_message_clientmessagekind",
+      "community": 205,
+      "community_name": "urgent-delivery-ask.ts",
+      "norm_label": "clientmessagekind"
+    },
+    {
       "label": "ClientMessageOrder",
       "file_type": "code",
       "source_file": "crm-new/src/client-message/client-message.ts",
@@ -8974,58 +8987,6 @@
       "norm_label": "perioderror"
     },
     {
-      "label": "DashboardStatus",
-      "file_type": "code",
-      "source_file": "frontend/src/types/analytics.ts",
-      "source_location": "L369",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_analytics_dashboardstatus",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "dashboardstatus"
-    },
-    {
-      "label": "AnalyticsReport",
-      "file_type": "code",
-      "source_file": "frontend/src/types/analytics-reports.ts",
-      "source_location": "L2",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_analytics_reports_analyticsreport",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "analyticsreport"
-    },
-    {
-      "label": "AnalyticsReportList",
-      "file_type": "code",
-      "source_file": "frontend/src/types/analytics-reports.ts",
-      "source_location": "L17",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_analytics_reports_analyticsreportlist",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "analyticsreportlist"
-    },
-    {
-      "label": "CreateReportRequest",
-      "file_type": "code",
-      "source_file": "frontend/src/types/analytics-reports.ts",
-      "source_location": "L22",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_analytics_reports_createreportrequest",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "createreportrequest"
-    },
-    {
       "label": "OrderEventsModule",
       "file_type": "code",
       "source_file": "crm-new/src/events/order-events.module.ts",
@@ -9570,32 +9531,6 @@
       "community": 326,
       "community_name": "OrdersPage.tsx",
       "norm_label": "sortstate"
-    },
-    {
-      "label": "WaitingOrder",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L19",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waitingorder",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingorder"
-    },
-    {
-      "label": "waitingTone",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L57",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waitingtone",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingtone"
     },
     {
       "label": "OzonShipmentController",
@@ -10859,19 +10794,6 @@
       "norm_label": "labelitem"
     },
     {
-      "label": "ClientContactController",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
-      "source_location": "L28",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "clientcontactcontroller"
-    },
-    {
       "label": "DtoClientContactExport",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/dto/client-contact.dto.ts",
@@ -11312,19 +11234,6 @@
       "community": 398,
       "community_name": "Store",
       "norm_label": "store"
-    },
-    {
-      "label": "ClientMessageKind",
-      "file_type": "code",
-      "source_file": "crm-new/src/client-message/client-message.ts",
-      "source_location": "L38",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_client_message_client_message_clientmessagekind",
-      "community": 4,
-      "community_name": "client-message.ts",
-      "norm_label": "clientmessagekind"
     },
     {
       "label": "PhotoItem",
@@ -13238,43 +13147,95 @@
       "norm_label": "row"
     },
     {
-      "label": "CanvasDraft",
+      "label": "Props",
       "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
-      "source_location": "L24",
+      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
+      "source_location": "L34",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_order_money_canvasdraft",
+      "id": "frontend_src_components_orders_marketplaceprintstrip_props",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "canvasdraft"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "props"
     },
     {
-      "label": "MoneyLine",
+      "label": "TemplateChoice",
       "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
-      "source_location": "L8",
+      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
+      "source_location": "L19",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_order_money_moneyline",
+      "id": "frontend_src_components_orders_templateselect_templatechoice",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "moneyline"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templatechoice"
     },
     {
-      "label": "OrderMoney",
+      "label": "EnumPrintLocation",
       "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
-      "source_location": "L13",
+      "source_file": "frontend/src/types/index.ts",
+      "source_location": "L4",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_order_money_ordermoney",
+      "id": "frontend_src_types_index_enumprintlocation",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoney"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "enumprintlocation"
+    },
+    {
+      "label": "TshirtTemplate",
+      "file_type": "code",
+      "source_file": "frontend/src/types/index.ts",
+      "source_location": "L28",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_types_index_tshirttemplate",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "tshirttemplate"
+    },
+    {
+      "label": "marketplacePrint",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L66",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_marketplaceprint",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "marketplaceprint"
+    },
+    {
+      "label": "printScript",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L31",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_printscript",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "printscript"
+    },
+    {
+      "label": "Templated",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L39",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_templated",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templated"
     },
     {
       "label": "DtoPhotosShortfall",
@@ -13754,7 +13715,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_deeppartial",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "deeppartial"
     },
     {
@@ -13767,7 +13728,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_deeppartialvalue",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "deeppartialvalue"
     },
     {
@@ -13780,7 +13741,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_categorypnl",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "categorypnl"
     },
     {
@@ -13793,7 +13754,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_changekind",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "changekind"
     },
     {
@@ -13806,7 +13767,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_comparisonkey",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "comparisonkey"
     },
     {
@@ -13819,7 +13780,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_comparisonset",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "comparisonset"
     },
     {
@@ -13832,7 +13793,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_completeness",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "completeness"
     },
     {
@@ -13845,7 +13806,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_costevidence",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "costevidence"
     },
     {
@@ -13858,7 +13819,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_crmfunnelmetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "crmfunnelmetrics"
     },
     {
@@ -13871,8 +13832,21 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_crmslice",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "crmslice"
+    },
+    {
+      "label": "DashboardStatus",
+      "file_type": "code",
+      "source_file": "frontend/src/types/analytics.ts",
+      "source_location": "L369",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_types_analytics_dashboardstatus",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "dashboardstatus"
     },
     {
       "label": "DataQualityMetrics",
@@ -13884,7 +13858,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_dataqualitymetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "dataqualitymetrics"
     },
     {
@@ -13897,7 +13871,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_devicerow",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "devicerow"
     },
     {
@@ -13910,7 +13884,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_financialmetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "financialmetrics"
     },
     {
@@ -13923,7 +13897,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_groupquality",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "groupquality"
     },
     {
@@ -13936,7 +13910,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_landingrow",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "landingrow"
     },
     {
@@ -13949,7 +13923,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_matchedfunnelrates",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "matchedfunnelrates"
     },
     {
@@ -13962,7 +13936,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_ordersmetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "ordersmetrics"
     },
     {
@@ -13975,7 +13949,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_overview",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "overview"
     },
     {
@@ -13988,7 +13962,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_overviewmetadata",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "overviewmetadata"
     },
     {
@@ -14001,7 +13975,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_periodpreset",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "periodpreset"
     },
     {
@@ -14014,7 +13988,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_periodquery",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "periodquery"
     },
     {
@@ -14027,8 +14001,47 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_realizedfinancials",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "realizedfinancials"
+    },
+    {
+      "label": "AnalyticsReport",
+      "file_type": "code",
+      "source_file": "frontend/src/types/analytics-reports.ts",
+      "source_location": "L2",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_types_analytics_reports_analyticsreport",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "analyticsreport"
+    },
+    {
+      "label": "AnalyticsReportList",
+      "file_type": "code",
+      "source_file": "frontend/src/types/analytics-reports.ts",
+      "source_location": "L17",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_types_analytics_reports_analyticsreportlist",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "analyticsreportlist"
+    },
+    {
+      "label": "CreateReportRequest",
+      "file_type": "code",
+      "source_file": "frontend/src/types/analytics-reports.ts",
+      "source_location": "L22",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_types_analytics_reports_createreportrequest",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "createreportrequest"
     },
     {
       "label": "SalesChannelRow",
@@ -14040,7 +14053,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_saleschannelrow",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "saleschannelrow"
     },
     {
@@ -14053,7 +14066,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_sitefunnelmetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "sitefunnelmetrics"
     },
     {
@@ -14066,7 +14079,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_slice",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "slice"
     },
     {
@@ -14079,7 +14092,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_sourcerow",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "sourcerow"
     },
     {
@@ -14092,7 +14105,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_trafficmetrics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "trafficmetrics"
     },
     {
@@ -14105,7 +14118,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_trendpoint",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "trendpoint"
     },
     {
@@ -14118,7 +14131,7 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics_utmrow",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "utmrow"
     },
     {
@@ -14144,7 +14157,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "partneradmincontroller"
     },
     {
@@ -14157,8 +14170,21 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "partneroutboundservice"
+    },
+    {
+      "label": "TechSpecStorageService",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": "techspecstorageservice"
     },
     {
       "label": "AnalyticsDashboardModule",
@@ -17099,6 +17125,19 @@
       "norm_label": "clienthistoryorder"
     },
     {
+      "label": "DtoUpdateItemOrder",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/dto/update-item.dto.ts",
+      "source_location": "L18",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_dtoupdateitemorder",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "dtoupdateitemorder"
+    },
+    {
       "label": "ImageCardTemplateService",
       "file_type": "code",
       "source_file": "crm-new/src/marketplace/image-cards/image-card-template.service.ts",
@@ -17110,6 +17149,32 @@
       "community": 478,
       "community_name": "ImageCardTemplateService",
       "norm_label": "imagecardtemplateservice"
+    },
+    {
+      "label": "WaitingOrder",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L19",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waitingorder",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingorder"
+    },
+    {
+      "label": "waitingTone",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L57",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waitingtone",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingtone"
     },
     {
       "label": "OzonCardAiCheck",
@@ -17177,6 +17242,19 @@
       "norm_label": "photocolorstate"
     },
     {
+      "label": "PartnerApiController",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L36",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "partnerapicontroller"
+    },
+    {
       "label": "DtoArchiveQuery",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/dto/archive-query.dto.ts",
@@ -17186,34 +17264,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_dtoarchivequery",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "dtoarchivequery"
-    },
-    {
-      "label": "restoreBlock",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.ts",
-      "source_location": "L74",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_restoreblock",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "restoreblock"
-    },
-    {
-      "label": "ArchiveActor",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
-      "source_location": "L26",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_service_archiveactor",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "archiveactor"
     },
     {
       "label": "BulkAssignCandidate",
@@ -17281,19 +17333,6 @@
       "norm_label": "dtopartnerstatus"
     },
     {
-      "label": "PartnerApiController",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L36",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "partnerapicontroller"
-    },
-    {
       "label": "PartnerStatusPollService",
       "file_type": "code",
       "source_file": "crm-new/src/partner/partner-status-poll.service.ts",
@@ -17320,17 +17359,17 @@
       "norm_label": "partnertokenguard"
     },
     {
-      "label": "TechSpecStorageService",
+      "label": "ClientContactController",
       "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L44",
+      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
+      "source_location": "L28",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "techspecstorageservice"
+      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "clientcontactcontroller"
     },
     {
       "label": "PartnerOzonController",
@@ -18031,34 +18070,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_orderwithproductionitems",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "orderwithproductionitems"
-    },
-    {
-      "label": "PartnerSettingsService",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L29",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "partnersettingsservice"
-    },
-    {
-      "label": "AnyMock",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L4",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec_anymock",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "anymock"
     },
     {
       "label": "PlanGroup",
@@ -19253,7 +19266,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_ordersnapshot",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "ordersnapshot"
     },
     {
@@ -19266,8 +19279,21 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_restorablerecord",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "restorablerecord"
+    },
+    {
+      "label": "restoreBlock",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.ts",
+      "source_location": "L74",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_restoreblock",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "restoreblock"
     },
     {
       "label": "restorePayload",
@@ -19279,8 +19305,21 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_restorepayload",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "restorepayload"
+    },
+    {
+      "label": "ArchiveActor",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
+      "source_location": "L26",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_service_archiveactor",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "archiveactor"
     },
     {
       "label": "SnapshotSource",
@@ -19292,7 +19331,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_snapshotsource",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "snapshotsource"
     },
     {
@@ -21664,19 +21703,6 @@
     {
       "label": "Props",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
-      "source_location": "L34",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprintstrip_props",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "props"
-    },
-    {
-      "label": "Props",
-      "file_type": "code",
       "source_file": "frontend/src/components/orders/PartnerPayoutPicker.tsx",
       "source_location": "L16",
       "_callable": true,
@@ -21686,19 +21712,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "props"
-    },
-    {
-      "label": "TemplateChoice",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
-      "source_location": "L19",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_templateselect_templatechoice",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templatechoice"
     },
     {
       "label": "EditState",
@@ -21766,19 +21779,6 @@
       "norm_label": "createorderdto"
     },
     {
-      "label": "EnumPrintLocation",
-      "file_type": "code",
-      "source_file": "frontend/src/types/index.ts",
-      "source_location": "L4",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_index_enumprintlocation",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "enumprintlocation"
-    },
-    {
       "label": "EnumTypePaper",
       "file_type": "code",
       "source_file": "frontend/src/types/index.ts",
@@ -21818,19 +21818,6 @@
       "norm_label": "ordersettlement"
     },
     {
-      "label": "TshirtTemplate",
-      "file_type": "code",
-      "source_file": "frontend/src/types/index.ts",
-      "source_location": "L28",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_types_index_tshirttemplate",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "tshirttemplate"
-    },
-    {
       "label": "CanvasAddonsInput",
       "file_type": "code",
       "source_file": "frontend/src/utils/canvas-addons.ts",
@@ -21844,30 +21831,43 @@
       "norm_label": "canvasaddonsinput"
     },
     {
-      "label": "marketplacePrint",
+      "label": "CanvasDraft",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L66",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L24",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_marketplaceprint",
+      "id": "frontend_src_utils_order_money_canvasdraft",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "marketplaceprint"
+      "norm_label": "canvasdraft"
     },
     {
-      "label": "printScript",
+      "label": "MoneyLine",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L31",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L8",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_printscript",
+      "id": "frontend_src_utils_order_money_moneyline",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "printscript"
+      "norm_label": "moneyline"
+    },
+    {
+      "label": "OrderMoney",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L13",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_order_money_ordermoney",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoney"
     },
     {
       "label": "CountedPaperItem",
@@ -21959,19 +21959,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "settlementinput"
-    },
-    {
-      "label": "Templated",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L39",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_templated",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templated"
     },
     {
       "label": "ApprovalDeliveryController",
@@ -22715,19 +22702,6 @@
       "norm_label": "imagecardbatchcontroller"
     },
     {
-      "label": "DtoUpdateItemOrder",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/dto/update-item.dto.ts",
-      "source_location": "L18",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_dtoupdateitemorder",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "dtoupdateitemorder"
-    },
-    {
       "label": "FinancialClient",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/order-financial-integrity.service.ts",
@@ -22737,7 +22711,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_financialclient",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "financialclient"
     },
     {
@@ -22750,7 +22724,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_orderfinancialintegrityservice",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "orderfinancialintegrityservice"
     },
     {
@@ -22763,7 +22737,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "orderitemservice"
     },
     {
@@ -22776,7 +22750,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_pricing_priceditem",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "priceditem"
     },
     {
@@ -22789,7 +22763,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_ordertotalparts",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "ordertotalparts"
     },
     {
@@ -22802,7 +22776,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "tshirtitemservice"
     },
     {
@@ -22815,7 +22789,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_itempayoutcurrent",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "itempayoutcurrent"
     },
     {
@@ -22828,7 +22802,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_itempayoutinput",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "itempayoutinput"
     },
     {
@@ -22841,7 +22815,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_itempayoutresult",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "itempayoutresult"
     },
     {
@@ -22854,8 +22828,34 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_itempayoutsettings",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "itempayoutsettings"
+    },
+    {
+      "label": "PartnerSettingsService",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L29",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "partnersettingsservice"
+    },
+    {
+      "label": "AnyMock",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L4",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec_anymock",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "anymock"
     },
     {
       "label": "Warning",
@@ -46028,42 +46028,6 @@
       "norm_label": "toisodate()"
     },
     {
-      "label": "get()",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L57",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics_get",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "get()"
-    },
-    {
-      "label": "params()",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L53",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics_params",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "params()"
-    },
-    {
-      "label": "periodKey()",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L137",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics_periodkey",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "periodkey()"
-    },
-    {
       "label": "moscow()",
       "file_type": "code",
       "source_file": "frontend/src/features/analytics/reports-sections.tsx",
@@ -46072,7 +46036,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_moscow",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "moscow()"
     },
     {
@@ -46084,7 +46048,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_periodtext",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "periodtext()"
     },
     {
@@ -46096,7 +46060,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_reportstab",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "reportstab()"
     },
     {
@@ -46108,7 +46072,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_savefile",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "savefile()"
     },
     {
@@ -46120,7 +46084,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_sizetext",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "sizetext()"
     },
     {
@@ -46132,7 +46096,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_reports_test_report",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "report()"
     },
     {
@@ -46144,7 +46108,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_reports_test_show",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "show()"
     },
     {
@@ -46156,7 +46120,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_ui_card",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "card()"
     },
     {
@@ -46168,7 +46132,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_ui_stateblock",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "stateblock()"
     },
     {
@@ -46676,18 +46640,6 @@
       "norm_label": "useordernavigation()"
     },
     {
-      "label": "WaitingBadge()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/WaitingBadge.tsx",
-      "source_location": "L24",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_waitingbadge_waitingbadge",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingbadge()"
-    },
-    {
       "label": "DeliveryBadge()",
       "file_type": "code",
       "source_file": "frontend/src/components/ui/DeliveryBadge.tsx",
@@ -46998,66 +46950,6 @@
       "community": 326,
       "community_name": "OrdersPage.tsx",
       "norm_label": "automaticstatuserror()"
-    },
-    {
-      "label": "formatWaiting()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L70",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_formatwaiting",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "formatwaiting()"
-    },
-    {
-      "label": "lead()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.test.ts",
-      "source_location": "L21",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_test_lead",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "lead()"
-    },
-    {
-      "label": "waitingClass()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L84",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waitingclass",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingclass()"
-    },
-    {
-      "label": "waitingMs()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L44",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waitingms",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingms()"
-    },
-    {
-      "label": "waitingTitle()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L92",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waitingtitle",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingtitle()"
     },
     {
       "label": ".bulkLabels()",
@@ -51294,42 +51186,6 @@
       "community": 391,
       "community_name": "MarkingService",
       "norm_label": ".unbind()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
-      "source_location": "L29",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_constructor",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".export()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
-      "source_location": "L38",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_export",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": ".export()"
-    },
-    {
-      "label": ".list()",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
-      "source_location": "L32",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_list",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": ".list()"
     },
     {
       "label": "toBool()",
@@ -56336,160 +56192,148 @@
       "norm_label": "violateslanguagepolicy()"
     },
     {
-      "label": "OrderMoneyDetails()",
+      "label": "order()",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L121",
+      "source_file": "frontend/src/components/orders/MarketplacePrint.test.tsx",
+      "source_location": "L84",
       "_callable": true,
       "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_ordermoneydetails",
+      "id": "frontend_src_components_orders_marketplaceprint_test_order",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoneydetails()"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "order()"
     },
     {
-      "label": "OrderMoneyReport()",
+      "label": "MarketplacePrintStrip()",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L88",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_ordermoneyreport",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoneyreport()"
-    },
-    {
-      "label": "OrderMoneySummary()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L24",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_ordermoneysummary",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoneysummary()"
-    },
-    {
-      "label": "partsText()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L14",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_partstext",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "partstext()"
-    },
-    {
-      "label": "profitColor()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L10",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_profitcolor",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "profitcolor()"
-    },
-    {
-      "label": "rub()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L7",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_rub",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "rub()"
-    },
-    {
-      "label": "Section()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
-      "source_location": "L54",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_section",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "section()"
-    },
-    {
-      "label": "show()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
-      "source_location": "L34",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_test_show",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "show()"
-    },
-    {
-      "label": "moneySignature()",
-      "file_type": "code",
-      "source_file": "frontend/src/hooks/useOrderMoney.ts",
-      "source_location": "L12",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_hooks_useordermoney_moneysignature",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "moneysignature()"
-    },
-    {
-      "label": "useOrderMoney()",
-      "file_type": "code",
-      "source_file": "frontend/src/hooks/useOrderMoney.ts",
-      "source_location": "L32",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_hooks_useordermoney_useordermoney",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "useordermoney()"
-    },
-    {
-      "label": "canvasDraftMoney()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
-      "source_location": "L41",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_order_money_canvasdraftmoney",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "canvasdraftmoney()"
-    },
-    {
-      "label": "notZero()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
-      "source_location": "L37",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_order_money_notzero",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "notzero()"
-    },
-    {
-      "label": "total()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
+      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
       "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_order_money_total",
+      "id": "frontend_src_components_orders_marketplaceprintstrip_marketplaceprintstrip",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "total()"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "marketplaceprintstrip()"
+    },
+    {
+      "label": "ScriptHint()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
+      "source_location": "L136",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_marketplaceprintstrip_scripthint",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "scripthint()"
+    },
+    {
+      "label": "TemplateSelect()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
+      "source_location": "L35",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_templateselect_templateselect",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templateselect()"
+    },
+    {
+      "label": "hasConfusablePrints()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L139",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_hasconfusableprints",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "hasconfusableprints()"
+    },
+    {
+      "label": "pluralShirts()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L151",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_pluralshirts",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "pluralshirts()"
+    },
+    {
+      "label": "printKey()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L124",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_printkey",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "printkey()"
+    },
+    {
+      "label": "printScriptTone()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L96",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_printscripttone",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "printscripttone()"
+    },
+    {
+      "label": "isPapaArticle()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L42",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_ispapaarticle",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "ispapaarticle()"
+    },
+    {
+      "label": "printOf()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L70",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_printof",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "printof()"
+    },
+    {
+      "label": "templateByArticle()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L51",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_templatebyarticle",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templatebyarticle()"
+    },
+    {
+      "label": "templateOf()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L66",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_templateof",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templateof()"
     },
     {
       "label": ".reportPhotosShortfall()",
@@ -58088,6 +57932,42 @@
       "norm_label": "normalizearticle()"
     },
     {
+      "label": "get()",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L57",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics_get",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "get()"
+    },
+    {
+      "label": "params()",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L53",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics_params",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "params()"
+    },
+    {
+      "label": "periodKey()",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L137",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics_periodkey",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "periodkey()"
+    },
+    {
       "label": "PeriodSelector()",
       "file_type": "code",
       "source_file": "frontend/src/features/analytics/PeriodSelector.tsx",
@@ -58096,7 +57976,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_periodselector_periodselector",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "periodselector()"
     },
     {
@@ -58108,7 +57988,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_baseoverview",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "baseoverview()"
     },
     {
@@ -58120,7 +58000,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_comparison",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "comparison()"
     },
     {
@@ -58132,7 +58012,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_flat",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "flat()"
     },
     {
@@ -58144,7 +58024,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_makeoverview",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "makeoverview()"
     },
     {
@@ -58156,7 +58036,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_merge",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "merge()"
     },
     {
@@ -58168,7 +58048,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_order_origins_test_row",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "row()"
     },
     {
@@ -58264,7 +58144,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_constructor",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".constructor()"
     },
     {
@@ -58276,7 +58156,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_sendtopartner",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".sendtopartner()"
     },
     {
@@ -58288,7 +58168,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_streamtechspecphoto",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".streamtechspecphoto()"
     },
     {
@@ -58300,7 +58180,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_uploadtechspecphoto",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".uploadtechspecphoto()"
     },
     {
@@ -58312,7 +58192,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_viewtechspecphoto",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".viewtechspecphoto()"
     },
     {
@@ -58324,8 +58204,20 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_partneradmincontroller_viewtechspecphotobyindex",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".viewtechspecphotobyindex()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L39",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_constructor",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".constructor()"
     },
     {
       "label": ".constructor()",
@@ -58336,7 +58228,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_constructor",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".constructor()"
     },
     {
@@ -58348,7 +58240,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_markfailed",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".markfailed()"
     },
     {
@@ -58360,8 +58252,20 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_partneroutboundservice_sendorder",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".sendorder()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L47",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_constructor",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".constructor()"
     },
     {
       "label": ".read()",
@@ -58372,8 +58276,68 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_read",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": ".read()"
+    },
+    {
+      "label": ".remove()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L162",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_remove",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".remove()"
+    },
+    {
+      "label": ".save()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L53",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_save",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".save()"
+    },
+    {
+      "label": ".saveMany()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L62",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_savemany",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".savemany()"
+    },
+    {
+      "label": ".saveOne()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L100",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_saveone",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".saveone()"
+    },
+    {
+      "label": ".validate()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
+      "source_location": "L87",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_validate",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
+      "norm_label": ".validate()"
     },
     {
       "label": "allowedOrigins()",
@@ -62840,6 +62804,78 @@
       "norm_label": ".uploadimage()"
     },
     {
+      "label": "WaitingBadge()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/WaitingBadge.tsx",
+      "source_location": "L24",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_waitingbadge_waitingbadge",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingbadge()"
+    },
+    {
+      "label": "formatWaiting()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L70",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_formatwaiting",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "formatwaiting()"
+    },
+    {
+      "label": "lead()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.test.ts",
+      "source_location": "L21",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_test_lead",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "lead()"
+    },
+    {
+      "label": "waitingClass()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L84",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waitingclass",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingclass()"
+    },
+    {
+      "label": "waitingMs()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L44",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waitingms",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingms()"
+    },
+    {
+      "label": "waitingTitle()",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L92",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waitingtitle",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingtitle()"
+    },
+    {
       "label": "baseCodeOf()",
       "file_type": "code",
       "source_file": "frontend/src/api/ozonProductCatalog.ts",
@@ -63056,76 +63092,64 @@
       "norm_label": "p()"
     },
     {
-      "label": "daysLeft()",
+      "label": ".getOrder()",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.ts",
-      "source_location": "L49",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L52",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_daysleft",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "daysleft()"
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getorder",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": ".getorder()"
     },
     {
-      "label": "restoreBlockMessage()",
+      "label": ".getSticker()",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.ts",
-      "source_location": "L90",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L161",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_restoreblockmessage",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "restoreblockmessage()"
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getsticker",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": ".getsticker()"
     },
     {
-      "label": ".list()",
+      "label": ".getTechSpecPhoto()",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
-      "source_location": "L122",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L120",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_service_orderarchiveservice_list",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": ".list()"
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphoto",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": ".gettechspecphoto()"
     },
     {
-      "label": ".restore()",
+      "label": ".getTechSpecPhotoByIndex()",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
-      "source_location": "L198",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L129",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_service_orderarchiveservice_restore",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": ".restore()"
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphotobyindex",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": ".gettechspecphotobyindex()"
     },
     {
-      "label": "nextOrderNumber()",
+      "label": ".streamTechSpecPhoto()",
       "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-sequence.ts",
-      "source_location": "L36",
+      "source_file": "crm-new/src/partner/partner-api.controller.ts",
+      "source_location": "L141",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_sequence_nextordernumber",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "nextordernumber()"
-    },
-    {
-      "label": "fullDate()",
-      "file_type": "code",
-      "source_file": "crm-new/src/utils/full-date.ts",
-      "source_location": "L1",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_utils_full_date_fulldate",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "fulldate()"
+      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_streamtechspecphoto",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": ".streamtechspecphoto()"
     },
     {
       "label": "bulkAssignBlocker()",
@@ -63210,78 +63234,6 @@
       "community": 482,
       "community_name": ".constructor",
       "norm_label": ".constructor()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L39",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_constructor",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".getOrder()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L52",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getorder",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".getorder()"
-    },
-    {
-      "label": ".getSticker()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L161",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_getsticker",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".getsticker()"
-    },
-    {
-      "label": ".getTechSpecPhoto()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L120",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphoto",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".gettechspecphoto()"
-    },
-    {
-      "label": ".getTechSpecPhotoByIndex()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L129",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_gettechspecphotobyindex",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".gettechspecphotobyindex()"
-    },
-    {
-      "label": ".streamTechSpecPhoto()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-api.controller.ts",
-      "source_location": "L141",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_partnerapicontroller_streamtechspecphoto",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".streamtechspecphoto()"
     },
     {
       "label": ".updateStatus()",
@@ -63442,74 +63394,38 @@
     {
       "label": ".constructor()",
       "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L47",
+      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
+      "source_location": "L29",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_constructor",
-      "community": 483,
-      "community_name": "partner.module.ts",
+      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_constructor",
+      "community": 484,
+      "community_name": "ClientContactController",
       "norm_label": ".constructor()"
     },
     {
-      "label": ".remove()",
+      "label": ".export()",
       "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L162",
+      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
+      "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_remove",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".remove()"
+      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_export",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": ".export()"
     },
     {
-      "label": ".save()",
+      "label": ".list()",
       "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L53",
+      "source_file": "crm-new/src/order-photo/client-contact.controller.ts",
+      "source_location": "L32",
       "_callable": true,
       "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_save",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".save()"
-    },
-    {
-      "label": ".saveMany()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L62",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_savemany",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".savemany()"
-    },
-    {
-      "label": ".saveOne()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L100",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_saveone",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".saveone()"
-    },
-    {
-      "label": ".validate()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/tech-spec-storage.service.ts",
-      "source_location": "L87",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_techspecstorageservice_validate",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": ".validate()"
+      "id": "crm_new_src_order_photo_client_contact_controller_clientcontactcontroller_list",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": ".list()"
     },
     {
       "label": ".constructor()",
@@ -64996,104 +64912,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_hasproductionitems",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "hasproductionitems()"
-    },
-    {
-      "label": ".get()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.controller.ts",
-      "source_location": "L17",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_controller_partnersettingscontroller_get",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".get()"
-    },
-    {
-      "label": ".constructor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L30",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_constructor",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".constructor()"
-    },
-    {
-      "label": ".fallbackAuthor()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L152",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_fallbackauthor",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".fallbackauthor()"
-    },
-    {
-      "label": ".get()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L33",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_get",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".get()"
-    },
-    {
-      "label": ".syncRewardExpense()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L81",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_syncrewardexpense",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".syncrewardexpense()"
-    },
-    {
-      "label": ".update()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.ts",
-      "source_location": "L41",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_update",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": ".update()"
-    },
-    {
-      "label": "call()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L50",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec_call",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "call()"
-    },
-    {
-      "label": "createTx()",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L6",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec_createtx",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "createtx()"
     },
     {
       "label": "buildDailyPlanMessage()",
@@ -67216,8 +67036,20 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_buildordersnapshot",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "buildordersnapshot()"
+    },
+    {
+      "label": "daysLeft()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.ts",
+      "source_location": "L49",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_daysleft",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "daysleft()"
     },
     {
       "label": "pickKnownFields()",
@@ -67228,8 +67060,20 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_pickknownfields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "pickknownfields()"
+    },
+    {
+      "label": "restoreBlockMessage()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.ts",
+      "source_location": "L90",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_restoreblockmessage",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "restoreblockmessage()"
     },
     {
       "label": "retentionDays()",
@@ -67240,8 +67084,56 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_retentiondays",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "retentiondays()"
+    },
+    {
+      "label": ".list()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
+      "source_location": "L122",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_service_orderarchiveservice_list",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": ".list()"
+    },
+    {
+      "label": ".restore()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
+      "source_location": "L198",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_service_orderarchiveservice_restore",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": ".restore()"
+    },
+    {
+      "label": "nextOrderNumber()",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-sequence.ts",
+      "source_location": "L36",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_sequence_nextordernumber",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "nextordernumber()"
+    },
+    {
+      "label": "fullDate()",
+      "file_type": "code",
+      "source_file": "crm-new/src/utils/full-date.ts",
+      "source_location": "L1",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_utils_full_date_fulldate",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "fulldate()"
     },
     {
       "label": ".constructor()",
@@ -71144,42 +71036,6 @@
       "norm_label": "itemstable()"
     },
     {
-      "label": "order()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrint.test.tsx",
-      "source_location": "L84",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprint_test_order",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "order()"
-    },
-    {
-      "label": "MarketplacePrintStrip()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
-      "source_location": "L38",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprintstrip_marketplaceprintstrip",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "marketplaceprintstrip()"
-    },
-    {
-      "label": "ScriptHint()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
-      "source_location": "L136",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprintstrip_scripthint",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "scripthint()"
-    },
-    {
       "label": "Form()",
       "file_type": "code",
       "source_file": "frontend/src/components/orders/MarketplaceSource.test.tsx",
@@ -71214,6 +71070,102 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "renderform()"
+    },
+    {
+      "label": "OrderMoneyDetails()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L121",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_ordermoneydetails",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoneydetails()"
+    },
+    {
+      "label": "OrderMoneyReport()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L88",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_ordermoneyreport",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoneyreport()"
+    },
+    {
+      "label": "OrderMoneySummary()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L24",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_ordermoneysummary",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoneysummary()"
+    },
+    {
+      "label": "partsText()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L14",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_partstext",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "partstext()"
+    },
+    {
+      "label": "profitColor()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L10",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_profitcolor",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "profitcolor()"
+    },
+    {
+      "label": "rub()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L7",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_rub",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "rub()"
+    },
+    {
+      "label": "Section()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L54",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_section",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "section()"
+    },
+    {
+      "label": "show()",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
+      "source_location": "L34",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_test_show",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "show()"
     },
     {
       "label": "item()",
@@ -71262,18 +71214,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "partnerpayoutpicker()"
-    },
-    {
-      "label": "TemplateSelect()",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
-      "source_location": "L35",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_templateselect_templateselect",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templateselect()"
     },
     {
       "label": "FreeRows()",
@@ -71360,6 +71300,30 @@
       "norm_label": "sheethint()"
     },
     {
+      "label": "moneySignature()",
+      "file_type": "code",
+      "source_file": "frontend/src/hooks/useOrderMoney.ts",
+      "source_location": "L12",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_hooks_useordermoney_moneysignature",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "moneysignature()"
+    },
+    {
+      "label": "useOrderMoney()",
+      "file_type": "code",
+      "source_file": "frontend/src/hooks/useOrderMoney.ts",
+      "source_location": "L32",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "frontend_src_hooks_useordermoney_useordermoney",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "useordermoney()"
+    },
+    {
       "label": "addonsClientPrice()",
       "file_type": "code",
       "source_file": "frontend/src/utils/canvas-addons.ts",
@@ -71396,52 +71360,40 @@
       "norm_label": "money()"
     },
     {
-      "label": "hasConfusablePrints()",
+      "label": "canvasDraftMoney()",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L139",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L41",
       "_callable": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_hasconfusableprints",
+      "id": "frontend_src_utils_order_money_canvasdraftmoney",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "hasconfusableprints()"
+      "norm_label": "canvasdraftmoney()"
     },
     {
-      "label": "pluralShirts()",
+      "label": "notZero()",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L151",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L37",
       "_callable": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_pluralshirts",
+      "id": "frontend_src_utils_order_money_notzero",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "pluralshirts()"
+      "norm_label": "notzero()"
     },
     {
-      "label": "printKey()",
+      "label": "total()",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L124",
+      "source_file": "frontend/src/utils/order-money.ts",
+      "source_location": "L38",
       "_callable": true,
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_printkey",
+      "id": "frontend_src_utils_order_money_total",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "printkey()"
-    },
-    {
-      "label": "printScriptTone()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L96",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_printscripttone",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "printscripttone()"
+      "norm_label": "total()"
     },
     {
       "label": "mattePhotoCount()",
@@ -71502,54 +71454,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "computepositionsettlement()"
-    },
-    {
-      "label": "isPapaArticle()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L42",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_ispapaarticle",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "ispapaarticle()"
-    },
-    {
-      "label": "printOf()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L70",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_printof",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "printof()"
-    },
-    {
-      "label": "templateByArticle()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L51",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_templatebyarticle",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templatebyarticle()"
-    },
-    {
-      "label": "templateOf()",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L66",
-      "_callable": true,
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_templateof",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templateof()"
     },
     {
       "label": ".claim()",
@@ -72580,7 +72484,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_orderfinancialintegrityservice_assertorderfinanciallyeditable",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".assertorderfinanciallyeditable()"
     },
     {
@@ -72592,7 +72496,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_orderfinancialintegrityservice_constructor",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".constructor()"
     },
     {
@@ -72604,7 +72508,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_orderfinancialintegrityservice_recalcpendingaccrual",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".recalcpendingaccrual()"
     },
     {
@@ -72616,7 +72520,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_additemtoorder",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".additemtoorder()"
     },
     {
@@ -72628,7 +72532,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_constructor",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".constructor()"
     },
     {
@@ -72640,7 +72544,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_deleteitemorder",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".deleteitemorder()"
     },
     {
@@ -72652,7 +72556,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_getitembyid",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".getitembyid()"
     },
     {
@@ -72664,7 +72568,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_recalcandreturn",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".recalcandreturn()"
     },
     {
@@ -72676,7 +72580,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_orderitemservice_updateitemorder",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".updateitemorder()"
     },
     {
@@ -72688,7 +72592,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_photo_service_orderphotoservice_updateordertx",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".updateordertx()"
     },
     {
@@ -72700,7 +72604,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_pricing_calcitempriceposition",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "calcitempriceposition()"
     },
     {
@@ -72712,7 +72616,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_clamporderdiscount",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "clamporderdiscount()"
     },
     {
@@ -72724,7 +72628,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_maxorderdiscount",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "maxorderdiscount()"
     },
     {
@@ -72736,7 +72640,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_ordertotal",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "ordertotal()"
     },
     {
@@ -72748,7 +72652,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_spec_parts",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "parts()"
     },
     {
@@ -72760,7 +72664,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_addtshirtitem",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".addtshirtitem()"
     },
     {
@@ -72772,7 +72676,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_constructor",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".constructor()"
     },
     {
@@ -72784,7 +72688,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_deletetshirtitem",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".deletetshirtitem()"
     },
     {
@@ -72796,7 +72700,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_gettshirtitem",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".gettshirtitem()"
     },
     {
@@ -72808,7 +72712,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_recalcandreturn",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".recalcandreturn()"
     },
     {
@@ -72820,7 +72724,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_tshirtitemservice_updatetshirtitem",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": ".updatetshirtitem()"
     },
     {
@@ -72832,7 +72736,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_desiredmode",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "desiredmode()"
     },
     {
@@ -72844,8 +72748,104 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout_resolveitempayout",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "resolveitempayout()"
+    },
+    {
+      "label": ".get()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.controller.ts",
+      "source_location": "L17",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_controller_partnersettingscontroller_get",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".get()"
+    },
+    {
+      "label": ".constructor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L30",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_constructor",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".constructor()"
+    },
+    {
+      "label": ".fallbackAuthor()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L152",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_fallbackauthor",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".fallbackauthor()"
+    },
+    {
+      "label": ".get()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L33",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_get",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".get()"
+    },
+    {
+      "label": ".syncRewardExpense()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L81",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_syncrewardexpense",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".syncrewardexpense()"
+    },
+    {
+      "label": ".update()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.ts",
+      "source_location": "L41",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_partnersettingsservice_update",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": ".update()"
+    },
+    {
+      "label": "call()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L50",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec_call",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "call()"
+    },
+    {
+      "label": "createTx()",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec_createtx",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "createtx()"
     },
     {
       "label": "calculateManagerSalarySnapshot()",
@@ -72856,7 +72856,7 @@
       "_origin": "ast",
       "id": "crm_new_src_salary_salary_calculation_calculatemanagersalarysnapshot",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "calculatemanagersalarysnapshot()"
     },
     {
@@ -83336,7 +83336,7 @@
       "label": "\u041a\u043e\u043c\u0430\u043d\u0434\u044b",
       "file_type": "document",
       "source_file": "deploy/README.md",
-      "source_location": "L54",
+      "source_location": "L61",
       "_origin": "ast",
       "id": "deploy_readme_\u043a\u043e\u043c\u0430\u043d\u0434\u044b",
       "community": 137,
@@ -83347,7 +83347,7 @@
       "label": "\u041e\u0442\u043a\u0430\u0442",
       "file_type": "document",
       "source_file": "deploy/README.md",
-      "source_location": "L70",
+      "source_location": "L77",
       "_origin": "ast",
       "id": "deploy_readme_\u043e\u0442\u043a\u0430\u0442",
       "community": 137,
@@ -83369,7 +83369,7 @@
       "label": "\u0421\u0442\u043e\u0440\u043e\u0436 \u0440\u0435\u043a\u043b\u0430\u043c\u044b",
       "file_type": "document",
       "source_file": "deploy/README.md",
-      "source_location": "L93",
+      "source_location": "L100",
       "_origin": "ast",
       "id": "deploy_readme_\u0441\u0442\u043e\u0440\u043e\u0436_\u0440\u0435\u043a\u043b\u0430\u043c\u044b",
       "community": 137,
@@ -83380,7 +83380,7 @@
       "label": "\u0427\u0435\u0433\u043e \u0432 \u0446\u0435\u043f\u043e\u0447\u043a\u0435 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442",
       "file_type": "document",
       "source_file": "deploy/README.md",
-      "source_location": "L85",
+      "source_location": "L92",
       "_origin": "ast",
       "id": "deploy_readme_\u0447\u0435\u0433\u043e_\u0432_\u0446\u0435\u043f\u043e\u0447\u043a\u0435_\u043f\u043e\u043a\u0430_\u043d\u0435\u0442",
       "community": 137,
@@ -85072,7 +85072,7 @@
       "label": "main()",
       "file_type": "code",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L282",
+      "source_location": "L283",
       "metadata": {
         "language": "bash",
         "kind": "bash_function"
@@ -85222,7 +85222,7 @@
       "label": "warm()",
       "file_type": "code",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L406",
+      "source_location": "L407",
       "metadata": {
         "language": "bash",
         "kind": "bash_function"
@@ -111865,39 +111865,6 @@
       "norm_label": "\u0441\u0442\u0430\u0442\u0443\u0441"
     },
     {
-      "label": "api/analytics.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "api/analytics.ts"
-    },
-    {
-      "label": "growthApi",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L92",
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics_growthapi",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "growthapi"
-    },
-    {
-      "label": "insightsApi",
-      "file_type": "code",
-      "source_file": "frontend/src/api/analytics.ts",
-      "source_location": "L105",
-      "_origin": "ast",
-      "id": "frontend_src_api_analytics_insightsapi",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "insightsapi"
-    },
-    {
       "label": "reportsApi",
       "file_type": "code",
       "source_file": "frontend/src/api/analytics.ts",
@@ -111905,7 +111872,7 @@
       "_origin": "ast",
       "id": "frontend_src_api_analytics_reportsapi",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "reportsapi"
     },
     {
@@ -111916,7 +111883,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "reports-sections.tsx"
     },
     {
@@ -111927,7 +111894,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_status_labels",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "status_labels"
     },
     {
@@ -111938,7 +111905,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_reports_sections_status_tone",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "status_tone"
     },
     {
@@ -111949,19 +111916,8 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_reports_test",
       "community": 317,
-      "community_name": "api/analytics.ts",
+      "community_name": "reports-sections.tsx",
       "norm_label": "reports.test.tsx"
-    },
-    {
-      "label": "analytics-reports.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/types/analytics-reports.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_types_analytics_reports",
-      "community": 317,
-      "community_name": "api/analytics.ts",
-      "norm_label": "analytics-reports.ts"
     },
     {
       "label": "order-events.module.ts",
@@ -113295,17 +113251,6 @@
       "norm_label": "useordernavigation.ts"
     },
     {
-      "label": "WaitingBadge.tsx",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/WaitingBadge.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_waitingbadge",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waitingbadge.tsx"
-    },
-    {
       "label": "DeliveryBadge.tsx",
       "file_type": "code",
       "source_file": "frontend/src/components/ui/DeliveryBadge.tsx",
@@ -113790,50 +113735,6 @@
       "norm_label": "utils/status-automatic.ts"
     },
     {
-      "label": "waiting.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waiting.ts"
-    },
-    {
-      "label": "waiting.test.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.test.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_test",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waiting.test.ts"
-    },
-    {
-      "label": "NOW",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.test.ts",
-      "source_location": "L19",
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_test_now",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "now"
-    },
-    {
-      "label": "WAITING_STEPS",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/waiting.ts",
-      "source_location": "L29",
-      "_origin": "ast",
-      "id": "frontend_src_utils_waiting_waiting_steps",
-      "community": 326,
-      "community_name": "OrdersPage.tsx",
-      "norm_label": "waiting_steps"
-    },
-    {
       "label": "Controller",
       "file_type": "code",
       "source_file": "",
@@ -114098,17 +113999,6 @@
       "norm_label": "globals"
     },
     {
-      "label": "jsdom",
-      "file_type": "code",
-      "source_file": "frontend/package.json",
-      "source_location": "L49",
-      "_origin": "ast",
-      "id": "frontend_package_devdependencies_jsdom",
-      "community": 33,
-      "community_name": "devDependencies",
-      "norm_label": "jsdom"
-    },
-    {
       "label": "tailwindcss",
       "file_type": "code",
       "source_file": "frontend/package.json",
@@ -114151,6 +114041,17 @@
       "community": 33,
       "community_name": "devDependencies",
       "norm_label": "@testing-library/jest-dom"
+    },
+    {
+      "label": "@testing-library/react",
+      "file_type": "code",
+      "source_file": "frontend/package.json",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "frontend_package_devdependencies_testing_library_react",
+      "community": 33,
+      "community_name": "devDependencies",
+      "norm_label": "@testing-library/react"
     },
     {
       "label": "@types/react",
@@ -114230,17 +114131,6 @@
       "norm_label": "globals"
     },
     {
-      "label": "jsdom",
-      "file_type": "concept",
-      "source_file": "frontend/package.json",
-      "source_location": "L49",
-      "_origin": "ast",
-      "id": "jsdom",
-      "community": 33,
-      "community_name": "devDependencies",
-      "norm_label": "jsdom"
-    },
-    {
       "label": "tailwindcss",
       "file_type": "concept",
       "source_file": "frontend/package.json",
@@ -114283,6 +114173,17 @@
       "community": 33,
       "community_name": "devDependencies",
       "norm_label": "@testing-library/jest-dom"
+    },
+    {
+      "label": "@testing-library/react",
+      "file_type": "concept",
+      "source_file": "frontend/package.json",
+      "source_location": "L39",
+      "_origin": "ast",
+      "id": "testing_library_react",
+      "community": 33,
+      "community_name": "devDependencies",
+      "norm_label": "@testing-library/react"
     },
     {
       "label": "@types/react",
@@ -119827,61 +119728,6 @@
       "community": 390,
       "community_name": "OzonShipmentService",
       "norm_label": "injectable"
-    },
-    {
-      "label": "Controller",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_ts_controller",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "controller"
-    },
-    {
-      "label": "Get",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_ts_get",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "get"
-    },
-    {
-      "label": "Query",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_ts_query",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "query"
-    },
-    {
-      "label": "Res",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_ts_res",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "res"
-    },
-    {
-      "label": "UseGuards",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_client_contact_controller_ts_useguards",
-      "community": 392,
-      "community_name": "DtoClientContactQuery",
-      "norm_label": "useguards"
     },
     {
       "label": "client-contact.dto.ts",
@@ -125648,70 +125494,147 @@
       "norm_label": "severity_order"
     },
     {
-      "label": "OrderMoney.tsx",
+      "label": "MarketplacePrint.test.tsx",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_file": "frontend/src/components/orders/MarketplacePrint.test.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney",
+      "id": "frontend_src_components_orders_marketplaceprint_test",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoney.tsx"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "marketplaceprint.test.tsx"
     },
     {
-      "label": "OrderMoney.test.tsx",
+      "label": "MarketplacePrintStrip.tsx",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
+      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_test",
+      "id": "frontend_src_components_orders_marketplaceprintstrip",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "ordermoney.test.tsx"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "marketplaceprintstrip.tsx"
     },
     {
-      "label": "auth",
+      "label": "TemplateSelect.tsx",
       "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
-      "source_location": "L10",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_test_auth",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "auth"
-    },
-    {
-      "label": "MONEY",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
-      "source_location": "L14",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_ordermoney_test_money",
-      "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "money"
-    },
-    {
-      "label": "useOrderMoney.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/hooks/useOrderMoney.ts",
+      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_src_hooks_useordermoney",
+      "id": "frontend_src_components_orders_templateselect",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "useordermoney.ts"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "templateselect.tsx"
     },
     {
-      "label": "utils/order-money.ts",
+      "label": "DIRECT_TEMPLATES",
       "file_type": "code",
-      "source_file": "frontend/src/utils/order-money.ts",
+      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_templateselect_direct_templates",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "direct_templates"
+    },
+    {
+      "label": "PRINT_LOCATION",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
+      "source_location": "L9",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_templateselect_print_location",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "print_location"
+    },
+    {
+      "label": "marketplace-print.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_src_utils_order_money",
+      "id": "frontend_src_utils_marketplace_print",
       "community": 420,
-      "community_name": "OrderMoney.tsx",
-      "norm_label": "utils/order-money.ts"
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "marketplace-print.ts"
+    },
+    {
+      "label": "COLOR_CODES",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_color_codes",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "color_codes"
+    },
+    {
+      "label": "SCRIPT_LABEL",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_script_label",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "script_label"
+    },
+    {
+      "label": "TRANSLIT",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_location": "L115",
+      "_origin": "ast",
+      "id": "frontend_src_utils_marketplace_print_translit",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "translit"
+    },
+    {
+      "label": "utils/tshirt-template.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "utils/tshirt-template.ts"
+    },
+    {
+      "label": "SLUGS",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L32",
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_slugs",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "slugs"
+    },
+    {
+      "label": "TEMPLATE_LABELS",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_template_labels",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "template_labels"
+    },
+    {
+      "label": "TSHIRT_TEMPLATES",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/tshirt-template.ts",
+      "source_location": "L17",
+      "_origin": "ast",
+      "id": "frontend_src_utils_tshirt_template_tshirt_templates",
+      "community": 420,
+      "community_name": "utils/tshirt-template.ts",
+      "norm_label": "tshirt_templates"
     },
     {
       "label": "photos-shortfall.dto.ts",
@@ -127859,6 +127782,39 @@
       "norm_label": "\u0430\u0443\u0434\u0438\u0442 \u0434\u043b\u044f \u0442\u0437 \u00ab\u0441\u043a\u0432\u043e\u0437\u043d\u0430\u044f \u043c\u0430\u0440\u043a\u0435\u0442\u0438\u043d\u0433\u043e\u0432\u0430\u044f \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430 \u0447\u0435\u0440\u0435\u0437 mcp\u00bb \u2014 \u044d\u0442\u0430\u043f 0"
     },
     {
+      "label": "api/analytics.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "api/analytics.ts"
+    },
+    {
+      "label": "growthApi",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L92",
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics_growthapi",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "growthapi"
+    },
+    {
+      "label": "insightsApi",
+      "file_type": "code",
+      "source_file": "frontend/src/api/analytics.ts",
+      "source_location": "L105",
+      "_origin": "ast",
+      "id": "frontend_src_api_analytics_insightsapi",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "insightsapi"
+    },
+    {
       "label": "PRESET_LABELS",
       "file_type": "code",
       "source_file": "frontend/src/features/analytics/analytics-view.ts",
@@ -127866,7 +127822,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_analytics_view_preset_labels",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "preset_labels"
     },
     {
@@ -127877,7 +127833,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_analytics_view_preset_order",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "preset_order"
     },
     {
@@ -127888,7 +127844,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_periodselector",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "periodselector.tsx"
     },
     {
@@ -127899,7 +127855,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "fixtures.ts"
     },
     {
@@ -127910,7 +127866,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_fixtures_keys",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "keys"
     },
     {
@@ -127921,7 +127877,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_order_origins_test",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "order-origins.test.tsx"
     },
     {
@@ -127932,7 +127888,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_order_origins_test_period",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "period"
     },
     {
@@ -127943,7 +127899,7 @@
       "_origin": "ast",
       "id": "frontend_src_features_analytics_tests_order_origins_test_slice",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "slice"
     },
     {
@@ -127954,8 +127910,19 @@
       "_origin": "ast",
       "id": "frontend_src_types_analytics",
       "community": 44,
-      "community_name": "types/analytics.ts",
+      "community_name": "api/analytics.ts",
       "norm_label": "types/analytics.ts"
+    },
+    {
+      "label": "analytics-reports.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/types/analytics-reports.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_types_analytics_reports",
+      "community": 44,
+      "community_name": "api/analytics.ts",
+      "norm_label": "analytics-reports.ts"
     },
     {
       "label": "Injectable",
@@ -127976,7 +127943,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_controller",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "controller"
     },
     {
@@ -127987,7 +127954,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_get",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "get"
     },
     {
@@ -127998,7 +127965,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_param",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "param"
     },
     {
@@ -128009,7 +127976,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_post",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "post"
     },
     {
@@ -128020,7 +127987,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_res",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "res"
     },
     {
@@ -128031,7 +127998,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_uploadedfiles",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "uploadedfiles"
     },
     {
@@ -128042,7 +128009,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_useguards",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "useguards"
     },
     {
@@ -128053,7 +128020,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_admin_controller_ts_useinterceptors",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
       "norm_label": "useinterceptors"
     },
     {
@@ -128064,7 +128031,18 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service_ts_injectable",
       "community": 441,
-      "community_name": "PartnerAdminController",
+      "community_name": "TechSpecStorageService",
+      "norm_label": "injectable"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_tech_spec_storage_service_ts_injectable",
+      "community": 441,
+      "community_name": "TechSpecStorageService",
       "norm_label": "injectable"
     },
     {
@@ -132446,26 +132424,136 @@
       "norm_label": "past"
     },
     {
-      "label": "@testing-library/react",
+      "label": "update-item.dto.ts",
       "file_type": "code",
-      "source_file": "frontend/package.json",
-      "source_location": "L39",
+      "source_file": "crm-new/src/order-photo/dto/update-item.dto.ts",
+      "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_package_devdependencies_testing_library_react",
+      "id": "crm_new_src_order_photo_dto_update_item_dto",
       "community": 477,
-      "community_name": "@testing-library/react",
-      "norm_label": "@testing-library/react"
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "update-item.dto.ts"
     },
     {
-      "label": "@testing-library/react",
-      "file_type": "concept",
-      "source_file": "frontend/package.json",
-      "source_location": "L39",
+      "label": "IsBoolean",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
       "_origin": "ast",
-      "id": "testing_library_react",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isboolean",
       "community": 477,
-      "community_name": "@testing-library/react",
-      "norm_label": "@testing-library/react"
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "isboolean"
+    },
+    {
+      "label": "IsEnum",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isenum",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "isenum"
+    },
+    {
+      "label": "IsInt",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isint",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "isint"
+    },
+    {
+      "label": "IsOptional",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isoptional",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "isoptional"
+    },
+    {
+      "label": "IsString",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isstring",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "isstring"
+    },
+    {
+      "label": "Max",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_max",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "max"
+    },
+    {
+      "label": "MaxLength",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_maxlength",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "maxlength"
+    },
+    {
+      "label": "Min",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_min",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "min"
+    },
+    {
+      "label": "MinLength",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_minlength",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "minlength"
+    },
+    {
+      "label": "Transform",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_transform",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "transform"
+    },
+    {
+      "label": "Type",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_type",
+      "community": 477,
+      "community_name": "DtoUpdateItemOrder",
+      "norm_label": "type"
     },
     {
       "label": "Injectable",
@@ -132477,6 +132565,61 @@
       "community": 478,
       "community_name": "ImageCardTemplateService",
       "norm_label": "injectable"
+    },
+    {
+      "label": "WaitingBadge.tsx",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/WaitingBadge.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_waitingbadge",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waitingbadge.tsx"
+    },
+    {
+      "label": "waiting.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waiting.ts"
+    },
+    {
+      "label": "waiting.test.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.test.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_test",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waiting.test.ts"
+    },
+    {
+      "label": "NOW",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.test.ts",
+      "source_location": "L19",
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_test_now",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "now"
+    },
+    {
+      "label": "WAITING_STEPS",
+      "file_type": "code",
+      "source_file": "frontend/src/utils/waiting.ts",
+      "source_location": "L29",
+      "_origin": "ast",
+      "id": "frontend_src_utils_waiting_waiting_steps",
+      "community": 479,
+      "community_name": "waiting.ts",
+      "norm_label": "waiting_steps"
     },
     {
       "label": "ai-checklist.ts",
@@ -132567,6 +132710,61 @@
       "norm_label": "color_label"
     },
     {
+      "label": "Controller",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_ts_controller",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "controller"
+    },
+    {
+      "label": "Get",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_ts_get",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "get"
+    },
+    {
+      "label": "Param",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_ts_param",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "param"
+    },
+    {
+      "label": "Res",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_ts_res",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "res"
+    },
+    {
+      "label": "UseGuards",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_api_controller_ts_useguards",
+      "community": 480,
+      "community_name": "PartnerApiController",
+      "norm_label": "useguards"
+    },
+    {
       "label": "archive-query.dto.ts",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/dto/archive-query.dto.ts",
@@ -132574,7 +132772,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "archive-query.dto.ts"
     },
     {
@@ -132585,7 +132783,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_isboolean",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "isboolean"
     },
     {
@@ -132596,7 +132794,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_isenum",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "isenum"
     },
     {
@@ -132607,7 +132805,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_isint",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "isint"
     },
     {
@@ -132618,7 +132816,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_isoptional",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "isoptional"
     },
     {
@@ -132629,7 +132827,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_isstring",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "isstring"
     },
     {
@@ -132640,7 +132838,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_max",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "max"
     },
     {
@@ -132651,7 +132849,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_maxlength",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "maxlength"
     },
     {
@@ -132662,7 +132860,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_min",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "min"
     },
     {
@@ -132673,7 +132871,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_transform",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "transform"
     },
     {
@@ -132684,74 +132882,8 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_dto_archive_query_dto_ts_type",
       "community": 481,
-      "community_name": "order-archive.service.ts",
+      "community_name": "DtoArchiveQuery",
       "norm_label": "type"
-    },
-    {
-      "label": "order-archive.service.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_service",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "order-archive.service.ts"
-    },
-    {
-      "label": "LIST_SELECT",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
-      "source_location": "L36",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_service_list_select",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "list_select"
-    },
-    {
-      "label": "SNAPSHOT_INCLUDE",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-archive.ts",
-      "source_location": "L180",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_archive_snapshot_include",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "snapshot_include"
-    },
-    {
-      "label": "order-sequence.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-sequence.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_sequence",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "order-sequence.ts"
-    },
-    {
-      "label": "ORDER_NUMBER_LOCK",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/order-sequence.ts",
-      "source_location": "L24",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_order_sequence_order_number_lock",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "order_number_lock"
-    },
-    {
-      "label": "full-date.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/utils/full-date.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_utils_full_date",
-      "community": 481,
-      "community_name": "order-archive.service.ts",
-      "norm_label": "full-date.ts"
     },
     {
       "label": "order-photo/bulk-assign.ts",
@@ -132873,61 +133005,6 @@
       "community": 483,
       "community_name": "partner.module.ts",
       "norm_label": "partner-api.controller.ts"
-    },
-    {
-      "label": "Controller",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_controller",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "controller"
-    },
-    {
-      "label": "Get",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_get",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "get"
-    },
-    {
-      "label": "Param",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_param",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "param"
-    },
-    {
-      "label": "Res",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_res",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "res"
-    },
-    {
-      "label": "UseGuards",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_api_controller_ts_useguards",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "useguards"
     },
     {
       "label": "partner.module.ts",
@@ -133150,15 +133227,81 @@
       "norm_label": "tech_spec_max_files"
     },
     {
-      "label": "Injectable",
+      "label": "Controller",
       "file_type": "code",
       "source_file": "",
       "source_location": "",
       "_origin": "ast",
-      "id": "crm_new_src_partner_tech_spec_storage_service_ts_injectable",
-      "community": 483,
-      "community_name": "partner.module.ts",
-      "norm_label": "injectable"
+      "id": "crm_new_src_order_photo_client_contact_controller_ts_controller",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "controller"
+    },
+    {
+      "label": "Get",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_contact_controller_ts_get",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "get"
+    },
+    {
+      "label": "Query",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_contact_controller_ts_query",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "query"
+    },
+    {
+      "label": "Res",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_contact_controller_ts_res",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "res"
+    },
+    {
+      "label": "UseGuards",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_client_contact_controller_ts_useguards",
+      "community": 484,
+      "community_name": "ClientContactController",
+      "norm_label": "useguards"
+    },
+    {
+      "label": "jsdom",
+      "file_type": "code",
+      "source_file": "frontend/package.json",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "frontend_package_devdependencies_jsdom",
+      "community": 485,
+      "community_name": "jsdom",
+      "norm_label": "jsdom"
+    },
+    {
+      "label": "jsdom",
+      "file_type": "concept",
+      "source_file": "frontend/package.json",
+      "source_location": "L49",
+      "_origin": "ast",
+      "id": "jsdom",
+      "community": 485,
+      "community_name": "jsdom",
+      "norm_label": "jsdom"
     },
     {
       "label": "Controller",
@@ -134642,7 +134785,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "tshirt-production-items.ts"
     },
     {
@@ -134653,7 +134796,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_no_production_items_message",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "no_production_items_message"
     },
     {
@@ -134664,7 +134807,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_production_items_spec",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "tshirt-production-items.spec.ts"
     },
     {
@@ -134675,7 +134818,7 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_items_spec",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partner-outbound-items.spec.ts"
     },
     {
@@ -134686,63 +134829,8 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_partner_outbound_service",
       "community": 513,
-      "community_name": "PartnerSettingsService",
+      "community_name": "partner-outbound.service.ts",
       "norm_label": "partner-outbound.service.ts"
-    },
-    {
-      "label": "Get",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_controller_ts_get",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "get"
-    },
-    {
-      "label": "partner-settings.service.spec.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "partner-settings.service.spec.ts"
-    },
-    {
-      "label": "items",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L33",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec_items",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "items"
-    },
-    {
-      "label": "JULY",
-      "file_type": "code",
-      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
-      "source_location": "L45",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_spec_july",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "july"
-    },
-    {
-      "label": "Injectable",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_partner_partner_settings_service_ts_injectable",
-      "community": 513,
-      "community_name": "PartnerSettingsService",
-      "norm_label": "injectable"
     },
     {
       "label": "crm-new/README.md",
@@ -138767,7 +138855,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "order-archive.ts"
     },
     {
@@ -138778,7 +138866,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_accrual_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "accrual_fields"
     },
     {
@@ -138789,7 +138877,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_assignment_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "assignment_fields"
     },
     {
@@ -138800,7 +138888,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_default_retention_days",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "default_retention_days"
     },
     {
@@ -138811,7 +138899,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_generated_order_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "generated_order_fields"
     },
     {
@@ -138822,7 +138910,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_item_canvas_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "item_canvas_fields"
     },
     {
@@ -138833,7 +138921,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_item_photo_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "item_photo_fields"
     },
     {
@@ -138844,7 +138932,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_item_tshirt_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "item_tshirt_fields"
     },
     {
@@ -138855,8 +138943,41 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_order_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "order_fields"
+    },
+    {
+      "label": "order-archive.service.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_service",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "order-archive.service.ts"
+    },
+    {
+      "label": "LIST_SELECT",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.service.ts",
+      "source_location": "L36",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_service_list_select",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "list_select"
+    },
+    {
+      "label": "SNAPSHOT_INCLUDE",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-archive.ts",
+      "source_location": "L180",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_archive_snapshot_include",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "snapshot_include"
     },
     {
       "label": "SNAPSHOT_VERSION",
@@ -138866,7 +138987,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_snapshot_version",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "snapshot_version"
     },
     {
@@ -138877,7 +138998,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_spec",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "order-archive.spec.ts"
     },
     {
@@ -138888,8 +139009,41 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_archive_status_history_fields",
       "community": 7,
-      "community_name": "order-archive.ts",
+      "community_name": "order-archive.service.ts",
       "norm_label": "status_history_fields"
+    },
+    {
+      "label": "order-sequence.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-sequence.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_sequence",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "order-sequence.ts"
+    },
+    {
+      "label": "ORDER_NUMBER_LOCK",
+      "file_type": "code",
+      "source_file": "crm-new/src/order-photo/order-sequence.ts",
+      "source_location": "L24",
+      "_origin": "ast",
+      "id": "crm_new_src_order_photo_order_sequence_order_number_lock",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "order_number_lock"
+    },
+    {
+      "label": "full-date.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/utils/full-date.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_utils_full_date",
+      "community": 7,
+      "community_name": "order-archive.service.ts",
+      "norm_label": "full-date.ts"
     },
     {
       "label": "10. \u041c\u041e\u041c\u0415\u041d\u0422 \u0412\u041a\u041b\u042e\u0427\u0415\u041d\u0418\u042f \u2014 \u0440\u0435\u0448\u0435\u043d\u0438\u0435",
@@ -145493,28 +145647,6 @@
       "norm_label": "itemstable.tsx"
     },
     {
-      "label": "MarketplacePrint.test.tsx",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrint.test.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprint_test",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "marketplaceprint.test.tsx"
-    },
-    {
-      "label": "MarketplacePrintStrip.tsx",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/MarketplacePrintStrip.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_marketplaceprintstrip",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "marketplaceprintstrip.tsx"
-    },
-    {
       "label": "MarketplaceSource.test.tsx",
       "file_type": "code",
       "source_file": "frontend/src/components/orders/MarketplaceSource.test.tsx",
@@ -145524,6 +145656,50 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "marketplacesource.test.tsx"
+    },
+    {
+      "label": "OrderMoney.tsx",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoney.tsx"
+    },
+    {
+      "label": "OrderMoney.test.tsx",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_test",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "ordermoney.test.tsx"
+    },
+    {
+      "label": "auth",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
+      "source_location": "L10",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_test_auth",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "auth"
+    },
+    {
+      "label": "MONEY",
+      "file_type": "code",
+      "source_file": "frontend/src/components/orders/OrderMoney.test.tsx",
+      "source_location": "L14",
+      "_origin": "ast",
+      "id": "frontend_src_components_orders_ordermoney_test_money",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "money"
     },
     {
       "label": "PaperType.test.tsx",
@@ -145546,39 +145722,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "partnerpayoutpicker.tsx"
-    },
-    {
-      "label": "TemplateSelect.tsx",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_templateselect",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "templateselect.tsx"
-    },
-    {
-      "label": "DIRECT_TEMPLATES",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
-      "source_location": "L17",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_templateselect_direct_templates",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "direct_templates"
-    },
-    {
-      "label": "PRINT_LOCATION",
-      "file_type": "code",
-      "source_file": "frontend/src/components/orders/TemplateSelect.tsx",
-      "source_location": "L9",
-      "_origin": "ast",
-      "id": "frontend_src_components_orders_templateselect_print_location",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "print_location"
     },
     {
       "label": "TshirtItemsTable.tsx",
@@ -145669,6 +145812,17 @@
       "norm_label": "type_labels"
     },
     {
+      "label": "useOrderMoney.ts",
+      "file_type": "code",
+      "source_file": "frontend/src/hooks/useOrderMoney.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "frontend_src_hooks_useordermoney",
+      "community": 90,
+      "community_name": "CreateOrderForm.tsx",
+      "norm_label": "useordermoney.ts"
+    },
+    {
       "label": "utils/canvas-addons.ts",
       "file_type": "code",
       "source_file": "frontend/src/utils/canvas-addons.ts",
@@ -145680,48 +145834,15 @@
       "norm_label": "utils/canvas-addons.ts"
     },
     {
-      "label": "marketplace-print.ts",
+      "label": "utils/order-money.ts",
       "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
+      "source_file": "frontend/src/utils/order-money.ts",
       "source_location": "L1",
       "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print",
+      "id": "frontend_src_utils_order_money",
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
-      "norm_label": "marketplace-print.ts"
-    },
-    {
-      "label": "COLOR_CODES",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L49",
-      "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_color_codes",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "color_codes"
-    },
-    {
-      "label": "SCRIPT_LABEL",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L24",
-      "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_script_label",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "script_label"
-    },
-    {
-      "label": "TRANSLIT",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/marketplace-print.ts",
-      "source_location": "L115",
-      "_origin": "ast",
-      "id": "frontend_src_utils_marketplace_print_translit",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "translit"
+      "norm_label": "utils/order-money.ts"
     },
     {
       "label": "paper-type.ts",
@@ -145832,50 +145953,6 @@
       "community": 90,
       "community_name": "CreateOrderForm.tsx",
       "norm_label": "settlement.ts"
-    },
-    {
-      "label": "utils/tshirt-template.ts",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "utils/tshirt-template.ts"
-    },
-    {
-      "label": "SLUGS",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L32",
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_slugs",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "slugs"
-    },
-    {
-      "label": "TEMPLATE_LABELS",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L24",
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_template_labels",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "template_labels"
-    },
-    {
-      "label": "TSHIRT_TEMPLATES",
-      "file_type": "code",
-      "source_file": "frontend/src/utils/tshirt-template.ts",
-      "source_location": "L17",
-      "_origin": "ast",
-      "id": "frontend_src_utils_tshirt_template_tshirt_templates",
-      "community": 90,
-      "community_name": "CreateOrderForm.tsx",
-      "norm_label": "tshirt_templates"
     },
     {
       "label": "approval-delivery.controller.ts",
@@ -148001,138 +148078,6 @@
       "norm_label": "useinterceptors"
     },
     {
-      "label": "update-item.dto.ts",
-      "file_type": "code",
-      "source_file": "crm-new/src/order-photo/dto/update-item.dto.ts",
-      "source_location": "L1",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "update-item.dto.ts"
-    },
-    {
-      "label": "IsBoolean",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isboolean",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "isboolean"
-    },
-    {
-      "label": "IsEnum",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isenum",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "isenum"
-    },
-    {
-      "label": "IsInt",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isint",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "isint"
-    },
-    {
-      "label": "IsOptional",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isoptional",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "isoptional"
-    },
-    {
-      "label": "IsString",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_isstring",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "isstring"
-    },
-    {
-      "label": "Max",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_max",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "max"
-    },
-    {
-      "label": "MaxLength",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_maxlength",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "maxlength"
-    },
-    {
-      "label": "Min",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_min",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "min"
-    },
-    {
-      "label": "MinLength",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_minlength",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "minlength"
-    },
-    {
-      "label": "Transform",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_transform",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "transform"
-    },
-    {
-      "label": "Type",
-      "file_type": "code",
-      "source_file": "",
-      "source_location": "",
-      "_origin": "ast",
-      "id": "crm_new_src_order_photo_dto_update_item_dto_ts_type",
-      "community": 98,
-      "community_name": "order-item.service.ts",
-      "norm_label": "type"
-    },
-    {
       "label": "order-financial-integrity.service.ts",
       "file_type": "code",
       "source_file": "crm-new/src/order-photo/order-financial-integrity.service.ts",
@@ -148140,7 +148085,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "order-financial-integrity.service.ts"
     },
     {
@@ -148151,7 +148096,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_financial_integrity_service_ts_injectable",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "injectable"
     },
     {
@@ -148162,7 +148107,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "order-item.service.ts"
     },
     {
@@ -148173,7 +148118,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_item_service_ts_injectable",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "injectable"
     },
     {
@@ -148184,7 +148129,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_pricing",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "order-pricing.ts"
     },
     {
@@ -148195,7 +148140,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "order-total.ts"
     },
     {
@@ -148206,7 +148151,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_order_total_spec",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "order-total.spec.ts"
     },
     {
@@ -148217,7 +148162,7 @@
       "_origin": "ast",
       "id": "crm_new_src_order_photo_tshirt_item_service_ts_injectable",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "injectable"
     },
     {
@@ -148228,8 +148173,63 @@
       "_origin": "ast",
       "id": "crm_new_src_partner_item_payout",
       "community": 98,
-      "community_name": "order-item.service.ts",
+      "community_name": "PartnerSettingsService",
       "norm_label": "item-payout.ts"
+    },
+    {
+      "label": "Get",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_controller_ts_get",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "get"
+    },
+    {
+      "label": "partner-settings.service.spec.ts",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L1",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "partner-settings.service.spec.ts"
+    },
+    {
+      "label": "items",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L33",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec_items",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "items"
+    },
+    {
+      "label": "JULY",
+      "file_type": "code",
+      "source_file": "crm-new/src/partner/partner-settings.service.spec.ts",
+      "source_location": "L45",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_spec_july",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "july"
+    },
+    {
+      "label": "Injectable",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "_origin": "ast",
+      "id": "crm_new_src_partner_partner_settings_service_ts_injectable",
+      "community": 98,
+      "community_name": "PartnerSettingsService",
+      "norm_label": "injectable"
     },
     {
       "label": "behavior-sections.tsx",
@@ -182914,7 +182914,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L285",
+      "source_location": "L286",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182926,7 +182926,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L286",
+      "source_location": "L287",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182938,7 +182938,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L317",
+      "source_location": "L318",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182950,7 +182950,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L330",
+      "source_location": "L331",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182962,7 +182962,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L357",
+      "source_location": "L358",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182974,7 +182974,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L363",
+      "source_location": "L364",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -182998,7 +182998,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L442",
+      "source_location": "L443",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -183022,7 +183022,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L251",
+      "source_location": "L252",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -183034,7 +183034,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L259",
+      "source_location": "L260",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -183046,7 +183046,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L259",
+      "source_location": "L260",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -183058,7 +183058,7 @@
       "relation": "calls",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L268",
+      "source_location": "L269",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -197782,7 +197782,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L406",
+      "source_location": "L407",
       "weight": 1.0,
       "context": "call",
       "_origin": "ast",
@@ -387806,6 +387806,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "deploy/README.md",
+      "source_location": "L100",
+      "weight": 1.0,
+      "_origin": "ast",
+      "source": "deploy_readme_\u0432\u044b\u043a\u0430\u0442\u043a\u0430_\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439_\u0441\u0435\u0440\u0432\u0435\u0440",
+      "target": "deploy_readme_\u0441\u0442\u043e\u0440\u043e\u0436_\u0440\u0435\u043a\u043b\u0430\u043c\u044b",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "deploy/README.md",
       "source_location": "L18",
       "weight": 1.0,
       "_origin": "ast",
@@ -387828,7 +387839,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "deploy/README.md",
-      "source_location": "L54",
+      "source_location": "L61",
       "weight": 1.0,
       "_origin": "ast",
       "source": "deploy_readme_\u0432\u044b\u043a\u0430\u0442\u043a\u0430_\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439_\u0441\u0435\u0440\u0432\u0435\u0440",
@@ -387839,7 +387850,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "deploy/README.md",
-      "source_location": "L70",
+      "source_location": "L77",
       "weight": 1.0,
       "_origin": "ast",
       "source": "deploy_readme_\u0432\u044b\u043a\u0430\u0442\u043a\u0430_\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439_\u0441\u0435\u0440\u0432\u0435\u0440",
@@ -387850,22 +387861,11 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "deploy/README.md",
-      "source_location": "L85",
+      "source_location": "L92",
       "weight": 1.0,
       "_origin": "ast",
       "source": "deploy_readme_\u0432\u044b\u043a\u0430\u0442\u043a\u0430_\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439_\u0441\u0435\u0440\u0432\u0435\u0440",
       "target": "deploy_readme_\u0447\u0435\u0433\u043e_\u0432_\u0446\u0435\u043f\u043e\u0447\u043a\u0435_\u043f\u043e\u043a\u0430_\u043d\u0435\u0442",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "deploy/README.md",
-      "source_location": "L93",
-      "weight": 1.0,
-      "_origin": "ast",
-      "source": "deploy_readme_\u0432\u044b\u043a\u0430\u0442\u043a\u0430_\u0440\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439_\u0441\u0435\u0440\u0432\u0435\u0440",
-      "target": "deploy_readme_\u0441\u0442\u043e\u0440\u043e\u0436_\u0440\u0435\u043a\u043b\u0430\u043c\u044b",
       "confidence_score": 1.0
     },
     {
@@ -441002,7 +441002,7 @@
       "relation": "defines",
       "confidence": "EXTRACTED",
       "source_file": "deploy/auto-update.sh",
-      "source_location": "L282",
+      "source_location": "L283",
       "weight": 1.0,
       "_origin": "ast",
       "source": "deploy_auto_update",

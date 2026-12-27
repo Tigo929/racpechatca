@@ -36,6 +36,12 @@
 #   - единый замок: ручной запуск и запуск по таймеру больше не идут парой
 #     (22.09 в 14:44 они наложились и продублировали прогрев и итог).
 #     Второй запуск не ждёт, а сразу выходит — к следующему тику ждать нечего.
+#
+# Замена сайта без простоя (28.12.2026): раньше контейнер сайта сначала
+# останавливали, потом поднимали новый, и эти 15–20 секунд сайт отвечал 502.
+# Клиентка оформляла заказ ровно в такую минуту, увидела ошибку и завела
+# вторую заявку. Теперь новая версия поднимается рядом со старой, и старая
+# уходит только после того, как новая ответила (см. swap_service).
 
 set -uo pipefail
 
@@ -58,12 +64,24 @@ IMAGE_TAG="${IMAGE_TAG:-production}"
 VERIFY_BUILD_ATTEMPTS="${VERIFY_BUILD_ATTEMPTS:-12}"
 VERIFY_BUILD_INTERVAL="${VERIFY_BUILD_INTERVAL:-5}"
 
+# Сколько старая версия сайта дослуживает начатые загрузки фотографий.
+DRAIN_SECONDS="${DRAIN_SECONDS:-240}"
+
+# Входной nginx: он один держит 80/443 и для панели, и для сайта.
+PROXY="raspechatka-frontend-1"
+PROXY_NETWORK="raspechatka_internal"
+
 # проект | compose-файл | сервис | контейнер | образ | адрес /health с полем build (пусто — сборка не сверяется)
+#   | имя в сети nginx (есть — меняем без простоя, пусто — обычным перезапуском)
+#
+# api сайта обычным перезапуском намеренно: он досылает заявки в CRM из общей
+# очереди на диске, и две копии сразу могли бы отправить одну заявку дважды.
+# Его несколько секунд паузы сайт пережидает сам (lib/wait-for-api.ts).
 # Порядок фиксирован: сначала API/бэкенд, потом web/панель — чтобы новая
 # панель не работала со старым API дольше, чем нужно на один проход.
 TARGETS=(
   "/opt/photo|docker-compose.prod.yml|api|photo-api-1|ghcr.io/tigo929/web-photo-api:$IMAGE_TAG|"
-  "/opt/photo|docker-compose.prod.yml|web|photo-web-1|ghcr.io/tigo929/web-photo-web:$IMAGE_TAG|http://127.0.0.1:3000/api/health"
+  "/opt/photo|docker-compose.prod.yml|web|photo-web-1|ghcr.io/tigo929/web-photo-web:$IMAGE_TAG|http://127.0.0.1:3000/api/health|photo-web"
   "/opt/raspechatka|docker-compose.prod.yml|backend|raspechatka-backend-1|ghcr.io/tigo929/racpechatca-backend:$IMAGE_TAG|http://127.0.0.1:3000/health"
   "/opt/raspechatka|docker-compose.prod.yml|frontend|raspechatka-frontend-1|ghcr.io/tigo929/racpechatca-frontend:$IMAGE_TAG|"
 )
@@ -188,6 +206,80 @@ rollback_service() {
   return 1
 }
 
+# Направить nginx на конкретный адрес, не трогая его настройки.
+#
+# Пока живы обе версии, имя сайта в сети указывает на обе, и страница от новой
+# запрашивала бы свои файлы у старой, где их нет. Запись в /etc/hosts сильнее
+# сетевого имени. Пустой адрес снимает закрепление. Файл переписываем, а не
+# подменяем: docker монтирует его, и переименование поверх не проходит.
+# После перезапуска nginx docker создаёт этот файл заново, так что забытая
+# запись надолго не останется.
+proxy_pin() {
+  docker exec "$PROXY" sh -c '
+    grep -v " $1\$" /etc/hosts >/tmp/hosts.new
+    [ -z "$2" ] || echo "$2 $1" >>/tmp/hosts.new
+    [ -s /tmp/hosts.new ] && cat /tmp/hosts.new >/etc/hosts
+  ' sh "$1" "$2" >/dev/null 2>&1
+}
+
+proxy_reload() { docker exec "$PROXY" nginx -s reload >/dev/null 2>&1; }
+
+# Замена без простоя: новая версия рядом со старой → проверка → nginx на
+# новую → старая доделывает начатое и уходит.
+#
+# Исходы:
+#   0 — заменили;
+#   1 — новая версия не годится, её убрали, работает прежняя;
+#   2 — менять не с чего (сервис не запущен или остались лишние копии):
+#       вызывающий идёт обычным путём.
+swap_service() {
+  local dir="$1" compose="$2" svc="$3" container="$4" image="$5" health_url="$6" alias="$7"
+  local old new ip
+
+  old=$(cd "$dir" && docker compose -f "$compose" ps -q "$svc" 2>/dev/null)
+  [ "$(printf '%s\n' "$old" | grep -c .)" = 1 ] || return 2
+
+  (cd "$dir" && docker compose -f "$compose" up -d --no-deps --no-recreate --scale "$svc=2" "$svc" >/dev/null 2>&1)
+  new=$(cd "$dir" && docker compose -f "$compose" ps -aq "$svc" 2>/dev/null | grep -vxF "$old" | head -n 1)
+  if [ -z "$new" ]; then
+    log "ОШИБКА: новая версия $svc не запустилась, работает прежняя"
+    return 1
+  fi
+  new="${new:0:12}"
+
+  # Главная страница, а не только /health: сервер, который поднялся, но
+  # страницы не отдаёт, пускать к людям нельзя.
+  if ! verify_build "$new" "$image" "$health_url" ||
+    ! docker exec "$new" wget -qO /dev/null "${health_url%/api/health}/" 2>/dev/null; then
+    log "ОШИБКА: новая версия $svc не прошла проверку, работает прежняя"
+    docker rm -f "$new" >/dev/null 2>&1
+    return 1
+  fi
+
+  ip=$(docker inspect -f "{{(index .NetworkSettings.Networks \"$PROXY_NETWORK\").IPAddress}}" "$new" 2>/dev/null)
+  if [ -z "$ip" ] || ! proxy_pin "$alias" "$ip" || ! proxy_reload; then
+    log "ОШИБКА: nginx не переключился на новую версию $svc, работает прежняя"
+    proxy_pin "$alias" ""
+    docker rm -f "$new" >/dev/null 2>&1
+    return 1
+  fi
+
+  # Новые посетители уже на новой версии. Старая перестаёт принимать
+  # соединения, но начатые загрузки доводит до конца.
+  sleep_seconds 2
+  docker stop -t "$DRAIN_SECONDS" "$old" >/dev/null 2>&1
+  docker rm -f "$old" >/dev/null 2>&1
+
+  # Привычное имя контейнера: по нему его ищут и этот скрипт, и люди.
+  docker rename "$new" "$container" >/dev/null 2>&1 ||
+    log "ВНИМАНИЕ: контейнер $svc не получил имя $container"
+
+  # Копия осталась одна — nginx снова узнаёт адрес по сетевому имени.
+  proxy_pin "$alias" ""
+  proxy_reload || log "ВНИМАНИЕ: не удалось перечитать nginx — проверьте сайт"
+  return 0
+}
+
 main() {
   exec >>"$LOG" 2>&1
 
@@ -198,10 +290,10 @@ main() {
   trap release_lock EXIT
 
   local updated=0 failed=0
-  local target dir compose svc container image health_url fresh running ok state
+  local target dir compose svc container image health_url alias fresh running ok state
 
   for target in "${TARGETS[@]}"; do
-    IFS='|' read -r dir compose svc container image health_url <<<"$target"
+    IFS='|' read -r dir compose svc container image health_url alias <<<"$target"
 
     [ -d "$dir" ] || continue
     # Сервис может быть ещё не переведён на образы (или compose всё ещё
@@ -221,6 +313,24 @@ main() {
     [ "$fresh" = "$running" ] && continue
 
     log "Обновляю $svc: $running → $fresh"
+
+    if [ -n "$alias" ]; then
+      swap_service "$dir" "$compose" "$svc" "$container" "$image" "$health_url" "$alias"
+      case $? in
+        0)
+          log "Готово: $svc заменён без простоя"
+          updated=$((updated + 1))
+          continue
+          ;;
+        1)
+          failed=$((failed + 1))
+          continue
+          ;;
+      esac
+      log "Заменить $svc без простоя не с чего — перезапускаю обычным путём"
+      proxy_pin "$alias" ""
+    fi
+
     # --no-deps: пересоздаём только этот сервис. Без флага compose тянет за
     # собой зависимости (frontend → backend) и пересоздаёт их текущим образом,
     # если у них изменился env — так 17.09 backend перезапустился старой

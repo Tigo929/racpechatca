@@ -322,3 +322,111 @@ d('auto-update.sh: единый замок ручного запуска и та
     expect(journal).not.toContain('Итог:');
   });
 });
+
+/**
+ * Замена сайта без простоя (28.12.2026).
+ *
+ * Клиентка оформляла заказ, пока контейнер сайта перезапускался, увидела 502 и
+ * завела вторую заявку. Проверяем порядок: старая версия останавливается
+ * только после того, как новая ответила и nginx переключён, а негодная новая
+ * версия людей не касается вовсе.
+ */
+d('auto-update.sh: замена сайта без простоя', () => {
+  const bash = BASH!;
+  const dir = mkdtempSync(join(tmpdir(), 'auto-update-swap-'));
+  const fixture = join(dir, 'swap.sh');
+  const posix = (p: string) => p.replace(/\\/g, '/');
+
+  // Вместо docker — журнал вызовов и память о том, какие копии «живы».
+  writeFileSync(
+    fixture,
+    [
+      '#!/usr/bin/env bash',
+      'set -uo pipefail',
+      'export AUTO_UPDATE_SOURCE_ONLY=1',
+      '. "$SCRIPT"',
+      'log() { echo "LOG $*"; }',
+      'sleep_seconds() { :; }',
+      'verify_build() { echo "CHECK $1"; return "$FAKE_VERIFY_RC"; }',
+      'docker() {',
+      '  case "$*" in',
+      '    *"compose "*" up "*) echo "UP $*" >&3; printf "new\\n" >>"$ALIVE" ;;',
+      '    *"compose "*" ps "*) cat "$ALIVE" ;;',
+      '    "inspect "*) echo 10.0.0.7 ;;',
+      '    "exec new wget "*) return "$FAKE_PAGE_RC" ;;',
+      '    *" sh -c "*) echo "PIN ${*: -2:1}=${*: -1}" >&3 ;;',
+      '    *"nginx -s reload") echo RELOAD >&3; return "$FAKE_RELOAD_RC" ;;',
+      '    *) echo "${1^^} ${*:2}" >&3 ;;',
+      '  esac',
+      '}',
+      'exec 3>&1',
+      'swap_service "$DIR" compose.yml web photo-web-1 img http://127.0.0.1:3000/api/health photo-web',
+      'echo "RC=$?"',
+      '',
+    ].join('\n'),
+    'utf8',
+  );
+
+  const run = (
+    fake: { alive?: string[]; verify?: number; page?: number; reload?: number } = {},
+  ): string[] => {
+    const alive = join(dir, 'alive.txt');
+    writeFileSync(alive, (fake.alive ?? ['old']).map((id) => `${id}\n`).join(''));
+    return execFileSync(bash, [fixture], {
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        SCRIPT: posix(SCRIPT),
+        DIR: posix(dir),
+        ALIVE: posix(alive),
+        FAKE_VERIFY_RC: String(fake.verify ?? 0),
+        FAKE_PAGE_RC: String(fake.page ?? 0),
+        FAKE_RELOAD_RC: String(fake.reload ?? 0),
+      },
+    })
+      .trim()
+      .split('\n')
+      .map((line) => line.trim());
+  };
+
+  it('старую версию останавливает только после переключения на новую', () => {
+    const steps = run();
+    expect(steps).toEqual([
+      'UP compose -f compose.yml up -d --no-deps --no-recreate --scale web=2 web',
+      'CHECK new',
+      'PIN photo-web=10.0.0.7',
+      'RELOAD',
+      'STOP -t 240 old',
+      'RM -f old',
+      'RENAME new photo-web-1',
+      'PIN photo-web=',
+      'RELOAD',
+      'RC=0',
+    ]);
+  });
+
+  it.each([
+    ['не ответила нужной сборкой', { verify: 1 }],
+    ['не отдаёт главную страницу', { page: 1 }],
+  ])('новая версия %s — её убирают, а старая и nginx не тронуты', (_name, fake) => {
+    const steps = run(fake);
+    expect(steps).toContain('RM -f new');
+    expect(steps).toContain('RC=1');
+    expect(steps.join('\n')).not.toMatch(/STOP|RM -f old|PIN|RELOAD/);
+  });
+
+  it('nginx не переключился — закрепление снято, старая версия работает', () => {
+    const steps = run({ reload: 1 });
+    expect(steps).toContain('PIN photo-web=');
+    expect(steps).toContain('RM -f new');
+    expect(steps).toContain('RC=1');
+    expect(steps.join('\n')).not.toMatch(/STOP|RM -f old/);
+  });
+
+  it.each([
+    ['сервис не запущен', []],
+    ['от прошлого раза осталась лишняя копия', ['old', 'extra']],
+  ])('%s — ничего не трогает и отдаёт обычному пути', (_name, alive) => {
+    expect(run({ alive })).toEqual(['RC=2']);
+  });
+});
