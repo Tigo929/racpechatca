@@ -29,6 +29,8 @@ vi.mock('../../api/ozonProductCatalog', async () => {
       actions: vi.fn(),
       aiChecks: vi.fn(),
       setAiCheck: vi.fn(),
+      photoMarks: vi.fn(),
+      setPhotoMarks: vi.fn(),
     },
   };
 });
@@ -98,6 +100,10 @@ beforeEach(() => {
   api.list.mockResolvedValue(PRODUCTS);
   api.contentRating.mockResolvedValue({});
   api.actions.mockResolvedValue([]);
+  api.photoMarks.mockResolvedValue([
+    { offerId: 'pantera-5-black-M', markedAt: '2026-12-28T00:00:00.000Z' },
+  ]);
+  api.setPhotoMarks.mockResolvedValue({ count: 1 });
   // Сервер помнит отметки: после сохранения экран перечитывает список,
   // и ответ должен совпадать с тем, что уже сохранили.
   let stored: OzonCardAiCheck[] = [{ code: 'mem-1', checkedAt: '2026-12-22T09:00:00.000Z' }];
@@ -153,6 +159,31 @@ describe('чек-лист «обработано ИИ» в «Моих товар
 
     fireEvent.click(box);
     await waitFor(() => expect(api.setAiCheck).toHaveBeenCalledWith(ACCOUNT, 'mem-1', false));
+  });
+});
+
+describe('отметка «главное фото заменено»', () => {
+  it('видна отдельно по цветам', async () => {
+    renderTab();
+    expect(await screen.findByRole('button', { name: 'Главное фото pantera-5, чёрная: заменено' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Главное фото pantera-5, белая: старое' })).toBeTruthy();
+  });
+
+  it('карточка с одним незаменённым цветом остаётся в «не заменено»', async () => {
+    renderTab();
+    await screen.findByRole('button', { name: 'Главное фото pantera-5, чёрная: заменено' });
+    fireEvent.click(screen.getByRole('button', { name: 'Главное фото не заменено' }));
+    expect(screen.getByText('pantera-5')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Главное фото заменено' }));
+    expect(screen.queryByText('pantera-5')).toBeNull();
+  });
+
+  it('щелчок отмечает все размеры цвета', async () => {
+    renderTab();
+    fireEvent.click(await screen.findByRole('button', { name: 'Главное фото pantera-5, белая: старое' }));
+    await waitFor(() =>
+      expect(api.setPhotoMarks).toHaveBeenCalledWith(ACCOUNT, ['pantera-5-white-L'], true),
+    );
   });
 });
 

@@ -235,7 +235,32 @@ export interface OzonCardAiCheck {
   checkedAt: string;
 }
 
+/** Отметка «главное фото в Ozon заменено» — на каждый артикул. */
+export interface OzonMainPhotoMark {
+  offerId: string;
+  markedAt: string;
+}
+
 export const ozonProductCatalogApi = {
+  photoMarks: async (accountId: string): Promise<OzonMainPhotoMark[]> => {
+    const { data } = await api.get<OzonMainPhotoMark[]>(
+      `/marketplace/ozon/${accountId}/catalog/photo-marks`,
+    );
+    return data;
+  },
+
+  setPhotoMarks: async (
+    accountId: string,
+    offerIds: string[],
+    done: boolean,
+  ): Promise<{ count: number }> => {
+    const { data } = await api.post<{ count: number }>(
+      `/marketplace/ozon/${accountId}/catalog/photo-marks`,
+      { offerIds, done },
+    );
+    return data;
+  },
+
   /** Чек-лист «обработано ИИ»: какие карточки уже отмечены. */
   aiChecks: async (accountId: string): Promise<OzonCardAiCheck[]> => {
     const { data } = await api.get<OzonCardAiCheck[]>(

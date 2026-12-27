@@ -31,6 +31,8 @@ import { DtoBulkStock } from './dto/ozon-bulk-stock.dto';
 import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { OzonCardAiCheckService } from './ozon-card-ai-check.service';
 import { DtoOzonCardAiCheck } from './dto/ozon-card-ai-check.dto';
+import { OzonMainPhotoMarkService } from './ozon-main-photo-mark.service';
+import { DtoOzonMainPhotoMark } from './dto/ozon-main-photo-mark.dto';
 
 /**
  * Живой каталог кабинета: товары, которые уже заведены в Ozon, — с ценой,
@@ -49,6 +51,7 @@ export class OzonProductCatalogController {
     private readonly warehouses: OzonWarehouseService,
     private readonly bulkStock: OzonBulkStockService,
     private readonly aiChecks: OzonCardAiCheckService,
+    private readonly photoMarks: OzonMainPhotoMarkService,
   ) {}
 
   @Get(':accountId/catalog')
@@ -132,6 +135,26 @@ export class OzonProductCatalogController {
     @CurrentUser() user: { id: string } | undefined,
   ) {
     return this.aiChecks.set(accountId, dto.code, dto.done, user?.id ?? null);
+  }
+
+  /** У каких артикулов главное фото в Ozon уже заменено. */
+  @Get(':accountId/catalog/photo-marks')
+  photoMarkList(@Param('accountId', ParseUUIDPipe) accountId: string) {
+    return this.photoMarks.list(accountId);
+  }
+
+  @Post(':accountId/catalog/photo-marks')
+  photoMarkSet(
+    @Param('accountId', ParseUUIDPipe) accountId: string,
+    @Body() dto: DtoOzonMainPhotoMark,
+    @CurrentUser() user: { id: string } | undefined,
+  ) {
+    return this.photoMarks.set(
+      accountId,
+      dto.offerIds,
+      dto.done,
+      user?.id ?? null,
+    );
   }
 
   /** Юнит-экономика по всем товарам: тарифы Ozon + себестоимость продавца. */

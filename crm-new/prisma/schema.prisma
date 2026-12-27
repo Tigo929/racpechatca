@@ -467,6 +467,7 @@ model MarketplaceAccount {
   ozonWarehouses      OzonWarehouse[]
   ozonStockOperations OzonStockBulkOperation[]
   ozonCardAiChecks    OzonCardAiCheck[]
+  ozonMainPhotoMarks  OzonMainPhotoMark[]
 
   @@unique([marketplace, externalId])
   @@index([ownerId])
@@ -831,6 +832,23 @@ model OzonWarehouse {
 
   @@unique([marketplaceAccountId, warehouseId])
   @@index([marketplaceAccountId, archivedAt])
+}
+
+/// Отметка «главное фото в Ozon заменено» (просьба владельца 28.12.2026).
+model OzonMainPhotoMark {
+  id        String   @id @default(uuid())
+  /// Когда главное фото заменили.
+  createdAt DateTime @default(now())
+
+  marketplaceAccountId String
+  account              MarketplaceAccount @relation(fields: [marketplaceAccountId], references: [id], onDelete: Cascade)
+
+  /// Полный артикул: Ozon принимает фото по каждому размеру отдельно и
+  /// может отклонить один размер, приняв остальные.
+  offerId    String
+  markedById String?
+
+  @@unique([marketplaceAccountId, offerId])
 }
 
 /// Чек-лист «карточка обработана ИИ» (просьба владельца 22.12.2026).

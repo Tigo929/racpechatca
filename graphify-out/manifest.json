@@ -1295,8 +1295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/marketplace.module.ts": {
-    "mtime": 1797888435.8224995,
-    "ast_hash": "b1f8ae5606257577366bf11c2ac0a9eb",
+    "mtime": 1798411757.9158895,
+    "ast_hash": "76fba1f5165ff29d922366c94a9ca018",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon/ozon-api.client.ts": {
@@ -1405,8 +1405,8 @@
     "semantic_hash": ""
   },
   "deploy/auto-update.sh": {
-    "mtime": 1792330640.197955,
-    "ast_hash": "7d0e264ab3706c7e058a43df8b46eb24",
+    "mtime": 1798411858.6781018,
+    "ast_hash": "a07afe184d959b06bb29ca3e2d0d03ae",
     "semantic_hash": ""
   },
   "frontend/src/api/marketplace.ts": {
@@ -1440,8 +1440,8 @@
     "semantic_hash": ""
   },
   "deploy/README.md": {
-    "mtime": 1797778343.076928,
-    "ast_hash": "91690c9951bfe5d16695f7b7cf751504",
+    "mtime": 1798411858.6791027,
+    "ast_hash": "9ed9015dd283370f249f87c1b878b937",
     "semantic_hash": ""
   },
   "docs/ozon-integration.md": {
@@ -1625,8 +1625,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-product-catalog.controller.ts": {
-    "mtime": 1797888435.8224995,
-    "ast_hash": "ccfd06482df3f68f8921b1237b446bb1",
+    "mtime": 1798411765.963208,
+    "ast_hash": "5f8b8210ca2b90ac29c573a12b9d2043",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-unit-economics.service.ts": {
@@ -1655,8 +1655,8 @@
     "semantic_hash": ""
   },
   "frontend/src/api/ozonProductCatalog.ts": {
-    "mtime": 1797888533.4232764,
-    "ast_hash": "710ce284a6b0dc1b1ca9e7056aebf4d2",
+    "mtime": 1798411757.9178896,
+    "ast_hash": "0ea1dde75d56ee2ec541f4f418d6e5dc",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/CardAnalytics.tsx": {
@@ -1665,8 +1665,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/CatalogTab.tsx": {
-    "mtime": 1797888568.6500537,
-    "ast_hash": "060a4dcdc68d1fc52e5ddca4d43f62ac",
+    "mtime": 1798411757.919889,
+    "ast_hash": "28c2d5e3e966a7b048b44100422b537e",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/EconomicsSettings.tsx": {
@@ -4135,13 +4135,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/deploy-auto-update.spec.ts": {
-    "mtime": 1790098564.9696152,
-    "ast_hash": "6b006205e36ab87c62e8766aa2ff1091",
+    "mtime": 1798411469.7183375,
+    "ast_hash": "7b2609f1255e2756fb0dba7f9e8ce21a",
     "semantic_hash": ""
   },
   "crm-new/src/deploy-safety.spec.ts": {
-    "mtime": 1792330640.1733038,
-    "ast_hash": "59dfcc3a092b0cd437a06abc75da60af",
+    "mtime": 1798411508.0757852,
+    "ast_hash": "994985fcc17577e8b1154f7f7f098285",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-paid-at.spec.ts": {
@@ -6885,8 +6885,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/CatalogAiChecklist.test.tsx": {
-    "mtime": 1797888657.5481865,
-    "ast_hash": "b18e54b449fc5a3f63bd696bd0afb064",
+    "mtime": 1798411757.919889,
+    "ast_hash": "43c654a50ca877015ebdcdedc57d9606",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/OrdersTabNext.test.tsx": {
@@ -7372,6 +7372,26 @@
   "crm-new/src/ozon-delivery/ozon-cancel.spec.ts": {
     "mtime": 1798379528.9417317,
     "ast_hash": "42b3e3ff8bb12bb9d798dcd016f71c7c",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/dto/ozon-main-photo-mark.dto.ts": {
+    "mtime": 1798411757.9148893,
+    "ast_hash": "2b6a033de365c75fce4fb8fe36239e50",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-main-photo-mark.service.spec.ts": {
+    "mtime": 1798411765.8732295,
+    "ast_hash": "a7afe8512cd8d0107e27ed4be60a73fd",
+    "semantic_hash": ""
+  },
+  "crm-new/src/marketplace/ozon-main-photo-mark.service.ts": {
+    "mtime": 1798411757.9148893,
+    "ast_hash": "f0661767cb47c131ef6d1a0cdc48bc54",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/marketplace/main-photo-marks.ts": {
+    "mtime": 1798411757.9178896,
+    "ast_hash": "f6a899486f39bcd9f5b8e72cf76b5e64",
     "semantic_hash": ""
   }
 }

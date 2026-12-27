@@ -4,10 +4,11 @@ import toast from 'react-hot-toast';
 import { Boxes, RefreshCw, Search, Sparkles } from 'lucide-react';
 import {
   baseCodeOf, colorCodeOf, ozonProductCatalogApi, sizeOf,
-  type OzonCardAiCheck, type OzonCatalogProduct, type OzonContentRating,
+  type OzonCardAiCheck, type OzonCatalogProduct, type OzonContentRating, type OzonMainPhotoMark,
 } from '../../api/ozonProductCatalog';
 import { getErrorMessage } from '../../utils/get-error-message';
 import { aiCheckMap, aiProgress, applyAiCheck, checkedAtLabel } from './ai-checklist';
+import { applyPhotoMarks, colorLabel, photoDone, photoProgress, photoStates } from './main-photo-marks';
 import { FilterChip } from '../ui/FilterChip';
 import { ProductDetailModal } from './ProductDetailModal';
 import { PrintCardModal } from './PrintCardModal';
@@ -26,7 +27,7 @@ import { usePersistentState } from '../../hooks/usePersistentState';
 
 const money = (v: number) => `${Math.round(v).toLocaleString('ru-RU')} ₽`;
 
-type StatusFilter = 'all' | 'selling' | 'no_stock' | 'improve' | 'archived' | 'ai_todo' | 'ai_done';
+type StatusFilter = 'all' | 'selling' | 'no_stock' | 'improve' | 'archived' | 'ai_todo' | 'ai_done' | 'photo_todo' | 'photo_done';
 
 const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'all', label: 'Все' },
@@ -36,6 +37,8 @@ const FILTERS: { key: StatusFilter; label: string }[] = [
   { key: 'archived', label: 'В архиве' },
   { key: 'ai_todo', label: 'Не обработаны ИИ' },
   { key: 'ai_done', label: 'Обработаны ИИ' },
+  { key: 'photo_todo', label: 'Главное фото не заменено' },
+  { key: 'photo_done', label: 'Главное фото заменено' },
 ];
 
 function matchesFilter(p: OzonCatalogProduct, f: StatusFilter): boolean {
@@ -43,7 +46,7 @@ function matchesFilter(p: OzonCatalogProduct, f: StatusFilter): boolean {
   if (f === 'archived') return p.archived;
   if (f === 'no_stock') return !p.archived && p.stockPresent === 0;
   // Рейтинг и отметка ИИ проверяются на уровне группы — здесь пропускаем всё живое.
-  if (f === 'improve' || f === 'ai_todo' || f === 'ai_done') return !p.archived;
+  if (f === 'improve' || f.startsWith('ai_') || f.startsWith('photo_')) return !p.archived;
   return !p.archived && p.stockPresent > 0;
 }
 
@@ -144,6 +147,36 @@ export function CatalogTab({ accountId }: { accountId: string }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: aiKey }),
   });
 
+  // Отметки «главное фото заменено»: по артикулам, а щелчок — по цвету.
+  const photoKey = ['ozon-photo-marks', accountId];
+  const { data: photoList } = useQuery({
+    queryKey: photoKey,
+    queryFn: () => ozonProductCatalogApi.photoMarks(accountId),
+    staleTime: 60_000,
+  });
+  const photoMarks = useMemo(
+    () => new Set((photoList ?? []).map((m) => m.offerId)),
+    [photoList],
+  );
+  const photoTotals = useMemo(() => photoProgress(products, photoMarks), [products, photoMarks]);
+  const photoMutation = useMutation({
+    mutationFn: ({ offerIds, done }: { offerIds: string[]; done: boolean }) =>
+      ozonProductCatalogApi.setPhotoMarks(accountId, offerIds, done),
+    onMutate: async ({ offerIds, done }) => {
+      await queryClient.cancelQueries({ queryKey: photoKey });
+      const previous = queryClient.getQueryData<OzonMainPhotoMark[]>(photoKey);
+      queryClient.setQueryData<OzonMainPhotoMark[]>(photoKey, (old = []) =>
+        applyPhotoMarks(old, offerIds, done),
+      );
+      return { previous };
+    },
+    onError: (e, _vars, context) => {
+      queryClient.setQueryData(photoKey, context?.previous);
+      toast.error(getErrorMessage(e, 'Не удалось сохранить отметку'));
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: photoKey }),
+  });
+
   const toggleAi = (code: string) => {
     const done = !aiChecks.has(code);
     aiMutation.mutate({ code, done });
@@ -186,6 +219,8 @@ export function CatalogTab({ accountId }: { accountId: string }) {
     // Отметка ИИ стоит на карточке целиком — отбираем по группам.
     if (filter === 'ai_todo') return entries.filter(([code]) => !aiChecks.has(code));
     if (filter === 'ai_done') return entries.filter(([code]) => aiChecks.has(code));
+    if (filter === 'photo_todo') return entries.filter(([, list]) => !photoDone(list, photoMarks));
+    if (filter === 'photo_done') return entries.filter(([, list]) => photoDone(list, photoMarks));
     // «Можно улучшить» отбирается по группам, а не по отдельным товарам:
     // рейтинг живёт на карточке целиком, и показывать половину группы
     // бессмысленно — улучшать всё равно придётся всю.
@@ -194,7 +229,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
       const r = ratingOf(list, ratings);
       return r !== null && r < 100;
     });
-  }, [products, query, filter, ratings, aiChecks]);
+  }, [products, query, filter, ratings, aiChecks, photoMarks]);
 
   /*
    * Товары открытой карточки берём из всего каталога, а не из отфильтрованных
@@ -246,7 +281,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <div className="rounded-xl border border-gray-200 bg-white p-3">
           <p className="text-[11px] text-gray-500">Товаров в кабинете</p>
           <p className="mt-0.5 text-lg font-semibold text-gray-900">{products.length}</p>
@@ -281,6 +316,24 @@ export function CatalogTab({ accountId }: { accountId: string }) {
             <div
               className="h-full rounded-full bg-emerald-500"
               style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
+            />
+          </div>
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilter('photo_todo')}
+          className="rounded-xl border border-sky-200 bg-sky-50/60 p-3 text-left transition-colors hover:bg-sky-50"
+          title="Показать карточки, где главное фото ещё старое"
+        >
+          <p className="text-[11px] text-sky-800">Главное фото заменено</p>
+          <p className="mt-0.5 text-lg font-semibold text-gray-900">
+            {photoTotals.done} из {photoTotals.total}
+            <span className="ml-1 text-xs font-normal text-gray-500">карточек</span>
+          </p>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-sky-100">
+            <div
+              className="h-full rounded-full bg-sky-500"
+              style={{ width: `${photoTotals.total ? (photoTotals.done / photoTotals.total) * 100 : 0}%` }}
             />
           </div>
         </button>
@@ -400,7 +453,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
         <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
           {/* Таблица, а не карточки-плитки: по колонкам глаз сравнивает
               товары между собой, а в плитках приходится читать каждую. */}
-          <table className="w-full min-w-[980px] text-sm">
+          <table className="w-full min-w-[1120px] text-sm">
             <thead>
               <tr className="border-b border-gray-100 text-left text-[11px] uppercase tracking-wide text-gray-500">
                 <th className="w-8 px-3 py-2">
@@ -423,6 +476,7 @@ export function CatalogTab({ accountId }: { accountId: string }) {
                 </th>
                 <th className="px-3 py-2 font-medium">Товар</th>
                 <th className="px-3 py-2 font-medium">ИИ</th>
+                <th className="px-3 py-2 font-medium">Главное фото</th>
                 <th className="px-3 py-2 font-medium">Остаток</th>
                 <th className="px-3 py-2 font-medium">Размеры</th>
                 <th className="px-3 py-2 font-medium">Цвета</th>
@@ -493,6 +547,36 @@ export function CatalogTab({ accountId }: { accountId: string }) {
                           </label>
                         );
                       })()}
+                    </td>
+                    <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex flex-col items-start gap-1">
+                        {photoStates(items, photoMarks).map((s) => {
+                          const full = s.done === s.total;
+                          const tone = full
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : s.done > 0
+                              ? 'bg-amber-50 text-amber-800'
+                              : 'bg-gray-50 text-gray-500 hover:bg-gray-100';
+                          const text = full
+                            ? 'заменено'
+                            : s.done > 0
+                              ? `заменено ${s.done} из ${s.total}`
+                              : 'старое';
+                          return (
+                            <button
+                              key={s.color}
+                              type="button"
+                              aria-pressed={full}
+                              aria-label={`Главное фото ${code}, ${colorLabel(s.color)}: ${text}`}
+                              title={full ? 'Снять отметку' : 'Отметить: фото заменено у всех размеров'}
+                              onClick={() => photoMutation.mutate({ offerIds: s.offerIds, done: !full })}
+                              className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs ${tone}`}
+                            >
+                              {colorLabel(s.color)}: {text}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </td>
                     <td className={`px-3 py-2 tabular-nums ${stock === 0 ? 'font-semibold text-red-600' : 'text-gray-700'}`}>
                       {stock}
