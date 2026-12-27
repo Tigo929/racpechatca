@@ -22,6 +22,7 @@ import { CurrentUser } from 'src/auth/decorators/current-user.decorator';
 import { StripPricesInterceptor } from 'src/interceptors/strip-prices.interceptor';
 import { OrderPhotoService } from './order-photo.service';
 import { OrderItemService } from './order-item.service';
+import { CloudPhotosService } from './cloud-photos.service';
 import { TshirtItemService } from './tshirt-item.service';
 import { CanvasItemService } from './canvas-item.service';
 import { ClientGreetingService } from './client-greeting.service';
@@ -100,6 +101,7 @@ export class OrderPhotoController {
     private readonly bulkAssign: BulkAssignService,
     private readonly ozonShipments: OzonShipmentService,
     private readonly clientHistory: ClientHistoryService,
+    private readonly cloudPhotos: CloudPhotosService,
   ) {}
 
   /**
@@ -399,6 +401,20 @@ export class OrderPhotoController {
     @Body() dto: DtoCreateItemOrder,
   ) {
     return this.orderItemService.addItemToOrder(idOrder, dto);
+  }
+
+  /**
+   * Пересчитать фотографии по ссылке клиента. Пустая позиция заполняется
+   * сама; `replace=1` — вписать новое число поверх уже стоящего.
+   */
+  @Post(':idOrder/cloud-photos')
+  @HttpCode(200)
+  @Roles(EnumRole.ADMIN, EnumRole.ORDER_MANAGER)
+  countCloudPhotos(
+    @Param('idOrder') idOrder: string,
+    @Query('replace') replace?: string,
+  ) {
+    return this.cloudPhotos.recount(idOrder, { replace: replace === '1' });
   }
 
   @Patch('items/:idItem')

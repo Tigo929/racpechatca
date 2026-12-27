@@ -855,6 +855,9 @@ export function OrdersPage({ section }: Props) {
                         <span className="text-sm font-medium text-gray-700 tabular-nums">
                           {orderPositionsCount(order)} шт.
                         </span>
+                        {order.items?.some((item) => item.quantity <= 0) && (
+                          <span className="block text-xs font-medium text-amber-700">фото не посчитаны</span>
+                        )}
                       </td>
                       {isAdmin && (
                         <td className="px-5 py-3.5 text-center">

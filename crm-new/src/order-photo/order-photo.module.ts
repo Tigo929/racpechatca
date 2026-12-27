@@ -34,6 +34,7 @@ import { ReviewReminderService } from './review-reminder.service';
 import { ReviewAudienceService } from './review-audience.service';
 import { ClientHistoryService } from './client-history.service';
 import { LeadAlertService } from './lead-alert.service';
+import { CloudPhotosService } from './cloud-photos.service';
 import { GreetingWatchdogService } from './greeting-watchdog.service';
 import { ShipmentReminderService } from './shipment-reminder.service';
 import { DailyPlanService } from './daily-plan.service';
@@ -107,6 +108,8 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     // Очередь уведомлений о заявках: Telegram падает вместе с посредником,
     // и заявка не должна оставаться незамеченной из-за чужой машины.
     LeadAlertService,
+    // Пересчёт фотографий по ссылке клиента на облако.
+    CloudPhotosService,
     GreetingWatchdogService,
     ShipmentReminderService,
     DailyPlanService,

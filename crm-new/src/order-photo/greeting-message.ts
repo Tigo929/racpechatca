@@ -14,6 +14,11 @@
  * вместо списка, то есть явная поломка.
  */
 
+import {
+  cloudStateFromNote,
+  findCloudLink,
+  photoOrderShortfall,
+} from './cloud-link';
 import { missingCourierInfo } from './courier-info';
 
 export interface GreetingItem {
@@ -35,6 +40,8 @@ export interface GreetingData {
   numberOrder: string;
   category: string;
   items: GreetingItem[];
+  /** Печать без доставки и срочности — с ней сверяем минимальный заказ. */
+  printSum?: number;
   total: number;
   deliveryMethod: string;
   deliveryCost: number;
@@ -82,6 +89,43 @@ const TEMPLATES: Record<string, string> = {
 💳 Сумма заказа: {{СУММА}} ₽
 
 Всё верно? 🙂 Ответьте «да» — и передадим заказ в работу.`,
+
+  /**
+   * Фотопечать, фотографии по ссылке. Папку пересчитала CRM (или количество
+   * вписал менеджер), поэтому просим только «да».
+   *
+   * Раньше сюда уходил общий текст: «уточним состав», «сумма —» и просьба
+   * прислать фотографии. Клиенты отвечали той же ссылкой второй раз
+   * (заказы 180 и 372).
+   */
+  PHOTO_LINK: `👋 {greeting}
+
+Получили вашу заявку на печать фотографий.
+📌 Ваш заказ №{{НОМЕР}}
+
+📂 {{ПАПКА}}
+
+🖼 Печатаем:
+{{СПИСОК_ТОВАРОВ}}
+
+{{ДОСТАВКА}}
+
+💳 Сумма заказа: {{СУММА}} ₽
+
+{{ИТОГ}}`,
+
+  /** По ссылке, но количества ещё нет: сумму не называем. */
+  PHOTO_LINK_UNCOUNTED: `👋 {greeting}
+
+Получили вашу заявку на печать фотографий.
+📌 Ваш заказ №{{НОМЕР}}
+
+🖼 Вы выбрали:
+{{СПИСОК_ТОВАРОВ}}
+
+{{ДОСТАВКА}}
+
+📂 {{ПАПКА}}`,
 
   PHOTO: `👋 {greeting}
 
@@ -278,6 +322,54 @@ function neutralizeMarkdown(value: string): string {
     .replace(/\]\(/g, ']\u2060(');
 }
 
+/** Что сказать клиенту про папку, которую он прислал ссылкой. */
+interface LinkText {
+  template: 'PHOTO_LINK' | 'PHOTO_LINK_UNCOUNTED';
+  folder: string;
+  /** Последняя строка: ждём «да» или просим добрать до минимума. */
+  ending: string;
+}
+
+function linkText(data: GreetingData): LinkText | null {
+  if (data.category !== 'PHOTO' || data.photosUploaded) return null;
+  if (!findCloudLink(data.note)) return null;
+
+  const state = cloudStateFromNote(data.note);
+  const quantity = data.items.reduce((sum, i) => sum + i.quantity, 0);
+  const priced =
+    data.items.length > 0 &&
+    data.items.every((i) => i.quantity > 0) &&
+    data.total > 0;
+
+  if (!priced) {
+    return {
+      template: 'PHOTO_LINK_UNCOUNTED',
+      folder: state?.closed
+        ? 'Папка по вашей ссылке не открывается. Проверьте, пожалуйста, что доступ открыт всем, у кого есть ссылка, и напишите сюда. Можно и просто прислать фотографии в этот чат.'
+        : 'Ссылку на фотографии получили. Пересчитаем их и напишем сумму.',
+      ending: '',
+    };
+  }
+
+  const shortfall = photoOrderShortfall(data.printSum ?? 0);
+  return {
+    template: 'PHOTO_LINK',
+    /*
+      Число из папки называем, только если оно совпало с заказом. Менеджер
+      мог поправить количество, и «в папке 107, печатаем 103» без
+      объяснения выглядело бы ошибкой.
+    */
+    folder:
+      state?.photos === quantity
+        ? `Папку по ссылке открыли, фотографий в ней: ${quantity}.`
+        : 'Папку по ссылке открыли, фотографии на месте.',
+    ending:
+      shortfall > 0
+        ? `Минимальный заказ печати — 500 ₽. Добавьте, пожалуйста, в папку ещё фотографий на ${money(shortfall)} ₽ и напишите сюда, мы пересчитаем.`
+        : 'Всё верно? 🙂 Ответьте «да» — и передадим заказ в работу.',
+  };
+}
+
 /** Готовый текст сообщения. Неизвестные метки остаются как есть. */
 export function renderGreeting(
   data: GreetingData,
@@ -288,8 +380,10 @@ export function renderGreeting(
     Ключ собираем здесь, а не множим условия внутри шаблонов, — так весь
     текст сообщения остаётся в одном месте и читается целиком.
   */
-  const key =
-    data.category === 'PHOTO' && data.photosUploaded
+  const link = linkText(data);
+  const key = link
+    ? link.template
+    : data.category === 'PHOTO' && data.photosUploaded
       ? 'PHOTO_UPLOADED'
       : data.category;
   const template = TEMPLATES[key] ?? TEMPLATES[''];
@@ -299,7 +393,7 @@ export function renderGreeting(
   const number = telegram ? `\`${data.numberOrder}\`` : data.numberOrder;
   const courier = missingCourierInfo(data);
   if (data.urgentOptions) {
-    return renderUrgentGreeting(data, safe, number);
+    return renderUrgentGreeting(data, safe, number, link);
   }
   return template
     .replace(
@@ -307,6 +401,8 @@ export function renderGreeting(
       courier ? `\n\n📍 И сразу напишите, пожалуйста, ${courier}.` : '',
     )
     .replace('{greeting}', safe(greetingFor(data.name)))
+    .replace('{{ПАПКА}}', link?.folder ?? '')
+    .replace('{{ИТОГ}}', link?.ending ?? '')
     .replace('{{СПИСОК_ТОВАРОВ}}', safe(itemsList(data.items)))
     .replace(
       '{{ДОСТАВКА}}',
@@ -327,6 +423,7 @@ function renderUrgentGreeting(
   data: GreetingData,
   safe: (value: string) => string,
   number: string,
+  link: LinkText | null,
 ): string {
   return [
     `👋 ${safe(greetingFor(data.name))}`,
@@ -336,7 +433,9 @@ function renderUrgentGreeting(
     '',
     data.photosUploaded
       ? '📷 Фотографии мы получили — всё на месте.'
-      : '📎 Если фотографии ещё не передали, пришлите их сюда файлами или ссылкой на папку.',
+      : link
+        ? `📂 ${link.folder}`
+        : '📎 Если фотографии ещё не передали, пришлите их сюда файлами или ссылкой на папку.',
     '',
     '🖼 Печатаем:',
     safe(itemsList(data.items)),

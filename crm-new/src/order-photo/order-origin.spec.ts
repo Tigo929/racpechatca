@@ -24,7 +24,7 @@ import {
 
 type CreatedData = Record<string, unknown>;
 
-function serviceWithTx() {
+function serviceWithTx(cloudPhotos?: unknown) {
   const create = jest.fn(({ data }: { data: CreatedData }) => ({
     ...data,
     id: 'ord-new',
@@ -73,6 +73,9 @@ function serviceWithTx() {
     // этих тестах не участвуют — заглушки нужны, чтобы собрать сервис.
     {} as never,
     {} as never,
+    undefined,
+    undefined,
+    cloudPhotos as never,
   );
   return { service, create };
 }
@@ -119,6 +122,53 @@ describe('новые заказы: происхождение ставит се�
     expect(data.deliveryMethod).toBe('PICKUP');
     expect(data.totalOrder).toBe(640);
     expect(String(data.note)).toContain('СРОЧНАЯ ПЕЧАТЬ');
+  });
+
+  it('заявка по ссылке: позиция с товаром и количеством из папки', async () => {
+    const { service, create } = serviceWithTx({
+      prepareLead: (dto: DtoCreateLead) => ({
+        dto: { ...dto, quantity: 107, unitPrice: 10, total: 1070 },
+        line: '📂 Фото по ссылке: 107 шт (Яндекс.Диск)',
+        retry: false,
+      }),
+    });
+    await service.createLead(
+      lead({
+        quantity: undefined,
+        unitPrice: undefined,
+        total: undefined,
+        photosCount: 0,
+      }),
+    );
+    const data = create.mock.calls[0][0].data;
+    expect(data.items).toMatchObject({
+      create: [{ formatPaper: 'Фотопечать 10x15', quantity: 107, price: 10 }],
+    });
+    expect(data.totalOrder).toBe(1070);
+    expect(String(data.note)).toContain('107 шт (Яндекс.Диск)');
+    expect(String(data.note)).not.toContain('Фото: 0 шт');
+  });
+
+  it('заявка по ссылке, папка не посчитана: товар в заказе всё равно виден', async () => {
+    const retryLater = jest.fn();
+    const { service, create } = serviceWithTx({
+      prepareLead: (dto: DtoCreateLead) => ({ dto, line: '📂 …', retry: true }),
+      retryLater,
+    });
+    await service.createLead(
+      lead({
+        quantity: undefined,
+        unitPrice: undefined,
+        total: undefined,
+        paperType: 'MATTE',
+      }),
+    );
+    expect(create.mock.calls[0][0].data.items).toMatchObject({
+      create: [
+        { formatPaper: 'Фотопечать 10x15', typePaper: 'MATTE', quantity: 0 },
+      ],
+    });
+    expect(retryLater).toHaveBeenCalledWith('ord-new');
   });
 
   it('1. заявка с сайта → WEBSITE', async () => {

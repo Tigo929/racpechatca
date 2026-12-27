@@ -83,14 +83,19 @@ export function ItemsTable({ order }: Props) {
     setEditState({
       formatPaper: item.formatPaper,
       typePaper: item.typePaper,
-      quantity: String(item.quantity),
-      price: String(item.price),
+      // Пусто, а не ноль: иначе «Сохранить» молча записало бы одну штуку.
+      quantity: item.quantity > 0 ? String(item.quantity) : '',
+      price: item.quantity > 0 ? String(item.price) : '',
       isFreePrice: item.isFreePrice ?? false,
     });
   };
 
   const saveEdit = (id: string) => {
     if (!editState) return;
+    if (!editState.quantity.trim() || !editState.price.trim()) {
+      toast.error('Впишите количество и цену');
+      return;
+    }
     updateMutation.mutate({ id, data: {
       formatPaper: editState.formatPaper,
       typePaper: editState.typePaper,
@@ -250,7 +255,12 @@ export function ItemsTable({ order }: Props) {
                         ) : '—'}
                       </td>
                     )}
-                    <td className="px-4 py-2.5 text-right">{item.quantity}</td>
+                    <td className="px-4 py-2.5 text-right">
+                      {/* Заявка по ссылке, папку ещё не посчитали. */}
+                      {item.quantity > 0 ? item.quantity : (
+                        <span className="text-xs font-medium text-amber-700">не посчитано</span>
+                      )}
+                    </td>
                     {isAdmin && !freePrice && <td className="px-4 py-2.5 text-right">{item.isFreePrice ? '—' : `${item.price.toLocaleString()} ₽`}</td>}
                     {isAdmin && <td className="px-4 py-2.5 text-right font-medium">{item.pricePosition.toLocaleString()} ₽</td>}
                     {isAdmin && (

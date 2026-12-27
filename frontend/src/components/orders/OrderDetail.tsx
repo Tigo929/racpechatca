@@ -45,6 +45,8 @@ import {
   dispatchBlockers,
 } from '../../utils/approval-coverage';
 import { SiteCodeField } from './SiteCodeField';
+import { CloudPhotosBlock } from './CloudPhotosBlock';
+import { CLOUD_LINE_PREFIX } from '../../utils/cloud-photos';
 
 /**
  * Технические строки заявки с сайта — их фиксируем в примечании (данные не
@@ -55,6 +57,8 @@ const LEAD_TECH_PREFIXES = [
   'ID заявки:',
   // Ссылка на архив теперь кнопка ниже — строкой её показывать незачем.
   'Архив фото:',
+  // Итог пересчёта папки показывает CloudPhotosBlock.
+  CLOUD_LINE_PREFIX,
   'Slug:',
   'yclid:',
   'Yandex ClientID:',
@@ -1325,6 +1329,7 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
                   <PhotosArchiveButton url={archiveUrl} />
                 </div>
               )}
+              <CloudPhotosBlock order={order} />
               {order.note && <LeadNoteBlock note={order.note} isAdmin />}
               <OrderMoneySummary order={order} />
               {/* Деньги по заказу с площадки считает она сама: в CRM выручки

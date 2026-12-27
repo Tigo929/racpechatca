@@ -183,3 +183,31 @@ describe('срочный заказ: выбор получения цифрой'
     expect(argOf<UpdateCall>(update).data.note).toBeUndefined();
   });
 });
+
+describe('фотографии по ссылке: счёт не раньше суммы', () => {
+  const byLink = (sum: number) => ({
+    ...lead,
+    productCategory: 'PHOTO',
+    note: 'Фото в облаке: https://disk.yandex.ru/d/abc',
+    items: [{ pricePosition: sum }],
+  });
+
+  it('посчитаны — «да» ставит счёт как обычно', async () => {
+    const { service } = build(byLink(1070));
+    expect((await service.accept('o1', 'да')).confirmed).toBe(true);
+  });
+
+  it('не посчитаны или меньше минимума — зовём человека', async () => {
+    for (const [sum, words] of [
+      [0, 'ещё не посчитаны'],
+      [300, 'меньше минимального'],
+    ] as const) {
+      const { service, update, sendToOwner } = build(byLink(sum));
+      expect((await service.accept('o1', 'хорошо')).confirmed).toBe(false);
+      expect(
+        argOf<UpdateCall>(update).data.clientConfirmedAt,
+      ).toBeUndefined();
+      expect(argOf<string>(sendToOwner)).toContain(words);
+    }
+  });
+});

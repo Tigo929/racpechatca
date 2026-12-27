@@ -331,6 +331,23 @@ export const ordersApi = {
     return data;
   },
 
+  /** Пересчитать фотографии в папке по ссылке клиента. */
+  countCloudPhotos: async (
+    orderId: string,
+    replace: boolean,
+  ): Promise<{ status: string; photos: number | null; applied: boolean }> => {
+    const { data } = await api.post<{
+      status: string;
+      photos: number | null;
+      applied: boolean;
+    }>(`/order-photo/${orderId}/cloud-photos`, undefined, {
+      params: replace ? { replace: '1' } : undefined,
+      // Папка бывает большой: сервер даёт на пересчёт до 40 секунд.
+      timeout: 55_000,
+    });
+    return data;
+  },
+
   updateItem: async (itemId: string, dto: UpdateItemDto): Promise<OrderPhoto> => {
     const { data } = await api.patch<OrderPhoto>(`/order-photo/items/${itemId}`, dto);
     return data;

@@ -26,6 +26,8 @@ export interface LeadForNotification {
   productName?: string | null;
   quantity?: number | null;
   total?: number | null;
+  /** Итог пересчёта папки по ссылке — готовой строкой. */
+  cloud?: string | null;
   comment?: string | null;
   /**
    * Готовая строка контакта клиента (уже безопасно оформлена вызывающим):
@@ -136,6 +138,7 @@ export function buildLeadNotification(
     lead.productName ? `Товар: ${escape(lead.productName)}` : null,
     lead.quantity ? `Тираж: ${lead.quantity} шт` : null,
     lead.total ? `Сумма: ${lead.total} ₽` : null,
+    lead.cloud ? escape(lead.cloud) : null,
     lead.comment ? `💬 ${escape(lead.comment)}` : null,
     '',
     // Тег в конце: так он виден в превью уведомления, даже если текст длинный.

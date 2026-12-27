@@ -8,6 +8,7 @@ import {
   telegramUsernameFromUrl,
   type GreetingStatus,
 } from './client-greeting';
+import { cloudStateFromNote } from './cloud-link';
 import { renderGreeting } from './greeting-message';
 import { urgentDeliveryUnknown } from './urgent-delivery-choice';
 import {
@@ -46,6 +47,12 @@ const MAX_AGE_HOURS = 12;
 export const GREETING_MAX_AGE_MS = MAX_AGE_HOURS * 60 * 60 * 1000;
 /** Через сколько повторить приветствие после «flood»: запрет Telegram временный. */
 const GREETING_FLOOD_RETRY_MS = 60 * 60 * 1000;
+
+/** Сколько ждём пересчёта папки по ссылке, прежде чем поздороваться. */
+const CLOUD_WAIT_MS = 3 * 60 * 1000;
+
+const photoPrintSum = (items: { pricePosition: number }[]): number =>
+  items.reduce((sum, item) => sum + (item.pricePosition ?? 0), 0);
 
 /** Заявки сайта помечены этим префиксом в externalRequestId. */
 export const SITE_LEAD_PREFIX = 'web-photo';
@@ -157,6 +164,13 @@ export class ClientGreetingService {
 
     const ready: PendingGreeting[] = [];
     for (const row of rows) {
+      // Папку по ссылке ещё считаем — подождём, чтобы назвать сумму сразу.
+      if (
+        cloudStateFromNote(row.note)?.pending &&
+        Date.now() - row.createdAt.getTime() < CLOUD_WAIT_MS
+      ) {
+        continue;
+      }
       const username = telegramUsernameFromUrl(row.urlCommunication);
       if (!username) {
         // Разобрать нечего — закрываем сразу, а не отдаём воркеру.
@@ -193,6 +207,7 @@ export class ClientGreetingService {
         note: row.note,
         recipientPhone: row.recipientPhone,
         urgentOptions: await this.urgentOptions(row),
+        printSum: photoPrintSum(row.items),
         total: row.totalOrder ?? 0,
       };
 
@@ -275,6 +290,7 @@ export class ClientGreetingService {
       note: row.note,
       recipientPhone: row.recipientPhone,
       urgentOptions: await this.urgentOptions(row),
+      printSum: photoPrintSum(row.items),
       total: row.totalOrder ?? 0,
     });
   }

@@ -258,3 +258,86 @@ describe('приветствие, когда фотографии загруже
     expect(canvas).toContain('отправьте фотографию для печати прямо сюда');
   });
 });
+
+describe('фотографии по ссылке', () => {
+  const LINK = 'Фото в облаке: https://disk.yandex.ru/d/abc';
+  const base = {
+    name: 'Клиент',
+    numberOrder: '20261227-372',
+    category: 'PHOTO',
+    items: [{ title: 'Фото 7,5×10 без полей', quantity: 107 }],
+    printSum: 1070,
+    total: 1070,
+    deliveryMethod: 'PICKUP',
+    deliveryCost: 0,
+    note: `${LINK}\n📂 Фото по ссылке: 107 шт (Яндекс.Диск)`,
+  };
+
+  it('называет количество и сумму, фотографии второй раз не просит', () => {
+    const text = renderGreeting(base);
+    expect(text).toContain('фотографий в ней: 107');
+    expect(text).toContain('1 070 ₽');
+    expect(text).toContain('Ответьте «да»');
+    expect(text).not.toContain('отправьте фотографии');
+    expect(text).not.toMatch(/\{\{/u);
+  });
+
+  it('менеджер поправил количество — число из папки не спорит с заказом', () => {
+    const text = renderGreeting({
+      ...base,
+      items: [{ title: 'Фото 7,5×10 без полей', quantity: 100 }],
+    });
+    expect(text).not.toContain('107');
+    expect(text).toContain('100 шт.');
+  });
+
+  it('меньше минимума — просит добавить, а не «да»', () => {
+    const text = renderGreeting({
+      ...base,
+      items: [{ title: 'Фото 10×15 без полей', quantity: 30 }],
+      printSum: 300,
+      total: 300,
+      note: LINK,
+    });
+    expect(text).toContain('Минимальный заказ печати — 500 ₽');
+    expect(text).toContain('на 200 ₽');
+    expect(text).not.toContain('Ответьте «да»');
+  });
+
+  it('папка не открылась — просит доступ и не называет сумму', () => {
+    const text = renderGreeting({
+      ...base,
+      items: [{ title: 'Фото 7,5×10 без полей', quantity: 0 }],
+      printSum: 0,
+      // Только доставка: выдавать её за сумму заказа нельзя.
+      total: 300,
+      note: `${LINK}\n📂 Фото по ссылке: не посчитаны — папка не открывается, попросите клиента дать доступ по ссылке (Яндекс.Диск)`,
+    });
+    expect(text).toContain('не открывается');
+    expect(text).toContain('• Фото 7,5×10 без полей');
+    expect(text).not.toContain('Сумма заказа');
+    expect(text).not.toMatch(/\{\{/u);
+  });
+
+  it('ещё не посчитали — обещает сумму позже', () => {
+    const text = renderGreeting({
+      ...base,
+      items: [],
+      printSum: 0,
+      total: 0,
+      note: LINK,
+    });
+    expect(text).toContain('Пересчитаем их и напишем сумму');
+  });
+
+  it('срочный заказ тоже не просит фотографии повторно', () => {
+    const text = renderGreeting({ ...base, urgentOptions: '1 — самовывоз' });
+    expect(text).toContain('фотографий в ней: 107');
+    expect(text).not.toContain('ещё не передали');
+  });
+
+  it('загруженные на сайт фотографии — прежний текст', () => {
+    const text = renderGreeting({ ...base, photosUploaded: true });
+    expect(text).toContain('Фотографии мы получили');
+  });
+});

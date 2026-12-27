@@ -5,6 +5,7 @@ import { TelegramService } from 'src/telegram/telegram.service';
 import { telegramUsernameFromUrl } from './client-greeting';
 import { SITE_LEAD_PREFIX } from './client-greeting.service';
 import { isAffirmativeReply } from './client-reply';
+import { findCloudLink, MIN_PHOTO_ORDER } from './cloud-link';
 import {
   choiceLabel,
   choiceNextStep,
@@ -126,6 +127,8 @@ export class ClientReplyService {
         isUrgent: true,
         deliveryMethod: true,
         note: true,
+        productCategory: true,
+        items: { select: { pricePosition: true } },
       },
     });
     if (!order) throw new NotFoundException('Заказ не найден');
@@ -142,7 +145,18 @@ export class ClientReplyService {
      */
     const asked = urgentDeliveryUnknown(order);
     const choice = asked ? parseDeliveryChoice(clean) : null;
-    const confirmed = choice === 1 || isAffirmativeReply(clean);
+    /*
+     * Фотографии по ссылке: счёт рано выставлять, пока их не посчитали или
+     * печати меньше минимального заказа. Приветствие в этих случаях «да» не
+     * просит, и «хорошо» значит «жду» или «добавлю». При доставке сумма
+     * заказа уже не ноль, и клиент получил бы счёт на одну доставку.
+     */
+    const linkSum =
+      order.productCategory === 'PHOTO' && findCloudLink(order.note)
+        ? order.items.reduce((sum, item) => sum + item.pricePosition, 0)
+        : null;
+    const tooEarly = linkSum !== null && linkSum < MIN_PHOTO_ORDER;
+    const confirmed = !tooEarly && (choice === 1 || isAffirmativeReply(clean));
     const now = new Date();
 
     /*
@@ -199,7 +213,11 @@ export class ClientReplyService {
         order.urlCommunication,
         choice
           ? `⚡ Срочный заказ, получение: ${choiceLabel(choice)}. ${choiceNextStep(choice)}`
-          : undefined,
+          : tooEarly
+            ? linkSum > 0
+              ? `Печати на ${linkSum} ₽ — меньше минимального заказа ${MIN_PHOTO_ORDER} ₽, поэтому счёт автоматом не ушёл. Клиенту предложили добавить фотографий.`
+              : 'Фотографии по ссылке ещё не посчитаны, поэтому счёт автоматом не ушёл. Впишите количество в карточке и отправьте подтверждение.'
+            : undefined,
       );
     }
 

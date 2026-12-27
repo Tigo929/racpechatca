@@ -77,6 +77,8 @@ export class LeadAlertService implements OnModuleInit, OnModuleDestroy {
     tx: Prisma.TransactionClient,
     order: { id: string; numberOrder: string },
     dto: DtoCreateLead,
+    /** Что CRM нашла по ссылке клиента на папку с фотографиями. */
+    cloudLine?: string,
   ): Promise<void> {
     const [users, settings] = await Promise.all([
       tx.user.findMany({
@@ -100,6 +102,7 @@ export class LeadAlertService implements OnModuleInit, OnModuleDestroy {
         productName: dto.productName,
         quantity: dto.quantity,
         total: dto.total,
+        cloud: cloudLine,
         comment: dto.comment ?? dto.description,
         contact: leadContactLine(dto),
       },

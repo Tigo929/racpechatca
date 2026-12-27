@@ -106,6 +106,7 @@ import {
   NO_PRODUCTION_ITEMS_MESSAGE,
 } from './tshirt-production-items';
 import { LeadAlertService } from './lead-alert.service';
+import { CloudPhotosService, type LeadCloud } from './cloud-photos.service';
 import { PushService } from '../push/push.service';
 
 // Сборка ссылки на переписку живёт в communication-url.ts — там же тесты
@@ -311,6 +312,11 @@ export class OrderPhotoService {
      * подставляет контейнер, и заявка без уведомления не остаётся.
      */
     private readonly leadAlerts?: LeadAlertService,
+    /*
+     * Пересчёт фотографий по ссылке клиента. Необязателен по той же
+     * причине: без него заявка заводится как раньше.
+     */
+    private readonly cloudPhotos?: CloudPhotosService,
   ) {}
 
   async createOrder(dto: DtoCreateOrder, adminId?: string) {
@@ -665,8 +671,14 @@ export class OrderPhotoService {
   }
 
   async createLead(dto: DtoCreateLead) {
+    /*
+     * Клиент прислал ссылку вместо файлов: сначала считаем, сколько там
+     * фотографий, и только потом открываем транзакцию — держать базу, пока
+     * отвечает чужое облако, нельзя.
+     */
+    const cloud = (await this.cloudPhotos?.prepareLead(dto)) ?? null;
     try {
-      const created = await this.createLeadTx(dto);
+      const created = await this.createLeadTx(cloud?.dto ?? dto, cloud);
       // Повторная доставка удалённой заявки: заказа нет и уведомлять некого.
       // В лог пишем — иначе «заявка ушла в CRM, а её там нет» выглядит как
       // потеря, и человек идёт искать несуществующий сбой.
@@ -684,6 +696,7 @@ export class OrderPhotoService {
        * очередь повторит сама.
        */
       void this.leadAlerts?.flush();
+      if (cloud?.retry) this.cloudPhotos?.retryLater(created.id);
       await this.rememberDelivery(created);
       return created;
     } catch (error) {
@@ -878,7 +891,7 @@ export class OrderPhotoService {
     }
   }
 
-  private async createLeadTx(dto: DtoCreateLead) {
+  private async createLeadTx(dto: DtoCreateLead, cloud?: LeadCloud | null) {
     return this.prisma.$transaction(async (tx) => {
       // Блокировку берём ДО проверки на повтор. Раньше было наоборот, и это
       // ломалось на бою: две параллельные доставки одной заявки обе не
@@ -1101,7 +1114,12 @@ export class OrderPhotoService {
           ? `Бумага: ${dto.paperType === 'MATTE' ? 'матовая' : 'глянцевая'}`
           : null,
         dto.photosArchiveUrl ? `Архив фото: ${dto.photosArchiveUrl}` : null,
-        dto.photosCount != null ? `Фото: ${dto.photosCount} шт` : null,
+        // «Фото: 0 шт» при живой ссылке читалось как «фотографий нет».
+        cloud
+          ? cloud.line
+          : dto.photosCount != null
+            ? `Фото: ${dto.photosCount} шт`
+            : null,
         dto.photosFailed ? 'Фото загружались, но архив не сохранился' : null,
         dto.canvasSizeLabel || dto.canvasSizeKey
           ? `Холст: ${dto.canvasSizeLabel ?? dto.canvasSizeKey}`
@@ -1196,7 +1214,7 @@ export class OrderPhotoService {
           // товар и тираж из примечания руками — это ошибки и потеря времени.
           // Холст заводится в свою таблицу, а не в фото-позиции: у него
           // другая экономика (себестоимость подрядчика по каждой штуке).
-          ...buildLeadPosition(dto, money),
+          ...buildLeadPosition(dto, money, Boolean(cloud)),
         },
         include: { items: true, tshirtItems: true, canvasItems: true },
       });
@@ -1208,7 +1226,7 @@ export class OrderPhotoService {
        * посредник), заявка оставалась незамеченной навсегда. Теперь текст
        * лежит в базе и уходит, как только канал отвечает.
        */
-      await this.leadAlerts?.enqueue(tx, created, dto);
+      await this.leadAlerts?.enqueue(tx, created, dto, cloud?.line);
       return created;
     });
   }
@@ -3174,8 +3192,15 @@ export class OrderPhotoService {
 function buildLeadPosition(
   dto: DtoCreateLead,
   money: { quantity: number; unitPrice: number; pricePosition: number },
+  /** Фотографии по ссылке: товар известен, даже если число ещё нет. */
+  byLink = false,
 ) {
-  if (money.quantity <= 0) {
+  /*
+   * По ссылке позицию заводим и без количества. Клиент выбрал на сайте
+   * конкретный товар, и карточка обязана его показать: с пустым списком
+   * менеджер выяснял формат по адресу страницы (27.12.2026, заказ 372).
+   */
+  if (money.quantity <= 0 && !byLink) {
     return {};
   }
 
