@@ -3,14 +3,12 @@ import { OzonMainPhotoMarkService } from './ozon-main-photo-mark.service';
 
 function build() {
   const table = {
-    findMany: jest
-      .fn()
-      .mockResolvedValue([
-        {
-          offerId: 'cat-1-1-black-M',
-          createdAt: new Date('2026-12-28T00:00:00Z'),
-        },
-      ]),
+    findMany: jest.fn().mockResolvedValue([
+      {
+        offerId: 'cat-1-1-black-M',
+        createdAt: new Date('2026-12-28T00:00:00Z'),
+      },
+    ]),
     createMany: jest.fn().mockResolvedValue({ count: 2 }),
     deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
   };
