@@ -55,6 +55,8 @@ export interface DeliveryView {
     deliveredAt: string | null;
     returnedAt: string | null;
     cancelledAt: string | null;
+    /** Отмену попросили, Ozon ещё не подтвердил: сервер проверяет сам. */
+    cancelling?: boolean;
     lastSyncedAt: string | null;
     lastError: string | null;
   };

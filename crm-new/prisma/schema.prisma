@@ -3120,6 +3120,9 @@ model OzonShipment {
   deliveredAt     DateTime?
   returnedAt      DateTime?
   cancelledAt     DateTime?
+  /// Отмену отправили, Ozon её ещё не подтвердил (27.12.2026). Пусто —
+  /// отмены не ждём: подтверждена, отказана или не просили.
+  cancelRequestedAt DateTime?
   lastSyncedAt    DateTime?
   ownerRemindedAt DateTime?
   /// Сообщение клиенту «заказ прибыл в пункт» (30.11.2026): итог

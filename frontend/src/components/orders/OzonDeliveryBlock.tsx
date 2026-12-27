@@ -87,6 +87,8 @@ export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revi
   const { data, isLoading, error } = useQuery({
     queryKey: key,
     queryFn: () => ozonDeliveryApi.view(orderId),
+    // Ozon отменяет не сразу: сервер ждёт ответа, а блок показывает его сам.
+    refetchInterval: (q) => (q.state.data?.shipment?.cancelling ? 5000 : false),
   });
 
   // Оплата и статус живут в самом заказе, а «можно ли отправлять» считает
@@ -124,7 +126,7 @@ export function OzonDeliveryBlock({ orderId, revision }: { orderId: string; revi
 
 function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; put: (v: DeliveryView) => void }) {
   const s = data.shipment;
-  const editable = !s || ['CREATED', 'CANCELLED', 'ERROR'].includes(s.status);
+  const editable = !s || (!s.cancelling && ['CREATED', 'CANCELLED', 'ERROR'].includes(s.status));
   const pointValue = data.pickupPoint?.number ?? data.pickupPoint?.id ?? '';
 
   // Пункт и получатель — текстом; поля открываются только для правки.
@@ -205,7 +207,9 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
     mutationFn: () => ozonDeliveryApi.cancel(orderId),
     onSuccess: (v) => {
       put(v);
-      toast.success('Отмена отправлена в Ozon');
+      if (v.shipment?.cancelling) toast('Ждём, когда Ozon подтвердит отмену');
+      else if (v.shipment?.status === 'CANCELLED') toast.success('Отправление отменено');
+      else toast.success('Ozon вернёт посылку вам');
     },
     onError: (e) => toast.error(getErrorMessage(e)),
   });
@@ -229,7 +233,13 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
     (name !== (data.recipientName ?? '') || phone !== (data.recipientPhone ?? ''));
   const setDim = (k: keyof Parcel) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setParcel({ ...parcel, [k]: Number(e.target.value) || 0 });
-  const st = s ? STATUS[s.status] : null;
+  // Нажали «Отменить» или уже ждём ответа Ozon.
+  const cancelling = cancel.isPending || Boolean(s?.cancelling);
+  const st = cancelling
+    ? { label: 'Отменяем…', cls: 'bg-amber-100 text-amber-800' }
+    : s
+      ? STATUS[s.status]
+      : null;
   const earned = data.money.earned;
   const cm = (mm: number) => (mm / 10).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
 
@@ -453,9 +463,20 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
       </div>
 
       {/* Сообщения */}
-      {(s?.lastError || (editable && data.blocker && !dirty) || quote || timeline.length > 0) && (
+      {(cancelling || s?.status === 'CANCELLED' || s?.lastError || (editable && data.blocker && !dirty) || quote || timeline.length > 0) && (
         <div className="space-y-2 border-t border-gray-100 px-4 py-3">
-          {s?.lastError && (
+          {cancelling && (
+            <p className="flex gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+              <RefreshCw size={16} className="mt-0.5 shrink-0 animate-spin" aria-hidden="true" />
+              Ozon отменяет отправление, обычно это до минуты. Статус обновится сам. Посылку пока не сдавайте.
+            </p>
+          )}
+          {!cancelling && s?.status === 'CANCELLED' && (
+            <p className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">
+              Отправление отменено. Если этикетку уже напечатали, выбросьте её: у нового отправления будет своя.
+            </p>
+          )}
+          {!cancelling && s?.lastError && (
             <p className="flex gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
               <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> {s.lastError}
             </p>
@@ -498,7 +519,7 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
             </button>
           </>
         )}
-        {s && !['CREATED', 'CANCELLED', 'ERROR'].includes(s.status) && (
+        {s && !cancelling && !['CREATED', 'CANCELLED', 'ERROR'].includes(s.status) && (
           <button
             type="button"
             className={`${btn} bg-blue-600 text-white hover:bg-blue-700`}
@@ -512,17 +533,16 @@ function Inner({ orderId, data, put }: { orderId: string; data: DeliveryView; pu
           <button
             type="button"
             className={`${btn} bg-white text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50`}
-            disabled={sync.isPending}
+            disabled={sync.isPending || cancel.isPending}
             onClick={() => sync.mutate()}
           >
             <RefreshCw size={14} className={sync.isPending ? 'animate-spin' : ''} aria-hidden="true" /> Обновить статус
           </button>
         )}
-        {s && !['DELIVERED', 'RETURNED', 'CANCELLED', 'RETURNING'].includes(s.status) && (
+        {s && !cancelling && !['DELIVERED', 'RETURNED', 'CANCELLED', 'RETURNING'].includes(s.status) && (
           <button
             type="button"
             className={`${btn} ml-auto text-red-600 hover:bg-red-50`}
-            disabled={cancel.isPending}
             onClick={() => {
               if (window.confirm('Отменить отправление в Ozon? Если посылка уже у Ozon, она поедет обратно к вам.')) {
                 cancel.mutate();

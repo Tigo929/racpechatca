@@ -30,6 +30,10 @@ import { ACTIVE_STATUSES, OZON_PROBLEM_STATUSES } from './ozon-shipment';
 // 10 минут: «Отправлен» должен встать вскоре после того, как посылку сдали.
 const INTERVAL_MS = 10 * 60 * 1000;
 const STARTUP_DELAY_MS = 2 * 60 * 1000;
+/** Отмену Ozon подтверждает за секунды; дальше проверяем реже. */
+const CANCEL_CHECKS_MS = [10_000, 20_000, 30_000, 60_000, 60_000];
+/** Дольше не ждём: владелец должен узнать, пока посылку не сдали. */
+const CANCEL_DEADLINE_MS = 3 * 60 * 1000;
 
 @Injectable()
 export class OzonShipmentSyncService implements OnModuleInit, OnModuleDestroy {
@@ -83,6 +87,55 @@ export class OzonShipmentSyncService implements OnModuleInit, OnModuleDestroy {
     } finally {
       this.running = false;
     }
+  }
+
+  /** Отмена — и, если Ozon не ответил сразу, проверка без участия человека. */
+  async cancel(orderId: string) {
+    const view = await this.shipments.cancel(orderId);
+    if (view.shipment?.cancelling) this.watchCancel(orderId);
+    return view;
+  }
+
+  private watchCancel(orderId: string, attempt = 0) {
+    const delay = CANCEL_CHECKS_MS[attempt];
+    if (delay === undefined) return;
+    const timer = setTimeout(() => {
+      this.checkCancel(orderId)
+        .catch((e: unknown) => {
+          this.logger.warn(
+            `Ozon: отмена ${orderId} не проверена: ${(e as Error).message}`,
+          );
+          return true;
+        })
+        .then((pending) => {
+          if (pending) this.watchCancel(orderId, attempt + 1);
+        })
+        .catch(() => undefined);
+    }, delay);
+    timer.unref?.();
+  }
+
+  /** Спросить Ozon об отмене. true — всё ещё ждём, запрос повторён. */
+  async checkCancel(orderId: string): Promise<boolean> {
+    await this.syncOne(orderId);
+    if (!(await this.shipments.cancelPendingSince(orderId))) return false;
+    // Отказ на повтор ничего не решает: итог скажет следующая проверка.
+    await this.shipments.repeatCancel(orderId).catch(() => undefined);
+    return true;
+  }
+
+  /** Срок вышел, а отмены нет — сказать владельцу, пока посылка у него. */
+  private async expireCancel(orderId: string) {
+    const since = await this.shipments.cancelPendingSince(orderId);
+    if (!since || Date.now() - since.getTime() < CANCEL_DEADLINE_MS) return;
+    await this.shipments.cancelFailed(orderId);
+    const order = await this.prisma.orderPhoto.findUnique({
+      where: { id: orderId },
+      select: { numberOrder: true },
+    });
+    await this.telegram.sendToOwner(
+      `⚠️ Заказ ${order?.numberOrder ?? orderId}: Ozon не отменил отправление. Не сдавайте посылку: нажмите «Отменить» ещё раз или отмените в кабинете Ozon Доставки.`,
+    );
   }
 
   private async onChange(orderId: string, to: string) {
@@ -172,6 +225,7 @@ export class OzonShipmentSyncService implements OnModuleInit, OnModuleDestroy {
     if (change?.unknownStatus) {
       await this.reportUnknown(orderId, change.unknownStatus);
     }
+    await this.expireCancel(orderId);
   }
 
   /**

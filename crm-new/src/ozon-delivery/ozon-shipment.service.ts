@@ -338,6 +338,12 @@ export class OzonShipmentService {
     if (blocker) throw new BadRequestException(blocker);
 
     let shipment = order.ozonShipment;
+    // Иначе «Подтвердить» оживило бы то, что уже попросили отменить.
+    if (shipment?.cancelRequestedAt) {
+      throw new ConflictException(
+        'Ozon ещё отменяет прежнее отправление. Подождите минуту.',
+      );
+    }
     if (
       shipment &&
       !['CANCELLED', 'ERROR', 'CREATED'].includes(shipment.status)
@@ -384,6 +390,7 @@ export class OzonShipmentService {
         ozonOrderNumber: null,
         ozonStatus: null,
         cancelledAt: null,
+        cancelRequestedAt: null,
       };
       shipment = shipment
         ? await this.prisma.ozonShipment.update({
@@ -525,6 +532,11 @@ export class OzonShipmentService {
         'Отправление не подтверждено — этикетки ещё нет. Нажмите «Подтвердить».',
       );
     }
+    if (shipment.cancelRequestedAt) {
+      throw new BadRequestException(
+        'Отправление отменяется — этикетка больше не нужна.',
+      );
+    }
     try {
       const res = await this.ozon.raw('/v1/posting/label', {
         posting_number: shipment.postingNumber,
@@ -614,7 +626,16 @@ export class OzonShipmentService {
     return { buffer: Buffer.from(await merged.save()), failed };
   }
 
-  /** Отменить отправление (пока клиент его не получил). */
+  /**
+   * Отменить отправление (пока клиент его не получил).
+   *
+   * Ozon принимает отмену асинхронно: отвечает {} сразу, а статус меняет
+   * через несколько секунд. 27.12.2026 (заказ 337) он отменил через восемь
+   * секунд, CRM спросила на третьей, решила «не подтвердил» и больше не
+   * проверяла: владелец видел красное предупреждение у уже отменённой
+   * посылки. Поэтому ждём подольше, а не дождались — ответ приносит
+   * OzonShipmentSyncService.watchCancel.
+   */
   async cancel(orderId: string) {
     const shipment = await this.prisma.ozonShipment.findUnique({
       where: { orderId },
@@ -629,14 +650,12 @@ export class OzonShipmentService {
           posting_number: shipment.postingNumber,
         });
       } catch (e) {
+        // Отказ бывает и потому, что отправление уже отменено: спросим.
+        await this.sync(orderId).catch(() => null);
+        if (await this.isCancelled(shipment.id)) return this.view(orderId);
         this.wrap(e);
       }
     }
-    /*
-     * Ozon принимает отмену асинхронно: 22.11.2026 запрос в «forming» вернул
-     * {}, а отправление всё равно дошло до «ready_for_shipping». Поэтому
-     * не верим ответу на слово — сразу спрашиваем статус.
-     */
     if (!shipment.postingNumber) {
       await this.prisma.ozonShipment.update({
         where: { id: shipment.id },
@@ -644,25 +663,68 @@ export class OzonShipmentService {
       });
       return this.view(orderId);
     }
-    await new Promise((r) => setTimeout(r, 3000));
-    const change = await this.sync(orderId).catch(() => null);
-    const after = await this.prisma.ozonShipment.findUnique({
+    await this.prisma.ozonShipment.update({
       where: { id: shipment.id },
+      data: { cancelRequestedAt: new Date(), lastError: null },
     });
-    if (
-      !change &&
-      after &&
-      !['CANCELLED', 'RETURNING', 'RETURNED'].includes(after.status)
-    ) {
-      await this.prisma.ozonShipment.update({
-        where: { id: shipment.id },
-        data: {
-          lastError:
-            'Отмена отправлена в Ozon, но он её пока не подтвердил. Нажмите «Обновить статус» через минуту; если не отменится — не сдавайте посылку и отмените в кабинете Ozon Доставки.',
-        },
-      });
+    for (const wait of this.cancelWaitsMs) {
+      await new Promise((r) => setTimeout(r, wait));
+      await this.sync(orderId).catch(() => null);
+      if (await this.isCancelled(shipment.id)) break;
     }
     return this.view(orderId);
+  }
+
+  /** Паузы между проверками, пока человек ждёт ответа на экране. */
+  protected cancelWaitsMs = [3000, 3000, 4000, 4000];
+
+  private async isCancelled(id: string): Promise<boolean> {
+    const s = await this.prisma.ozonShipment.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    return (
+      s !== null && ['CANCELLED', 'RETURNING', 'RETURNED'].includes(s.status)
+    );
+  }
+
+  /** Когда попросили отмену, которой Ozon ещё не подтвердил; null — не ждём. */
+  async cancelPendingSince(orderId: string): Promise<Date | null> {
+    const s = await this.prisma.ozonShipment.findUnique({
+      where: { orderId },
+      select: { cancelRequestedAt: true },
+    });
+    return s?.cancelRequestedAt ?? null;
+  }
+
+  /**
+   * Попросить отмену ещё раз. 22.11.2026 запрос, пришедший в «forming»,
+   * потерялся: Ozon ответил {}, а отправление дошло до «ready_for_shipping».
+   *
+   * Только пока ждём отмену: у заведённого взамен отправления отметки нет,
+   * и повтор его не заденет.
+   */
+  async repeatCancel(orderId: string): Promise<void> {
+    const s = await this.prisma.ozonShipment.findUnique({
+      where: { orderId },
+      select: { postingNumber: true, cancelRequestedAt: true },
+    });
+    if (!s?.postingNumber || !s.cancelRequestedAt) return;
+    await this.ozon.post('/v1/posting/cancel', {
+      posting_number: s.postingNumber,
+    });
+  }
+
+  /** Ozon так и не отменил: перестаём ждать и говорим, что делать. */
+  async cancelFailed(orderId: string): Promise<void> {
+    await this.prisma.ozonShipment.updateMany({
+      where: { orderId, cancelRequestedAt: { not: null } },
+      data: {
+        cancelRequestedAt: null,
+        lastError:
+          'Ozon не отменил отправление. Не сдавайте посылку: нажмите «Отменить» ещё раз или отмените в кабинете Ozon Доставки.',
+      },
+    });
   }
 
   /** Подтянуть статус одного отправления. Возвращает, что изменилось. */
@@ -702,8 +764,10 @@ export class OzonShipmentService {
     );
     // Когда посылка будет в пункте — по плану Ozon; называем клиенту.
     const planned = plannedDeliveryAt(posting);
-    await this.prisma.ozonShipment.update({
-      where: { id: shipment.id },
+    // Номер в условии: пока Ozon отвечал, отправление могли создать заново,
+    // и статус прежнего не должен лечь на новое.
+    await this.prisma.ozonShipment.updateMany({
+      where: { id: shipment.id, postingNumber: shipment.postingNumber },
       data: {
         ozonStatus,
         ozonStatusAt:
@@ -712,6 +776,10 @@ export class OzonShipmentService {
         raw: posting as Prisma.InputJsonValue,
         ...(actual !== null && actual > 0 ? { actualCost: actual } : {}),
         ...(planned ? { plannedDeliveryAt: planned } : {}),
+        // Отменено — ждать больше нечего, и прежнее предупреждение неверно.
+        ...(base === 'CANCELLED'
+          ? { cancelRequestedAt: null, lastError: null }
+          : {}),
         ...(next
           ? {
               status: next,
@@ -812,6 +880,8 @@ export class OzonShipmentService {
             deliveredAt: s.deliveredAt,
             returnedAt: s.returnedAt,
             cancelledAt: s.cancelledAt,
+            /** Отмену попросили, Ozon ещё не ответил. */
+            cancelling: Boolean(s.cancelRequestedAt),
             lastSyncedAt: s.lastSyncedAt,
             lastError: s.lastError,
           }

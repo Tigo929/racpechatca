@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { OzonDeliveryBlock } from './OzonDeliveryBlock';
 import { ozonDeliveryApi, type DeliveryView } from '../../api/ozonDelivery';
 
-vi.mock('react-hot-toast', () => ({ default: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('react-hot-toast', () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 /** Заявка с сайта — как на скриншоте владельца 24.11: пункт и получатель уже есть. */
 const lead: DeliveryView = {
@@ -196,5 +196,59 @@ describe('блок «Доставка Ozon»', () => {
     expect(await screen.findByText('Виктория Иванова')).toBeInTheDocument();
     expect(screen.queryByText('Изменения не сохранены')).toBeNull();
     expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled();
+  });
+});
+
+describe('отмена отправления', () => {
+  const sent: DeliveryView = {
+    ...lead,
+    blocker: null,
+    shipment: {
+      status: 'APPROVED',
+      ozonStatus: 'ready_for_shipping',
+      postingNumber: '1-1',
+      ozonOrderNumber: null,
+      parcel: lead.defaultParcel,
+      estimatedCost: 112,
+      estimatedInsurance: 27,
+      estimatedDays: 5,
+      actualCost: null,
+      createdAt: '2026-12-27T13:46:00.000Z',
+      approvedAt: '2026-12-27T13:46:00.000Z',
+      shippedAt: null,
+      arrivedAt: null,
+      deliveredAt: null,
+      returnedAt: null,
+      cancelledAt: null,
+      lastSyncedAt: null,
+      lastError: null,
+    },
+  };
+  const withShipment = (over: Partial<NonNullable<DeliveryView['shipment']>>): DeliveryView => ({
+    ...sent,
+    shipment: { ...sent.shipment!, ...over },
+  });
+
+  it('ждём Ozon: видно, что отменяется, этикетки и второй отмены нет', async () => {
+    show(withShipment({ cancelling: true }));
+    expect(await screen.findByText('Отменяем…')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Статус обновится сам');
+    expect(screen.queryByRole('button', { name: /Печать этикетки/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Отменить/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Создать отправление/ })).toBeNull();
+  });
+
+  it('отменено — можно создать новое, про старую этикетку сказано', async () => {
+    show(withShipment({ status: 'CANCELLED', cancelledAt: '2026-12-27T13:47:41.000Z' }));
+    expect(await screen.findByText(/этикетку уже напечатали, выбросьте/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Создать отправление/ })).toBeEnabled();
+  });
+
+  it('обычное отправление — как прежде', async () => {
+    show(sent);
+    expect(await screen.findByText('Готово — отнесите в ПВЗ')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Печать этикетки/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Отменить/ })).toBeEnabled();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

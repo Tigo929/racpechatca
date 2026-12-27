@@ -101,7 +101,7 @@ export class OzonShipmentController {
 
   @Post(':idOrder/ozon/cancel')
   cancel(@Param('idOrder', ParseUUIDPipe) id: string) {
-    return this.shipments.cancel(id);
+    return this.syncer.cancel(id);
   }
 
   @Post(':idOrder/ozon/sync')
