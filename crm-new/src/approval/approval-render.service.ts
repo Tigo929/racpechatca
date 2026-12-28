@@ -112,6 +112,8 @@ const NOTE_COLUMN_W = 660;
 const STICKER_BG = '#bfdbfe';
 const STICKER_BOX_W = 260;
 const STICKER_BOX_H = 56;
+/** Плашка внизу страницы принтов: в ней ещё и слово «Стикер». */
+const STICKER_FOOTER_W = 340;
 const STICKER_LABEL = 'Стикер';
 const LINE = '#d1d5db';
 
@@ -900,13 +902,13 @@ function partnerFooter(input: RenderSheetInput): string {
   if (input.sticker) {
     // Та же плашка, что на странице стороны: по ней готовую вещь кладут
     // к нужной посылке, и искать её глазами должно быть одинаково легко.
-    const left = SHEET_W - PADDING - STICKER_BOX_W;
+    const left = SHEET_W - PADDING - STICKER_FOOTER_W;
     const top = SHEET_H - 112;
     parts.push(
-      rect(left, top, STICKER_BOX_W, STICKER_BOX_H, STICKER_BG),
+      rect(left, top, STICKER_FOOTER_W, STICKER_BOX_H, STICKER_BG),
       text(
         `${STICKER_LABEL} …${input.sticker}`,
-        left + STICKER_BOX_W / 2,
+        left + STICKER_FOOTER_W / 2,
         top + 40,
         { size: 36, weight: 700, anchor: 'middle' },
       ),
