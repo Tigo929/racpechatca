@@ -1415,8 +1415,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CanvasItemsTable.tsx": {
-    "mtime": 1798463186.0551488,
-    "ast_hash": "69a261b2df79e177b1abda912bcbec0b",
+    "mtime": 1798463443.3921404,
+    "ast_hash": "4349fc08ba6166c08620c03703ce3678",
     "semantic_hash": ""
   },
   "frontend/src/config/photo-formats.ts": {
@@ -5425,8 +5425,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CanvasPriceHint.test.tsx": {
-    "mtime": 1798463212.2974176,
-    "ast_hash": "9adbd7c783c7f3ad926ba8c51037bdfc",
+    "mtime": 1798463443.3921404,
+    "ast_hash": "c4d0c475ff81792c7ca6c2a192f04f75",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/business.ts": {

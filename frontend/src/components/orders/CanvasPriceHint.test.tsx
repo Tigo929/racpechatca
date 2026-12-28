@@ -120,8 +120,8 @@ it('лак входит в цену за штуку и у клиента, и у 
     </QueryClientProvider>,
   );
   const cells = screen.getAllByRole('cell');
-  expect(cells[2]).toHaveTextContent(/^830\s₽холст 630\s₽\+ допы 200\s₽$/);
-  expect(cells[3]).toHaveTextContent(/^560\s₽холст 470\s₽\+ допы 90\s₽$/);
+  expect(cells[2]).toHaveTextContent(/^830\s₽$/);
+  expect(cells[3]).toHaveTextContent(/^560\s₽$/);
 
   // В правке: в поле — цена полотна, рядом — сколько выходит с допами.
   fireEvent.click(screen.getByRole('button', { name: 'Редактировать позицию' }));
