@@ -1,6 +1,7 @@
 import {
   contractorDetails,
   contractorPatch,
+  restFromClient,
   type ContractorSourceOrder,
 } from './contractor-details';
 
@@ -69,6 +70,20 @@ describe('contractorDetails', () => {
     expect(contractorDetails(order({ status: 'PAID' })).collect).toBe(0);
     // В счёте было 1000 — допы увеличивают остаток, а не предоплату.
     expect(contractorDetails(order({ prepayAsked: 1000 })).collect).toBe(2140);
+  });
+});
+
+describe('restFromClient', () => {
+  it('доставка подорожала после счёта — растёт остаток, а не предоплата', () => {
+    // Заказ 361, 28.12.2026: 9 360 стало 10 610, счёт был на 4 680.
+    const patch = { prepayAsked: 4680, contractorCollect: 4680 };
+    expect(restFromClient(order({ ...patch, totalOrder: 9360 }))).toBe(4680);
+    expect(restFromClient(order({ ...patch, totalOrder: 10610 }))).toBe(5930);
+  });
+
+  it('оплаченный заказ — брать нечего', () => {
+    expect(restFromClient(order({ status: 'PAID' }))).toBe(0);
+    expect(restFromClient(order({ prepaidAmount: 5000 }))).toBe(0);
   });
 });
 

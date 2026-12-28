@@ -115,6 +115,26 @@ function toDto(state: EditState) {
   };
 }
 
+/**
+ * Цена за штуку вместе с допами: ею строка и умножается на тираж.
+ *
+ * Раньше в колонке стояла цена одного полотна, и при лаке 2 000 ₽ рядом
+ * с выручкой 8 660 ₽ было написано 6 660 ₽ — будто доп не посчитали.
+ */
+function UnitPrice({ canvas, addons }: { canvas: number; addons: number }) {
+  return (
+    <>
+      {money(canvas + addons)}
+      {addons > 0 && (
+        <span className="block text-[11px] text-gray-400">
+          холст {money(canvas)}
+          <br />+ допы {money(addons)}
+        </span>
+      )}
+    </>
+  );
+}
+
 export function CanvasItemsTable({ order }: Props) {
   const { user } = useAuth();
   const canEdit = user?.role === 'ADMIN' || user?.role === 'ORDER_MANAGER';
@@ -501,6 +521,12 @@ export function CanvasItemsTable({ order }: Props) {
             </span>
           );
         })()}
+        {/* В поле — цена полотна; сколько выходит с допами, видно сразу. */}
+        {addonsClientPrice(toDto(state)) > 0 && (
+          <span className="mt-1 block text-right text-[11px] text-cyan-700">
+            с допами {money(num(state.clientPrice) + addonsClientPrice(toDto(state)))}
+          </span>
+        )}
       </td>
       <td className="px-4 py-2 text-right">
         {state.sizeKey ? (
@@ -633,21 +659,21 @@ export function CanvasItemsTable({ order }: Props) {
                         {addonsSummary(item) && (
                           <span className="ml-1.5 text-xs font-normal text-cyan-700">
                             + {addonsSummary(item)}
-                            {addonsClientPrice(item) > 0 && (
-                              <span className="text-gray-400">
-                                {' '}
-                                {money(addonsClientPrice(item))}/шт
-                              </span>
-                            )}
                           </span>
                         )}
                       </td>
                       <td className="px-4 py-2.5 text-right">{item.quantity}</td>
                       <td className="px-4 py-2.5 text-right">
-                        {money(item.clientPrice)}
+                        <UnitPrice
+                          canvas={item.clientPrice}
+                          addons={addonsClientPrice(item)}
+                        />
                       </td>
                       <td className="px-4 py-2.5 text-right">
-                        {money(item.contractorPrice)}
+                        <UnitPrice
+                          canvas={item.contractorPrice}
+                          addons={addonsContractorPrice(item)}
+                        />
                       </td>
                       <td className="px-4 py-2.5 text-right font-medium">
                         {money(item.pricePosition)}

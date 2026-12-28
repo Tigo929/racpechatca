@@ -100,6 +100,8 @@ export interface PrinterTaskOverview {
   prepayAsked: number | null;
   /** Сколько велели взять с клиента. null — задание ещё не отправляли. */
   contractorCollect: number | null;
+  /** Остаток по заказу на сейчас: сумма заказа минус предоплата. */
+  rest?: number;
   tasks: PrinterTask[];
   /** Подключённые беседы: рабочая и для проверки. */
   chats?: { mode: 'LIVE' | 'TEST'; title: string }[];

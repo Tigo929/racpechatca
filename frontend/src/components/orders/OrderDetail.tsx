@@ -952,7 +952,7 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
 
       {/* Задание подрядчику по холстам: текст + файлы в личку Telegram. */}
       {isAdmin && order.productCategory === "CANVAS" && (
-        <PrinterTaskBlock orderId={order.id} />
+        <PrinterTaskBlock order={order} />
       )}
 
       {/*

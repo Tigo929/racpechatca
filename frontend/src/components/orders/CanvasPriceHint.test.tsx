@@ -102,3 +102,29 @@ it('цена производства подписана оптовым прай
   expect(screen.queryByText(/− 20%/)).not.toBeInTheDocument();
   expect(screen.queryByText(/504/)).not.toBeInTheDocument();
 });
+
+it('лак входит в цену за штуку и у клиента, и у подрядчика', async () => {
+  vi.mocked(canvasProductionApi.pricing).mockResolvedValue(pricing() as never);
+  const withVarnish = order(630, 470);
+  Object.assign(withVarnish.canvasItems![0], {
+    varnish: true,
+    varnishClientPrice: 200,
+    varnishContractorPrice: 90,
+    pricePosition: 830,
+    contractorCostPosition: 560,
+    profitPosition: 270,
+  });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <CanvasItemsTable order={withVarnish} />
+    </QueryClientProvider>,
+  );
+  const cells = screen.getAllByRole('cell');
+  expect(cells[2]).toHaveTextContent(/^830\s₽холст 630\s₽\+ допы 200\s₽$/);
+  expect(cells[3]).toHaveTextContent(/^560\s₽холст 470\s₽\+ допы 90\s₽$/);
+
+  // В правке: в поле — цена полотна, рядом — сколько выходит с допами.
+  fireEvent.click(screen.getByRole('button', { name: 'Редактировать позицию' }));
+  expect(screen.getByLabelText('Цена клиента за штуку')).toHaveValue(630);
+  expect(screen.getByText(/с допами 830\s₽/)).toBeInTheDocument();
+});

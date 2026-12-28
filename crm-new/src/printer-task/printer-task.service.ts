@@ -20,6 +20,7 @@ import { EnumRole, EnumStatus } from 'src/generated/prisma/enums';
 import {
   contractorDetails,
   contractorPatch,
+  restFromClient,
   type ContractorDetails,
 } from './contractor-details';
 import { folderLine } from './canvas-folder';
@@ -175,6 +176,9 @@ export class PrinterTaskService {
       prepaidAmount: order.prepaidAmount,
       prepayAsked: order.prepayAsked,
       contractorCollect: order.contractorCollect,
+      // Позиции или доставку поменяли после отправки — сохранённая сумма
+      // устарела: окно и карточка покажут, сколько выходит теперь.
+      rest: restFromClient(order),
       // Проверка — не отправка: по ней нельзя решить, что заказ у подрядчика.
       tasks: order.printerTasks
         .filter((t) => t.status !== 'draft' && t.channel !== 'test')

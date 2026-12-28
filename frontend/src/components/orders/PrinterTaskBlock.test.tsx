@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { vi } from 'vitest';
 import { PrinterTaskBlock } from './PrinterTaskBlock';
+import type { OrderPhoto } from '../../types/index';
 import type { CanvasFolder, ContractorDeal, PrinterTaskOverview } from '../../api/printerTask';
 
 const { overview, folder, folderLink, create, submit, patchDeal } = vi.hoisted(() => ({
@@ -47,12 +48,15 @@ const missing: CanvasFolder = {
   problem: 'Папки «20261222-253» в «4холсты» нет.',
 };
 
+const order = (patch: Partial<OrderPhoto> = {}) =>
+  ({ id: 'o1', updatedAt: '2026-12-28T10:00:00Z', totalOrder: 3140, ...patch }) as OrderPhoto;
+
 async function open(patch: Partial<PrinterTaskOverview> = {}, disk = ready) {
   overview.mockResolvedValue({ ...base, ...patch });
   folder.mockResolvedValue(disk);
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <PrinterTaskBlock orderId="o1" />
+      <PrinterTaskBlock order={order()} />
     </QueryClientProvider>,
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Отправить подрядчику' }));
@@ -139,6 +143,74 @@ it('копируем текст уже с настоящей ссылкой', as
   fireEvent.click(screen.getByRole('button', { name: 'Скопировать текст' }));
   await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\n\nМакеты: https:\/\/disk\.yandex\.ru\/d\/a$/)));
   expect(folderLink).toHaveBeenCalledWith('o1');
+});
+
+it('заказ поменяли при открытой карточке — окно берёт новую сумму и состав', async () => {
+  overview.mockResolvedValue(base);
+  folder.mockResolvedValue(ready);
+  // Как в приложении: ответ полминуты считается свежим и сам не перечитывается.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } });
+  const card = (patch: Partial<OrderPhoto> = {}) => (
+    <QueryClientProvider client={client}>
+      <PrinterTaskBlock order={order(patch)} />
+    </QueryClientProvider>
+  );
+  const { rerender } = render(card());
+  await screen.findByRole('button', { name: 'Отправить подрядчику' });
+
+  overview.mockResolvedValue({
+    ...base,
+    draftText: 'Заказ 1\n\n• Холст 30×40 см — 1 шт, лак глянцевый',
+    totalOrder: 5140,
+    details: { ...base.details, collect: 3570 },
+    rest: 3570,
+  });
+  rerender(card({ updatedAt: '2026-12-28T10:01:00Z', totalOrder: 5140 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Отправить подрядчику' }));
+
+  expect(await screen.findByLabelText('Взять с клиента, ₽')).toHaveValue(3570);
+  expect(screen.getByTestId('contractor-preview')).toHaveTextContent('лак глянцевый');
+  expect(screen.getByText(/Заказ 5\s140 ₽/)).toBeInTheDocument();
+});
+
+it('заказ поменяли не в этой карточке — при открытии окна сумма всё равно свежая', async () => {
+  overview.mockResolvedValueOnce(base);
+  overview.mockResolvedValue({ ...base, totalOrder: 4390, details: { ...base.details, collect: 2820 }, rest: 2820 });
+  folder.mockResolvedValue(ready);
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30_000 } } })}>
+      <PrinterTaskBlock order={order()} />
+    </QueryClientProvider>,
+  );
+  fireEvent.click(await screen.findByRole('button', { name: 'Отправить подрядчику' }));
+  expect(await screen.findByLabelText('Взять с клиента, ₽')).toHaveValue(2820);
+});
+
+it('сумма разошлась с остатком — видно в карточке, в окне подставляется одним нажатием', async () => {
+  const sent = { id: 't0', createdAt: '2026-12-28T13:05:00Z', recipient: 'daoartshop', status: 'sent', sentAt: null, fileCount: 0, text: '' };
+  overview.mockResolvedValue({
+    ...base,
+    contractorCollect: 1570,
+    details: { ...base.details, collect: 1570 },
+    totalOrder: 5140,
+    rest: 3570,
+    tasks: [sent],
+  });
+  folder.mockResolvedValue(ready);
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <PrinterTaskBlock order={order()} />
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByText(/По заказу остаток сейчас 3\s570 ₽/)).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Отправить подрядчику ещё раз' }));
+  const collect = await screen.findByLabelText('Взять с клиента, ₽');
+  expect(collect).toHaveValue(1570);
+  fireEvent.click(screen.getByRole('button', { name: 'подставить' }));
+  expect(collect).toHaveValue(3570);
+  expect(screen.getByTestId('contractor-preview')).toHaveTextContent(/Остаток оплаты: 3\s570 ₽/);
+  expect(screen.queryByRole('button', { name: 'подставить' })).not.toBeInTheDocument();
 });
 
 const deal: ContractorDeal = {

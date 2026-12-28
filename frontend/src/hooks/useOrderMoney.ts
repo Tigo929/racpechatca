@@ -9,7 +9,7 @@ import type { OrderMoney } from '../utils/order-money';
  * спрашиваем заново: карточка обновляет заказ по-разному (и ответом
  * сервера, и повторным запросом), и на одно «заказ обновился» надежды нет.
  */
-function moneySignature(order: OrderPhoto): string {
+export function moneySignature(order: OrderPhoto): string {
   return JSON.stringify([
     order.updatedAt,
     order.status,

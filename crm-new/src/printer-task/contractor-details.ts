@@ -37,18 +37,31 @@ function phoneFromChat(url: string | null): string | null {
   return normalizePhone(/max\.ru\/\+?(\d{11})(?:\D|$)/i.exec(url ?? '')?.[1]);
 }
 
+/**
+ * Остаток по заказу на сейчас: сумма заказа минус предоплата.
+ *
+ * Предоплату не записали — считаем названную клиенту в счёте, как в
+ * сообщениях ему: окно показывает это рядом с суммой.
+ */
+export function restFromClient(
+  order: Pick<
+    ContractorSourceOrder,
+    'status' | 'totalOrder' | 'prepaidAmount' | 'prepayAsked'
+  >,
+): number {
+  if (order.status === 'PAID' || order.status === 'COMPLETED') return 0;
+  const { balanceDue } = computePrepayment(
+    order.totalOrder,
+    order.prepaidAmount,
+    order.prepayAsked,
+  );
+  return Math.max(0, balanceDue);
+}
+
 export function contractorDetails(
   order: ContractorSourceOrder,
 ): ContractorDetails {
   const note = order.note ?? '';
-  const paid = order.status === 'PAID' || order.status === 'COMPLETED';
-  // Предоплату не записали — считаем названную клиенту в счёте, как в
-  // сообщениях ему: окно показывает это рядом с суммой.
-  const rest = computePrepayment(
-    order.totalOrder,
-    order.prepaidAmount,
-    order.prepayAsked,
-  ).balanceDue;
   return {
     name: order.recipientName?.trim() || noteField(note, 'Имя') || '',
     phone:
@@ -59,7 +72,7 @@ export function contractorDetails(
     address:
       order.recipientAddress?.trim() || noteField(note, 'Адрес доставки') || '',
     wish: order.deliveryWish?.trim() || '',
-    collect: order.contractorCollect ?? (paid ? 0 : Math.max(0, rest)),
+    collect: order.contractorCollect ?? restFromClient(order),
   };
 }
 

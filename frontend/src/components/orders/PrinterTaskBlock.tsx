@@ -17,6 +17,8 @@ import {
   money,
 } from "../../utils/contractor-task";
 import { getErrorMessage } from "../../utils/get-error-message";
+import { moneySignature } from "../../hooks/useOrderMoney";
+import type { OrderPhoto } from "../../types/index";
 import { ContractorDealPanel } from "./ContractorDealPanel";
 
 /**
@@ -79,11 +81,19 @@ function fileKey(f: File) {
  */
 const MAX_FILE_BYTES = 29 * 1024 * 1024;
 
-export function PrinterTaskBlock({ orderId }: { orderId: string }) {
+export function PrinterTaskBlock({ order }: { order: OrderPhoto }) {
+  const orderId = order.id;
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const { data } = useQuery({
-    queryKey: ["printer-task", orderId],
+  // С чем открыли окно. null — закрыто.
+  const [task, setTask] = useState<PrinterTaskOverview | null>(null);
+  const [opening, setOpening] = useState(false);
+  const open = task !== null;
+  const { data, refetch } = useQuery({
+    // Заказ поменялся (позиции, допы, доставка, оплата) — спрашиваем заново:
+    // 28.12.2026 окно открылось со старой суммой, хотя доставку уже сменили.
+    queryKey: ["printer-task", orderId, moneySignature(order)],
+    placeholderData: (previous, query) =>
+      query?.queryKey[1] === orderId ? previous : undefined,
     queryFn: () => printerTaskApi.overview(orderId),
     // Пока задание в очереди — следим, как оно уйдёт. Заказ в беседе — ждём
     // ответов подрядчика: он нажал кнопку, и это видно без перезагрузки.
@@ -104,6 +114,19 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
   if (!data) return null;
   const last: PrinterTask | undefined = data.tasks[0];
   const folder = folderQuery.data;
+
+  /** Окно — только со свежими суммами: по нему подрядчик берёт деньги. */
+  const openTask = async () => {
+    setOpening(true);
+    void folderQuery.refetch();
+    const fresh = await refetch();
+    setOpening(false);
+    if (fresh.isError || !fresh.data) {
+      toast.error(getErrorMessage(fresh.error, "Не удалось получить суммы заказа. Попробуйте ещё раз"));
+      return;
+    }
+    setTask(fresh.data);
+  };
 
   return (
     <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-2">
@@ -138,17 +161,16 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
                 : "С клиента ничего не берёт — всё оплачено"}
             </p>
           )}
+          {last && !data.deal && <CollectChanged data={data} />}
           {/* Заказ уже у подрядчика или закрыт — про папку не напоминаем. */}
           {folder && (folder.state === "ready" || data.beforeContractor) && (
             <FolderStatus folder={folder} />
           )}
         </div>
         <button
-          onClick={() => {
-            setOpen(true);
-            void folderQuery.refetch();
-          }}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+          onClick={() => void openTask()}
+          disabled={opening}
+          className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-60 transition-colors"
         >
           <Printer size={14} aria-hidden="true" />
           {last ? "Отправить подрядчику ещё раз" : "Отправить подрядчику"}
@@ -161,16 +183,16 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
           pickup={data.deliveryMethod === "PICKUP"}
         />
       )}
-      {open && (
+      {task && (
         <PrinterTaskModal
           orderId={orderId}
-          data={data}
+          data={task}
           folder={folder}
           folderChecking={folderQuery.isFetching}
           onCheckFolder={() => void folderQuery.refetch()}
-          onClose={() => setOpen(false)}
+          onClose={() => setTask(null)}
           onSent={() => {
-            setOpen(false);
+            setTask(null);
             void qc.invalidateQueries({ queryKey: ["printer-task", orderId] });
             // Статус сменился сам — обновляем карточку и список.
             void qc.invalidateQueries({ queryKey: ["order", orderId] });
@@ -179,6 +201,21 @@ export function PrinterTaskBlock({ orderId }: { orderId: string }) {
         />
       )}
     </div>
+  );
+}
+
+/**
+ * Заказ поменяли уже после задания: подрядчик возьмёт с клиента прежнюю
+ * сумму. Ноль не трогаем — это решение владельца «брать ничего не нужно».
+ */
+function CollectChanged({ data }: { data: PrinterTaskOverview }) {
+  const { contractorCollect: told, rest } = data;
+  if (!told || !rest || told === rest || !contractorMeetsClient(data.deliveryMethod)) return null;
+  return (
+    <p className="text-sm text-amber-800">
+      По заказу остаток сейчас {money(rest)}. Если сумма поменялась, отправьте
+      подрядчику ещё раз.
+    </p>
   );
 }
 
@@ -474,7 +511,22 @@ function PrinterTaskModal({
                 className={inputClass}
               />
             </Field>
-            <p className="text-xs text-gray-500 sm:col-span-2">{collectHint(data)}</p>
+            <p className="text-xs text-gray-500 sm:col-span-2">
+              {collectHint(data)}
+              {data.rest !== undefined && details.collect !== data.rest && (
+                <span className="block text-amber-700">
+                  По заказу остаток {money(data.rest)} ·{" "}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => set({ collect: data.rest })}
+                    className="underline underline-offset-2 hover:text-amber-900"
+                  >
+                    подставить
+                  </button>
+                </span>
+              )}
+            </p>
           </div>
         )}
 
