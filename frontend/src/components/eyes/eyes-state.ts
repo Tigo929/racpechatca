@@ -1,4 +1,5 @@
 import {
+  PT_PER_INCH,
   isRaw,
   num,
   parsePhoto,
@@ -10,12 +11,23 @@ import { sheetMm } from '../print-editor/render';
  * Что хранит макет «Глаза»: тексты, фото и их положение.
  *
  * Все размеры — пункты от левого верхнего угла макета, как в Illustrator:
- * 72 пункта в дюйме. Макет целиком — 28,8 × 24,8 см.
+ * 72 пункта в дюйме. Макет нарисован на 28,76 см в ширину, а печатают его
+ * на 28,5 см — все готовые файлы уменьшаем при сохранении (PRINT_SCALE).
  */
 
 export const SHEET = { width: 815.116, height: 702.047 } as const;
+/** Ширина отпечатка — указание владельца от 28.12.2026. */
+const PRINT_WIDTH_MM = 285;
+/** Во сколько раз отпечаток отличается от нарисованного. */
+export const PRINT_SCALE =
+  ((PRINT_WIDTH_MM / 25.4) * PT_PER_INCH) / SHEET.width;
+/** Лист готового файла, пункты. */
+export const PRINT_SHEET = {
+  width: SHEET.width * PRINT_SCALE,
+  height: SHEET.height * PRINT_SCALE,
+};
 /** Размер отпечатка: по нему ставят макет на лист согласования. */
-export const SHEET_MM = sheetMm(SHEET);
+export const SHEET_MM = sheetMm(PRINT_SHEET);
 
 export type EyesInk = 'white' | 'black';
 export type TextKey = 'phrase' | 'name' | 'date';

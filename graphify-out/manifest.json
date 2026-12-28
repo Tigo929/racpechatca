@@ -1695,7 +1695,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-geometry.spec.ts": {
-    "mtime": 1798305576.646698,
+    "mtime": 1798451460.552078,
     "ast_hash": "7f9875ebb045c571914a478a98b61687",
     "semantic_hash": ""
   },
@@ -1705,13 +1705,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.service.ts": {
-    "mtime": 1798305480.8230982,
-    "ast_hash": "d30666e79dc597f1b159d42ea743cdde",
+    "mtime": 1798451436.3844998,
+    "ast_hash": "c944681801ebe5b3d13c1ea01b6ef497",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-render.spec.ts": {
-    "mtime": 1798305518.788072,
-    "ast_hash": "4b38a6534d5e61fd0956d7b0ad8775bd",
+    "mtime": 1798451436.6369228,
+    "ast_hash": "2938a4b00ad7fdf31d51f180ff58abb9",
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-state.ts": {
@@ -3575,7 +3575,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-delivery.spec.ts": {
-    "mtime": 1798305576.6461787,
+    "mtime": 1798451460.5040798,
     "ast_hash": "941d6a84e5b7e3228864edcaa28dd7b2",
     "semantic_hash": ""
   },
@@ -4130,8 +4130,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-client-item.spec.ts": {
-    "mtime": 1798305516.9149828,
-    "ast_hash": "4ab07f888d8110c08cc7a6ba07131c61",
+    "mtime": 1798451436.6359234,
+    "ast_hash": "eceae72a2d01220ca36b1e4fd05c688d",
     "semantic_hash": ""
   },
   "crm-new/src/deploy-auto-update.spec.ts": {
@@ -4605,7 +4605,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-required-sides.spec.ts": {
-    "mtime": 1798305576.6477044,
+    "mtime": 1798451460.6624498,
     "ast_hash": "f2ce8cc4cda0fdf5397680475d5d436b",
     "semantic_hash": ""
   },
@@ -5520,7 +5520,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-coverage.spec.ts": {
-    "mtime": 1798305576.644145,
+    "mtime": 1798451460.4535954,
     "ast_hash": "57ac6f483f29cbd7cbf0d55bbdc5b57d",
     "semantic_hash": ""
   },
@@ -5545,7 +5545,7 @@
     "semantic_hash": ""
   },
   "crm-new/src/approval/approval-print-size.spec.ts": {
-    "mtime": 1798305576.6477044,
+    "mtime": 1798451460.6101816,
     "ast_hash": "e70d889d832ceea502cebcb31680e765",
     "semantic_hash": ""
   },
@@ -6825,8 +6825,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/EyesEditor.tsx": {
-    "mtime": 1798193768.0616295,
-    "ast_hash": "4821a46300079ea9b566ed06865af686",
+    "mtime": 1798451455.0146918,
+    "ast_hash": "75e7da83c604070c0dd5c7cb5f3404da",
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/EyesEditorDrop.test.tsx": {
@@ -6850,8 +6850,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/eyes-export.ts": {
-    "mtime": 1798026850.5594172,
-    "ast_hash": "830813d6ee4d83073247277225924940",
+    "mtime": 1798451455.0136852,
+    "ast_hash": "9aee9cd692d5bfde5b3f4143740406c3",
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/eyes-fonts.ts": {
@@ -6880,8 +6880,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/eyes/eyes-state.ts": {
-    "mtime": 1798026533.9837286,
-    "ast_hash": "affb625ddea3f2a83246a95388d53ccc",
+    "mtime": 1798451455.0126865,
+    "ast_hash": "73c0c8d73a0cc58a82d5f303ad452eba",
     "semantic_hash": ""
   },
   "frontend/src/components/marketplace/CatalogAiChecklist.test.tsx": {
@@ -6985,8 +6985,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/EditorShell.tsx": {
-    "mtime": 1798199280.0092063,
-    "ast_hash": "71492bffbf585b362cf19029633ffc2c",
+    "mtime": 1798451471.445891,
+    "ast_hash": "e41ba10a6617688a7a4ca991617092eb",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/FolderPrompt.tsx": {
@@ -7040,8 +7040,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/render.ts": {
-    "mtime": 1798199169.5239615,
-    "ast_hash": "69aa76a2a40bd3364836c1b3d145a7c1",
+    "mtime": 1798451455.0156925,
+    "ast_hash": "3f366b3210c42ae0e1ae4303e20535ef",
     "semantic_hash": ""
   },
   "frontend/src/components/print-editor/useEditorKeys.ts": {
@@ -7380,8 +7380,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-main-photo-mark.service.spec.ts": {
-    "mtime": 1798411765.8732295,
-    "ast_hash": "a7afe8512cd8d0107e27ed4be60a73fd",
+    "mtime": 1798411926.6121213,
+    "ast_hash": "7915fc066c755a50b42d09282025f77e",
     "semantic_hash": ""
   },
   "crm-new/src/marketplace/ozon-main-photo-mark.service.ts": {
@@ -7392,6 +7392,11 @@
   "frontend/src/components/marketplace/main-photo-marks.ts": {
     "mtime": 1798411757.9178896,
     "ast_hash": "f6a899486f39bcd9f5b8e72cf76b5e64",
+    "semantic_hash": ""
+  },
+  "frontend/src/components/eyes/eyes-size.test.ts": {
+    "mtime": 1798451540.9793525,
+    "ast_hash": "904628128fdf168bccd96012e86a33f6",
     "semantic_hash": ""
   }
 }

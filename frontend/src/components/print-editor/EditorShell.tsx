@@ -13,7 +13,7 @@ interface Props {
   orderNumber: string;
   /** Подпись позиции: «Чёрный · M». */
   itemLabel: string | null;
-  /** «28,8 × 24,8 см». */
+  /** «28,5 × 24,5 см». */
   size: string;
   /** Кнопка «Запросить данные у клиента». */
   ask: ReactNode;

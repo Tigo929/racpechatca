@@ -1,7 +1,6 @@
 import {
   ApprovalRenderService,
   planPrintArea,
-  printAreaPlates,
   printFields,
   type RenderSideInput,
 } from './approval-render.service';
@@ -72,7 +71,12 @@ describe('лист согласования: изделие клиента', () 
   });
 
   it('и на странице принта — печатник работает именно с ней', () => {
-    const svg = service.buildPrintsPageLayer(sheet(true), [side], 2);
+    const svg = service.buildPrintsPageLayer(
+      sheet(true),
+      [side],
+      2,
+      printFields(1),
+    );
     expect(svg).toContain(WARNING);
   });
 
@@ -148,11 +152,7 @@ describe('сведения о заказе', () => {
 });
 
 describe('поле принта', () => {
-  const [field] = printFields(1);
-  const facts = [
-    { label: 'Заказ №', value: '20261102-017' },
-    { label: 'Артикул', value: 'putin-black-vezet-durakam-XXL' },
-  ];
+  const [field] = printFields(1, 0, true);
   const back = { ...side, side: 'BACK' } as RenderSideInput;
   const plan = (over: Partial<Parameters<typeof planPrintArea>[0]> = {}) =>
     planPrintArea({
@@ -160,61 +160,89 @@ describe('поле принта', () => {
       height: field.height,
       ratio: 1.16,
       partner: true,
-      note: 'Отступ от горловины 7 см',
-      facts: facts.length,
       ...over,
     });
 
-  it('исполнителю: сторона, размер и примечание стоят сбоку, на принт не заходят', async () => {
+  it('у исполнителя поле целиком отдано принту', async () => {
     const area = await plan();
-    expect(area.column).toBe(true);
-    const svg = printAreaPlates(field, area, back, facts);
-    for (const value of ['ПРИНТ', 'НА СПИНЕ', '20 × 25 см', '20261102-017']) {
-      expect(svg).toContain(`>${value}</text>`);
-    }
-    const boxes = [area.caption!, area.note!.box, area.size!, area.facts];
-    boxes.forEach((box, index) => {
-      expect(box.left + box.width).toBeLessThan(area.print.left);
-      expect(box.top + box.height).toBeLessThan(field.height);
-      // Сверху вниз и без наездов друг на друга.
-      if (index) {
-        const above = boxes[index - 1];
-        expect(box.top).toBeGreaterThan(above.top + above.height);
-      }
-    });
+    expect([area.note, area.facts]).toEqual([null, null]);
+    expect(area.print).toEqual({ left: 40, top: 40, width: 2079, height: 950 });
   });
 
-  it('широкому принту сбоку тесно — подписи встают над ним и под ним', async () => {
-    const area = await plan({ ratio: 2.75 });
-    expect(area.column).toBe(false);
-    expect(area.note!.box.top).toBeGreaterThan(area.caption!.top);
-    expect(area.print.top).toBeGreaterThan(
-      area.note!.box.top + area.note!.box.height,
-    );
-    expect(area.facts.top).toBeGreaterThan(area.print.top + area.print.height);
+  it('сторона подписана над полем, размер и заказ — под ним, без красных меток', () => {
+    const input = {
+      ...sheet(false),
+      partner: true,
+      marketplace: true,
+      sticker: '0884',
+      article: 'eyes-black-XL',
+      print: 'Фото клиента',
+    };
+    const svg = service.buildPrintsPageLayer(input, [back], 2, [field]);
+    const y = (value: string) =>
+      Number(svg.match(new RegExp(`y="(\\d+)"[^>]*>${value}`))![1]);
+    expect(y('Спина')).toBeLessThan(field.top);
+    for (const value of [
+      'Размер печати: 20 × 25 см',
+      'Артикул: eyes-black-XL  ·  Принт: Фото клиента  ·  Заказ № 20261102-017',
+      'Стикер …0884',
+    ]) {
+      expect(y(value)).toBeGreaterThan(field.top + field.height);
+      expect(y(value)).toBeLessThan(1654);
+    }
+    const pages = svg + service.buildSidePageLayer(input, back, 0, 2);
+    expect(pages).not.toMatch(/НА СПИНЕ|ДЛЯ ИСПОЛНИТЕЛЯ|#dc2626/);
+  });
+
+  it('примечание встаёт сбоку от принта и не заходит на него', async () => {
+    const area = await plan({ note: 'Отступ от горловины 7 см' });
+    const { box } = area.note!;
+    expect(box.left + box.width).toBeLessThan(area.print.left);
+    expect(box.top + box.height).toBeLessThan(field.height);
+    expect(area.print.height).toBe(950);
+  });
+
+  it('широкому принту сбоку тесно — примечание встаёт над ним', async () => {
+    const area = await plan({ ratio: 2.75, note: 'Отступ от горловины 7 см' });
+    const { box } = area.note!;
+    expect(area.print.top).toBeGreaterThan(box.top + box.height);
+    expect(area.print.width).toBe(2079);
   });
 
   it('длинное примечание не мельчает в колонке, а занимает всю ширину', async () => {
-    const area = await plan({ note: 'Печатать строго по центру. '.repeat(14) });
-    expect(area.column).toBe(false);
+    const area = await plan({ note: 'Печатать строго по центру. '.repeat(20) });
     expect(area.note!.box.width).toBeGreaterThan(2000);
   });
 
   it('клиенту — только принт и строка заказа, даже если есть примечание', async () => {
-    const area = await plan({ partner: false });
-    expect([area.caption, area.size, area.note]).toEqual([null, null, null]);
-    const svg = printAreaPlates(field, area, back, facts);
-    expect(svg).not.toContain('СПИНЕ');
-    expect(svg).not.toContain('Размер');
-    expect(svg).not.toContain('dpi');
-    expect(svg).toContain('20261102-017');
+    const [own] = printFields(1);
+    const area = await planPrintArea({
+      width: own.width,
+      height: own.height,
+      ratio: 1.16,
+      partner: false,
+      note: 'Отступ от горловины 7 см',
+    });
+    expect(area.note).toBeNull();
+    expect(area.facts!.top).toBeGreaterThan(area.print.top + area.print.height);
+    const svg = service.buildPrintsPageLayer(sheet(false), [back], 2, [own]);
+    expect(svg).not.toMatch(/Спина|Размер|dpi/);
   });
 
   it('две стороны: поля рядом, у каждой свои подписи', async () => {
-    const [left, right] = printFields(2);
+    const [left, right] = printFields(2, 0, true);
     expect(right.left).toBeGreaterThan(left.left + left.width);
+    expect(right.left + right.width).toBeLessThanOrEqual(2339 - 90);
     const area = await plan({ width: right.width });
-    expect(area.caption).toBeTruthy();
-    expect(area.print.height).toBeGreaterThan(300);
+    expect(area.print.height).toBe(950);
+    const svg = service.buildPrintsPageLayer(
+      { ...sheet(false), partner: true },
+      [side, back],
+      3,
+      [left, right],
+    );
+    expect(svg.match(/Размер печати/g)).toHaveLength(2);
+    expect(svg).toContain('>Лицевая сторона<');
+    expect(svg).toContain('>Спина<');
   });
 });

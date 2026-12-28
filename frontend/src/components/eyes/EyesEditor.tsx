@@ -211,7 +211,7 @@ export function EyesEditor({
       design="Глаза"
       orderNumber={orderNumber}
       itemLabel={item ? positionLabel(item) : null}
-      size="28,8 × 24,8 см"
+      size="28,5 × 24,5 см"
       ask={ask}
       history={editor}
       drop={drop}
