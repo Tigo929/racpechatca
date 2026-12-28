@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1798370057.786126,
-    "ast_hash": "f965cd8131bc2bf90ba850e34d84ded6",
+    "mtime": 1798452425.0991259,
+    "ast_hash": "384e69d1477546b1dbf76e1c68c10a79",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -610,8 +610,8 @@
     "semantic_hash": ""
   },
   "frontend/src/App.tsx": {
-    "mtime": 1795274547.2469294,
-    "ast_hash": "abe2b57594cc413d2407608dbaec186e",
+    "mtime": 1798452425.0799894,
+    "ast_hash": "da275d788396b22f04b1d8222381111a",
     "semantic_hash": ""
   },
   "frontend/src/api/auth.ts": {
@@ -670,8 +670,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/layout/navigation.ts": {
-    "mtime": 1795274547.247934,
-    "ast_hash": "6f3ee42c4bea5891329b01d1dafb8608",
+    "mtime": 1798452425.0961277,
+    "ast_hash": "7eb154dfd67349d5baeba030bc3baec1",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/CreateOrderForm.tsx": {
@@ -2277,26 +2277,6 @@
   "frontend/src/components/orders/GreetingCopyButton.tsx": {
     "mtime": 1795637031.5235572,
     "ast_hash": "6f2b9462c99c29a9f4bb779ba3d31ac8",
-    "semantic_hash": ""
-  },
-  "frontend/src/config/features.ts": {
-    "mtime": 1789042510.0037022,
-    "ast_hash": "4379c378ac87abbe4d2e17d04aa0ceff",
-    "semantic_hash": ""
-  },
-  "frontend/src/features/print-designer/PrintDesignerPage.tsx": {
-    "mtime": 1789042510.0047004,
-    "ast_hash": "0bf1c292aaab4b5b63d04fa3fa39c345",
-    "semantic_hash": ""
-  },
-  "frontend/src/features/print-designer/engine.ts": {
-    "mtime": 1789042510.0047004,
-    "ast_hash": "ecf0c5d5130af5c894e63bcb5dd43652",
-    "semantic_hash": ""
-  },
-  "frontend/src/features/print-designer/templates.ts": {
-    "mtime": 1789042510.0057,
-    "ast_hash": "4dae9f26967e4b7d17d410c85062e3b6",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/free-delivery.spec.ts": {
