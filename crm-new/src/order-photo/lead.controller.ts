@@ -33,6 +33,8 @@ import {
 import { ClientReplyService } from './client-reply.service';
 import { ClientInvoiceService } from './client-invoice.service';
 import { ChannelPostService } from 'src/telegram/channel-post.service';
+import { PrintStartedService } from './print-started.service';
+import { isOrderNumber } from './print-started';
 
 /**
  * Публичный контроллер для заявок с лендинга.
@@ -72,7 +74,19 @@ export class LeadController {
     private readonly clientReply: ClientReplyService,
     private readonly clientInvoice: ClientInvoiceService,
     private readonly channelPosts: ChannelPostService,
+    private readonly printStarted: PrintStartedService,
   ) {}
+
+  /** Утилита печати отправила папку заказа на принтеры (print-started.ts). */
+  @Post('print-started')
+  @HttpCode(200)
+  async markPrintStarted(@Body() body: { numberOrder?: string }) {
+    const numberOrder = (body.numberOrder ?? '').trim();
+    if (!isOrderNumber(numberOrder)) {
+      throw new BadRequestException('Не указан номер заказа.');
+    }
+    return { ok: true, ...(await this.printStarted.started(numberOrder)) };
+  }
 
   @Post('lead')
   @HttpCode(201)

@@ -295,8 +295,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/lead.controller.ts": {
-    "mtime": 1797980497.8717866,
-    "ast_hash": "4643ee582ac0dcfce58822df047cb526",
+    "mtime": 1798555227.2074077,
+    "ast_hash": "f5016b551732cf31754551780bdab383",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-financial-integrity.service.ts": {
@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1798370057.7881258,
-    "ast_hash": "96d6b49593e431c6200c0a4b53ff9444",
+    "mtime": 1798555227.2074077,
+    "ast_hash": "eb1403432a5d2eeba546f068ca06b914",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -7402,6 +7402,21 @@
   "frontend/src/utils/delivery-qr.ts": {
     "mtime": 1798553280.8550534,
     "ast_hash": "42a8cca14f9860564ac74a65051ca620",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/print-started.service.ts": {
+    "mtime": 1798555226.8484867,
+    "ast_hash": "59c0d4806e87d14b5b368446e870bd69",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/print-started.spec.ts": {
+    "mtime": 1798555226.8774872,
+    "ast_hash": "a707c0146a06e732508dfb153350322d",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/print-started.ts": {
+    "mtime": 1798555226.8203864,
+    "ast_hash": "171f04e13589052c6f0ccfc133b8e942",
     "semantic_hash": ""
   }
 }
