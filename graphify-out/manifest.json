@@ -685,8 +685,8 @@
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderDetail.tsx": {
-    "mtime": 1798463186.0527384,
-    "ast_hash": "da5761d7e808adbbbfb6560f6d07f610",
+    "mtime": 1798553280.813449,
+    "ast_hash": "e7e0d24d7ed30ecebcdb61416824740f",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/OrderEditForm.tsx": {
@@ -7392,6 +7392,16 @@
   "crm-new/src/partner/print-file.ts": {
     "mtime": 1798548127.1392086,
     "ast_hash": "b3a839ba48487cfac073e9ecf9cf0829",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/delivery-qr.test.ts": {
+    "mtime": 1798553280.8788428,
+    "ast_hash": "a829e5dd6286f2b4de773a9800402b40",
+    "semantic_hash": ""
+  },
+  "frontend/src/utils/delivery-qr.ts": {
+    "mtime": 1798553280.8550534,
+    "ast_hash": "42a8cca14f9860564ac74a65051ca620",
     "semantic_hash": ""
   }
 }

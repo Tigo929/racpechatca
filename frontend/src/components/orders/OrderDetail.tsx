@@ -30,6 +30,7 @@ import { MarketplacePrintStrip } from "./MarketplacePrintStrip";
 import { MarketplaceParcelStrip } from "./MarketplaceParcelStrip";
 import { GulianSyncBlock } from './GulianSyncBlock';
 import { DeliveryQrField } from './DeliveryQrField';
+import { needsDeliveryQr } from '../../utils/delivery-qr';
 import { DispatchToExecutorModal } from './DispatchToExecutorModal';
 import { awaitsAssembly, dispatchNotice } from '../../utils/ozon-assembly';
 import { DeleteOrderModal } from './DeleteOrderModal';
@@ -1079,8 +1080,7 @@ export function OrderDetail({ orderId, onDeleted, onStatusDone }: Props) {
           </div>
           </div>
 
-          {/* У заказов Ozon стикер отправления свой, в портал они не идут. */}
-          {!marketplace && (
+          {needsDeliveryQr(order) && (
             <DeliveryQrField
               orderId={order.id}
               file={order.deliveryQrFile ?? null}
