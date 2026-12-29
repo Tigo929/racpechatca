@@ -5,6 +5,7 @@ import {
   Get,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Patch,
   Res,
   UseGuards,
@@ -18,6 +19,7 @@ import { StickerService } from 'src/order-photo/sticker.service';
 import { PartnerTokenGuard } from './partner-token.guard';
 import { TechSpecStorageService } from './tech-spec-storage.service';
 import { buildPartnerOrderPayload } from './partner-payload';
+import { PartnerMarketplaceFilesService } from './partner-marketplace-files.service';
 import { PartnerSettingsService } from './partner-settings.service';
 import { DtoPartnerStatus } from './dto/partner-status.dto';
 import { getTechSpecPathAt } from './tech-spec-paths';
@@ -42,6 +44,7 @@ export class PartnerApiController {
     private readonly storage: TechSpecStorageService,
     private readonly settings: PartnerSettingsService,
     private readonly metrikaOutbox: MetrikaOrderOutboxService,
+    private readonly marketplaceFiles: PartnerMarketplaceFilesService,
     config: ConfigService,
   ) {
     this.publicBaseUrl = config.get<string>('PUBLIC_BASE_URL') || '';
@@ -153,6 +156,30 @@ export class PartnerApiController {
     }
     const { buffer, contentType } = await this.storage.read(filename);
     res.setHeader('Content-Type', contentType);
+    res.end(buffer);
+  }
+
+  /**
+   * Принты заказа с маркетплейса. У заявок «Тз» свои файлы —
+   * partner/production-orders/:id/files.
+   */
+  @Get(':idOrder/files')
+  files(@Param('idOrder', ParseUUIDPipe) idOrder: string) {
+    return this.marketplaceFiles.files(idOrder);
+  }
+
+  @Get(':idOrder/files/:fileId')
+  async file(
+    @Param('idOrder', ParseUUIDPipe) idOrder: string,
+    @Param('fileId') fileId: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    const { buffer, contentType, filename } = await this.marketplaceFiles.file(
+      idOrder,
+      fileId,
+    );
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.end(buffer);
   }
 

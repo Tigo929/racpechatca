@@ -151,8 +151,10 @@ function approvalItemId(
   return same.length === 1 ? same[0].id : null;
 }
 
+type OrderPrints = Pick<ProductionOrder, 'tshirtItems' | 'approvals'>;
+
 /** Действующие макеты: у каждой футболки последняя готовая версия. */
-function currentApprovals(order: ProductionOrder) {
+function currentApprovals(order: OrderPrints) {
   const seen = new Set<string>();
   return order.approvals
     .map((approval) => ({
@@ -170,7 +172,7 @@ function currentApprovals(order: ProductionOrder) {
 }
 
 /** Принты заявки: по одному на сторону каждой футболки. */
-export function productionPrints(order: ProductionOrder): ProductionPrint[] {
+export function productionPrints(order: OrderPrints): ProductionPrint[] {
   return currentApprovals(order).flatMap(({ approval, itemId }) =>
     filledSides(parseSides(approval.sides)).map(({ side, state }) => ({
       approvalId: approval.id,

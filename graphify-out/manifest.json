@@ -375,8 +375,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-api.controller.ts": {
-    "mtime": 1789203565.497315,
-    "ast_hash": "df9a3e30bba1b6e0b0eda48124383ac0",
+    "mtime": 1798548127.3510199,
+    "ast_hash": "c600833a2b31f04aa290282fa4666fe5",
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-outbound.service.ts": {
@@ -425,8 +425,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner.module.ts": {
-    "mtime": 1798311153.7834523,
-    "ast_hash": "c38a9a26d26e07c2595128a75f1893a3",
+    "mtime": 1798548127.3505015,
+    "ast_hash": "52cffdcdac51a114ea795886b5ae604b",
     "semantic_hash": ""
   },
   "crm-new/src/partner/tech-spec-storage.service.ts": {
@@ -910,8 +910,8 @@
     "semantic_hash": ""
   },
   "docs/partner-integration.md": {
-    "mtime": 1798311304.8517184,
-    "ast_hash": "c3a15041aed00ebb929924512d1e9cfc",
+    "mtime": 1798548149.1390433,
+    "ast_hash": "43019dadc3364c109549d30b4a9f6ca1",
     "semantic_hash": ""
   },
   "frontend/README.md": {
@@ -7230,8 +7230,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-production.service.ts": {
-    "mtime": 1798311153.7845027,
-    "ast_hash": "52c90d003c16ecd29e73d2dc60b3fdab",
+    "mtime": 1798548127.3494475,
+    "ast_hash": "5b6ddb5671a89ba46fc423f2f7774196",
     "semantic_hash": ""
   },
   "crm-new/src/partner/partner-production.spec.ts": {
@@ -7240,8 +7240,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/partner/production-order.ts": {
-    "mtime": 1798311153.7839785,
-    "ast_hash": "fc83be743fea13c0fa0212562100d889",
+    "mtime": 1798548127.3499799,
+    "ast_hash": "8e5e0211dfd5995f90d0f2c719683635",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/partner-action.service.ts": {
@@ -7377,6 +7377,21 @@
   "frontend/src/components/eyes/eyes-size.test.ts": {
     "mtime": 1798451540.9793525,
     "ast_hash": "904628128fdf168bccd96012e86a33f6",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/partner-marketplace-files.service.ts": {
+    "mtime": 1798548127.1662247,
+    "ast_hash": "101645f58d0f496d9fecd8159aab8c33",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/partner-marketplace-files.spec.ts": {
+    "mtime": 1798548148.9872165,
+    "ast_hash": "70821611e084ba133253c9ea17578c94",
+    "semantic_hash": ""
+  },
+  "crm-new/src/partner/print-file.ts": {
+    "mtime": 1798548127.1392086,
+    "ast_hash": "b3a839ba48487cfac073e9ecf9cf0829",
     "semantic_hash": ""
   }
 }

@@ -10,6 +10,7 @@ import { PartnerStatusPollService } from './partner-status-poll.service';
 import { PartnerTokenGuard } from './partner-token.guard';
 import { PartnerApiController } from './partner-api.controller';
 import { PartnerAdminController } from './partner-admin.controller';
+import { PartnerMarketplaceFilesService } from './partner-marketplace-files.service';
 import { PartnerOzonController } from './partner-ozon.controller';
 import { PartnerProductionController } from './partner-production.controller';
 import { PartnerProductionService } from './partner-production.service';
@@ -36,6 +37,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     DeliveryQrStorageService,
     PartnerOutboundService,
     PartnerProductionService,
+    PartnerMarketplaceFilesService,
     PartnerStatusPollService,
     PartnerTokenGuard,
   ],
