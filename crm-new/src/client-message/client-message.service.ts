@@ -116,6 +116,7 @@ export class ClientMessageService {
             size: true,
             quantity: true,
             pricePosition: true,
+            designNote: true,
           },
         },
         canvasItems: {

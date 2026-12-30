@@ -68,6 +68,29 @@ export class DtoLeadItem {
   @Min(0)
   @Max(100000000)
   total: number;
+
+  // Футболка из корзины: у каждой строки свой принт, цвет и размер.
+  @IsOptional()
+  @IsIn(['black', 'white'])
+  tshirtColor?: 'black' | 'white';
+
+  @IsOptional()
+  @IsIn(['S', 'M', 'L', 'XL', 'XXL'])
+  tshirtSize?: 'S' | 'M' | 'L' | 'XL' | 'XXL';
+
+  @IsOptional()
+  @IsIn(['front', 'back', 'front-back'])
+  tshirtPlacement?: 'front' | 'back' | 'front-back';
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  tshirtPrintSlug?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  tshirtPrintName?: string;
 }
 
 export class DtoCreateLead {

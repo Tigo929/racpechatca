@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { EnumCommunication } from 'src/generated/prisma/enums';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { tshirtName } from './tshirt-color';
+import { tshirtTitle } from './lead-tshirt-position';
 import { tshirtSizeLabel } from './tshirt-size';
 import {
   clientNameFromNote,
@@ -156,6 +156,7 @@ export class ClientGreetingService {
             size: true,
             quantity: true,
             pricePosition: true,
+            designNote: true,
           },
         },
         canvasItems: { select: { formatCanvas: true, quantity: true } },
@@ -190,7 +191,7 @@ export class ClientGreetingService {
           quantity: i.quantity,
         })),
         ...row.tshirtItems.map((i) => ({
-          title: `${tshirtName(i.color)}, размер ${tshirtSizeLabel(i.size)}`,
+          title: `${tshirtTitle(i)}, размер ${tshirtSizeLabel(i.size)}`,
           quantity: i.quantity,
         })),
       ].filter((i) => i.title);
@@ -256,6 +257,7 @@ export class ClientGreetingService {
             size: true,
             quantity: true,
             pricePosition: true,
+            designNote: true,
           },
         },
         canvasItems: { select: { formatCanvas: true, quantity: true } },
@@ -273,7 +275,7 @@ export class ClientGreetingService {
         quantity: i.quantity,
       })),
       ...row.tshirtItems.map((i) => ({
-        title: `${tshirtName(i.color)}, размер ${tshirtSizeLabel(i.size)}`,
+        title: `${tshirtTitle(i)}, размер ${tshirtSizeLabel(i.size)}`,
         quantity: i.quantity,
       })),
     ].filter((i) => i.title);

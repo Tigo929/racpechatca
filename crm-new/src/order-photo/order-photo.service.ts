@@ -28,7 +28,8 @@ import {
 import { attributionFromLead } from './lead-attribution';
 import { clientPaidAtPatch, parseClientPaidAt } from './paid-at';
 import { clampOrderDiscount, orderTotal } from './order-total';
-import { tshirtColorLabel, tshirtName } from './tshirt-color';
+import { leadTshirtPositions } from './lead-tshirt-position';
+import { tshirtName } from './tshirt-color';
 import { tshirtSizeLabel } from './tshirt-size';
 import { deadlineOnAccept, DEFAULT_DEADLINE_MS } from './deadline-start';
 import { URGENT_LEAD_PERCENT, urgentLeadFee } from './urgent-lead';
@@ -73,12 +74,9 @@ import {
   EnumCommunication,
   EnumDeliveryMethod,
   EnumExpenseCategory,
-  EnumPrintLocation,
   EnumProductCategory,
   EnumRole,
   EnumStatus,
-  EnumTshirtGender,
-  type EnumTshirtSize,
 } from 'src/generated/prisma/enums';
 import type { Prisma } from 'src/generated/prisma/client';
 import { OrderFinancialIntegrityService } from './order-financial-integrity.service';
@@ -3228,32 +3226,8 @@ function buildLeadPosition(
   }
 
   if (dto.productCategory === EnumProductCategory.TSHIRT) {
-    // Корпоративная заявка приходит без цены: партию считает менеджер,
-    // и позиция по нулю только испортила бы отчёт по марже. Создаём
-    // заказ без позиции — менеджер добавит её после расчёта.
-    if (money.unitPrice <= 0) {
-      return {};
-    }
-    return {
-      tshirtItems: {
-        create: [
-          {
-            color: tshirtColorLabel(dto.tshirtColor ?? 'black'),
-            size: (dto.tshirtSize ?? 'L') as EnumTshirtSize,
-            gender: TSHIRT_GENDER_BY_FIT[dto.tshirtFit ?? 'male'],
-            printLocation:
-              PRINT_LOCATION_BY_PLACEMENT[dto.tshirtPlacement ?? 'front'],
-            quantity: money.quantity,
-            price: money.unitPrice,
-            pricePosition: money.pricePosition,
-            // Себестоимость печати — снимок на момент оформления, как и у
-            // позиции, заведённой руками: расчёт с партнёром не должен
-            // «поехать», если позже поменять значения по умолчанию.
-            designNote: buildTshirtNote(dto),
-          },
-        ],
-      },
-    };
+    const create = leadTshirtPositions(dto, money);
+    return create.length > 0 ? { tshirtItems: { create } } : {};
   }
 
   /*
@@ -3348,39 +3322,4 @@ export function buildOrdersOrderBy(
         { createdAt: 'asc' },
       ]
     : [{ totalOrder: direction }, { createdAt: 'asc' }];
-}
-
-/**
- * Крой сайта → поле gender позиции.
- *
- * Оверсайз — не пол, а посадка, и отдельного поля под него в схеме нет.
- * Кладём его в UNISEX, а сам крой уходит в примечание позиции: потерять
- * его нельзя, печатнику важно, какая заготовка нужна.
- */
-const TSHIRT_GENDER_BY_FIT: Record<string, EnumTshirtGender> = {
-  male: EnumTshirtGender.MALE,
-  female: EnumTshirtGender.FEMALE,
-  // Оверсайз — посадка, а не пол: кладём в UNISEX, а сам крой уходит
-  // в примечание позиции, потому что печатнику важна заготовка.
-  oversize: EnumTshirtGender.UNISEX,
-};
-
-const PRINT_LOCATION_BY_PLACEMENT: Record<string, EnumPrintLocation> = {
-  front: EnumPrintLocation.FRONT,
-  back: EnumPrintLocation.BACK,
-  'front-back': EnumPrintLocation.FRONT_BACK,
-};
-
-/** Что печатаем и на чём — в примечание позиции, чтобы не искать в переписке. */
-function buildTshirtNote(dto: DtoCreateLead): string {
-  const parts: string[] = [];
-  if (dto.tshirtFit === 'oversize') parts.push('Крой: оверсайз');
-  if (dto.tshirtPrintSlug) {
-    parts.push(`Готовый принт: ${dto.tshirtPrintName ?? dto.tshirtPrintSlug}`);
-  } else {
-    parts.push('Принт: макет клиента (ссылка на архив в заказе)');
-  }
-  const utm = [dto.utmSource, dto.utmMedium, dto.utmCampaign].filter(Boolean);
-  if (utm.length > 0) parts.push(`Источник: ${utm.join(' / ')}`);
-  return parts.join('. ');
 }

@@ -255,8 +255,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/dto/create-lead.dto.ts": {
-    "mtime": 1797875036.9932199,
-    "ast_hash": "9420266aa48db93728975ea098a87ee4",
+    "mtime": 1798633409.2187235,
+    "ast_hash": "be7b743a550e90a67aabde86d960c6c7",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/dto/create-order.dto.ts": {
@@ -320,8 +320,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
-    "mtime": 1798452425.0991259,
-    "ast_hash": "384e69d1477546b1dbf76e1c68c10a79",
+    "mtime": 1798633418.0497396,
+    "ast_hash": "0b855ad5674aec38e9d6529f0449e316",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-pricing.ts": {
@@ -2150,8 +2150,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-greeting.service.ts": {
-    "mtime": 1798370109.49184,
-    "ast_hash": "4c6e71935735041628e800a77e0e8a33",
+    "mtime": 1798633409.2229536,
+    "ast_hash": "0e38f2d6a76fcd116e48192613187862",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-greeting.spec.ts": {
@@ -5430,8 +5430,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.service.ts": {
-    "mtime": 1797875018.2796052,
-    "ast_hash": "f013bf739358f1096c3fd73bcbef798f",
+    "mtime": 1798633409.2234752,
+    "ast_hash": "4c485ff150587c28aa3a15cef38f4b6a",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.spec.ts": {
@@ -5440,8 +5440,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1798622156.1605895,
-    "ast_hash": "8a31dbd0eeb5446c321979e07d790bb4",
+    "mtime": 1798633409.2239974,
+    "ast_hash": "db69379dac58fb7f1b22b247d5717093",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {
@@ -7412,6 +7412,16 @@
   "crm-new/src/order-photo/print-started.ts": {
     "mtime": 1798555226.8203864,
     "ast_hash": "171f04e13589052c6f0ccfc133b8e942",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/lead-tshirt-position.spec.ts": {
+    "mtime": 1798633458.0169475,
+    "ast_hash": "88b9bb648605512885b2e6fef6a1937b",
+    "semantic_hash": ""
+  },
+  "crm-new/src/order-photo/lead-tshirt-position.ts": {
+    "mtime": 1798633408.993941,
+    "ast_hash": "04bf51247d6552f24f8e6107a8e07fcb",
     "semantic_hash": ""
   }
 }

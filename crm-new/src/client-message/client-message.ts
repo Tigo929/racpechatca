@@ -20,7 +20,7 @@
  */
 
 import { missingCourierInfo } from '../order-photo/courier-info';
-import { tshirtName } from '../order-photo/tshirt-color';
+import { tshirtTitle } from '../order-photo/lead-tshirt-position';
 import {
   askedIsFinal,
   computePrepayment,
@@ -98,6 +98,8 @@ export interface ClientMessageOrder {
     size: string;
     quantity?: number | null;
     pricePosition?: number | null;
+    /** Здесь имя готового принта: его клиент видит в составе заказа. */
+    designNote?: string | null;
   }[];
   canvasItems?: {
     formatCanvas: string;
@@ -195,7 +197,7 @@ function compositionLines(order: ClientMessageOrder): string[] {
   }
   for (const item of order.tshirtItems ?? []) {
     lines.push(
-      `• ${tshirtName(item.color)}, р-р ${TSHIRT_SIZE_LABELS[item.size] ?? item.size} × ${item.quantity} шт — ${money(item.pricePosition ?? 0)}`,
+      `• ${tshirtTitle(item)}, р-р ${TSHIRT_SIZE_LABELS[item.size] ?? item.size} × ${item.quantity} шт — ${money(item.pricePosition ?? 0)}`,
     );
   }
   for (const item of order.canvasItems ?? []) {
