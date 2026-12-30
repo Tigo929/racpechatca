@@ -16,7 +16,9 @@ describe('вопрос о доставке срочного заказа', () =>
   it('называет все три способа: самовывоз, Ozon и курьера', () => {
     const text = buildUrgentDeliveryAsk(order(), 300);
     expect(text).toContain('20261217-156');
-    expect(text).toContain('Верхняя Первомайская, 47, корп. 11');
+    expect(text).toContain(
+      'Верхняя Первомайская, 47, корп. 11, 2 подъезд, 3 этаж, 301 кабинет. Забрать',
+    );
     expect(text).toContain('Пункт выдачи Ozon — 300 ₽');
     expect(text).toContain('Яндекс Курьер или Достависта');
     expect(text).toContain('за ваш счёт');

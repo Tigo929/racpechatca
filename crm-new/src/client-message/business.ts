@@ -3,11 +3,11 @@ import { displayOrderNumber } from 'src/order-photo/order-number';
 /**
  * Реквизиты бизнеса для сообщений клиенту (подтверждение заказа, готовность).
  *
- * Единый источник правды. Раньше эти данные жили в браузере
- * (frontend/src/config/business.ts) и текст собирался там же: менеджер
- * открывал карточку, копировал и отправлял сам. Автоматическая отправка
- * счёта браузера не открывает, поэтому сборка переехала на сервер, а фронт
- * спрашивает готовый текст — одна цепочка на оба способа отправки.
+ * Единый источник правды. Раньше эти данные жили в браузере и текст
+ * собирался там же: менеджер открывал карточку, копировал и отправлял сам.
+ * Автоматическая отправка счёта браузера не открывает, поэтому сборка
+ * переехала на сервер, а фронт спрашивает готовый текст — одна цепочка на
+ * оба способа отправки.
  */
 export const businessConfig = {
   /** Реквизиты для перевода (СБП / ТБанк). */
@@ -16,11 +16,20 @@ export const businessConfig = {
     recipient: 'Гулян Тигран Саакович',
     label: 'СБП / ТБанк',
   },
-  /** Адрес самовывоза — фото-заказы. */
-  pickupAddress: 'Измайловский проезд, 6, корп. 1, подъезд 3',
-  /** Адрес самовывоза — футболки (другое здание). */
-  tshirtPickupAddress:
-    'ул. Верхняя Первомайская, 47, корп. 11, подъезд 2, 3 этаж, кабинет 301',
+  /**
+   * Наш пункт самовывоза: фото и футболки (слова владельца, 30.12.2026).
+   * В подтверждении — адрес до кабинета, а в «Готов» — ещё и как забрать:
+   * заказ стоит на стеллаже у кабинета, и до готовности искать его там рано.
+   */
+  pickupPoint: {
+    address:
+      'ул. Верхняя Первомайская, 47, корп. 11, 2 подъезд, 3 этаж, 301 кабинет',
+    ready: [
+      'ул. Верхняя Первомайская, 47, корп. 11',
+      '2 подъезд, 3 этаж',
+      '📦 Возле 301 кабинета стоит стеллаж, на нём коробка с вашим номером заказа.',
+    ],
+  },
   /**
    * Холсты печатает подрядчик, и забирают их у него же — в Балашихе, а не
    * в Москве. Свой график: будни 10:00–19:00, выходные закрыто.
@@ -83,41 +92,24 @@ export function formatPaymentPhoneForClient(order: {
 }
 
 const izmailovskySevenPickupAddress = 'Измайловский проезд, 7к2, подъезд 1';
-const pervomayskayaPickupAddress =
-  'ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера';
 
 /**
- * Персональные адреса самовывоза исполнителей.
+ * Исполнители, которые выдают заказы у себя, а не в нашем пункте.
  *
  * Логин в базе пишут по-разному — «Maxim_Kuzmin», «Максим Кузьмин»,
- * «Самогов», «Tigran», — поэтому сверяем не строкой целиком, а набором
- * частей имени: правило срабатывает, если логин содержит все части.
- * Правила из двух частей стоят выше правил из одной: совпадает первое,
- * и более точное должно получить свой шанс раньше общего.
+ * «Самогов», — поэтому сверяем не строкой целиком, а набором частей имени:
+ * правило срабатывает, если логин содержит все части.
  */
-const executorPickupRules: readonly {
-  parts: readonly string[];
-  address: string;
-}[] = [
-  { parts: ['максим', 'кузьмин'], address: izmailovskySevenPickupAddress },
-  { parts: ['maxim', 'kuzmin'], address: izmailovskySevenPickupAddress },
-  { parts: ['maksim', 'kuzmin'], address: izmailovskySevenPickupAddress },
-  { parts: ['гулян', 'тигран'], address: pervomayskayaPickupAddress },
-  { parts: ['gulyan', 'tigran'], address: pervomayskayaPickupAddress },
-  { parts: ['gulian', 'tigran'], address: pervomayskayaPickupAddress },
-  { parts: ['самогов'], address: izmailovskySevenPickupAddress },
-  { parts: ['samogov'], address: izmailovskySevenPickupAddress },
-  // В базе исполнитель заведён одним словом — «Tigran».
-  { parts: ['тигран'], address: pervomayskayaPickupAddress },
-  { parts: ['tigran'], address: pervomayskayaPickupAddress },
+const izmailovskyExecutors: readonly (readonly string[])[] = [
+  ['максим', 'кузьмин'],
+  ['maxim', 'kuzmin'],
+  ['maksim', 'kuzmin'],
+  ['самогов'],
+  ['samogov'],
 ];
 
-/** Логины целиком (в нормализованном виде) → персональный адрес. */
-const executorPickupAddresses: Record<string, string> = {
-  максим: izmailovskySevenPickupAddress,
-  maxim: izmailovskySevenPickupAddress,
-  maksim: izmailovskySevenPickupAddress,
-};
+/** Они же, если логин — одно имя целиком. */
+const izmailovskyLogins: readonly string[] = ['максим', 'maxim', 'maksim'];
 
 /**
  * Логин к сравнимому виду: нижний регистр, а разделители (пробел, `_`, `-`,
@@ -135,52 +127,27 @@ function normalizeUsername(username: string): string {
 /**
  * Адрес самовывоза для заказа.
  *
- * Возвращает null, когда адрес называть рано: по фотозаказам забирают
- * у исполнителя, а пока он не назначен — неизвестно, у какого именно.
- * Раньше в таком случае подставлялся общий адрес, клиент ехал не туда,
- * и разбираться приходилось уже на месте.
- *
- * Холсты забирают у подрядчика в Балашихе — там адрес известен всегда.
+ * Холсты забирают у подрядчика в Балашихе, фото и футболки — в нашем пункте.
+ * Исполнителя не ждём: с ноября 2026 весь самовывоз выдаёт пункт, а клиент
+ * спрашивает адрес уже в подтверждении. Свой адрес — только у исполнителей
+ * с Измайловского, и то не для срочного: срочный всегда отдаём из пункта
+ * (решение владельца 17.12.2026).
  */
 export function resolvePickupAddress(order: {
   productCategory?: string | null;
+  isUrgent?: boolean | null;
   executor?: { username: string } | null;
-}): string | null {
-  if (order.productCategory === 'CANVAS') {
-    return businessConfig.canvasPickup.address;
-  }
-  const executorName = normalizeUsername(order.executor?.username ?? '');
-  if (executorName) {
-    const matched = executorPickupRules.find((rule) =>
-      rule.parts.every((part) => executorName.includes(part)),
-    );
-    if (matched) {
-      return matched.address;
-    }
-    if (executorPickupAddresses[executorName]) {
-      return executorPickupAddresses[executorName];
-    }
-  }
-  if (order.productCategory === 'TSHIRT') {
-    return businessConfig.tshirtPickupAddress;
-  }
-  // Фото без исполнителя: адреса ещё нет, и выдумывать его нельзя.
-  return null;
-}
-
-/**
- * Адрес самовывоза срочного заказа — один на всех исполнителей (решение
- * владельца 17.12.2026): срочный отдаём с Верхней Первомайской, даже если
- * исполнитель ещё не назначен. У холста и футболки адреса свои.
- */
-export function urgentPickupAddress(order: {
-  productCategory?: string | null;
 }): string {
   if (order.productCategory === 'CANVAS') {
     return businessConfig.canvasPickup.address;
   }
-  if (order.productCategory === 'TSHIRT') {
-    return businessConfig.tshirtPickupAddress;
-  }
-  return 'Ул. Верхняя Первомайская, 47, корп. 11';
+  const executor = normalizeUsername(order.executor?.username ?? '');
+  const atIzmailovsky =
+    izmailovskyLogins.includes(executor) ||
+    izmailovskyExecutors.some((parts) =>
+      parts.every((part) => executor.includes(part)),
+    );
+  return atIzmailovsky && !order.isUrgent
+    ? izmailovskySevenPickupAddress
+    : businessConfig.pickupPoint.address;
 }

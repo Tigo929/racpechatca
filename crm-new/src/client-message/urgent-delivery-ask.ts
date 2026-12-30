@@ -14,7 +14,7 @@ import { leadDeliveryCost } from '../order-photo/free-delivery';
 import {
   businessConfig,
   formatOrderNumberForClient,
-  urgentPickupAddress,
+  resolvePickupAddress,
 } from './business';
 import type { ClientMessageOrder } from './client-message';
 
@@ -70,7 +70,7 @@ export function urgentDeliveryOptions(
 
   return [
     '1️⃣ Самовывоз — бесплатно',
-    `${urgentPickupAddress(order)}. Забрать можно, как только заказ будет готов: мы напишем.`,
+    `${resolvePickupAddress({ ...order, isUrgent: true })}. Забрать можно, как только заказ будет готов: мы напишем.`,
     '',
     `2️⃣ Пункт выдачи Ozon — ${price > 0 ? `${price} ₽` : 'бесплатно'}`,
     `Отправим в день готовности, доставка ${businessConfig.ozonDeliveryTerm}. ${askPoint}`,

@@ -729,11 +729,6 @@
     "ast_hash": "cb1f23234166a375beb5fe65c44b2ff6",
     "semantic_hash": ""
   },
-  "frontend/src/config/business.ts": {
-    "mtime": 1797271881.1365087,
-    "ast_hash": "322871b2898d50c31e7337af78b1746b",
-    "semantic_hash": ""
-  },
   "frontend/src/constants.ts": {
     "mtime": 1797875018.3166041,
     "ast_hash": "fe48cdd8b2b6a61af378bfb1c33291c2",
@@ -5430,8 +5425,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/business.ts": {
-    "mtime": 1797502977.4525056,
-    "ast_hash": "859a225057b3081d5aa21637005bb298",
+    "mtime": 1798622263.268613,
+    "ast_hash": "55e9ece484973171787bb60213b3ba2c",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.service.ts": {
@@ -5445,8 +5440,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/client-message.ts": {
-    "mtime": 1798320435.0025866,
-    "ast_hash": "50d1fc7db1cb3621862d8eda746db8c9",
+    "mtime": 1798622156.1605895,
+    "ast_hash": "8a31dbd0eeb5446c321979e07d790bb4",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/client-invoice.service.spec.ts": {
@@ -5620,8 +5615,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/pickup-address.spec.ts": {
-    "mtime": 1797271881.166509,
-    "ast_hash": "cc8676a229bcf5bc2c11c492ca0d9593",
+    "mtime": 1798622176.6241448,
+    "ast_hash": "6f587f0b7080bd3161f8bfe74528100f",
     "semantic_hash": ""
   },
   "crm-new/src/telegram/telegram-polling.spec.ts": {
@@ -6435,13 +6430,13 @@
     "semantic_hash": ""
   },
   "crm-new/src/client-message/urgent-delivery-ask.spec.ts": {
-    "mtime": 1797502977.4846597,
-    "ast_hash": "b4de421d2bfffdd311f675d75e76aaa0",
+    "mtime": 1798622176.6231482,
+    "ast_hash": "cd5875b1f2d953db6617716b39191412",
     "semantic_hash": ""
   },
   "crm-new/src/client-message/urgent-delivery-ask.ts": {
-    "mtime": 1797520432.1841986,
-    "ast_hash": "fce6472048ee6483ce2f5dc296687d73",
+    "mtime": 1798622176.6231482,
+    "ast_hash": "21ad30440a7ced10064f7a723cc1f188",
     "semantic_hash": ""
   },
   "frontend/src/components/orders/UrgentDeliveryButton.test.tsx": {

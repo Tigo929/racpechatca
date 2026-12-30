@@ -31,7 +31,6 @@ import {
   formatOrderNumberForClient,
   formatPaymentPhoneForClient,
   resolvePickupAddress,
-  urgentPickupAddress,
 } from './business';
 
 /** Какое из двух сообщений собираем. */
@@ -574,15 +573,14 @@ function pickupLines(
   kind: ClientMessageKind,
 ): string[] {
   if (order.deliveryMethod !== 'PICKUP') return [];
-  // Срочный отдаём с Верхней Первомайской, даже пока исполнитель не назначен:
-  // этот адрес клиент уже видел в первом сообщении.
-  const address =
-    resolvePickupAddress(order) ??
-    (order.isUrgent ? urgentPickupAddress(order) : null);
-  if (!address) {
-    return ['', '📍 Самовывоз: адрес пришлём, когда заказ возьмут в работу'];
-  }
-  const lines = ['', `📍 Самовывоз: ${address}`];
+  const address = resolvePickupAddress(order);
+  const { pickupPoint } = businessConfig;
+  // Готовый заказ стоит на стеллаже: рассказываем, как его там найти.
+  const [first, ...rest] =
+    kind === 'READY' && address === pickupPoint.address
+      ? pickupPoint.ready
+      : [address];
+  const lines = ['', `📍 Самовывоз: ${first}`, ...rest];
   // Холсты забирают у подрядчика: свой график и своё условие выдачи.
   if (order.productCategory === 'CANVAS') {
     lines.push(`🕘 Часы работы: ${businessConfig.canvasPickup.hours}`);

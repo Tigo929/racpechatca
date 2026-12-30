@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { resolvePickupAddress } from './business';
+import { buildClientMessage, type ClientMessageOrder } from './client-message';
 
 /**
  * Адрес самовывоза в сообщении клиенту.
@@ -8,42 +7,35 @@ import { resolvePickupAddress } from './business';
  * Клиент едет по тому адресу, который мы написали. Ошибка здесь стоит
  * человеку поездки через весь город, а нам — заказа: разбираться он
  * будет уже стоя у чужого подъезда.
- *
- * По фотозаказам забирают у исполнителя, и адрес зависит от того, кто
- * заказ ведёт. Логины в базе заведены по-разному, поэтому правило
- * сверяет части имени, а не строку целиком.
  */
+
+const POINT =
+  'ул. Верхняя Первомайская, 47, корп. 11, 2 подъезд, 3 этаж, 301 кабинет';
+const SHELF =
+  'Возле 301 кабинета стоит стеллаж, на нём коробка с вашим номером заказа.';
 
 const photo = (username?: string) => ({
   productCategory: 'PHOTO',
   executor: username ? { username } : null,
 });
 
-describe('адрес самовывоза по исполнителю', () => {
-  it('у Тиграна Гуляна — Верхняя Первомайская по записи', () => {
-    // В базе исполнитель заведён одним словом — «Tigran».
-    const address = 'ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера';
-    expect(resolvePickupAddress(photo('Tigran'))).toBe(address);
-    expect(resolvePickupAddress(photo('tigran'))).toBe(address);
-    expect(resolvePickupAddress(photo('Гулян Тигран Саакович'))).toBe(address);
-    expect(resolvePickupAddress(photo('Tigran_Gulyan'))).toBe(address);
+describe('адрес самовывоза', () => {
+  it('фото и футболки — наш пункт, с исполнителем и без него', () => {
+    // Подтверждение уходит раньше, чем назначат исполнителя.
+    expect(resolvePickupAddress(photo())).toBe(POINT);
+    expect(resolvePickupAddress(photo('Tigran'))).toBe(POINT);
+    expect(resolvePickupAddress(photo('Alexey_Semenov'))).toBe(POINT);
+    expect(resolvePickupAddress({ productCategory: 'TSHIRT' })).toBe(POINT);
   });
 
-  it('у Максима Кузьмина — прежний Измайловский 7к2', () => {
-    // Новое правило не должно перехватывать чужие заказы.
+  it('у Максима Кузьмина — Измайловский 7к2, но срочный всё равно из пункта', () => {
     const address = 'Измайловский проезд, 7к2, подъезд 1';
     expect(resolvePickupAddress(photo('Maxim_Kuzmin'))).toBe(address);
     expect(resolvePickupAddress(photo('Самогов'))).toBe(address);
     expect(resolvePickupAddress(photo('максим'))).toBe(address);
-  });
-
-  it('без исполнителя адрес не выдумываем', () => {
-    /*
-      Раньше в этом случае подставлялся общий адрес, и клиент ехал
-      не туда. Пока заказ не взят в работу, адреса ещё нет.
-    */
-    expect(resolvePickupAddress(photo())).toBeNull();
-    expect(resolvePickupAddress(photo('Alexey_Semenov'))).toBeNull();
+    expect(
+      resolvePickupAddress({ ...photo('Maxim_Kuzmin'), isUrgent: true }),
+    ).toBe(POINT);
   });
 
   it('холст забирают у подрядчика независимо от исполнителя', () => {
@@ -54,48 +46,41 @@ describe('адрес самовывоза по исполнителю', () => {
       }),
     ).toBe('Балашиха, улица Поповка, 7');
   });
-
-  it('футболки у исполнителя с личным адресом едут к нему', () => {
-    // Личный адрес исполнителя важнее адреса направления: заказ лежит
-    // там, где его собрали.
-    expect(
-      resolvePickupAddress({
-        productCategory: 'TSHIRT',
-        executor: { username: 'Tigran' },
-      }),
-    ).toBe('ул. Верхняя Первомайская, 47, корп. 11 — по предварительной записи, день выдачи уточняйте у менеджера');
-  });
 });
 
-describe('копия правил во фронтенде', () => {
-  it('совпадает с серверной', () => {
-    /*
-      Файл с реквизитами живёт в двух местах: сервер собирает текст для
-      автоматической отправки, браузер — для кнопки «скопировать». Копии
-      уже расходились, и клиент получал разные адреса в зависимости от
-      того, как менеджер отправил сообщение.
+describe('самовывоз в тексте клиенту', () => {
+  const order = (patch: Partial<ClientMessageOrder> = {}) =>
+    ({
+      numberOrder: '20261230-001',
+      createdAt: '2026-12-30T09:00:00.000Z',
+      communicationPlatform: 'TELEGRAM',
+      deliveryMethod: 'PICKUP',
+      deliveryCost: 0,
+      totalOrder: 1000,
+      productCategory: 'PHOTO',
+      items: [{ formatPaper: '10x15', quantity: 100, pricePosition: 1000 }],
+      ...patch,
+    }) as ClientMessageOrder;
 
-      Сверяем сами правила — адреса и наборы частей имени. Остальной файл
-      в сравнение не берём: там код отформатирован под разную ширину
-      строки, и падение на переносе строки научило бы только одному —
-      отключать проверку.
-    */
-    const cut = (text: string) =>
-      text
-        .slice(
-          text.indexOf('const izmailovskySevenPickupAddress'),
-          text.indexOf('Логин к сравнимому виду'),
-        )
-        .replace(/\s+/g, ' ')
-        .trim();
+  it('подтверждение: адрес до кабинета, про стеллаж ещё рано', () => {
+    const text = buildClientMessage(order(), 'CONFIRMATION');
+    expect(text).toContain(`📍 Самовывоз: ${POINT}\n`);
+    expect(text).not.toContain('стеллаж');
+  });
 
-    const backend = cut(readFileSync(join(__dirname, 'business.ts'), 'utf8'));
-    const frontend = cut(
-      readFileSync(
-        join(__dirname, '../../../frontend/src/config/business.ts'),
-        'utf8',
-      ),
+  it('готов: где стоит коробка с заказом', () => {
+    expect(buildClientMessage(order(), 'READY')).toContain(
+      `📍 Самовывоз: ул. Верхняя Первомайская, 47, корп. 11\n2 подъезд, 3 этаж\n📦 ${SHELF}\n`,
     );
-    expect(frontend).toBe(backend);
+  });
+
+  it('стеллаж — только у нашего пункта и только при самовывозе', () => {
+    const ready = (patch: Partial<ClientMessageOrder>) =>
+      buildClientMessage(order(patch), 'READY');
+    expect(ready({ productCategory: 'CANVAS' })).not.toContain('стеллаж');
+    expect(ready({ executor: { username: 'Maxim_Kuzmin' } })).not.toContain(
+      'стеллаж',
+    );
+    expect(ready({ deliveryMethod: 'OZON_PVZ' })).not.toContain('стеллаж');
   });
 });
