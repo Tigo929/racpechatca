@@ -315,8 +315,8 @@
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.module.ts": {
-    "mtime": 1798555227.2074077,
-    "ast_hash": "eb1403432a5d2eeba546f068ca06b914",
+    "mtime": 1798846282.1403883,
+    "ast_hash": "a92d3332bcbc9f1f48ad6f25c904a680",
     "semantic_hash": ""
   },
   "crm-new/src/order-photo/order-photo.service.ts": {
@@ -7442,6 +7442,36 @@
   "crm-new/src/marketplace/ozon/ozon-order-alert.ts": {
     "mtime": 1798844770.5632906,
     "ast_hash": "4fe26219f74b9ed0e7fc620990a6f927",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/dto.ts": {
+    "mtime": 1798846282.1393883,
+    "ast_hash": "3e727435985a0241ab9f782da215887b",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/yandex-checkout.controller.ts": {
+    "mtime": 1798846282.1393883,
+    "ast_hash": "932b376ffe7c1236a418f02a6f3cd2f5",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/yandex-checkout.service.spec.ts": {
+    "mtime": 1798846384.295717,
+    "ast_hash": "c47680b3cda79a76c12485ff8d606849",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/yandex-checkout.service.ts": {
+    "mtime": 1798846341.6457622,
+    "ast_hash": "0d0c1357b1f500ee73089ecfa7615143",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/yandex-checkout.spec.ts": {
+    "mtime": 1798846339.4420397,
+    "ast_hash": "3f2fdbbef58f0d13edd932eb23e62f30",
+    "semantic_hash": ""
+  },
+  "crm-new/src/yandex-checkout/yandex-checkout.ts": {
+    "mtime": 1798846339.4420397,
+    "ast_hash": "1144694aaf4c91fa69083bc347f63e05",
     "semantic_hash": ""
   }
 }

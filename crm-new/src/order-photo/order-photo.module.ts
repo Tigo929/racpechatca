@@ -54,6 +54,8 @@ import { OzonShipmentSyncService } from 'src/ozon-delivery/ozon-shipment-sync.se
 import { OzonShipmentController } from 'src/ozon-delivery/ozon-shipment.controller';
 import { OzonSiteController } from 'src/ozon-delivery/ozon-site.controller';
 import { OzonPointsService } from 'src/ozon-delivery/ozon-points.service';
+import { YandexCheckoutController } from 'src/yandex-checkout/yandex-checkout.controller';
+import { YandexCheckoutService } from 'src/yandex-checkout/yandex-checkout.service';
 import { PushModule } from 'src/push/push.module';
 import { OrderEventsModule } from 'src/events/order-events.module';
 import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
@@ -74,6 +76,7 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     MessengerIntentOrderController,
     // Раньше OrderPhotoController: его ':idOrder' не должен перехватить bulk/ozon-labels.
     OzonSiteController,
+    YandexCheckoutController,
     OzonShipmentController,
     OrderMoneyController,
     OrderPhotoController,
@@ -128,6 +131,8 @@ import { MetrikaOrdersModule } from 'src/metrika/orders/metrika-orders.module';
     OzonShipmentService,
     OzonShipmentSyncService,
     OzonPointsService,
+    // Кнопка «Купить» в Яндексе.
+    YandexCheckoutService,
   ],
   // Заведение заказа из кабинета Ozon собирает заказ тем же методом, что
   // и оформление руками: второй ветки создания заказов быть не должно.

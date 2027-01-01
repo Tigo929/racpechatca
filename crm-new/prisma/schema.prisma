@@ -3417,3 +3417,31 @@ model ContractorDealEvent {
 
   @@index([orderId, createdAt])
 }
+
+/// Оформление заказа с кнопки «Купить» в Яндексе (02.01.2027).
+///
+/// Яндекс сначала открывает оформление, потом сообщает, что заказ сделан.
+/// Заказ в CRM появляется только на втором шаге: брошенные оформления не
+/// должны звенеть в Telegram и занимать номера.
+/// Статусы: OPEN → PLACED → CANCELLED, либо OPEN → CANCELLED.
+model YandexCheckout {
+  sessionId String   @id
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  status String @default("OPEN")
+  /// Заявка для createLead. Там телефон покупателя, поэтому после заказа
+  /// или отмены поле стираем: дальше контакты живут только в заказе.
+  lead   Json?
+  /// [{ id, quantity }] — товары под номерами, которые знает Яндекс.
+  items  Json
+
+  yandexOrderId     String? @unique
+  /// Номер заказа, который видит покупатель в Яндексе.
+  yandexOrderNumber Int?
+  /// online — уже оплачен, on_delivery — при получении.
+  paymentMethod     String?
+  orderId           String?
+  placedAt          DateTime?
+  cancelledAt       DateTime?
+}
