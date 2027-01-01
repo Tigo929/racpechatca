@@ -49,7 +49,8 @@ export class DtoYandexPlaced extends DtoYandexSession {
 }
 
 export class DtoYandexPoints {
-  @IsInt() @Min(1) @Max(1000) limit!: number;
+  // Страница бывает большой: урежем сами — Яндекс пропустит остаток.
+  @IsInt() @Min(1) @Max(10_000) limit!: number;
   @IsInt() @Min(0) @Max(10_000_000) offset!: number;
 }
 
