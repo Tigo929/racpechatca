@@ -53,7 +53,14 @@ interface RawPostingProduct {
   name?: string;
   sku?: number;
   quantity?: number;
-  price?: string;
+  /** В v4 цена приходит объектом, в v3 была строкой. */
+  price?: string | { amount?: string; currency?: string };
+}
+
+/** Непонятная цена — ноль, а не NaN: он расползся бы по всем суммам. */
+function priceOf(price: RawPostingProduct['price']): number {
+  const value = Number(typeof price === 'object' ? price?.amount : price);
+  return Number.isFinite(value) ? value : 0;
 }
 
 interface RawPosting {
@@ -496,7 +503,7 @@ export class OzonOrdersService {
       // в JSON наружу отдаём строкой, чтобы не потерять точность в JS.
       sku: prod.sku !== undefined ? String(prod.sku) : null,
       quantity: prod.quantity ?? 0,
-      price: Number(prod.price ?? 0),
+      price: priceOf(prod.price),
     }));
 
     return {

@@ -58,6 +58,12 @@ export function templateByArticle(
 export const templateOf = (item: TemplatedItem): TshirtTemplate | null =>
   chosen(item) ?? templateByArticle(item.marketplaceArticle);
 
+/** Название принта, если это один из шаблонов на заказ; иначе null. */
+export function templateTitle(item: TemplatedItem): string | null {
+  const template = templateOf(item);
+  return template ? TITLE[template] : null;
+}
+
 export function lineOf(item: TemplatedItem): MarketplaceLine {
   const template = templateOf(item);
   return template ? LINE[template] : 'other';

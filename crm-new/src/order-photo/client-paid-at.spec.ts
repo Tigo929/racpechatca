@@ -95,7 +95,7 @@ describe('OrderPhotoService.setClientPaidAt', () => {
   it('дата в будущем и дата раньше заказа — отказ', async () => {
     const { service, update } = make(order());
     await expect(
-      service.setClientPaidAt('ord-1', '2027-01-01'),
+      service.setClientPaidAt('ord-1', '2099-01-01'),
     ).rejects.toThrow(/будущем/);
     await expect(
       service.setClientPaidAt('ord-1', '2026-09-01'),
@@ -314,7 +314,7 @@ describe('ручной перевод в PAID с фактической дато
     await expect(
       service.updateStatusOrder(
         'ord-1',
-        { status: 'PAID', clientPaidAt: '2027-01-01' } as never,
+        { status: 'PAID', clientPaidAt: '2099-01-01' } as never,
         'admin-1',
         'ADMIN',
       ),

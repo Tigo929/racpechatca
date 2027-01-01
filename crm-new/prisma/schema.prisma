@@ -468,6 +468,7 @@ model MarketplaceAccount {
   ozonStockOperations OzonStockBulkOperation[]
   ozonCardAiChecks    OzonCardAiCheck[]
   ozonMainPhotoMarks  OzonMainPhotoMark[]
+  ozonOrderAlerts     OzonOrderAlert[]
 
   @@unique([marketplace, externalId])
   @@index([ownerId])
@@ -849,6 +850,25 @@ model OzonMainPhotoMark {
   markedById String?
 
   @@unique([marketplaceAccountId, offerId])
+}
+
+/// Сообщение владельцу в Telegram о новом заказе Ozon (просьба 02.01.2027).
+///
+/// Строка на заказ, а не на отправление: при сборке Ozon делит заказ на
+/// отправления с новыми номерами, и по номеру отправления один заказ
+/// объявлялся бы дважды. sentAt пуст — Telegram не принял, отправим позже.
+model OzonOrderAlert {
+  id        String    @id @default(uuid())
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  marketplaceAccountId String
+  account              MarketplaceAccount @relation(fields: [marketplaceAccountId], references: [id], onDelete: Cascade)
+
+  orderNumber String
+  body        String
+
+  @@unique([marketplaceAccountId, orderNumber])
 }
 
 /// Чек-лист «карточка обработана ИИ» (просьба владельца 22.12.2026).

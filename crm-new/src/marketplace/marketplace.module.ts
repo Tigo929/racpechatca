@@ -18,6 +18,7 @@ import { OzonShippedCloseService } from './ozon-shipped-close.service';
 import { OzonShippedClosePollService } from './ozon-shipped-close-poll.service';
 import { OzonCatalogController } from './ozon-catalog.controller';
 import { OzonPhotoController } from './ozon-photo.controller';
+import { OzonOrderAlertService } from './ozon-order-alert.service';
 import { OzonPhotoStorageService } from './ozon/ozon-photo-storage.service';
 import { OzonOrdersController } from './ozon-orders.controller';
 import { OzonOrdersService } from './ozon/ozon-orders.service';
@@ -45,8 +46,8 @@ import { OrderEventsModule } from 'src/events/order-events.module';
  * (MarketplaceAccountService) переиспользуется как есть.
  */
 @Module({
-  // TelegramModule — предупредить владельца, когда площадка отказалась
-  // собирать отправление: автоматика к нему больше не вернётся, и собрать
+  // TelegramModule — сообщить владельцу о новом заказе и предупредить, когда
+  // площадка отказалась собирать отправление: автоматика к нему больше не вернётся, и собрать
   // придётся руками. Обратной зависимости нет.
   imports: [
     PrismaModule,
@@ -83,6 +84,7 @@ import { OrderEventsModule } from 'src/events/order-events.module';
     OzonAutoshipTriggerService,
     OzonShippedCloseService,
     OzonShippedClosePollService,
+    OzonOrderAlertService,
     OzonPhotoStorageService,
     OzonOrdersService,
     OzonProductCatalogService,

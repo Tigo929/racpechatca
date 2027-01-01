@@ -24,7 +24,7 @@ function posting(postingNumber: string) {
     in_process_at: '2026-10-02T10:00:00Z',
     shipment_date: '2026-10-03T10:00:00Z',
     products: [
-      { offer_id: 'papa-black-S', name: 'Футболка', sku: 1, quantity: 2, price: '1000' },
+      { offer_id: 'papa-black-S', name: 'Футболка', sku: 1, quantity: 2, price: { amount: '1000', currency: 'RUB' } },
     ],
     financial_data: { products: [{ payout: 1700 }] },
   };
@@ -48,6 +48,23 @@ describe('список отправлений Ozon', () => {
       '/v4/posting/fbs/list',
       expect.any(Object),
     );
+  });
+
+  it('цену читает и объектом, как в v4, и строкой; без цены — ноль', async () => {
+    const old = posting('111-0002');
+    const none = posting('111-0003');
+    const { service } = serviceWith({
+      postings: [
+        posting('111-0001'),
+        { ...old, products: [{ ...old.products[0], price: '1000' }] },
+        { ...none, products: [{ ...none.products[0], price: undefined }] },
+      ],
+      has_next: false,
+    });
+
+    const { orders } = await service.list(CREDS);
+
+    expect(orders.map((o) => o.total)).toEqual([2000, 2000, 0]);
   });
 
   it('читает отправления из корня ответа, а не из result', async () => {
